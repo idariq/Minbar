@@ -25,6 +25,9 @@ const lightTheme = {
   gold: "#c9a227",
   navy: "#1e3a5f",
   navyDk: "#0f2340",
+  navyTxt: "#1e3a5f", // navy sebagai WARNA TEKS/aksen (guna ini, bukan navy, untuk teks)
+  orange: "#c2410c",
+  orangeLt: "#fff7ed",
 }
 
 const darkTheme = {
@@ -54,10 +57,32 @@ const darkTheme = {
   gold: "#c9a227",
   navy: "#1e3a5f",
   navyDk: "#0f2340",
+  navyTxt: "#93c5fd",
+  orange: "#fb923c",
+  orangeLt: "#431407",
 }
+
+// Skala tipografi rujukan — sama dengan Idariq (TIPO). Guna untuk kod BAHARU/ubahsuai,
+// bukan migrasi paksa semua fontSize inline sedia ada. Nilai paling kecil sengaja 11px:
+// teks 9–10px (banyak dalam kod lama) terlalu kecil untuk dibaca di telefon.
+const TIPO = {
+  angkaBesar: { fontSize: 36, fontWeight: "800", lineHeight: 1.1 },
+  tajuk: { fontSize: 20, fontWeight: "800", lineHeight: 1.2 },
+  tajukKad: { fontSize: 15, fontWeight: "700", lineHeight: 1.3 },
+  labelSeksyen: { fontSize: 12, fontWeight: "700", lineHeight: 1.4, letterSpacing: "0.02em" },
+  badan: { fontSize: 13, fontWeight: "500", lineHeight: 1.5 },
+  badanKuat: { fontSize: 13, fontWeight: "700", lineHeight: 1.5 },
+  label: { fontSize: 11, fontWeight: "600", lineHeight: 1.4 },
+}
+
+// Skala saiz ikon rujukan.
+const IKON = { lencana: 12, senarai: 14, tajukKad: 18, aksi: 20, kosong: 36 }
+
+// Saiz sasaran sentuh minimum (px) — pedoman WCAG/Apple untuk butang di telefon.
+const SASARAN_SENTUH = 44
 
 /** @deprecated Guna useTheme() untuk warna dinamik; kekal untuk halaman
  *  awam (LaporanBendahari) yang tiada ThemeProvider. */
 const C = lightTheme
 
-export { C, lightTheme, darkTheme }
+export { C, lightTheme, darkTheme, TIPO, IKON, SASARAN_SENTUH }

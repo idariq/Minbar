@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useRef } from "react"
 import { supabase } from "../supabase.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import BannerSimpan from "../components/BannerSimpan.jsx"
-import NotisRalat from "../components/NotisRalat.jsx"
+import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import {
   ArrowLeft, Calendar, Plus, MoreVertical, Trash2,
@@ -74,8 +74,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   const [pegawaiList, setPegawaiList] = useState([])
   useEffect(() => { dataTerkini.current = data }, [data])
   const [statusSimpan, setStatusSimpan] = useState(null) // null | { jenis: "ralat" | "konflik", mesej? }
-  const [notisRalat, setNotisRalat] = useState("")
-  const tutupNotisRalat = useCallback(() => setNotisRalat(""), [])
+  const { notis, sahkan } = useUi()
 
   useEffect(() => { muatSemua() }, [])
 
@@ -94,7 +93,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
     setLoading(true)
     const { data: d, error: ralatBuka } = await supabase.from("pegawai_bulan").select("*").eq("id", rekod.id).single()
     if (ralatBuka || !d) {
-      setNotisRalat("Gagal membuka bulan: " + (ralatBuka?.message || "tidak ditemui"))
+      notis("Gagal membuka bulan: " + (ralatBuka?.message || "tidak ditemui"))
       setLoading(false)
       return
     }
@@ -116,7 +115,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
       .select().single()
     setSimpanLoading(false)
     if (error) {
-      setNotisRalat(error.code === "23505" ? "Bulan itu sudah wujud." : "Gagal membuat bulan: " + error.message)
+      notis(error.code === "23505" ? "Bulan itu sudah wujud." : "Gagal membuat bulan: " + error.message)
       return
     }
     setModalBulanBaru(false)
@@ -128,7 +127,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   async function padamBulan(id) {
     const { error } = await supabase.from("pegawai_bulan").delete().eq("id", id)
     setKonfirmasiPadam(null)
-    if (error) { setNotisRalat("Gagal memadam bulan: " + error.message); return }
+    if (error) { notis("Gagal memadam bulan: " + error.message); return }
     await muatSemua()
   }
 
@@ -195,13 +194,13 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
       <div style={navbarStyle}>
-        <button onClick={onKembali} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+        <button onClick={onKembali} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <ArrowLeft size={20} />
         </button>
         <div style={{ flex: 1, fontWeight: "700", fontSize: 16, color: "white" }}>Jadual Pegawai</div>
       </div>
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ width: 36, height: 36, border: `3px solid ${C.navy}30`, borderTopColor: C.navy, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+        <div style={{ width: 36, height: 36, border: `3px solid ${C.navyTxt}30`, borderTopColor: C.navy, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       </div>
     </div>
@@ -210,9 +209,8 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   // ── SENARAI BULAN ──
   if (view === "senarai") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <NotisRalat mesej={notisRalat} onTutup={tutupNotisRalat} />
       <div style={navbarStyle}>
-        <button onClick={onKembali} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+        <button onClick={onKembali} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <ArrowLeft size={20} />
         </button>
         <div style={{ flex: 1, padding: "0 6px" }}>
@@ -220,7 +218,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
           <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>Masjid Parit Setongkat</div>
         </div>
         {onLogKeluar && (
-          <button onClick={() => { if (window.confirm("Log keluar daripada Minbar?")) onLogKeluar() }} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+          <button onClick={async () => { if (await sahkan({ tajuk: "Log keluar?", mesej: "Log keluar daripada Minbar?", labelYa: "Log keluar" })) onLogKeluar() }} aria-label="Log keluar" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
             <LogOut size={20} />
           </button>
         )}
@@ -308,7 +306,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <div style={navbarStyle}>
-        <button onClick={() => { if (adaUbah && !window.confirm("Ada perubahan belum disimpan. Tutup tanpa simpan?")) return; setView("senarai") }} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+        <button onClick={async () => { if (adaUbah && !(await sahkan({ tajuk: "Tutup tanpa simpan?", mesej: "Ada perubahan belum disimpan. Tutup tanpa simpan?", labelYa: "Tutup", bahaya: true }))) return; setView("senarai") }} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <ArrowLeft size={20} />
         </button>
         <div style={{ flex: 1 }}>
@@ -321,7 +319,6 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
       </div>
 
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
-      <NotisRalat mesej={notisRalat} onTutup={tutupNotisRalat} />
       <datalist id="pegawai-nama-cadangan">{namaCadangan.map(n => <option key={n} value={n} />)}</datalist>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "12px 12px 88px" }}>
@@ -345,7 +342,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
                     <div onClick={() => setExpandSlot(isExp ? null : slot.id)} style={{ padding: "10px 12px", cursor: "pointer" }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <div style={{ fontSize: 12, fontWeight: "700", color: C.txt }}>{formatTarikhPenuh(slot.tarikh, slot.hari)}</div>
-                        <div style={{ fontSize: 10, fontWeight: "700", color: C.navy, background: C.primaryLt, padding: "2px 8px", borderRadius: 6 }}>{slot.waktu}</div>
+                        <div style={{ fontSize: 10, fontWeight: "700", color: C.navyTxt, background: C.primaryLt, padding: "2px 8px", borderRadius: 6 }}>{slot.waktu}</div>
                       </div>
                       <div style={{ fontSize: 12, color: kosong ? C.txtMuted : C.txt, marginTop: 4, display: "flex", gap: 14, fontStyle: kosong ? "italic" : "normal" }}>
                         {kosong ? "Belum diisi" : <>
@@ -380,7 +377,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
       </div>
 
       <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, padding: "10px 12px", background: C.card, borderTop: `1px solid ${C.border}`, display: "flex", gap: 8 }}>
-        <button onClick={() => simpan()} disabled={!adaUbah || simpanLoading} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: adaUbah ? C.navy : C.border, color: "white", cursor: adaUbah ? "pointer" : "not-allowed", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        <button onClick={() => simpan()} disabled={!adaUbah || simpanLoading} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: adaUbah ? C.navyTxt : C.border, color: "white", cursor: adaUbah ? "pointer" : "not-allowed", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
           <Check size={16} /> {simpanLoading ? "Menyimpan..." : "Simpan"}
         </button>
       </div>

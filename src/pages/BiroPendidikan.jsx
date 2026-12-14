@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef } from "react"
 import { supabase, EMEL_AKAUN } from "../supabase.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import BannerSimpan from "../components/BannerSimpan.jsx"
-import NotisRalat from "../components/NotisRalat.jsx"
+import { useUi } from "../context/UiContext.jsx"
 import { importSelamat } from "../importSelamat.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import {
@@ -498,8 +498,8 @@ function janaJadualDariTemplate(yyyymm) {
 export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTukarModul }) {
   const { C } = useTheme()
   const statusWarna = { "Hadir": C.green, "Ganti": C.primary, "Tangguh": C.warning, "": C.txtMuted }
-  const waktuWarna = { Subuh: C.blueLt, Duha: C.warningLt, Asar: "#fff7ed", Jumaat: C.greenLt, Maghrib: C.dangerLt, Isyak: C.purpleLt }
-  const waktuText = { Subuh: C.primaryDk, Duha: C.warning, Asar: "#c2410c", Jumaat: C.green, Maghrib: C.danger, Isyak: C.purple }
+  const waktuWarna = { Subuh: C.blueLt, Duha: C.warningLt, Asar: C.orangeLt, Jumaat: C.greenLt, Maghrib: C.dangerLt, Isyak: C.purpleLt }
+  const waktuText = { Subuh: C.primaryDk, Duha: C.warning, Asar: C.orange, Jumaat: C.green, Maghrib: C.danger, Isyak: C.purple }
   const [view, setView] = useState("senarai")
   const [bulanList, setBulanList] = useState([])
   const [bulanAktif, setBulanAktif] = useState(null)
@@ -564,8 +564,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   const [templTunjukFormGrup, setTemplTunjukFormGrup] = useState(false)
   const autoJanaRan = useRef(false)
   const [statusSimpan, setStatusSimpan] = useState(null) // null | { jenis: "ralat" | "konflik", mesej? }
-  const [notisRalat, setNotisRalat] = useState("")
-  const tutupNotisRalat = useCallback(() => setNotisRalat(""), [])
+  const { notis, sahkan } = useUi()
   const dataRef = useRef(null)    // data terkini (elak closure lapuk semasa simpan)
   const bulanRef = useRef(null)   // rekod bulan aktif + versi dikemas_pada terkini
   const simpanRef = useRef(false) // sedang menyimpan?
@@ -674,7 +673,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       supabase.from("biro_senarai").select("*").order("nilai"),
       supabase.from("tetapan").select("bendahari_token").maybeSingle(),
     ])
-    if (ralatB) setNotisRalat("Gagal memuat senarai bulan: " + ralatB.message)
+    if (ralatB) notis("Gagal memuat senarai bulan: " + ralatB.message)
     if (tetapan?.bendahari_token) setBendahariLink(`${window.location.origin}/?bendahari=${tetapan.bendahari_token}`)
     let senaraiBulan = b || []
     setBulanList(senaraiBulan)
@@ -695,7 +694,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
           const { error: ralatJana } = await supabase.from("biro_bulan").insert({ bulan: nextYYYYMM, label: lbl, data: newData })
           // 23505 = bulan itu sudah dijana serentak oleh pengguna lain — bukan ralat sebenar
           if (ralatJana && ralatJana.code !== "23505") {
-            setNotisRalat("Jadual bulan depan gagal dijana automatik: " + ralatJana.message)
+            notis("Jadual bulan depan gagal dijana automatik: " + ralatJana.message)
           } else {
             const { data: b2 } = await supabase.from("biro_bulan").select("id,bulan,label,dikemas_pada").order("bulan", { ascending: false })
             setBulanList(b2 || [])
@@ -715,7 +714,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
     setLoading(true)
     const { data: d, error: ralatBuka } = await supabase.from("biro_bulan").select("*").eq("id", rekod.id).single()
     if (ralatBuka || !d) {
-      setNotisRalat("Gagal membuka bulan: " + (ralatBuka?.message || "tidak ditemui"))
+      notis("Gagal membuka bulan: " + (ralatBuka?.message || "tidak ditemui"))
       setLoading(false)
       return
     }
@@ -913,7 +912,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       .select().single()
     setSimpanLoading(false)
     if (error) {
-      setNotisRalat(error.code === "23505" ? "Bulan itu sudah wujud." : "Gagal membuat bulan: " + error.message)
+      notis(error.code === "23505" ? "Bulan itu sudah wujud." : "Gagal membuat bulan: " + error.message)
       return
     }
     setModalBulanBaru(false)
@@ -925,7 +924,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   async function padamBulan(id) {
     const { error } = await supabase.from("biro_bulan").delete().eq("id", id)
     setKonfirmasiPadam(null)
-    if (error) { setNotisRalat("Gagal memadam bulan: " + error.message); return }
+    if (error) { notis("Gagal memadam bulan: " + error.message); return }
     await muatSemua()
   }
 
@@ -943,7 +942,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   async function tambahPenceramah() {
     if (!penceramahBaru.trim()) return
     const { data: p, error } = await supabase.from("biro_penceramah").insert({ nama: penceramahBaru.trim(), aktif: true }).select().single()
-    if (error) { alert("Gagal tambah: " + error.message); return }
+    if (error) { notis("Gagal tambah: " + error.message); return }
     if (p) {
       const semua = [...semPenceramah, p].sort((a, b) => a.nama.localeCompare(b.nama))
       setSemPenceramah(semua)
@@ -957,7 +956,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
     const baharu = PENCERAMAH_SEDIA_ADA.filter(n => !namaAda.has(n)).map(nama => ({ nama, aktif: true }))
     if (baharu.length === 0) return
     const { data: hasil, error } = await supabase.from("biro_penceramah").insert(baharu).select()
-    if (error) { alert("Gagal import: " + error.message); return }
+    if (error) { notis("Gagal import: " + error.message); return }
     if (hasil) {
       const semua = [...semPenceramah, ...hasil].sort((a, b) => a.nama.localeCompare(b.nama))
       setSemPenceramah(semua)
@@ -967,7 +966,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
 
   async function togolPenceramah(id, aktif) {
     const { error } = await supabase.from("biro_penceramah").update({ aktif: !aktif }).eq("id", id)
-    if (error) { setNotisRalat("Gagal menukar status penceramah: " + error.message); return }
+    if (error) { notis("Gagal menukar status penceramah: " + error.message); return }
     const semua = semPenceramah.map(p => p.id === id ? { ...p, aktif: !aktif } : p)
     setSemPenceramah(semua)
     setPenceramahList(semua.filter(x => x.aktif))
@@ -975,7 +974,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
 
   async function padamPenceramah(id) {
     const { error } = await supabase.from("biro_penceramah").delete().eq("id", id)
-    if (error) { alert("Gagal padam: " + error.message); return }
+    if (error) { notis("Gagal padam: " + error.message); return }
     const semua = semPenceramah.filter(p => p.id !== id)
     setSemPenceramah(semua)
     setPenceramahList(semua.filter(x => x.aktif))
@@ -984,7 +983,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
 
   async function kemasKiniPenceramah(id, changes) {
     const { error } = await supabase.from("biro_penceramah").update(changes).eq("id", id)
-    if (error) { alert("Gagal simpan: " + error.message); return }
+    if (error) { notis("Gagal simpan: " + error.message); return }
     const semua = semPenceramah.map(p => p.id === id ? { ...p, ...changes } : p)
     setSemPenceramah(semua)
     setPenceramahList(semua.filter(x => x.aktif))
@@ -999,7 +998,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
     const path = `${penceramahId}.${ext}`
     const { error } = await supabase.storage.from("penceramah").upload(path, file, { upsert: true })
     setGambarUploadLoading(null)
-    if (error) { alert("Gagal muat naik: " + error.message); return }
+    if (error) { notis("Gagal muat naik: " + error.message); return }
     const { data: { publicUrl } } = supabase.storage.from("penceramah").getPublicUrl(path)
     setEditPenceramah(p => ({ ...p, gambar_url: publicUrl + '?t=' + Date.now() }))
   }
@@ -2093,7 +2092,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       return
     }
     const { data: row, error } = await supabase.from("biro_senarai").insert({ jenis, nilai }).select().single()
-    if (error) { alert("Gagal tambah: " + error.message); return }
+    if (error) { notis("Gagal tambah: " + error.message); return }
     const baru = [...senaraiSemasa, row].sort((a, b) => a.nilai.localeCompare(b.nilai))
     if (jenis === "pengisian") setSenaraiPengisian(baru); else setSenaraiKitab(baru)
     setInputSenarai(p => ({ ...p, [jenis]: "" }))
@@ -2105,7 +2104,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
     const senaraiSemasa = jenis === "pengisian" ? senaraiPengisian : senaraiKitab
     if (!isLocalId(id)) {
       const { error } = await supabase.from("biro_senarai").update({ nilai: v }).eq("id", id)
-      if (error) { alert("Gagal kemas kini: " + error.message); return }
+      if (error) { notis("Gagal kemas kini: " + error.message); return }
     }
     const baru = senaraiSemasa.map(x => x.id === id ? { ...x, nilai: v } : x).sort((a, b) => a.nilai.localeCompare(b.nilai))
     if (jenis === "pengisian") setSenaraiPengisian(baru); else setSenaraiKitab(baru)
@@ -2115,7 +2114,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   async function padamSenarai(id, jenis) {
     if (!isLocalId(id)) {
       const { error } = await supabase.from("biro_senarai").delete().eq("id", id)
-      if (error) { alert("Gagal padam: " + error.message); return }
+      if (error) { notis("Gagal padam: " + error.message); return }
     }
     const senaraiSemasa = jenis === "pengisian" ? senaraiPengisian : senaraiKitab
     const baru = senaraiSemasa.filter(x => x.id !== id)
@@ -2528,7 +2527,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       setPraLaporanState({ url: blobUrl, namaFail, pages: pageImgs })
     } catch (err) {
       console.error("Ralat jana laporan PDF:", err)
-      alert("Ralat semasa menjana laporan PDF. Sila cuba lagi.")
+      notis("Ralat semasa menjana laporan PDF. Sila cuba lagi.")
     } finally {
       setLaporanLoading(false)
     }
@@ -2816,7 +2815,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       setPraState({ url: blobUrl, namaFail, pages })
     } catch (err) {
       console.error("Ralat jana PDF:", err)
-      alert("Ralat semasa menjana PDF. Sila cuba lagi.")
+      notis("Ralat semasa menjana PDF. Sila cuba lagi.")
       container?.remove()
     } finally {
       setCetakLoading(false)
@@ -3069,7 +3068,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       setPraState({ url: blobUrl, namaFail, pages })
     } catch (err) {
       console.error("Ralat jana jadual WA:", err)
-      alert(`Ralat: ${err?.message || String(err)}`)
+      notis(`Ralat: ${err?.message || String(err)}`)
     } finally {
       setWaLoading(false)
     }
@@ -3135,7 +3134,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
         <div style={{ flex: 1, fontWeight: "700", fontSize: 16, color: "white" }}>Biro Pendidikan</div>
       </div>
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ width: 36, height: 36, border: `3px solid ${C.navy}30`, borderTopColor: C.navy, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+        <div style={{ width: 36, height: 36, border: `3px solid ${C.navyTxt}30`, borderTopColor: C.navy, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}@keyframes anjakan-pulse{0%,100%{box-shadow:0 0 0 3px ${C.gold}60}50%{box-shadow:0 0 0 6px ${C.gold}30}}`}</style>
       </div>
     </div>
@@ -3144,7 +3143,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   // ── SENARAI / DASHBOARD ────────────────────────────────────────────────────
   if (view === "senarai") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <NotisRalat mesej={notisRalat} onTutup={tutupNotisRalat} />
       {/* Navbar */}
       <div style={navbarStyle}>
         <div style={{ flex: 1, padding: "0 6px" }}>
@@ -3152,11 +3150,11 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
           <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>Masjid Parit Setongkat</div>
         </div>
         {onTukarModul && (
-          <button onClick={onTukarModul} title="Tukar Modul" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+          <button onClick={onTukarModul} aria-label="Tukar modul" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
             <LayoutGrid size={19} />
           </button>
         )}
-        <button onClick={() => setModalLogKeluar(true)} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+        <button onClick={() => setModalLogKeluar(true)} aria-label="Log keluar" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <LogOut size={20} />
         </button>
       </div>
@@ -3266,11 +3264,11 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
             <div style={{ marginBottom: 14 }}>
               <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 7 }}>Kaedah Pengisian</div>
               {[
-                { val: "template", icon: <Zap size={14} color={C.navy} />, label: "Jana dari Template", desc: "Isi semua slot automatik berdasarkan jadual tetap masjid" },
-                { val: "kosong", icon: <FileText size={14} color={C.navy} />, label: "Mulakan kosong", desc: "Borang kosong tanpa sebarang slot" },
+                { val: "template", icon: <Zap size={14} color={C.navyTxt} />, label: "Jana dari Template", desc: "Isi semua slot automatik berdasarkan jadual tetap masjid" },
+                { val: "kosong", icon: <FileText size={14} color={C.navyTxt} />, label: "Mulakan kosong", desc: "Borang kosong tanpa sebarang slot" },
               ].map(opt => (
-                <label key={opt.val} onClick={() => setFormBulan(p => ({ ...p, kaedah: opt.val }))} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 11px", borderRadius: 9, border: `1.5px solid ${formBulan.kaedah === opt.val ? C.navy : C.border}`, background: formBulan.kaedah === opt.val ? C.primaryLt : C.bg, cursor: "pointer", marginBottom: 7 }}>
-                  <input type="radio" name="kaedah" value={opt.val} checked={formBulan.kaedah === opt.val} onChange={() => {}} style={{ marginTop: 3, accentColor: C.navy }} />
+                <label key={opt.val} onClick={() => setFormBulan(p => ({ ...p, kaedah: opt.val }))} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 11px", borderRadius: 9, border: `1.5px solid ${formBulan.kaedah === opt.val ? C.navyTxt : C.border}`, background: formBulan.kaedah === opt.val ? C.primaryLt : C.bg, cursor: "pointer", marginBottom: 7 }}>
+                  <input type="radio" name="kaedah" value={opt.val} checked={formBulan.kaedah === opt.val} onChange={() => {}} style={{ marginTop: 3, accentColor: C.navyTxt }} />
                   <div>
                     <div style={{ fontSize: 13, fontWeight: "600", color: C.txt, display: "flex", alignItems: "center", gap: 6 }}>{opt.icon} {opt.label}</div>
                     <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 2 }}>{opt.desc}</div>
@@ -3311,7 +3309,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       {modalLogKeluar && (
         <div style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 20px" }}>
           <form onSubmit={handleLogKeluar} style={{ background: C.card, borderRadius: 16, padding: 24, width: "100%", maxWidth: 320, textAlign: "center" }}>
-            <LogOut size={32} color={C.navy} style={{ margin: "0 auto 12px", display: "block" }} />
+            <LogOut size={32} color={C.navyTxt} style={{ margin: "0 auto 12px", display: "block" }} />
             <div style={{ fontWeight: "700", fontSize: 15, marginBottom: 8 }}>Log Keluar?</div>
             <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 16 }}>Sahkan kata laluan untuk log keluar.</div>
             <div style={{ position: "relative", marginBottom: 8 }}>
@@ -3345,7 +3343,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   if (view === "rujukan") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <div style={navbarStyle}>
-        <button onClick={() => setView("senarai")} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+        <button onClick={() => setView("senarai")} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <ArrowLeft size={20} />
         </button>
         <div style={{ flex: 1 }}>
@@ -3355,7 +3353,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       </div>
       <div style={{ display: "flex", background: C.card, borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
         {[{ key: "penceramah", icon: <Users size={14} />, label: "Penceramah" }, { key: "pengisian", icon: <BookOpen size={14} />, label: "Pengisian & Kitab" }].map(({ key, icon, label }) => (
-          <button key={key} onClick={() => setTabRujukan(key)} style={{ flex: 1, padding: "11px 0", border: "none", background: "none", cursor: "pointer", fontSize: 13, fontWeight: "700", color: tabRujukan === key ? C.navy : C.txtMuted, borderBottom: tabRujukan === key ? `3px solid ${C.navy}` : "3px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
+          <button key={key} onClick={() => setTabRujukan(key)} style={{ flex: 1, padding: "11px 0", border: "none", background: "none", cursor: "pointer", fontSize: 13, fontWeight: "700", color: tabRujukan === key ? C.navyTxt : C.txtMuted, borderBottom: tabRujukan === key ? `3px solid ${C.navyTxt}` : "3px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
             {icon} {label}
           </button>
         ))}
@@ -3436,7 +3434,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                     ))}
                     <button onClick={addPgList} style={{ width: "100%", padding: "7px", borderRadius: 8, border: `1.5px dashed ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.primary, marginBottom: 10 }}>+ Tambah Pengisian</button>
                     <div style={{ display: "flex", gap: 8 }}>
-                      <button onClick={() => { if (window.confirm(`Padam "${editPenceramah.nama}"?`)) padamPenceramah(editPenceramah.id) }} style={{ padding: "7px 10px", borderRadius: 8, border: "none", background: "none", cursor: "pointer", color: C.danger, display: "flex", alignItems: "center" }}><Trash2 size={14} /></button>
+                      <button onClick={async () => { if (await sahkan({ tajuk: "Padam penceramah?", mesej: `Padam "${editPenceramah.nama}"?`, labelYa: "Padam", bahaya: true })) padamPenceramah(editPenceramah.id) }} style={{ padding: "7px 10px", borderRadius: 8, border: "none", background: "none", cursor: "pointer", color: C.danger, display: "flex", alignItems: "center" }}><Trash2 size={14} /></button>
                       <button onClick={() => setEditPenceramah(null)} style={{ flex: 1, padding: "7px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12 }}>Batal</button>
                       <button onClick={() => kemasKiniPenceramah(editPenceramah.id, { nama: editPenceramah.nama, pengisian_list: editPenceramah.pengisian_list, gambar_url: editPenceramah.gambar_url || null, no_tel: editPenceramah.no_tel || null })} style={{ flex: 2, padding: "7px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "700" }}>Simpan</button>
                     </div>
@@ -3449,7 +3447,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
         {tabRujukan === "pengisian" && (<>
           {[["pengisian", "Pengisian", senaraiPengisian, "cth: Tasauf"], ["kitab", "Kitab", senaraiKitab, "cth: Kitab Mukashafah Al-Qulub"]].map(([jenis, label, senarai, ph]) => (
             <div key={jenis} style={{ marginBottom: 18 }}>
-              <div style={{ fontSize: 12, fontWeight: "700", color: C.navy, marginBottom: 8 }}>{label} <span style={{ color: C.txtMuted, fontWeight: "400" }}>({senarai.length})</span></div>
+              <div style={{ fontSize: 12, fontWeight: "700", color: C.navyTxt, marginBottom: 8 }}>{label} <span style={{ color: C.txtMuted, fontWeight: "400" }}>({senarai.length})</span></div>
               <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                 <input value={inputSenarai[jenis]} onChange={e => setInputSenarai(p => ({ ...p, [jenis]: e.target.value }))} onKeyDown={e => e.key === "Enter" && tambahSenarai(jenis)} placeholder={ph} style={{ ...inp, flex: 1 }} />
                 <button onClick={() => tambahSenarai(jenis)} style={{ padding: "6px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontWeight: "700", fontSize: 13, whiteSpace: "nowrap" }}>+ Tambah</button>
@@ -3481,7 +3479,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   if (view === "templat") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <div style={navbarStyle}>
-        <button onClick={() => setView("senarai")} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+        <button onClick={() => setView("senarai")} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <ArrowLeft size={20} />
         </button>
         <div style={{ flex: 1 }}>
@@ -3499,7 +3497,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
           const terbuka = !!templatExpandGrup[gKey]
           return (
             <div key={gKey} style={{ marginBottom: 10, borderRadius: 10, overflow: "hidden", border: `1px solid ${terbuka ? `${C.navy}40` : C.border}` }}>
-              <div style={{ background: terbuka ? C.navy : C.card, padding: "12px 14px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={() => setTemplatExpandGrup(p => ({ ...p, [gKey]: !terbuka }))}>
+              <div style={{ background: terbuka ? C.navyTxt : C.card, padding: "12px 14px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={() => setTemplatExpandGrup(p => ({ ...p, [gKey]: !terbuka }))}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: "700", fontSize: 13, color: terbuka ? "white" : C.txt }}>{grup.hari} — {grup.waktu}</div>
                   <div style={{ fontSize: 10, color: terbuka ? "rgba(255,255,255,0.6)" : C.txtMuted, marginTop: 1 }}>{grup.minggu.length} slot minggu</div>
@@ -3511,7 +3509,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                   {grup.minggu.map((m, mIdx) => (
                     <div key={mIdx} style={{ padding: "10px 12px", borderTop: `1px solid ${C.border}`, background: C.card }}>
                       <div style={{ display: "flex", alignItems: "center", marginBottom: 6 }}>
-                        <div style={{ fontSize: 10, color: C.navy, fontWeight: "700", background: C.primaryLt, padding: "2px 7px", borderRadius: 4 }}>Minggu {m.ke}</div>
+                        <div style={{ fontSize: 10, color: C.navyTxt, fontWeight: "700", background: C.primaryLt, padding: "2px 7px", borderRadius: 4 }}>Minggu {m.ke}</div>
                         <button onClick={() => padamTemplatMinggu(gIdx, mIdx)} style={{ marginLeft: "auto", padding: "3px 6px", borderRadius: 6, border: "none", background: "none", cursor: "pointer", color: C.danger, display: "flex", alignItems: "center" }}><Trash2 size={13} /></button>
                       </div>
                       <input value={m.penceramah} onChange={e => {
@@ -3550,10 +3548,10 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                       </div>
                     </div>
                   ))}
-                  <button onClick={() => tambahTemplatMinggu(gIdx)} style={{ width: "100%", padding: "9px", border: "none", borderTop: `1px solid ${C.border}`, background: C.bg, cursor: "pointer", fontSize: 12, color: C.navy, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
+                  <button onClick={() => tambahTemplatMinggu(gIdx)} style={{ width: "100%", padding: "9px", border: "none", borderTop: `1px solid ${C.border}`, background: C.bg, cursor: "pointer", fontSize: 12, color: C.navyTxt, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
                     <Plus size={13} /> Tambah Minggu
                   </button>
-                  <button onClick={() => { if (window.confirm(`Padam slot ${grup.hari} — ${grup.waktu}?`)) padamTemplatGrup(gIdx) }} style={{ width: "100%", padding: "7px", border: "none", borderTop: `1px solid ${C.border}`, background: C.dangerLt, cursor: "pointer", fontSize: 11, color: C.danger }}>
+                  <button onClick={async () => { if (await sahkan({ tajuk: "Padam slot templat?", mesej: `Padam slot ${grup.hari} — ${grup.waktu}?`, labelYa: "Padam", bahaya: true })) padamTemplatGrup(gIdx) }} style={{ width: "100%", padding: "7px", border: "none", borderTop: `1px solid ${C.border}`, background: C.dangerLt, cursor: "pointer", fontSize: 11, color: C.danger }}>
                     Padam Slot Ini
                   </button>
                 </div>
@@ -3586,13 +3584,13 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
               </div>
             </div>
           ) : (
-            <button onClick={() => setTemplTunjukFormGrup(true)} style={{ width: "100%", padding: "12px", borderRadius: 10, border: `2px dashed ${C.navy}50`, background: "transparent", cursor: "pointer", fontSize: 13, color: C.navy, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <button onClick={() => setTemplTunjukFormGrup(true)} style={{ width: "100%", padding: "12px", borderRadius: 10, border: `2px dashed ${C.navyTxt}50`, background: "transparent", cursor: "pointer", fontSize: 13, color: C.navyTxt, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
               <Plus size={16} /> Tambah Slot Tetap Baru
             </button>
           )}
         </div>
 
-        <button onClick={() => { if (window.confirm("Reset semua templat ke asal? Perubahan yang dibuat akan hilang.")) resetTemplat() }} style={{ width: "100%", padding: "10px", marginTop: 10, borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+        <button onClick={async () => { if (await sahkan({ tajuk: "Reset templat?", mesej: "Reset semua templat ke asal? Perubahan yang dibuat akan hilang.", labelYa: "Reset", bahaya: true })) resetTemplat() }} style={{ width: "100%", padding: "10px", marginTop: 10, borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
           <RotateCcw size={13} /> Reset ke Templat Asal
         </button>
       </div>
@@ -3647,7 +3645,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                   const jenisTakwim = (tl || "TAKWIM KULIAH").replace("TAKWIM ", "").toLowerCase()
                   const mesej = `Assalamualaikum ${sapaanPrefix}, berikut disertakan takwim ${jenisTakwim} bulan ${bulanLabel} sebagai rujukan. Jika terdapat sebarang perubahan, mohon maklumkan kepada saya lebih awal. Terima kasih ${sapaanPrefix}.`
                   const no = (noTel || "").replace(/[^0-9]/g, "").replace(/^0/, "60")
-                  if (!no) { alert("Sila tambah no. telefon dalam profil penceramah."); return }
+                  if (!no) { notis("Sila tambah no. telefon dalam profil penceramah."); return }
                   // Buka chat ustaz terus dengan teks pre-filled
                   window.open(`https://wa.me/${no}?text=${encodeURIComponent(mesej)}`, "_blank")
                   // Auto-download image supaya boleh dilampirkan dalam chat
@@ -3667,7 +3665,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       {pratontonBendahari && bendahariLink && (
         <div style={{ position: "fixed", inset: 0, zIndex: 600, display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", background: "#1e3a5f", flexShrink: 0 }}>
-            <button onClick={() => setPratontonBendahari(false)} style={{ background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 7, color: "white", cursor: "pointer", padding: "5px 10px", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", gap: 5 }}>
+            <button onClick={() => setPratontonBendahari(false)} aria-label="Kembali" style={{ background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 7, color: "white", cursor: "pointer", padding: "5px 10px", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", gap: 5 }}>
               <ArrowLeft size={14} /> Tutup Pratonton
             </button>
             <span style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", fontStyle: "italic" }}>Paparan Bendahari</span>
@@ -3683,7 +3681,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       )}
       {/* Navbar */}
       <div style={navbarStyle}>
-        <button onClick={() => { setView("senarai"); setData(null); setBulanAktif(null) }} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+        <button onClick={() => { setView("senarai"); setData(null); setBulanAktif(null) }} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <ArrowLeft size={20} />
         </button>
         <div style={{ flex: 1 }}>
@@ -3693,18 +3691,17 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
         <div style={{ fontSize: 11, fontWeight: "600", paddingRight: 8, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
           {statusSimpan ? "⚠ Gagal simpan" : simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}
         </div>
-        <button onClick={() => setModalTetapanMasa(true)} title="Tetapan Masa Waktu" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+        <button onClick={() => setModalTetapanMasa(true)} aria-label="Tetapan masa waktu" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <Settings size={18} />
         </button>
       </div>
 
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpanSekarang() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
-      <NotisRalat mesej={notisRalat} onTutup={tutupNotisRalat} />
 
       {/* Tab selector */}
       <div style={{ display: "flex", background: C.card, borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
         {[{ key: "jadual", icon: <Calendar size={14} />, label: "Jadual" }, { key: "kewangan", icon: <Wallet size={14} />, label: "Laporan" }].map(({ key, icon, label }) => (
-          <button key={key} onClick={() => setTab(key)} style={{ flex: 1, padding: "11px 0", border: "none", background: "none", cursor: "pointer", fontSize: 13, fontWeight: "700", color: tab === key ? C.navy : C.txtMuted, borderBottom: tab === key ? `3px solid ${C.navy}` : "3px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
+          <button key={key} onClick={() => setTab(key)} style={{ flex: 1, padding: "11px 0", border: "none", background: "none", cursor: "pointer", fontSize: 13, fontWeight: "700", color: tab === key ? C.navyTxt : C.txtMuted, borderBottom: tab === key ? `3px solid ${C.navyTxt}` : "3px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
             {icon} {label}
           </button>
         ))}
@@ -3745,11 +3742,11 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                       return now.getHours() >= (WAKTU_CUTOFF_HOUR[slot.waktu] || 23)
                     })()
                     return (
-                      <div key={slot.id} style={{ border: isExp ? `1.5px solid ${C.navy}` : isLepas ? `1px solid ${C.green}80` : `1px solid ${C.border}`, borderRadius: 8, marginBottom: 8, overflow: "hidden", background: slot.kewanganSahaja ? C.warningLt : isLepas ? C.greenLt : C.bg }}>
+                      <div key={slot.id} style={{ border: isExp ? `1.5px solid ${C.navyTxt}` : isLepas ? `1px solid ${C.green}80` : `1px solid ${C.border}`, borderRadius: 8, marginBottom: 8, overflow: "hidden", background: slot.kewanganSahaja ? C.warningLt : isLepas ? C.greenLt : C.bg }}>
                         <div style={{ display: "flex", alignItems: "center", padding: "8px 10px", gap: 8, background: isExp ? C.primaryLt : isLepas ? C.greenLt : "transparent", borderBottom: isExp ? `1px solid ${C.border}` : "none" }}>
                           <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, cursor: "pointer", minWidth: 0 }} onClick={() => { setExpandSlot(isExp ? null : slot.id); setMenuSlot(null) }}>
                             <div style={{ minWidth: 38 }}>
-                              <div style={{ fontSize: 11, fontWeight: "700", color: C.navy }}>{formatTarikh(slot.tarikh) || "—"}</div>
+                              <div style={{ fontSize: 11, fontWeight: "700", color: C.navyTxt }}>{formatTarikh(slot.tarikh) || "—"}</div>
                               <div style={{ fontSize: 9, color: C.txtMuted }}>{slot.hari}</div>
                             </div>
                             <span style={{ fontSize: 10, fontWeight: "600", padding: "1px 5px", borderRadius: 4, background: waktuWarna[slot.waktu] || C.bg, color: waktuText[slot.waktu] || C.txtMuted, whiteSpace: "nowrap" }}>{slot.waktu}</span>
@@ -3762,7 +3759,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                               </div>
                               <div style={{ fontSize: 10, color: C.txtMuted, wordBreak: "break-word" }}>{getPengisian(slot) || "—"}</div>
                             </div>
-                            {isExp ? <ChevronDown size={14} color={C.navy} /> : <ChevronRight size={14} color={C.txtMuted} />}
+                            {isExp ? <ChevronDown size={14} color={C.navyTxt} /> : <ChevronRight size={14} color={C.txtMuted} />}
                           </div>
                           <button onClick={e => { e.stopPropagation(); if (menuSlot === slot.id) { setMenuSlot(null); setPadamKonfirmSlot(null) } else { setMenuSlot(slot.id); setPadamKonfirmSlot(null) } }} style={{ padding: "4px", background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", flexShrink: 0 }}>
                             <MoreVertical size={15} />
@@ -3778,7 +3775,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                             </div>
                           ) : (
                             <div style={{ borderTop: `1px solid ${C.border}`, background: C.bg }}>
-                              <button onClick={() => { const baru = slotKosong(); kemas(d => { d.minggu[mIdx].slots.splice(sIdx + 1, 0, baru) }); setExpandSlot(baru.id); setMenuSlot(null) }} style={{ width: "100%", padding: "9px 14px", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: C.navy, display: "flex", alignItems: "center", gap: 8, textAlign: "left" }}>
+                              <button onClick={() => { const baru = slotKosong(); kemas(d => { d.minggu[mIdx].slots.splice(sIdx + 1, 0, baru) }); setExpandSlot(baru.id); setMenuSlot(null) }} style={{ width: "100%", padding: "9px 14px", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: C.navyTxt, display: "flex", alignItems: "center", gap: 8, textAlign: "left" }}>
                                 <Plus size={13} /> Tambah slot di bawah
                               </button>
                               <div style={{ height: 1, background: C.border, margin: "0 12px" }} />
@@ -3937,7 +3934,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                 </div>
                 <button
                   onClick={() => setPratontonBendahari(true)}
-                  style={{ padding: "6px 10px", borderRadius: 7, border: `1.5px solid ${C.navy}`, background: "white", color: C.navy, cursor: "pointer", fontSize: 11, fontWeight: "700", flexShrink: 0, whiteSpace: "nowrap" }}
+                  style={{ padding: "6px 10px", borderRadius: 7, border: `1.5px solid ${C.navyTxt}`, background: "white", color: C.navyTxt, cursor: "pointer", fontSize: 11, fontWeight: "700", flexShrink: 0, whiteSpace: "nowrap" }}
                 >
                   Pratonton
                 </button>
@@ -3950,7 +3947,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
               </div>
             )}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7, marginBottom: 12 }}>
-              {[["Baki Lalu", `RM ${bakiLaluTotal}`, C.purple], ["Diagihkan", `RM ${totalAgihan}`, C.navy], ["Tersedia", `RM ${bakiLaluTotal + totalAgihan}`, C.green], ["Dibayar", `RM ${totalDibayar}`, C.green], ["Anjakan", `RM ${totalGanjak}`, C.warning], ["Baki Akhir", `RM ${baki}`, baki >= 0 ? C.green : C.danger]].map(([l, v, c]) => (
+              {[["Baki Lalu", `RM ${bakiLaluTotal}`, C.purple], ["Diagihkan", `RM ${totalAgihan}`, C.navyTxt], ["Tersedia", `RM ${bakiLaluTotal + totalAgihan}`, C.green], ["Dibayar", `RM ${totalDibayar}`, C.green], ["Anjakan", `RM ${totalGanjak}`, C.warning], ["Baki Akhir", `RM ${baki}`, baki >= 0 ? C.green : C.danger]].map(([l, v, c]) => (
                 <div key={l} style={{ background: C.card, border: `1.5px solid ${c}20`, borderRadius: 9, padding: "7px 9px" }}>
                   <div style={{ fontSize: 9, color: C.txtMuted, fontWeight: "600", marginBottom: 1 }}>{l}</div>
                   <div style={{ fontSize: 13, fontWeight: "700", color: c }}>{v}</div>
@@ -3958,45 +3955,45 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
               ))}
             </div>
 
-            <div style={{ background: "#f3e8ff", border: "1.5px solid #a855f7", borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
-              <div style={{ fontWeight: "700", color: "#7c3aed", fontSize: 12, marginBottom: 10 }}>Baki Anjakan Bulan Lalu</div>
+            <div style={{ background: C.purpleLt, border: `1.5px solid ${C.purple}`, borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
+              <div style={{ fontWeight: "700", color: C.purple, fontSize: 12, marginBottom: 10 }}>Baki Anjakan Bulan Lalu</div>
               {/* Baris Subuh */}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 7 }}>
-                <input type="checkbox" id="bakiSubuhChk" checked={(data.bakiLalu.subuhSet || 0) > 0} onChange={e => kemas(d => { d.bakiLalu.subuhSet = e.target.checked ? (d.bakiLalu.subuhSet > 0 ? d.bakiLalu.subuhSet : 1) : 0 })} style={{ width: 15, height: 15, cursor: "pointer", accentColor: "#7c3aed", flexShrink: 0 }} />
-                <label htmlFor="bakiSubuhChk" style={{ fontSize: 11, color: "#6d28d9", fontWeight: "600", minWidth: 80, cursor: "pointer" }}>Subuh</label>
+                <input type="checkbox" id="bakiSubuhChk" checked={(data.bakiLalu.subuhSet || 0) > 0} onChange={e => kemas(d => { d.bakiLalu.subuhSet = e.target.checked ? (d.bakiLalu.subuhSet > 0 ? d.bakiLalu.subuhSet : 1) : 0 })} style={{ width: 15, height: 15, cursor: "pointer", accentColor: C.purple, flexShrink: 0 }} />
+                <label htmlFor="bakiSubuhChk" style={{ fontSize: 11, color: C.purple, fontWeight: "600", minWidth: 80, cursor: "pointer" }}>Subuh</label>
                 <input type="number" min={0} value={data.bakiLalu.subuhSet || 0} onChange={e => kemas(d => { d.bakiLalu.subuhSet = Math.max(0, Number(e.target.value) || 0) })} onFocus={e => e.target.select()} style={{ ...inp, width: 52, textAlign: "center" }} />
-                <span style={{ fontSize: 10, color: "#7c3aed" }}>slot</span>
+                <span style={{ fontSize: 10, color: C.purple }}>slot</span>
                 <span style={{ fontSize: 10, color: "#94a3b8", flex: 1 }}>× RM150</span>
-                <span style={{ fontSize: 12, fontWeight: "800", color: "#6d28d9" }}>RM {(data.bakiLalu.subuhSet || 0) * 150}</span>
+                <span style={{ fontSize: 12, fontWeight: "800", color: C.purple }}>RM {(data.bakiLalu.subuhSet || 0) * 150}</span>
               </div>
               {/* Baris Selain Subuh */}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                <input type="checkbox" id="bakiSelainChk" checked={(data.bakiLalu.selainSubuhSet || 0) > 0} onChange={e => kemas(d => { d.bakiLalu.selainSubuhSet = e.target.checked ? (d.bakiLalu.selainSubuhSet > 0 ? d.bakiLalu.selainSubuhSet : 1) : 0 })} style={{ width: 15, height: 15, cursor: "pointer", accentColor: "#7c3aed", flexShrink: 0 }} />
-                <label htmlFor="bakiSelainChk" style={{ fontSize: 11, color: "#6d28d9", fontWeight: "600", minWidth: 80, cursor: "pointer" }}>Selain Subuh</label>
+                <input type="checkbox" id="bakiSelainChk" checked={(data.bakiLalu.selainSubuhSet || 0) > 0} onChange={e => kemas(d => { d.bakiLalu.selainSubuhSet = e.target.checked ? (d.bakiLalu.selainSubuhSet > 0 ? d.bakiLalu.selainSubuhSet : 1) : 0 })} style={{ width: 15, height: 15, cursor: "pointer", accentColor: C.purple, flexShrink: 0 }} />
+                <label htmlFor="bakiSelainChk" style={{ fontSize: 11, color: C.purple, fontWeight: "600", minWidth: 80, cursor: "pointer" }}>Selain Subuh</label>
                 <input type="number" min={0} value={data.bakiLalu.selainSubuhSet || 0} onChange={e => kemas(d => { d.bakiLalu.selainSubuhSet = Math.max(0, Number(e.target.value) || 0) })} onFocus={e => e.target.select()} style={{ ...inp, width: 52, textAlign: "center" }} />
-                <span style={{ fontSize: 10, color: "#7c3aed" }}>slot</span>
+                <span style={{ fontSize: 10, color: C.purple }}>slot</span>
                 <span style={{ fontSize: 10, color: "#94a3b8", flex: 1 }}>× RM100</span>
-                <span style={{ fontSize: 12, fontWeight: "800", color: "#6d28d9" }}>RM {(data.bakiLalu.selainSubuhSet || 0) * 100}</span>
+                <span style={{ fontSize: 12, fontWeight: "800", color: C.purple }}>RM {(data.bakiLalu.selainSubuhSet || 0) * 100}</span>
               </div>
               {/* Jumlah auto */}
-              <div style={{ borderTop: "1px solid #a855f740", paddingTop: 8, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: 10, color: "#7c3aed", fontWeight: "600" }}>Jumlah Baki:</span>
-                <span style={{ fontSize: 15, fontWeight: "800", color: "#6d28d9" }}>RM {bakiLaluTotal}</span>
+              <div style={{ borderTop: `1px solid ${C.purple}40`, paddingTop: 8, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontSize: 10, color: C.purple, fontWeight: "600" }}>Jumlah Baki:</span>
+                <span style={{ fontSize: 15, fontWeight: "800", color: C.purple }}>RM {bakiLaluTotal}</span>
               </div>
               <input value={data.bakiLalu.catatan} onChange={e => kemas(d => { d.bakiLalu.catatan = e.target.value })} placeholder="Catatan baki lalu..." style={{ ...inp, fontSize: 11 }} />
             </div>
 
-            <div style={{ background: C.card, border: `1.5px solid ${C.navy}30`, borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
+            <div style={{ background: C.card, border: `1.5px solid ${C.navyTxt}30`, borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <div style={{ fontWeight: "700", color: C.navy, fontSize: 12 }}>Agihan Bendahari</div>
-                <div style={{ fontSize: 13, fontWeight: "800", color: C.navy }}>RM {totalAgihan}</div>
+                <div style={{ fontWeight: "700", color: C.navyTxt, fontSize: 12 }}>Agihan Bendahari</div>
+                <div style={{ fontSize: 13, fontWeight: "800", color: C.navyTxt }}>RM {totalAgihan}</div>
               </div>
               {(data.agihan || []).map((a, aIdx) => {
                 const sp = slotPermulaan[aIdx]
                 const spLabel = sp ? `${formatTarikh(sp.tarikh)||sp.tarikh} ${sp.hari} ${sp.waktu}` : (aIdx === 0 ? "Slot pertama bulan ini" : "—")
                 return (
                   <div key={a.id} style={{ marginBottom: 7 }}>
-                    <div style={{ fontSize: 10, color: C.navy, marginBottom: 3, fontStyle: "italic" }}>Bermula: {spLabel}</div>
+                    <div style={{ fontSize: 10, color: C.navyTxt, marginBottom: 3, fontStyle: "italic" }}>Bermula: {spLabel}</div>
                     <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                       <input type="number" value={a.jumlah} onChange={e => kemas(d => { d.agihan[aIdx].jumlah = Number(e.target.value) || 0 })} onFocus={e => e.target.select()} placeholder="RM" style={{ ...inp, flex: 1, fontSize: 12 }} />
                       <button onClick={() => kemas(d => { d.agihan.splice(aIdx, 1) })} style={{ padding: "6px 8px", borderRadius: 7, border: "none", background: "none", cursor: "pointer", color: C.danger, flexShrink: 0 }}><Trash2 size={14} /></button>
@@ -4004,7 +4001,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                   </div>
                 )
               })}
-              <button onClick={() => kemas(d => { d.agihan.push(agihKosong()) })} style={{ width: "100%", padding: "7px", borderRadius: 8, border: `1px dashed ${C.navy}50`, background: "transparent", cursor: "pointer", fontSize: 12, color: C.navy, display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}><Plus size={13} /> Tambah Agihan</button>
+              <button onClick={() => kemas(d => { d.agihan.push(agihKosong()) })} style={{ width: "100%", padding: "7px", borderRadius: 8, border: `1px dashed ${C.navyTxt}50`, background: "transparent", cursor: "pointer", fontSize: 12, color: C.navyTxt, display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}><Plus size={13} /> Tambah Agihan</button>
             </div>
 
             {data.minggu.map((minggu, mIdx) => {
@@ -4028,11 +4025,11 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                         const isExp = expandSlot === slot.id
                         const dibayar = slot.sebenar ? (slot.kadar || 0) + (slot.sarapan || 0) : 0
                         return (
-                          <div key={slot.id} style={{ border: isExp ? `1.5px solid ${C.navy}` : `1px solid ${C.border}`, borderRadius: 8, marginBottom: 8, overflow: "hidden", background: slot.dariGanjak ? C.warningLt : C.bg }}>
+                          <div key={slot.id} style={{ border: isExp ? `1.5px solid ${C.navyTxt}` : `1px solid ${C.border}`, borderRadius: 8, marginBottom: 8, overflow: "hidden", background: slot.dariGanjak ? C.warningLt : C.bg }}>
                             <div style={{ display: "flex", alignItems: "center", padding: "8px 10px", gap: 8, background: isExp ? C.primaryLt : "transparent", borderBottom: isExp ? `1px solid ${C.border}` : "none" }}>
                               <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, cursor: "pointer", minWidth: 0 }} onClick={() => { setExpandSlot(isExp ? null : slot.id); setMenuSlot(null) }}>
                                 <div style={{ minWidth: 38 }}>
-                                  <div style={{ fontSize: 11, fontWeight: "700", color: C.navy }}>{formatTarikh(slot.tarikh) || "—"}</div>
+                                  <div style={{ fontSize: 11, fontWeight: "700", color: C.navyTxt }}>{formatTarikh(slot.tarikh) || "—"}</div>
                                   <div style={{ fontSize: 9, color: C.txtMuted }}>{slot.hari}</div>
                                 </div>
                                 {slot.kewanganSahaja && <span style={{ fontSize: 9, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: "#fef9c3", color: "#854d0e", whiteSpace: "nowrap", flexShrink: 0 }}>Kew.</span>}
@@ -4043,7 +4040,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                                 {slot.status && <span style={{ fontSize: 10, fontWeight: "600", color: statusWarna[slot.status] || C.txtMuted, whiteSpace: "nowrap" }}>{slot.status}</span>}
                                 {(slot.anjakanKe || slot.anjakanDari) && <span style={{ fontSize: 9, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: "#fef3c7", color: "#92400e", whiteSpace: "nowrap", flexShrink: 0 }}>Anjakan</span>}
                                 <div style={{ fontSize: 11, fontWeight: "700", color: dibayar > 0 ? C.green : C.txtMuted, minWidth: 36, textAlign: "right" }}>{dibayar > 0 ? `RM${dibayar}` : slot.kadar > 0 ? "—" : ""}</div>
-                                {isExp ? <ChevronDown size={14} color={C.navy} /> : <ChevronRight size={14} color={C.txtMuted} />}
+                                {isExp ? <ChevronDown size={14} color={C.navyTxt} /> : <ChevronRight size={14} color={C.txtMuted} />}
                               </div>
                               <button onClick={e => { e.stopPropagation(); if (menuSlot === slot.id) { setMenuSlot(null); setPadamKonfirmSlot(null) } else { setMenuSlot(slot.id); setPadamKonfirmSlot(null) } }} style={{ padding: "4px", background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", flexShrink: 0 }}>
                                 <MoreVertical size={15} />
@@ -4140,7 +4137,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                         )
                       })}
                       <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 8px", background: C.primaryLt, borderRadius: 7, marginBottom: 4 }}>
-                        <span style={{ fontSize: 11, color: C.navy }}>Dibayar minggu ini:</span>
+                        <span style={{ fontSize: 11, color: C.navyTxt }}>Dibayar minggu ini:</span>
                         <span style={{ fontSize: 11, fontWeight: "700", color: C.green }}>RM {dibayarMinggu}</span>
                       </div>
                     </div>
@@ -4430,7 +4427,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                       ))}
                       <button onClick={addPgList} style={{ width: "100%", padding: "7px", borderRadius: 8, border: `1.5px dashed ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.primary, marginBottom: 10 }}>+ Tambah Pengisian</button>
                       <div style={{ display: "flex", gap: 8 }}>
-                        <button onClick={() => { if (window.confirm(`Padam "${editPenceramah.nama}"?`)) padamPenceramah(editPenceramah.id) }} style={{ padding: "7px 10px", borderRadius: 8, border: "none", background: "none", cursor: "pointer", color: C.danger, display: "flex", alignItems: "center" }}><Trash2 size={14} /></button>
+                        <button onClick={async () => { if (await sahkan({ tajuk: "Padam penceramah?", mesej: `Padam "${editPenceramah.nama}"?`, labelYa: "Padam", bahaya: true })) padamPenceramah(editPenceramah.id) }} style={{ padding: "7px 10px", borderRadius: 8, border: "none", background: "none", cursor: "pointer", color: C.danger, display: "flex", alignItems: "center" }}><Trash2 size={14} /></button>
                         <button onClick={() => setEditPenceramah(null)} style={{ flex: 1, padding: "7px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12 }}>Batal</button>
                         <button onClick={() => kemasKiniPenceramah(editPenceramah.id, { nama: editPenceramah.nama, pengisian_list: editPenceramah.pengisian_list, gambar_url: editPenceramah.gambar_url || null, no_tel: editPenceramah.no_tel || null })} style={{ flex: 2, padding: "7px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "700" }}>Simpan</button>
                       </div>
