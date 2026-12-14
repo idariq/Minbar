@@ -1,7 +1,7 @@
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
-import { Calendar, Check, FileText, LayoutList, MoreVertical, Plus, Trash2, Users, X, Zap } from "lucide-react"
+import { Calendar, Check, Copy, FileText, LayoutList, MoreVertical, Plus, Trash2, Users, X, Zap } from "lucide-react"
 import { labelDariBulan } from "../kosong.js"
 
 export default function SenaraiView(p) {
@@ -100,6 +100,7 @@ export default function SenaraiView(p) {
             <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 7 }}>Kaedah Pengisian</div>
             {[
               { val: "template", icon: <Zap size={14} color={C.navyTxt} />, label: "Jana dari Template", desc: "Isi semua slot automatik berdasarkan jadual tetap masjid" },
+              { val: "salin", icon: <Copy size={14} color={C.navyTxt} />, label: "Salin dari bulan lepas", desc: "Guna susunan bulan sebelumnya (penceramah, pengisian, kadar). Status, tangguh & kewangan tidak disalin" },
               { val: "kosong", icon: <FileText size={14} color={C.navyTxt} />, label: "Mulakan kosong", desc: "Borang kosong tanpa sebarang slot" },
             ].map(opt => (
               <label key={opt.val} onClick={() => setFormBulan(p => ({ ...p, kaedah: opt.val }))} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 11px", borderRadius: 9, border: `1.5px solid ${formBulan.kaedah === opt.val ? C.navyTxt : C.border}`, background: formBulan.kaedah === opt.val ? C.primaryLt : C.bg, cursor: "pointer", marginBottom: 7 }}>
@@ -118,7 +119,7 @@ export default function SenaraiView(p) {
               disabled={!formBulan.bulan || simpanLoading}
               style={{ flex: 2, padding: "10px", borderRadius: 10, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700", opacity: (!formBulan.bulan || simpanLoading) ? 0.6 : 1 }}
             >
-              {simpanLoading ? "Sedang jana..." : formBulan.kaedah === "template" ? <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Zap size={14} /> Jana Jadual</span> : "Buat Bulan"}
+              {simpanLoading ? "Sedang jana..." : formBulan.kaedah !== "kosong" ? <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Zap size={14} /> Jana Jadual</span> : "Buat Bulan"}
             </button>
           </div>
         </div>

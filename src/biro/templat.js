@@ -1,4 +1,5 @@
-import { DEFAULT_PROGRAM, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL } from "./konstanta.js"
+import { tarikhKeISO } from "./tarikh.js"
+import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL } from "./konstanta.js"
 import { mingguKosong } from "./kosong.js"
 
 export function migrasiTemplat(data) {
@@ -36,6 +37,37 @@ export function cariTarikhMingguKe(tahun, bulan, hariDOW, mingguKe) {
 }
 
 export function janaJadualDariTemplate(yyyymm, sumberTemplat) {
+  // sumberTemplat = templat dikongsi (Supabase) yang dihantar pemanggil; jika tiada, guna lalai dalam kod
+  return binaDariTemplat(yyyymm, migrasiTemplat(Array.isArray(sumberTemplat) && sumberTemplat.length
+    ? sumberTemplat
+    : TEMPLATE_JADUAL.map(g => ({ ...g, minggu: g.minggu.map(m => ({ ...m })) }))))
+}
+
+/**
+ * Salin susunan bulan lepas ke bulan baharu: setiap slot dipadankan ke hari yang sama dalam minggu
+ * ke-n bulan baharu (cth. Rabu minggu ke-2 → Rabu ke-2). Hanya slot kuliah biasa disalin; program
+ * rasmi, slot kewangan sahaja, status/tangguh/ganti dan kewangan (agihan/baki) TIDAK disalin.
+ */
+export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
+  const kumpulan = []
+  for (const m of dataLepas?.minggu || []) for (const s of m.slots || []) {
+    if (s.kewanganSahaja || s.programRasmi || (s.jenisProgram || "").startsWith("Program ")) continue
+    const iso = tarikhKeISO(s.tarikh, bulanLepas)
+    if (!iso) continue
+    const d = new Date(iso + "T00:00:00")
+    kumpulan.push({
+      hari: DOW_HARI[d.getDay()], waktu: s.waktu,
+      minggu: [{
+        ke: Math.ceil(d.getDate() / 7), penceramah: s.penceramah || "", jenisProgram: s.jenisProgram || "",
+        pengisian: s.pengisian || "", kadar: s.kadar ?? 0, sarapan: s.sarapan ?? 0,
+        muslimat: !!s.muslimat, solatTasbih: !!s.solatTasbih, masaKustom: s.masaKustom || ""
+      }]
+    })
+  }
+  return binaDariTemplat(yyyymm, kumpulan)
+}
+
+function binaDariTemplat(yyyymm, tmplSource) {
   const [tahun, bulan] = yyyymm.split("-").map(Number)
   const label = NAMA_BULAN_SINGKAT[bulan]
   const LABEL_MINGGU = [
@@ -44,10 +76,6 @@ export function janaJadualDariTemplate(yyyymm, sumberTemplat) {
   ]
   const kumpulan = [[], [], [], [], []]
 
-  // sumberTemplat = templat dikongsi (Supabase) yang dihantar pemanggil; jika tiada, guna lalai dalam kod
-  const tmplSource = migrasiTemplat(Array.isArray(sumberTemplat) && sumberTemplat.length
-    ? sumberTemplat
-    : TEMPLATE_JADUAL.map(g => ({ ...g, minggu: g.minggu.map(m => ({ ...m })) })))
   for (const tmpl of tmplSource) {
     const dow = HARI_DOW_MAP[tmpl.hari]
     for (const m of tmpl.minggu) {
@@ -64,6 +92,7 @@ export function janaJadualDariTemplate(yyyymm, sumberTemplat) {
         penceramah: m.penceramah,
         kadar: m.kadar,
         sarapan: m.sarapan,
+        muslimat: !!m.muslimat, solatTasbih: !!m.solatTasbih, masaKustom: m.masaKustom || "",
         status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", kewanganSahaja: false, anjakanKe: "", anjakanDari: "",
         _h: hariNum
       })
