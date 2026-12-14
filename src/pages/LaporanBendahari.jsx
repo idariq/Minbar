@@ -5,81 +5,12 @@ import { useTheme } from "../context/ThemeContext.jsx"
 import { Ske } from "../components/ui/Ske.jsx"
 import { useUi } from "../context/UiContext.jsx"
 import { Download, X } from "lucide-react"
+import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
+import { hitungAgihanInfo, pecahBaki } from "../biro/agihan.js"
 
-const NAMA_BULAN_SINGKAT = ["","Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogos","Sep","Okt","Nov","Dis"]
-const BULAN_SINGKAT_MAP = { Jan:1, Feb:2, Mac:3, Apr:4, Mei:5, Jun:6, Jul:7, Ogos:8, Sep:9, Okt:10, Nov:11, Dis:12 }
 const WAKTU_WARNA = { Subuh:"#c7d2fe", Duha:"#fde68a", Jumaat:"#bbf7d0", Maghrib:"#fecaca", Isyak:"#e9d5ff" }
 const WAKTU_TEXT  = { Subuh:"#312e81", Duha:"#78350f", Jumaat:"#14532d", Maghrib:"#7f1d1d", Isyak:"#4c1d95" }
 const STATUS_WARNA = { Hadir:"#16a34a", Ganti:"#2563eb", Tangguh:"#d97706", "":"#9ca3af" }
-
-function tarikhKeISO(t, bulanYYYYMM) {
-  if (!t) return ""
-  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t
-  const mat = t.match(/^(\d{1,2})\s+(\w+)/)
-  if (mat && bulanYYYYMM) {
-    const bln = BULAN_SINGKAT_MAP[mat[2]]
-    if (bln) return `${bulanYYYYMM.split("-")[0]}-${String(bln).padStart(2,"0")}-${mat[1].padStart(2,"0")}`
-  }
-  return ""
-}
-
-// Nota: eligibleFlat mesti sudah TIDAK termasuk slot Tangguh + "Tiada Pengganti" (caller kena tapis
-// dahulu) — slot itu tak pernah dibayar, jadi tak patut makan bajet langsung. Baki yang tak habis
-// dibelanjakan satu agihan terus bawa (cumulative) ke agihan seterusnya dalam bulan yang sama; hanya
-// baki selepas agihan TERAKHIR yang jadi "Lebihan" sebenar (dibawa ke bulan depan) — rujuk sisaSelepas.
-function hitungAgihanInfo(agihanArr, eligibleFlat, bakiLaluTotal) {
-  const permulaan = [], covered = new Set(), kumIsi = [], sisaSelepas = []
-  if (!agihanArr.length || !eligibleFlat.length) return { permulaan: agihanArr.map(() => null), covered, kumIsi: agihanArr.map(() => 0), sisaSelepas: agihanArr.map(() => 0) }
-  let cursor = 0, carry = bakiLaluTotal
-  for (let i = 0; i < agihanArr.length; i++) {
-    const budgetMasuk = carry
-    const budget = (agihanArr[i].jumlah || 0) + carry
-    let kum = 0, lastCovered = cursor - 1
-    for (let j = cursor; j < eligibleFlat.length; j++) {
-      const cost = (eligibleFlat[j].kadar || 0) + (eligibleFlat[j].sarapan || 0)
-      if (kum + cost <= budget) {
-        kum += cost; lastCovered = j
-        covered.add(eligibleFlat[j].id)
-      } else break
-    }
-    // permulaan = slot pertama yang dibayar oleh wang agihan INI sendiri (bukan baki/carry
-    // yang dibawa masuk dari agihan sebelum ini — carry tu menanggung slot-slot awal dahulu)
-    if (budgetMasuk > 0) {
-      let kumCarry = 0, firstOwnSlot = null
-      for (let j = cursor; j <= lastCovered; j++) {
-        const cost = (eligibleFlat[j].kadar || 0) + (eligibleFlat[j].sarapan || 0)
-        if (kumCarry + cost > budgetMasuk) { firstOwnSlot = eligibleFlat[j]; break }
-        kumCarry += cost
-      }
-      permulaan.push(firstOwnSlot ?? (lastCovered >= cursor ? eligibleFlat[cursor] : null))
-    } else {
-      permulaan.push(cursor < eligibleFlat.length ? eligibleFlat[cursor] : null)
-    }
-    kumIsi.push(kum)
-    carry = budget - kum
-    sisaSelepas.push(carry)
-    cursor = lastCovered + 1
-  }
-  return { permulaan, covered, kumIsi, sisaSelepas }
-}
-
-function pecahBaki(bl) {
-  bl = bl || {}
-  const guna = bl.subuhSet != null || bl.selainSubuhSet != null
-  const subuhSlot   = guna ? (bl.subuhSet || 0) : ((bl.sarapan || 0) > 0 ? 1 : 0)
-  const selainTotal = guna ? (bl.selainSubuhSet || 0) * 100 : (bl.saguhati || 0)
-  const subuhTotal  = guna ? (bl.subuhSet || 0) * 150 : (bl.sarapan || 0)
-  return { subuhSlot, selainTotal, subuhTotal, total: selainTotal + subuhTotal }
-}
-
-function formatTarikh(t) {
-  if (!t) return ""
-  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {
-    const [, m, d] = t.split("-").map(Number)
-    return `${d} ${NAMA_BULAN_SINGKAT[m]}`
-  }
-  return t
-}
 
 export default function LaporanBendahari({ token, onAdminLogin, hideFab = false }) {
   const { C } = useTheme()
