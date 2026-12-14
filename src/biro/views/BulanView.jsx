@@ -1,5 +1,6 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
+import TukarPenceramahPukal from "./TukarPenceramahPukal.jsx"
 import StatMini from "../../components/ui/StatMini.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -141,6 +142,7 @@ export default function BulanView(p) {
       {/* ── TAB JADUAL ── */}
       {tab === "jadual" && (
         <>
+        <TukarPenceramahPukal data={data} bulan={bulanAktif?.bulan} penceramahList={penceramahList} kemas={kemas} notis={notis} sahkan={sahkan} />
         {data.minggu.map((minggu, mIdx) => {
         const buka = !!mingguBuka[mIdx]
         return (
@@ -292,6 +294,16 @@ export default function BulanView(p) {
                             <input type="checkbox" checked={!!slot.solatTasbih} onChange={e => kemasSlot(mIdx, slot.id, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20 }} />
                             Ada Solat Tasbih Sebelum Kuliah
                           </label>
+                          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
+                            <input type="checkbox" checked={!!slot.programRasmi} onChange={e => kemasSlot(mIdx, slot.id, "programRasmi", e.target.checked)} style={{ width: 20, height: 20 }} />
+                            Program rasmi (ditanda khas dalam jadual; tidak dikira dalam bajet agihan)
+                          </label>
+                          {(slot.programRasmi || (slot.jenisProgram || "").startsWith("Program ")) && (
+                            <div>
+                              <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Nota program (dipaparkan di jadual & portal)</div>
+                              <input value={slot.notaProgram || ""} onChange={e => kemasSlot(mIdx, slot.id, "notaProgram", e.target.value)} placeholder="cth: Bersama jemaah, jamuan selepas Maghrib" style={inp} />
+                            </div>
+                          )}
 
                           <div style={{ borderTop: `1px dashed ${C.border}`, paddingTop: 8 }}>
                             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: slot.ditangguhJadual ? C.danger : C.txtMuted, cursor: "pointer", userSelect: "none", fontWeight: slot.ditangguhJadual ? "600" : "normal" }}>
