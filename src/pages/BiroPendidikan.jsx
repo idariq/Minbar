@@ -1,11 +1,14 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { supabase, EMEL_AKAUN } from "../supabase.js"
+import { simpanBulan, versiTerkini } from "../simpanBulan.js"
+import BannerSimpan from "../components/BannerSimpan.jsx"
+import NotisRalat from "../components/NotisRalat.jsx"
 import { importSelamat } from "../importSelamat.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import {
-  ChevronDown, ChevronRight, Printer, Plus, Trash2,
+  ChevronDown, ChevronRight, Plus, Trash2,
   Users, Calendar, X, Check, MoreVertical, Download,
-  BookOpen, ArrowLeft, Zap, FileText, Wallet, Star,
+  BookOpen, ArrowLeft, Zap, FileText, Wallet,
   LayoutList, RotateCcw, Upload, LogOut, Eye, EyeOff, Settings, LayoutGrid
 } from "lucide-react"
 import LaporanBendahari from "./LaporanBendahari.jsx"
@@ -37,30 +40,6 @@ const PENCERAMAH_SEDIA_ADA = [
   "Penceramah Jemputan",
 ]
 
-const PENGISIAN_SEDIA_ADA = [
-  "Pengajian Am",
-  "Tauhid",
-  "Hadith",
-  "Sirah Nabawiyah",
-  "Tajwid & Tafsir",
-  "Tazkirah Jumaat",
-  "Pengurusan Jenazah",
-  "Tahsin Al-Quran",
-  "Tasauf – Kitab Nashaihul'ibad",
-  "Tasauf – Kitab Minhaj Abideen",
-  "Tasauf – Kitab Mukashafah Al-Qulub",
-  "Tafsir – Kitab Tafsir Nurul Ehsan",
-  "Tafsir – Kitab Tafsir Ibn Kathir",
-  "Hadith – Kitab Riyadhus Salihin",
-  "Fiqh – Kitab Hukum Hakam Solat Berjamaah",
-  "Fiqh – Kitab Wisyahul Afrah Waisbahul Falah",
-  "Fiqh – Kitab Panduan Ilmu Fiqh, Bab Solat",
-  "Fiqh",
-  "Wirid Khujakan",
-  "Wirid Ratib Al-Atas",
-  "Ceramah Maal Hijrah",
-  "DITANGGUHKAN",
-]
 
 const PENGISIAN_JENIS = [
   "Pengajian Am", "Tauhid", "Hadith", "Sirah Nabawiyah",
@@ -476,7 +455,7 @@ function janaJadualDariTemplate(yyyymm) {
   const kumpulan = [[], [], [], [], []]
 
   let tmplSource = migrasiTemplat(TEMPLATE_JADUAL.map(g => ({ ...g, minggu: g.minggu.map(m => ({ ...m })) })))
-  try { const s = localStorage.getItem("alc_biro_templat"); if (s) tmplSource = migrasiTemplat(JSON.parse(s)) } catch {}
+  try { const s = localStorage.getItem("alc_biro_templat"); if (s) tmplSource = migrasiTemplat(JSON.parse(s)) } catch { /* abaikan */ }
   for (const tmpl of tmplSource) {
     const dow = HARI_DOW_MAP[tmpl.hari]
     for (const m of tmpl.minggu) {
@@ -555,7 +534,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   const [notisAutoJana, setNotisAutoJana] = useState(null)
   const [senaraiPengisian, setSenaraiPengisian] = useState([])
   const [senaraiKitab, setSenaraiKitab] = useState([])
-  const [modalSenarai, setModalSenarai] = useState(false)
   const [inputSenarai, setInputSenarai] = useState({ pengisian: "", kitab: "" })
   const [editSenarai, setEditSenarai] = useState(null)
   const [tabRujukan, setTabRujukan] = useState("penceramah")
@@ -574,7 +552,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   })
   const [programBaruNama, setProgramBaruNama] = useState("")
   const [modalTetapanMasa, setModalTetapanMasa] = useState(false)
-  const [copiedSlotId, setCopiedSlotId] = useState(null)
   const [gambarUploadLoading, setGambarUploadLoading] = useState(null)
   const [bendahariLink, setBendahariLink] = useState("")
   const [salinLink, setSalinLink] = useState(false)
@@ -586,7 +563,15 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   const [templFormGrup, setTemplFormGrup] = useState({ hari: "Isnin", waktu: "Maghrib" })
   const [templTunjukFormGrup, setTemplTunjukFormGrup] = useState(false)
   const autoJanaRan = useRef(false)
+  const [statusSimpan, setStatusSimpan] = useState(null) // null | { jenis: "ralat" | "konflik", mesej? }
+  const [notisRalat, setNotisRalat] = useState("")
+  const tutupNotisRalat = useCallback(() => setNotisRalat(""), [])
+  const dataRef = useRef(null)    // data terkini (elak closure lapuk semasa simpan)
+  const bulanRef = useRef(null)   // rekod bulan aktif + versi dikemas_pada terkini
+  const simpanRef = useRef(false) // sedang menyimpan?
+  useEffect(() => { dataRef.current = data }, [data])
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { muatSemua() }, [])
 
   useEffect(() => {
@@ -612,19 +597,64 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
     supabase.from("biro_senarai").select("*").order("nilai").then(({ data: s }) => {
       if (s !== null) muatSenarai(s)
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view])
 
-  // Auto-save 1.5s selepas sebarang perubahan
-  useEffect(() => {
-    if (!adaUbah || !bulanAktif?.id) return
-    const t = setTimeout(async () => {
-      setSimpanLoading(true)
-      await supabase.from("biro_bulan").update({ data, dikemas_pada: new Date().toISOString() }).eq("id", bulanAktif.id)
+  // Simpan bulan aktif. Selamat daripada: (1) ralat rangkaian/sesi — kekal "belum simpan" + sepanduk,
+  // (2) edit semasa simpan sedang berjalan — ulang sehingga data terkini tersimpan,
+  // (3) orang lain sudah menyimpan bulan sama — berhenti & tanya (bukan timpa senyap).
+  async function simpanSekarang() {
+    if (simpanRef.current || !bulanRef.current) return
+    simpanRef.current = true
+    setSimpanLoading(true)
+    try {
+      for (;;) {
+        const snap = dataRef.current
+        const r = await simpanBulan("biro_bulan", bulanRef.current, snap)
+        if (!r.ok) { setStatusSimpan(r); return }
+        bulanRef.current = { ...bulanRef.current, dikemas_pada: r.dikemas_pada }
+        setBulanAktif(bulanRef.current)
+        setStatusSimpan(null)
+        if (dataRef.current === snap) { setAdaUbah(false); return }
+      }
+    } catch (e) {
+      setStatusSimpan({ jenis: "ralat", mesej: e?.message })
+    } finally {
+      simpanRef.current = false
       setSimpanLoading(false)
-      setAdaUbah(false)
-    }, 1500)
+    }
+  }
+
+  // Auto-save 1.5s selepas sebarang perubahan (berhenti bila ada ralat/konflik sehingga pengguna bertindak atau mengedit semula)
+  useEffect(() => {
+    if (!adaUbah || !bulanAktif?.id || statusSimpan) return
+    const t = setTimeout(simpanSekarang, 1500)
     return () => clearTimeout(t)
-  }, [data, adaUbah, bulanAktif?.id])
+  }, [data, adaUbah, bulanAktif?.id, statusSimpan])
+
+  // Amaran sebelum tutup tab bila ada perubahan belum tersimpan
+  useEffect(() => {
+    if (!adaUbah) return
+    const h = (e) => { e.preventDefault(); e.returnValue = "" }
+    window.addEventListener("beforeunload", h)
+    return () => window.removeEventListener("beforeunload", h)
+  }, [adaUbah])
+
+  async function muatSemulaBulanAktif() {
+    const rekod = bulanRef.current
+    setStatusSimpan(null)
+    setAdaUbah(false)
+    if (rekod) await bukaBulan(rekod)
+  }
+
+  async function timpaDenganVersiSaya() {
+    const rekod = bulanRef.current
+    if (!rekod) return
+    const v = await versiTerkini("biro_bulan", rekod.id)
+    bulanRef.current = { ...rekod, dikemas_pada: v }
+    setStatusSimpan(null)
+    simpanSekarang()
+  }
 
   useEffect(() => {
     if (!showFabMenu) return
@@ -638,12 +668,13 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
 
   async function muatSemua() {
     setLoading(true)
-    const [{ data: b }, { data: p }, { data: s }, { data: tetapan }] = await Promise.all([
+    const [{ data: b, error: ralatB }, { data: p }, { data: s }, { data: tetapan }] = await Promise.all([
       supabase.from("biro_bulan").select("id,bulan,label,dikemas_pada").order("bulan", { ascending: false }),
       supabase.from("biro_penceramah").select("*").order("nama"),
       supabase.from("biro_senarai").select("*").order("nilai"),
       supabase.from("tetapan").select("bendahari_token").maybeSingle(),
     ])
+    if (ralatB) setNotisRalat("Gagal memuat senarai bulan: " + ralatB.message)
     if (tetapan?.bendahari_token) setBendahariLink(`${window.location.origin}/?bendahari=${tetapan.bendahari_token}`)
     let senaraiBulan = b || []
     setBulanList(senaraiBulan)
@@ -661,11 +692,18 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
         if (!sudahAda) {
           const newData = janaJadualDariTemplate(nextYYYYMM)
           const lbl = labelDariBulan(nextYYYYMM)
-          await supabase.from("biro_bulan").insert({ bulan: nextYYYYMM, label: lbl, data: newData })
-          const { data: b2 } = await supabase.from("biro_bulan").select("id,bulan,label,dikemas_pada").order("bulan", { ascending: false })
-          setBulanList(b2 || [])
-          setNotisAutoJana(lbl)
-          setTimeout(() => setNotisAutoJana(null), 6000)
+          const { error: ralatJana } = await supabase.from("biro_bulan").insert({ bulan: nextYYYYMM, label: lbl, data: newData })
+          // 23505 = bulan itu sudah dijana serentak oleh pengguna lain — bukan ralat sebenar
+          if (ralatJana && ralatJana.code !== "23505") {
+            setNotisRalat("Jadual bulan depan gagal dijana automatik: " + ralatJana.message)
+          } else {
+            const { data: b2 } = await supabase.from("biro_bulan").select("id,bulan,label,dikemas_pada").order("bulan", { ascending: false })
+            setBulanList(b2 || [])
+            if (!ralatJana) {
+              setNotisAutoJana(lbl)
+              setTimeout(() => setNotisAutoJana(null), 6000)
+            }
+          }
         }
       }
     }
@@ -675,8 +713,14 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
 
   async function bukaBulan(rekod) {
     setLoading(true)
-    const { data: d } = await supabase.from("biro_bulan").select("*").eq("id", rekod.id).single()
-    setBulanAktif(d)
+    const { data: d, error: ralatBuka } = await supabase.from("biro_bulan").select("*").eq("id", rekod.id).single()
+    if (ralatBuka || !d) {
+      setNotisRalat("Gagal membuka bulan: " + (ralatBuka?.message || "tidak ditemui"))
+      setLoading(false)
+      return
+    }
+    let bulanSemasa = d
+    let anjakGagal = false
     // Migrasi format lama (agihan per-minggu) ke format baru (agihan array di root)
     let dataFinal = d.data
     if (!Array.isArray(dataFinal.agihan)) {
@@ -699,12 +743,18 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
           const bl = dataFinal.bakiLalu || { subuhSet: 0, selainSubuhSet: 0, catatan: "" }
           if ((bl.subuhSet || 0) !== carry.subuhSet || (bl.selainSubuhSet || 0) !== carry.selainSubuhSet) {
             dataFinal = { ...dataFinal, bakiLalu: { ...bl, subuhSet: carry.subuhSet, selainSubuhSet: carry.selainSubuhSet } }
-            await supabase.from("biro_bulan").update({ data: dataFinal, dikemas_pada: new Date().toISOString() }).eq("id", d.id)
+            const r = await simpanBulan("biro_bulan", d, dataFinal)
+            if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
+            else anjakGagal = true
           }
         }
       }
     } catch { /* abaikan ralat auto-anjak — jangan halang buka bulan */ }
+    bulanRef.current = bulanSemasa
+    dataRef.current = dataFinal
+    setBulanAktif(bulanSemasa)
     setData(dataFinal)
+    setStatusSimpan(null)
     const _hariIni = new Date().toISOString().slice(0, 10)
     const _bulanYM = d.bulan || ""
     let _mingguIdx = 0
@@ -715,7 +765,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       _mingguIdx = _found >= 0 ? _found : dataFinal.minggu.length - 1
     }
     setMingguBuka({ [_mingguIdx]: true })
-    setAdaUbah(false)
+    setAdaUbah(anjakGagal) // anjakan baki gagal disimpan → cuba semula melalui auto-simpan
     setExpandSlot(null)
     setTab("jadual")
     setView("bulan")
@@ -729,6 +779,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       return next
     })
     setAdaUbah(true)
+    setStatusSimpan(s => (s?.jenis === "ralat" ? null : s)) // edit baharu → cuba simpan semula
   }
 
   function kemasSlot(mIdx, id, field, val) {
@@ -738,7 +789,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   function kemasMasaWaktu(waktu, val) {
     setMasaWaktu(prev => {
       const next = { ...prev, [waktu]: val }
-      try { localStorage.setItem("alc_biro_masa_waktu", JSON.stringify(next)) } catch {}
+      try { localStorage.setItem("alc_biro_masa_waktu", JSON.stringify(next)) } catch { /* abaikan */ }
       return next
     })
   }
@@ -746,14 +797,14 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   function kemasMasaProgram(nama, val) {
     setMasaProgram(prev => {
       const next = { ...prev, [nama]: val }
-      try { localStorage.setItem("alc_biro_masa_program", JSON.stringify(next)) } catch {}
+      try { localStorage.setItem("alc_biro_masa_program", JSON.stringify(next)) } catch { /* abaikan */ }
       return next
     })
   }
   function buangMasaProgram(nama) {
     setMasaProgram(prev => {
       const next = { ...prev }; delete next[nama]
-      try { localStorage.setItem("alc_biro_masa_program", JSON.stringify(next)) } catch {}
+      try { localStorage.setItem("alc_biro_masa_program", JSON.stringify(next)) } catch { /* abaikan */ }
       return next
     })
   }
@@ -851,47 +902,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
     })
   }
 
-  function janaWaMsg(slot) {
-    const iso = tarikhKeISO(slot.tarikh, bulanAktif?.bulan)
-    const dt = iso ? new Date(iso + "T00:00:00") : null
-    const BLN = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"]
-    const tarikhStr = dt ? `${dt.getDate()} ${BLN[dt.getMonth()]} ${dt.getFullYear()}` : (slot.tarikh || "")
-    const masjid = data?.masjid || "Masjid"
-    const prefix = (slot.penceramah || "").includes("Ustazah") ? "Al-Fadhilah " : "Al-Fadhil "
-    const penceramah = slot.penceramah || ""
-    const pengisian = getPengisian(slot)
-    const hari = slot.hari || ""
-    const waktu = slot.waktu || ""
-    const mingguKe = dt ? Math.ceil(dt.getDate() / 7) : 1
-    const masa = getMasaSlot(slot)
-    const salam = "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ\n\n"
-
-    if (slot.jenisProgram === "Kelas Muslimat") return `${salam}👩 *KELAS MUSLIMAT*\n\n🗓 *${hari} | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎙 *Pengajar:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n✨ Muslimat dijemput hadir bersama-sama mengimarahkan majlis ilmu 🤲`
-    if (slot.jenisProgram === "Kelas Pegawai") return `${salam}📋 *KELAS PEGAWAI*\n\n🗓 *${hari} | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎙 *Pengajar:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n✨ Pegawai masjid dijemput hadir 🤲`
-    const isZikir = slot.jenisProgram === "Majlis Zikir" || (waktu === "Maghrib" && hari === "Rabu" && mingguKe === 3) || (waktu === "Duha" && hari === "Selasa")
-    if (isZikir) return `${salam}📿 *MAJLIS ZIKIR*\n\n🗓 *${hari} | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎙 *Dipimpin oleh:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n✨ Muslimin dan Muslimat dijemput hadir bersama-sama mengimarahkan majlis zikir ini 🤲`
-
-    if (waktu === "Subuh") return `${salam}📘 *KULIAH SUBUH*\n\n🗓 *${hari} | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎙 *Penceramah:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n✨ Jemaah dijemput hadir bersama-sama mengimarahkan majlis ilmu 🤲`
-    if (waktu === "Asar") return `${salam}🌤 *KULIAH ASAR*\n\n🗓 *${hari} | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎙 *Penceramah:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n✨ Jemaah dijemput hadir bersama-sama mengimarahkan majlis ilmu 🤲`
-    if (waktu === "Maghrib") return `${salam}📚 *KULIAH MAGHRIB*\n\n🗓 *${hari} | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎙 *Penceramah:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n✨ Jemaah dijemput hadir bersama-sama mengimarahkan majlis ilmu 🤲`
-    if (waktu === "Isyak") return `${salam}📚 *KULIAH ISYAK*\n\n🗓 *${hari} | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎙 *Penceramah:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n✨ Jemaah dijemput hadir bersama-sama mengimarahkan majlis ilmu 🤲`
-    if (waktu === "Duha" && hari === "Rabu") {
-      if (mingguKe === 1 || mingguKe === 3) return `${salam}☀️ *KULIAH DUHA*\n\n🗓 *Rabu | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎙 *Penceramah:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n🕋 Solat tasbih akan diadakan sebelum kuliah\n🍽 Jamuan disediakan.\n\n✨ Jemaah dijemput hadir bersama-sama mengimarahkan majlis ilmu 🤲`
-      return `${salam}☀️ *KULIAH DUHA*\n\n🗓 *Rabu | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎤 *Penceramah:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n🍴 Jamuan disediakan.\n\n✨ Jemaah dijemput hadir bersama-sama mengimarahkan majlis ilmu 🤲`
-    }
-    if (waktu === "Duha") return `${salam}☀️ *KULIAH DUHA*\n\n🗓 *${hari} | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎙 *Penceramah:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n✨ Jemaah dijemput hadir bersama-sama mengimarahkan majlis ilmu 🤲`
-    if (waktu === "Jumaat") return `${salam}🕌 *TAZKIRAH JUMAAT*\n\n🗓 *Jumaat | ${tarikhStr}*\n⏰ \`${masa}\`\n📍 *${masjid}*\n\n🎤 *Penceramah:*\n${prefix}${penceramah}\n\n📖 *Pengisian:*\n${pengisian}\n\n✨ Jemaah dijemput hadir bersama-sama mengimarahkan majlis ilmu 🤲`
-    return ""
-  }
-
-  async function simpan() {
-    if (!bulanAktif || simpanLoading) return
-    setSimpanLoading(true)
-    await supabase.from("biro_bulan").update({ data, dikemas_pada: new Date().toISOString() }).eq("id", bulanAktif.id)
-    setSimpanLoading(false)
-    setAdaUbah(false)
-  }
-
   async function buatBulanBaru() {
     if (!formBulan.bulan) return
     setSimpanLoading(true)
@@ -902,17 +912,20 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       .insert({ bulan: formBulan.bulan, label: labelDariBulan(formBulan.bulan), data: newData })
       .select().single()
     setSimpanLoading(false)
-    if (!error) {
-      setModalBulanBaru(false)
-      setFormBulan({ bulan: "", kaedah: "template" })
-      await muatSemua()
-      if (baru) bukaBulan(baru)
+    if (error) {
+      setNotisRalat(error.code === "23505" ? "Bulan itu sudah wujud." : "Gagal membuat bulan: " + error.message)
+      return
     }
+    setModalBulanBaru(false)
+    setFormBulan({ bulan: "", kaedah: "template" })
+    await muatSemua()
+    if (baru) bukaBulan(baru)
   }
 
   async function padamBulan(id) {
-    await supabase.from("biro_bulan").delete().eq("id", id)
+    const { error } = await supabase.from("biro_bulan").delete().eq("id", id)
     setKonfirmasiPadam(null)
+    if (error) { setNotisRalat("Gagal memadam bulan: " + error.message); return }
     await muatSemua()
   }
 
@@ -953,7 +966,8 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   }
 
   async function togolPenceramah(id, aktif) {
-    await supabase.from("biro_penceramah").update({ aktif: !aktif }).eq("id", id)
+    const { error } = await supabase.from("biro_penceramah").update({ aktif: !aktif }).eq("id", id)
+    if (error) { setNotisRalat("Gagal menukar status penceramah: " + error.message); return }
     const semua = semPenceramah.map(p => p.id === id ? { ...p, aktif: !aktif } : p)
     setSemPenceramah(semua)
     setPenceramahList(semua.filter(x => x.aktif))
@@ -1587,7 +1601,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       const masaY   = tarikhY + evGap
       const tasbihY = masaY + masaExtra + evGap
       const lokasiY = adaTasbih ? tasbihY + evGap : masaY + masaExtra + evGap
-      const lastEvY = lokasiY
 
       // Dark gradient panel sized to actual content
       const evPanelTop = tarikhY - 46
@@ -2043,7 +2056,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
           setSenaraiKitab(parsed.filter(x => x.jenis === "kitab"))
           return
         }
-      } catch {}
+      } catch { /* abaikan */ }
       // Fallback ke nilai hardcoded
       const lokal = [
         ...PENGISIAN_JENIS.map((nilai, i) => ({ id: `_L_p${i}`, jenis: "pengisian", nilai })),
@@ -2111,10 +2124,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
 
   // Financial calcs
   const semuaSlot = (data?.minggu.flatMap(m => m.slots) || []).filter(s => !s.muslimat && !s.ditangguhJadual)
-  const slotOpsAgihan = semuaSlot
-    .slice()
-    .sort((a, b) => (tarikhKeISO(a.tarikh, bulanAktif?.bulan)||"").localeCompare(tarikhKeISO(b.tarikh, bulanAktif?.bulan)||""))
-    .map(s => ({ id: s.id, label: `${formatTarikh(s.tarikh)||s.tarikh} ${s.hari} ${s.waktu}` }))
   const _pb = pecahBaki(data?.bakiLalu)
   const bakiLaluTotal = data ? _pb.total : 0       // jumlah penuh — untuk paparan kad & baki akhir
   const bakiBudgetLalu = data ? _pb.selainTotal : 0 // hanya Selain Subuh extend bajet agihan berurutan
@@ -2243,7 +2252,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
           return { id: gantian.id, kadar: gantian.kadar, sarapan: gantian.sarapan, waktu: gantian.waktu, tarikh: gantian.tarikh, hari: gantian.hari }
         })
         .filter(Boolean)
-      const { permulaan: slotPermulaanPdf, covered: coveredSeq, kumIsi: kumIsiPdf, sisaSelepas: sisaSelepasPdf } = hitungAgihanInfo(data.agihan || [], eligibleForSeq, pb.selainTotal)
+      const { permulaan: slotPermulaanPdf, covered: coveredSeq, sisaSelepas: sisaSelepasPdf } = hitungAgihanInfo(data.agihan || [], eligibleForSeq, pb.selainTotal)
       // Baki yang tak habis dibelanjakan satu agihan bawa terus (cumulative) ke agihan seterusnya —
       // jadi hanya baki SELEPAS AGIHAN TERAKHIR yang jadi "Lebihan" sebenar (dibawa ke bulan depan)
       const surplusAgihan = (data.agihan || []).map((_, i) =>
@@ -2547,6 +2556,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   async function janaJadualCetak() {
     if (!data || !bulanAktif || cetakLoading) return
     setCetakLoading(true)
+    let container = null
     try {
       const MASA = { Duha: "9:00am–10:30am", Jumaat: "12:30pm – waktu Jumaat" }
       const MASA_KHAS = { "Khamis|Duha": "10:00am–12:00pm" }
@@ -2557,7 +2567,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
         Maghrib: "Selepas Maghrib hingga waktu Isya'",
       }
       const WAKTU_C = { Subuh: "#4338ca", Duha: "#d97706", Asar: "#ea580c", Jumaat: "#16a34a", Maghrib: "#b91c1c", Isyak: "#7c3aed" }
-      const WAKTU_BG = { Subuh: "#eef2ff", Duha: "#fffbeb", Asar: "#fff7ed", Jumaat: "#f0fdf4", Maghrib: "#fff1f2", Isyak: "#faf5ff" }
       const WAKTU_ORD = ["Subuh", "Duha", "Asar", "Jumaat", "Maghrib", "Isyak"]
 
       const [yr, mo] = bulanAktif.bulan.split("-").map(Number)
@@ -2599,7 +2608,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
         logoSize:    "110px",
         contPad:     "16px 22px",
       }
-      const logoUrl = window.location.origin + "/logo-masjid.jpg"
 
       // Preload logo sebagai dataURL supaya html2canvas boleh render tanpa CORS
       const logoDataUrl = await new Promise(resolve => {
@@ -2678,7 +2686,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
           const dateColor = DAY_COLOR[dow]
           const sHtml = slots.map(s => {
             const c = WAKTU_C[s.waktu] || "#475569"
-            const bg = WAKTU_BG[s.waktu] || "#f8fafc"
             const masaLabel = s.waktu === "Duha" ? (MASA_KHAS[s.hari + "|" + s.waktu] || MASA[s.waktu] || "") : ""
             const isTangguh = !!s.ditangguhJadual
             const isProgramRasmi = !!s.programRasmi || (s.jenisProgram || "").startsWith("Program ")
@@ -2767,7 +2774,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       // A2 landscape = 594mm × 420mm = 2245px × 1587px @ 96dpi
       const CONT_W = 2245
       const MAX_H = 1587
-      const container = document.createElement("div")
+      container = document.createElement("div")
       container.style.cssText = `position:fixed;top:0;left:0;width:${CONT_W}px;z-index:-9999;background:white;overflow:visible;pointer-events:none`
       document.body.appendChild(container)
       container.innerHTML = `<div class="_jkcetak" style="position:relative;width:${CONT_W}px;background:#fff;font-family:Arial,sans-serif;padding:${S.contPad};box-sizing:border-box;border:3px solid #c9a227;display:flex;flex-direction:column">${innerHtml}</div>`
@@ -2810,7 +2817,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
     } catch (err) {
       console.error("Ralat jana PDF:", err)
       alert("Ralat semasa menjana PDF. Sila cuba lagi.")
-      try { document.body.removeChild(container) } catch {}
+      container?.remove()
     } finally {
       setCetakLoading(false)
     }
@@ -2843,11 +2850,9 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
       const BNAM = ["","Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"]
       const HARI_LIST = ["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"]
       const bulanLabel = `${BNAM[mo]} ${yr}`
-      const MINGGU_ORD = ["Pertama","Kedua","Ketiga","Keempat","Kelima","Keenam"]
       const LABEL_GENERIK = ["umum","am","tiada","-","–"]
-      const WAKTU_C = { Subuh:"#4f46e5", Duha:"#d97706", Asar:"#ea580c", Jumaat:"#16a34a", Maghrib:"#b91c1c", Isyak:"#7c3aed" }
       const WAKTU_ORD = ["Subuh","Duha","Asar","Jumaat","Maghrib","Isyak"]
-      const GOLD = "#c9a227", GOLDL = "#fcd34d"
+      const GOLD = "#c9a227"
       const goldRgba = a => `rgba(201,162,39,${a})`
 
       // Collect all slots for the month, group by program type
@@ -3124,7 +3129,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
       <div style={navbarStyle}>
-        <button onClick={onKembali} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
+        <button onClick={onTukarModul || onKembali} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <ArrowLeft size={20} />
         </button>
         <div style={{ flex: 1, fontWeight: "700", fontSize: 16, color: "white" }}>Biro Pendidikan</div>
@@ -3139,6 +3144,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   // ── SENARAI / DASHBOARD ────────────────────────────────────────────────────
   if (view === "senarai") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
+      <NotisRalat mesej={notisRalat} onTutup={tutupNotisRalat} />
       {/* Navbar */}
       <div style={navbarStyle}>
         <div style={{ flex: 1, padding: "0 6px" }}>
@@ -3684,13 +3690,16 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
           <div style={{ fontWeight: "700", fontSize: 15, color: "white" }}>{bulanAktif?.label}</div>
           <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>Biro Pendidikan dan Dakwah</div>
         </div>
-        <div style={{ fontSize: 11, fontWeight: "600", paddingRight: 8, color: simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
-          {simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}
+        <div style={{ fontSize: 11, fontWeight: "600", paddingRight: 8, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
+          {statusSimpan ? "⚠ Gagal simpan" : simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}
         </div>
         <button onClick={() => setModalTetapanMasa(true)} title="Tetapan Masa Waktu" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <Settings size={18} />
         </button>
       </div>
+
+      <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpanSekarang() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
+      <NotisRalat mesej={notisRalat} onTutup={tutupNotisRalat} />
 
       {/* Tab selector */}
       <div style={{ display: "flex", background: C.card, borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
@@ -4015,7 +4024,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                   </div>
                   {buka && (
                     <div style={{ padding: "10px 10px 6px" }}>
-                      {minggu.slots.filter(s => !s.muslimat && !s.ditangguhJadual).map((slot, sIdx) => {
+                      {minggu.slots.filter(s => !s.muslimat && !s.ditangguhJadual).map((slot) => {
                         const isExp = expandSlot === slot.id
                         const dibayar = slot.sebenar ? (slot.kadar || 0) + (slot.sarapan || 0) : 0
                         return (
@@ -4300,7 +4309,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                   <input value={masaWaktu[w] ?? ""} onChange={e => kemasMasaWaktu(w, e.target.value)} placeholder={WAKTU_MASA_DEFAULT[w]} style={inp} />
                 </div>
               ))}
-              <button onClick={() => { setMasaWaktu({ ...WAKTU_MASA_DEFAULT }); try { localStorage.removeItem("alc_biro_masa_waktu") } catch {} }} style={{ width: "100%", padding: "9px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", color: C.txtMuted, cursor: "pointer", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <button onClick={() => { setMasaWaktu({ ...WAKTU_MASA_DEFAULT }); try { localStorage.removeItem("alc_biro_masa_waktu") } catch { /* abaikan */ } }} style={{ width: "100%", padding: "9px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", color: C.txtMuted, cursor: "pointer", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
                 <RotateCcw size={13} /> Set semula ke lalai
               </button>
 
@@ -4325,7 +4334,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
                 <input value={programBaruNama} onChange={e => setProgramBaruNama(e.target.value)} placeholder="Nama topik pengisian (cth: Tajwid & Tafsir)" list="biro-masa-program-cadangan" onKeyDown={e => e.key === "Enter" && tambahMasaProgram()} style={{ ...inp, flex: 1 }} />
                 <button onClick={tambahMasaProgram} style={{ padding: "6px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontWeight: "700", fontSize: 13, whiteSpace: "nowrap" }}>+ Tambah</button>
               </div>
-              <button onClick={() => { setMasaProgram({ ...PROGRAM_MASA_DEFAULT }); try { localStorage.removeItem("alc_biro_masa_program") } catch {} }} style={{ width: "100%", padding: "9px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", color: C.txtMuted, cursor: "pointer", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <button onClick={() => { setMasaProgram({ ...PROGRAM_MASA_DEFAULT }); try { localStorage.removeItem("alc_biro_masa_program") } catch { /* abaikan */ } }} style={{ width: "100%", padding: "9px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", color: C.txtMuted, cursor: "pointer", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
                 <RotateCcw size={13} /> Set semula ke lalai
               </button>
             </div>

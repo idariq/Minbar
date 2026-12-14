@@ -45,6 +45,7 @@ export function ThemeProvider({ children }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook & provider sengaja sefail (corak sama Idariq)
 export function useTheme() {
   const ctx = useContext(ThemeContext)
   if (!ctx) throw new Error("useTheme mesti digunakan dalam ThemeProvider")
