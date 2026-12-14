@@ -47,14 +47,14 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
 
   // ── Reka letak ──
   const CW = 1080, CX = CW / 2
-  // Saiz poster & kad ikut bilangan slot: 1 → besar & di tengah; 2–4 → dua lajur; 5–12 → tiga lajur; >12 → empat lajur (lebih padat)
+  // Saiz kad slot SAMA tidak kira bilangan; yang berubah ialah bilangan lajur/baris & saiz poster keseluruhan.
   const BIL = semSlot.length
-  const COLS = BIL === 1 ? 1 : BIL <= 4 ? 2 : BIL <= 12 ? 3 : 4
-  const SK = BIL === 1 ? 1.2 : BIL === 2 ? 1.08 : COLS === 4 ? 0.82 : 1   // faktor skala fon & tinggi kad
+  const COLS = BIL <= 2 ? BIL : BIL === 4 ? 2 : 3
+  const SK = 1
   const PAD = 30, GAP = 14
-  const cardW = BIL === 1 ? 540 : Math.floor((CW - PAD * 2 - GAP * (COLS - 1)) / COLS)
-  const cardH = Math.round(212 * SK)
-  const ROWS = Math.ceil(semSlot.length / COLS)
+  const cardW = Math.floor((CW - PAD * 2 - GAP * 2) / 3)   // lebar tetap (= kad satu lajur drpd tiga)
+  const cardH = 212
+  const ROWS = Math.ceil(BIL / COLS)
   const gridH = ROWS * cardH + Math.max(0, ROWS - 1) * GAP
 
   const prefix = namaPenceramah.includes("Ustazah") ? "Al-Fadhilah" : "Al-Fadhil"
@@ -158,7 +158,9 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const K = v => Math.round(v * SK)
   semSlot.forEach((sl, i) => {
     const col = i % COLS, row = Math.floor(i / COLS)
-    const cx = semSlot.length === 1 ? Math.floor((CW - cardW) / 2) : PAD + col * (cardW + GAP)
+    const bilBaris = Math.min(COLS, BIL - row * COLS)
+    const lebarBaris = bilBaris * cardW + (bilBaris - 1) * GAP
+    const cx = Math.round((CW - lebarBaris) / 2) + col * (cardW + GAP)
     const cy = rowStartY + row * (cardH + GAP)
 
     ctx.save()
@@ -210,11 +212,27 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
 
     const waktuLabel = getMasaSlot(sl) || sl.waktu || ""
     if (waktuLabel) {
-      let wf = K(16); ctx.font = `600 ${wf}px Lato`
-      while (ctx.measureText(waktuLabel).width > cardW - K(62) && wf > K(12)) { wf--; ctx.font = `600 ${wf}px Lato` }
-      ikon(ctx, "jam", cx + K(28), cy + cardH - K(22), K(14))
-      ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textAlign = "left"
-      ctx.fillText(waktuLabel, cx + K(44), cy + cardH - K(17))
+      const maxMasa = cardW - 62
+      ctx.font = "600 16px Lato"
+      let barisMasa = [waktuLabel], wf = 16
+      if (ctx.measureText(waktuLabel).width > maxMasa) {
+        // Bungkus kepada dua baris seimbang (saiz fon kekal jelas, tidak dikecilkan)
+        wf = 15; ctx.font = `600 ${wf}px Lato`
+        const kata = waktuLabel.split(" ")
+        let terbaik = null
+        for (let k = 1; k < kata.length; k++) {
+          const l1 = kata.slice(0, k).join(" "), l2 = kata.slice(k).join(" ")
+          const m = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width)
+          if (!terbaik || m < terbaik.m) terbaik = { m, baris: [l1, l2] }
+        }
+        if (terbaik) barisMasa = terbaik.baris
+        while (wf > 13 && barisMasa.some(l => ctx.measureText(l).width > maxMasa)) { wf--; ctx.font = `600 ${wf}px Lato` }
+      }
+      const yAkhir = cy + cardH - 17
+      const y0 = yAkhir - (barisMasa.length - 1) * (wf + 3)
+      ikon(ctx, "jam", cx + 28, y0 - 5, 14)
+      ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.textAlign = "left"
+      barisMasa.forEach((l, k) => ctx.fillText(l, cx + 44, y0 + k * (wf + 3)))
     }
   })
 
