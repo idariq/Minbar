@@ -8,6 +8,7 @@ import Lagi from "./pages/Lagi.jsx"
 import BiroPendidikan from "./pages/BiroPendidikan.jsx"
 import JadualPegawai from "./pages/JadualPegawai.jsx"
 import LaporanBendahari from "./pages/LaporanBendahari.jsx"
+import { useKembaliSistem } from "./hooks/useKembaliSistem.js"
 import BottomNav from "./components/layout/BottomNav.jsx"
 
 function Termuat() {
@@ -34,6 +35,9 @@ function AppDalaman() {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
     return () => sub.subscription.unsubscribe()
   }, [])
+
+  // Butang kembali sistem pada tab selain Utama → pulang ke Utama (bukan keluar apl)
+  useKembaliSistem(!!session && !bendahariToken && tab !== "utama", () => setTab("utama"))
 
   if (bendahariToken) return (
     <LaporanBendahari token={bendahariToken} onAdminLogin={() => {

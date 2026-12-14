@@ -6,10 +6,10 @@ import { kitabTeks } from "../program.js"
 
 export default function TemplatView(p) {
   const { C } = useTheme()
-  const { cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, setView, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
+  const { kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-    <BarTajuk tajuk="Templat Jadual" sub={templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"} onKembali={() => setView("senarai")}
+    <BarTajuk tajuk="Templat Jadual" sub={templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"} onKembali={kembaliTemplat}
       kanan={templatUbah && (
         <button type="button" onClick={simpanTemplat} style={{ minHeight: 44, padding: "0 16px", borderRadius: 10, border: "none", background: C.green, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700", flexShrink: 0 }}>Simpan</button>
       )} />

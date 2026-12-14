@@ -5,6 +5,7 @@ import { SkeSenarai } from "../components/ui/Ske.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import BannerSimpan from "../components/BannerSimpan.jsx"
+import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import {
@@ -84,6 +85,12 @@ export default function JadualPegawai({ onDalam }) {
   // Sembunyikan bar navigasi bawah semasa menyunting satu bulan (bar Simpan melekat di bawah)
   useEffect(() => { onDalam?.(view !== "senarai") }, [view, onDalam])
   useEffect(() => () => onDalam?.(false), [onDalam])
+
+  async function kembaliDariBulan() {
+    if (adaUbah && !(await sahkan({ tajuk: "Tutup tanpa simpan?", mesej: "Ada perubahan belum disimpan. Tutup tanpa simpan?", labelYa: "Tutup", bahaya: true }))) return false
+    setView("senarai")
+  }
+  useKembaliSistem(view !== "senarai", kembaliDariBulan)
 
   async function muatSemua() {
     setLoading(true)
@@ -278,7 +285,7 @@ export default function JadualPegawai({ onDalam }) {
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <BarTajuk tajuk={bulanAktif?.label} sub="Jadual Pegawai"
-        onKembali={async () => { if (adaUbah && !(await sahkan({ tajuk: "Tutup tanpa simpan?", mesej: "Ada perubahan belum disimpan. Tutup tanpa simpan?", labelYa: "Tutup", bahaya: true }))) return; setView("senarai") }}
+        onKembali={kembaliDariBulan}
         kanan={
           <div style={{ fontSize: 11, fontWeight: "600", paddingRight: 8, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
             {statusSimpan ? "⚠ Gagal simpan" : simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}

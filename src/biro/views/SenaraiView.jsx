@@ -13,20 +13,6 @@ export default function SenaraiView(p) {
     <BarTajuk tajuk="Biro Pendidikan" sub="Masjid Parit Setongkat" />
 
     <div style={{ flex: 1, overflowY: "auto", background: C.bg }}>
-    {/* Hero header */}
-    <div style={{ background: `linear-gradient(135deg, ${C.navy} 0%, ${C.navyDk} 100%)`, padding: "20px 20px 24px", position: "relative", overflow: "hidden" }}>
-      <div style={{ position: "absolute", top: -20, right: -20, width: 120, height: 120, borderRadius: "50%", background: "rgba(201,162,39,0.12)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", bottom: -30, right: 30, width: 80, height: 80, borderRadius: "50%", background: "rgba(201,162,39,0.08)", pointerEvents: "none" }} />
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <img src="/logo-masjid.jpg" alt="Logo" style={{ width: 52, height: 52, borderRadius: "50%", border: `2px solid ${C.gold}`, objectFit: "cover", flexShrink: 0 }} onError={e => { e.target.style.display = "none" }} />
-        <div>
-          <div style={{ fontSize: 11, color: C.gold, fontWeight: "600", letterSpacing: 1, textTransform: "uppercase", marginBottom: 2 }}>Biro Pendidikan dan Dakwah</div>
-          <div style={{ fontSize: 18, fontWeight: "800", color: "white", lineHeight: 1.2 }}>Masjid Parit Setongkat</div>
-          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.55)", marginTop: 3 }}>{new Date().toLocaleDateString("ms-MY", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
-        </div>
-      </div>
-    </div>
-
     <div style={{ padding: "20px 16px 88px" }}>
       {notisAutoJana && (
         <div style={{ background: C.greenLt, border: `1px solid ${C.green}`, borderRadius: 10, padding: "10px 14px", marginBottom: 16, display: "flex", alignItems: "center", gap: 10 }}>
