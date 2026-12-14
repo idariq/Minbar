@@ -7,6 +7,7 @@ import Utama from "./pages/Utama.jsx"
 import Lagi from "./pages/Lagi.jsx"
 import BiroPendidikan from "./pages/BiroPendidikan.jsx"
 import JadualPegawai from "./pages/JadualPegawai.jsx"
+import Portal from "./pages/Portal.jsx"
 import LaporanBendahari from "./pages/LaporanBendahari.jsx"
 import { useKembaliSistem } from "./hooks/useKembaliSistem.js"
 import BottomNav from "./components/layout/BottomNav.jsx"
@@ -26,6 +27,7 @@ const RUANG_NAV = "calc(58px + env(safe-area-inset-bottom))"
 function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
   const [bendahariToken] = useState(() => new URLSearchParams(window.location.search).get("bendahari"))
+  const [portalToken] = useState(() => new URLSearchParams(window.location.search).get("portal"))
   const [tab, setTab] = useState("utama") // utama | kuliah | pegawai | lagi
   const [dalam, setDalam] = useState(false) // sedang dalam paparan dalam (suntingan bulan dll.) → sembunyi bar bawah
   const [bukaBulanId, setBukaBulanId] = useState(null) // bulan yang diminta dibuka oleh halaman Utama
@@ -37,8 +39,14 @@ function AppDalaman() {
   }, [])
 
   // Butang kembali sistem pada tab selain Utama → pulang ke Utama (bukan keluar apl)
-  useKembaliSistem(!!session && !bendahariToken && tab !== "utama", () => setTab("utama"))
+  useKembaliSistem(!!session && !bendahariToken && !portalToken && tab !== "utama", () => setTab("utama"))
 
+  if (portalToken) return (
+    <Portal token={portalToken} onKeLogMasuk={() => {
+      window.history.replaceState({}, "", window.location.pathname)
+      window.location.reload()
+    }} />
+  )
   if (bendahariToken) return (
     <LaporanBendahari token={bendahariToken} onAdminLogin={() => {
       window.history.replaceState({}, "", window.location.pathname)

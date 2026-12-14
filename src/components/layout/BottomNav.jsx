@@ -9,15 +9,15 @@ const TAB_UTAMA = [
 ]
 
 /** Bar navigasi bawah (corak Idariq): 4 tab, tab aktif ditanda penunjuk emas + warna navyTxt. */
-export default function BottomNav({ aktif, onTukar }) {
+export default function BottomNav({ aktif, onTukar, senarai = TAB_UTAMA, label: labelNav = "Navigasi utama" }) {
   const { C } = useTheme()
   return (
-    <nav aria-label="Navigasi utama" style={{
+    <nav aria-label={labelNav} style={{
       position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 600, zIndex: 50,
       background: C.card, borderTop: `1px solid ${C.border}`, boxShadow: "0 -2px 12px rgba(15,23,42,0.06)",
       display: "flex", paddingBottom: "env(safe-area-inset-bottom)",
     }}>
-      {TAB_UTAMA.map(({ kunci, label, ikon: Ikon }) => {
+      {senarai.map(({ kunci, label, ikon: Ikon }) => {
         const on = aktif === kunci
         return (
           <button key={kunci} type="button" onClick={() => onTukar(kunci)} aria-current={on ? "page" : undefined}

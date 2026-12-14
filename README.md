@@ -20,10 +20,20 @@ Token dijana automatik semasa migrasi (jadual `tetapan`, lajur `bendahari_token`
 Link kongsi: `https://<domain>/?bendahari=<token>`. Boleh dapatkan link ni dari
 dalam app (log masuk admin → Biro Pendidikan → pratonton Bendahari).
 
+## Akses Portal (baca sahaja, pautan berasingan)
+
+Pentadbir mencipta pautan setiap penerima di tab **Lagi → Akses portal**: `https://<domain>/?portal=<token>`.
+Setiap pautan ada skop paparan (`jadual` / `pegawai` / `bendahari`), PIN pilihan (di-hash bcrypt, dikunci
+selepas 5 percubaan salah), boleh dibatalkan, dan merekod "terakhir dibuka". Data hanya keluar melalui
+fungsi baca-sahaja `portal_*` (security definer) yang menapis kewangan daripada skop `jadual`.
+Migrasi: `supabase/migrations/00000011_akses_portal.sql` (jalankan manual di Supabase SQL Editor).
+Pautan Bendahari lama (`?bendahari=`) kekal berfungsi.
+
 ## Struktur
 
 - `src/pages/BiroPendidikan.jsx` — skrin utama (jadual bulanan, penceramah, pengisian/kitab)
 - `src/pages/LaporanBendahari.jsx` — portal awam (token-gated, tiada log masuk)
+- `src/pages/Portal.jsx` — portal akses berasingan (`?portal=`; PIN, skop, paparan baca sahaja)
 - `src/pages/Login.jsx` — log masuk admin (Supabase Auth, emel+kata laluan)
 - Storage bucket `penceramah` — gambar penceramah (bacaan awam, tulis admin sahaja)
 

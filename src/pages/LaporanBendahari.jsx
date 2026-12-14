@@ -12,7 +12,13 @@ const WAKTU_WARNA = { Subuh:"#c7d2fe", Duha:"#fde68a", Jumaat:"#bbf7d0", Maghrib
 const WAKTU_TEXT  = { Subuh:"#312e81", Duha:"#78350f", Jumaat:"#14532d", Maghrib:"#7f1d1d", Isyak:"#4c1d95" }
 const STATUS_WARNA = { Hadir:"#16a34a", Ganti:"#2563eb", Tangguh:"#d97706", "":"#9ca3af" }
 
-export default function LaporanBendahari({ token, onAdminLogin, hideFab = false }) {
+// Mod portal (pautan berasingan + PIN pilihan) → portal_bendahari; mod lama (token kongsi) → get_laporan_bendahari
+function ambilLaporan(token, pin, portal, bulanId) {
+  if (portal) return supabase.rpc("portal_bendahari", { p_token: token, p_pin: pin || null, p_bulan_id: bulanId || null })
+  return supabase.rpc("get_laporan_bendahari", bulanId ? { p_token: token, p_bulan_id: bulanId } : { p_token: token })
+}
+
+export default function LaporanBendahari({ token, onAdminLogin, hideFab = false, portal = false, pin = null, ofsetFab = 24 }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const [status, setStatus] = useState("loading") // loading | valid | invalid
@@ -33,7 +39,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
   useEffect(() => {
     async function init() {
       let result, error
-      try { ({ data: result, error } = await supabase.rpc("get_laporan_bendahari", { p_token: token })) }
+      try { ({ data: result, error } = await ambilLaporan(token, pin, portal)) }
       catch (e) { error = e }
       if (error || !result || !Array.isArray(result)) { setStatus("invalid"); return }
       setBulanList(result)
@@ -41,12 +47,12 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
       if (result.length > 0) setBulanAktifId(result[0].id)
     }
     init()
-  }, [token])
+  }, [token, pin, portal])
 
   useEffect(() => {
     if (!bulanAktifId || status !== "valid") return
     let batal = false
-    supabase.rpc("get_laporan_bendahari", { p_token: token, p_bulan_id: bulanAktifId })
+    ambilLaporan(token, pin, portal, bulanAktifId)
       .then(({ data: result, error }) => {
         if (batal) return
         if (error || !result) setHasil({ id: bulanAktifId, label: "", data: null, ralat: error?.message || "Data tidak ditemui." })
@@ -54,7 +60,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
       })
       .catch(e => { if (!batal) setHasil({ id: bulanAktifId, label: "", data: null, ralat: e?.message || "Sambungan bermasalah." }) })
     return () => { batal = true }
-  }, [bulanAktifId, status, token, cuba])
+  }, [bulanAktifId, status, token, cuba, pin, portal])
 
   const semuaSlot   = (data?.minggu?.flatMap(m => m.slots) || []).filter(s => !s.muslimat && !s.ditangguhJadual)
   const _pb         = pecahBaki(data?.bakiLalu)
@@ -596,7 +602,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
           onClick={downloadPDF}
           disabled={janaPDF}
           style={{
-            position: "fixed", bottom: 24, right: 20, zIndex: 100,
+            position: "fixed", bottom: ofsetFab, right: 20, zIndex: 100,
             background: janaPDF ? "#94a3b8" : "#1e3a5f",
             color: "white", border: "none", borderRadius: 28,
             padding: "13px 20px",
