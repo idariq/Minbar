@@ -282,9 +282,9 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   // ── Hadis (kaki) ──
   y += isZikir ? 62 : 74
   ctx.save(); ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = "#f4e3a8"
-  let ahf = isZikir ? 38 : 32
+  let ahf = isZikir ? 36 : 32
   const arab = isZikir
-    ? ["أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ"]
+    ? ["ٱلَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ", "أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ"]
     : ["مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ"]
   ctx.font = `400 ${ahf}px Amiri`
   while (ahf > 22 && arab.some(l => ctx.measureText(l).width > W - 160)) { ahf -= 2; ctx.font = `400 ${ahf}px Amiri` }
@@ -292,7 +292,7 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   ctx.restore()
   y += (arab.length - 1) * (ahf + 14)
   const terj = isZikir
-    ? ["\"Ketahuilah, dengan mengingati Allah itu tenang tenteram hati.\""]
+    ? ["(Iaitu) orang-orang yang beriman dan tenang tenteram hati mereka dengan zikrullah.", "Ketahuilah, dengan zikrullah itu, tenang tenteramlah hati manusia."]
     : ["\"Sesiapa yang menempuh jalan menuntut ilmu, Allah mudahkan baginya jalan ke syurga.\""]
   let trf = 21
   ctx.font = `italic 400 ${trf}px Lato`
