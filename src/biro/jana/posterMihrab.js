@@ -128,11 +128,16 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
     ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh)
   }
   const lap = ctx.createLinearGradient(0, 0, 0, H)
-  lap.addColorStop(0, `rgba(${TR},${TG},${TB},0.50)`)
-  lap.addColorStop(0.4, `rgba(${TR},${TG},${TB},0.38)`)
-  lap.addColorStop(0.62, `rgba(${TR},${TG},${TB},0.82)`)
-  lap.addColorStop(1, `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.94)`)
+  lap.addColorStop(0, `rgba(${TR},${TG},${TB},0.22)`)
+  lap.addColorStop(0.38, `rgba(${TR},${TG},${TB},0.14)`)
+  lap.addColorStop(0.55, `rgba(${TR},${TG},${TB},0.5)`)
+  lap.addColorStop(0.7, `rgba(${TR},${TG},${TB},0.8)`)
+  lap.addColorStop(1, `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.92)`)
   ctx.fillStyle = lap; ctx.fillRect(0, 0, W, H)
+  // Lapisan gelap lembut di pengepala supaya tajuk emas jelas di atas langit cerah
+  const atas = ctx.createLinearGradient(0, 0, 0, 230)
+  atas.addColorStop(0, "rgba(0,0,0,0.6)"); atas.addColorStop(1, "rgba(0,0,0,0)")
+  ctx.fillStyle = atas; ctx.fillRect(0, 0, W, 230)
 
   // Bingkai emas berganda
   ctx.strokeStyle = goldRgba(0.55); ctx.lineWidth = 2; ctx.strokeRect(26, 26, W - 52, H - 52)
@@ -153,13 +158,15 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   if (logoImg) ctx.drawImage(logoImg, gx, hY - 42, 84, 84)
   ctx.restore()
   ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gx + 42, hY, 42, 0, Math.PI * 2); ctx.stroke()
-  ctx.textAlign = "left"; ctx.fillStyle = GOLD; ctx.font = "700 21px Lato"
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2
+  ctx.textAlign = "left"; ctx.fillStyle = "#e0b93a"; ctx.font = "700 21px Lato"
   teksSpasi(ctx, tajuk1, gx + 110, hY - 6, 4)
   ctx.fillStyle = "#fff"; ctx.font = "700 36px 'Playfair Display'"
   ctx.fillText(lokasiStr, gx + 110, hY + 34)
+  ctx.restore()
 
   // ── Mihrab + gambar penceramah ──
-  const aw = isZikir ? 420 : 460, ah = ahArg
+  const aw = 460, ah = ahArg
   const ax = CX - aw / 2, ay = 190
   const glow = ctx.createRadialGradient(CX, ay + ah * 0.5, 40, CX, ay + ah * 0.5, 460)
   glow.addColorStop(0, hexRgba(ACC, 0.5)); glow.addColorStop(1, hexRgba(ACC, 0))
@@ -275,9 +282,9 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   // ── Hadis (kaki) ──
   y += isZikir ? 62 : 74
   ctx.save(); ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = "#f4e3a8"
-  let ahf = isZikir ? 34 : 32
+  let ahf = isZikir ? 36 : 32
   const arab = isZikir
-    ? ["إِذَا مَرَرْتُمْ بِرِيَاضِ الْجَنَّةِ فَارْتَعُوا", "قَالُوا: وَمَا رِيَاضُ الْجَنَّةِ؟ قَالَ: حِلَقُ الذِّكْرِ"]
+    ? ["ٱلَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ", "أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ"]
     : ["مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ"]
   ctx.font = `400 ${ahf}px Amiri`
   while (ahf > 22 && arab.some(l => ctx.measureText(l).width > W - 160)) { ahf -= 2; ctx.font = `400 ${ahf}px Amiri` }
@@ -285,16 +292,16 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   ctx.restore()
   y += (arab.length - 1) * (ahf + 14)
   const terj = isZikir
-    ? ["\"Apabila kamu melalui taman-taman syurga, maka singgahlah.\"", "Sahabat bertanya: \"Apakah taman-taman syurga itu?\"", "Nabi SAW menjawab: \"Halaqah-halaqah zikir.\""]
+    ? ["(Iaitu) orang-orang yang beriman dan tenang tenteram hati mereka dengan zikrullah.", "Ketahuilah, dengan zikrullah itu, tenang tenteramlah hati manusia."]
     : ["\"Sesiapa yang menempuh jalan menuntut ilmu, Allah mudahkan baginya jalan ke syurga.\""]
-  let trf = isZikir ? 20 : 21
+  let trf = 21
   ctx.font = `italic 400 ${trf}px Lato`
   while (trf > 15 && terj.some(l => ctx.measureText(l).width > W - 170)) { trf--; ctx.font = `italic 400 ${trf}px Lato` }
   ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textAlign = "center"
   terj.forEach((l, i) => ctx.fillText(l, CX, y + 38 + i * (trf + 8)))
   y += 38 + (terj.length - 1) * (trf + 8)
   ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "400 16px Lato"
-  ctx.fillText(`— Hadis Riwayat ${isZikir ? "At-Tirmidzi" : "Muslim"} —`, CX, y + 30)
+  ctx.fillText(isZikir ? "— Surah Ar-Ra'd: 28 —" : "— Hadis Riwayat Muslim —", CX, y + 30)
   y += 30
 
   // ── Jemputan + nota ──
@@ -306,7 +313,7 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   ctx.fillText("*Tertakluk kepada perubahan tanpa notis awal", CX, notaY)
   return Math.max(0, iy + 32 - (H - 64))
   }
-  let ahMula = isZikir ? 460 : 520
+  let ahMula = 520
   const lebih = lukis(ahMula)
   if (lebih > 0) lukis(Math.max(300, ahMula - lebih - 4))
 
