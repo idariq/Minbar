@@ -21,7 +21,7 @@ import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
-import { migrasiTemplat, janaJadualDariTemplate } from "../biro/templat.js"
+import { migrasiTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas } from "../biro/templat.js"
 
 export default function BiroPendidikan({ onDalam, bukaBulanId, onBukaDiguna }) {
   const { C } = useTheme()
@@ -528,9 +528,16 @@ export default function BiroPendidikan({ onDalam, bukaBulanId, onBukaDiguna }) {
   async function buatBulanBaru() {
     if (!formBulan.bulan) return
     setSimpanLoading(true)
-    const newData = formBulan.kaedah === "template"
-      ? janaJadualDariTemplate(formBulan.bulan, templatData)
-      : dataKosong(formBulan.bulan)
+    let newData
+    if (formBulan.kaedah === "salin") {
+      const lepas = (bulanList || []).filter(x => x.bulan < formBulan.bulan).sort((a, b) => b.bulan.localeCompare(a.bulan))[0]
+      if (!lepas) { setSimpanLoading(false); notis("Tiada bulan sebelum ini untuk disalin."); return }
+      const { data: rek, error: ralatLepas } = await supabase.from("biro_bulan").select("data,bulan").eq("id", lepas.id).single()
+      if (ralatLepas || !rek?.data) { setSimpanLoading(false); notis("Gagal membaca bulan lepas: " + (ralatLepas?.message || "tiada data")); return }
+      newData = janaJadualDariBulanLepas(formBulan.bulan, rek.data, rek.bulan)
+    } else {
+      newData = formBulan.kaedah === "template" ? janaJadualDariTemplate(formBulan.bulan, templatData) : dataKosong(formBulan.bulan)
+    }
     const { data: baru, error } = await supabase.from("biro_bulan")
       .insert({ bulan: formBulan.bulan, label: labelDariBulan(formBulan.bulan), data: newData })
       .select().single()
@@ -815,6 +822,23 @@ export default function BiroPendidikan({ onDalam, bukaBulanId, onBukaDiguna }) {
     setTemplatData(d => d.filter((_, i) => i !== gIdx))
     setTemplatUbah(true)
   }
+  // Salin nilai satu minggu ke semua minggu lain dalam kumpulan yang sama
+  function samakanSemuaMinggu(gIdx, mIdx) {
+    setTemplatData(d => d.map((g, i) => {
+      if (i !== gIdx) return g
+      const s = g.minggu[mIdx]
+      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan })) }
+    }))
+    setTemplatUbah(true)
+  }
+  // Ganti nama penceramah merentas seluruh templat. Mengembalikan bilangan slot terkesan.
+  function gantiPenceramahTemplat(lama, baru) {
+    const n = templatData.reduce((a, g) => a + g.minggu.filter(m => m.penceramah === lama).length, 0)
+    if (!n) return 0
+    setTemplatData(d => d.map(g => ({ ...g, minggu: g.minggu.map(m => m.penceramah === lama ? { ...m, penceramah: baru } : m) })))
+    setTemplatUbah(true)
+    return n
+  }
   async function simpanTemplat() {
     const ok = await simpanTetapanBiro({ templat_jadual: templatData })
     if (!ok) return // kekal "belum disimpan" supaya boleh cuba lagi
@@ -850,7 +874,7 @@ export default function BiroPendidikan({ onDalam, bukaBulanId, onBukaDiguna }) {
   if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, editSenarai, gambarUploadLoading, handleGambarUpload, inp, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setEditSenarai, setInputSenarai, setPenceramahBaru, setTabRujukan, setView, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />
 
   // ── TEMPLAT JADUAL ─────────────────────────────────────────────────────────
-  if (view === "templat") return <TemplatView {...{ kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah }} />
+  if (view === "templat") return <TemplatView {...{ samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah }} />
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
   if (view === "bulan" && data) return <BulanView {...{ kemasSemulaMasaWaktu, kemasSemulaMasaProgram, kembaliDariBulan, adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, laporanLoading, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, salinLink, sel, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setExpandSlot, setMasaProgram, setMasaWaktu, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setSalinLink, setShowFabMenu, setShowSenaraiKad, setStatusSimpan, setTab, showFabMenu, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak, waLoading, waktuText, waktuWarna }} />
