@@ -2,6 +2,7 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import IkonBtn from "../../components/ui/IkonBtn.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import { useState } from "react"
 import { ArrowLeft, Users, Calendar, ChevronDown, ChevronRight, Download, FileText, MoreVertical, Plus, RotateCcw, Settings, Trash2, Upload, Wallet, X } from "lucide-react"
 import BannerSimpan from "../../components/BannerSimpan.jsx"
 import { DEFAULT_PROGRAM, DOW_HARI, PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, PROGRAM_MASA_DEFAULT, PROGRAM_OPTS, STATUS_OPTS, WAKTU_CUTOFF_HOUR, WAKTU_MASA_DEFAULT, WAKTU_OPTS } from "../konstanta.js"
@@ -9,6 +10,28 @@ import LaporanBendahari from "../../pages/LaporanBendahari.jsx"
 import { agihKosong, slotKosong } from "../kosong.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { kitabTeks } from "../program.js"
+
+// Paparan halaman PDF dengan butang zoom (halaman A2 lebar — di telefon perlu dibesarkan untuk baca)
+function PaparanHalamanPdf({ pages }) {
+  const [zum, setZum] = useState(1)
+  const btn = { width: 40, height: 40, borderRadius: 20, border: "none", background: "rgba(10,24,48,0.85)", color: "white", fontSize: 22, fontWeight: 700, cursor: "pointer", lineHeight: 1 }
+  return (
+    <div style={{ flex: 1, position: "relative", minHeight: 0, display: "flex" }}>
+      <div style={{ flex: 1, overflow: "auto", background: "#94a3b8", padding: 8, WebkitOverflowScrolling: "touch" }}>
+        <div style={{ width: `${zum * 100}%`, display: "flex", flexDirection: "column", gap: 10 }}>
+          {pages.map((src, i) => (
+            <img key={i} src={src} alt={`Halaman ${i + 1}`}
+              style={{ width: "100%", height: "auto", display: "block", boxShadow: "0 2px 12px rgba(0,0,0,0.3)", background: "#fff" }} />
+          ))}
+        </div>
+      </div>
+      <div style={{ position: "absolute", right: 12, bottom: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+        <button aria-label="Zum masuk" onClick={() => setZum(z => Math.min(4, +(z + 0.5).toFixed(1)))} style={btn}>+</button>
+        <button aria-label="Zum keluar" onClick={() => setZum(z => Math.max(1, +(z - 0.5).toFixed(1)))} style={btn}>−</button>
+      </div>
+    </div>
+  )
+}
 
 export default function BulanView(p) {
   const { C } = useTheme()
@@ -597,12 +620,7 @@ export default function BulanView(p) {
             <X size={20} color="white" />
           </button>
         </div>
-        <div style={{ flex: 1, overflow: "auto", background: "#94a3b8", padding: 8, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-          {(praState.pages || []).map((src, i) => (
-            <img key={i} src={src} alt={`Halaman ${i + 1}`}
-              style={{ width: "100%", maxWidth: 1587, height: "auto", boxShadow: "0 2px 12px rgba(0,0,0,0.3)", background: "#fff" }} />
-          ))}
-        </div>
+        <PaparanHalamanPdf pages={praState.pages || []} />
         <div style={{ padding: "12px 16px", background: C.navy, display: "flex", gap: 10, flexShrink: 0 }}>
           <button onClick={() => { URL.revokeObjectURL(praState.url); setPraState(null) }} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.3)", background: "none", color: "white", cursor: "pointer", fontSize: 14, fontWeight: "600" }}>
             Tutup
