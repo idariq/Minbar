@@ -1,0 +1,305 @@
+// Poster rangka "Mihrab" — untuk program rutin (Kuliah Subuh/Duha/Asar/Maghrib/Isyak,
+// Tazkirah Jumaat, Kelas Muslimat, Kelas Pegawai) dan Majlis Zikir.
+// Majlis besar (MAJLIS_BESAR_DATA) kekal guna janaPosterId di poster.js.
+import { getNamaProgram, getPosterTheme, pastikanFontPoster } from "../program.js"
+import { tarikhKeISO } from "../tarikh.js"
+
+const W = 1080, H = 1440, CX = W / 2
+const GOLD = "#c9a227"
+const BLN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
+const LABEL_GENERIK = ["umum", "am", "tiada", "-", "–"]
+
+const hexRgba = (hex, a) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return `rgba(${r},${g},${b},${a})` }
+const goldRgba = a => `rgba(201,162,39,${a})`
+
+const muatImej = url => new Promise(resolve => {
+  const img = new Image(); img.crossOrigin = "anonymous"
+  img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = url
+})
+
+// Lengkung mihrab (tiga titik) — skala drpd laluan asal 418×500
+function laluanMihrab(ctx, x, y, w, h) {
+  const sx = w / 418, sy = h / 500
+  const P = (px, py) => [x + px * sx, y + py * sy]
+  ctx.beginPath()
+  ctx.moveTo(...P(0, 500)); ctx.lineTo(...P(0, 228))
+  ctx.bezierCurveTo(...P(0, 126), ...P(137, 67), ...P(209, 0))
+  ctx.bezierCurveTo(...P(281, 67), ...P(418, 126), ...P(418, 228))
+  ctx.lineTo(...P(418, 500)); ctx.closePath()
+}
+
+// Bungkus teks: satu baris dahulu (kecilkan fon), jika masih tak muat → dua baris seimbang.
+function muatkanBaris(ctx, teks, fontFn, maxW, saizMula, saizMin) {
+  let s = saizMula
+  ctx.font = fontFn(s)
+  while (s > saizMin && ctx.measureText(teks).width > maxW) { s -= 2; ctx.font = fontFn(s) }
+  if (ctx.measureText(teks).width <= maxW) return { baris: [teks], saiz: s }
+  const kata = teks.split(" ")
+  s = saizMula
+  for (; s >= saizMin; s -= 2) {
+    ctx.font = fontFn(s)
+    let terbaik = null
+    for (let i = 1; i < kata.length; i++) {
+      const a = ctx.measureText(kata.slice(0, i).join(" ")).width
+      const b = ctx.measureText(kata.slice(i).join(" ")).width
+      if (Math.max(a, b) <= maxW && (!terbaik || Math.abs(a - b) < terbaik.d)) terbaik = { i, d: Math.abs(a - b) }
+    }
+    if (terbaik) return { baris: [kata.slice(0, terbaik.i).join(" "), kata.slice(terbaik.i).join(" ")], saiz: s }
+  }
+  // Jaring keselamatan: bungkus rakus
+  ctx.font = fontFn(saizMin)
+  const baris = []; let b = ""
+  for (const k of kata) {
+    const t = b ? b + " " + k : k
+    if (ctx.measureText(t).width > maxW && b) { baris.push(b); b = k } else b = t
+  }
+  if (b) baris.push(b)
+  return { baris, saiz: saizMin }
+}
+
+function teksSpasi(ctx, teks, x, y, spasi) {
+  if ("letterSpacing" in ctx) {
+    ctx.save(); ctx.letterSpacing = `${spasi}px`; ctx.fillText(teks, x + spasi / 2, y); ctx.restore()
+  } else ctx.fillText(teks, x, y)
+}
+
+function ikon(ctx, jenis, cx, cy, s) {
+  ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+  const r = s / 2
+  ctx.beginPath()
+  if (jenis === "kalendar") {
+    ctx.roundRect(cx - r, cy - r + 4, s, s - 4, 4); ctx.moveTo(cx - r, cy - r + 14); ctx.lineTo(cx + r, cy - r + 14)
+    ctx.moveTo(cx - r / 2, cy - r); ctx.lineTo(cx - r / 2, cy - r + 8); ctx.moveTo(cx + r / 2, cy - r); ctx.lineTo(cx + r / 2, cy - r + 8)
+  } else if (jenis === "jam") {
+    ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.moveTo(cx, cy - r * 0.55); ctx.lineTo(cx, cy); ctx.lineTo(cx + r * 0.45, cy + r * 0.3)
+  } else {
+    ctx.moveTo(cx, cy + r); ctx.bezierCurveTo(cx - r * 1.3, cy - r * 0.1, cx - r * 0.8, cy - r, cx, cy - r)
+    ctx.bezierCurveTo(cx + r * 0.8, cy - r, cx + r * 1.3, cy - r * 0.1, cx, cy + r)
+    ctx.moveTo(cx + r * 0.3, cy - r * 0.15); ctx.arc(cx, cy - r * 0.15, r * 0.3, 0, Math.PI * 2)
+  }
+  ctx.stroke(); ctx.restore()
+}
+
+export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
+  const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster } = ruj
+  const namaProgram = getNamaProgram(slot)
+  const isZikir = namaProgram === "Majlis Zikir"
+  const theme = getPosterTheme(slot)
+  const [TR, TG, TB] = theme.bg
+  const ACC = theme.acc, ACL = theme.acl
+  const pObj = semPenceramah.find(p => p.nama === slot.penceramah)
+
+  const canvas = document.createElement("canvas")
+  canvas.width = W; canvas.height = H
+  const ctx = canvas.getContext("2d")
+  await pastikanFontPoster()
+  const [fotoImg, logoImg, bgImg] = await Promise.all([
+    pObj?.gambar_url ? muatImej(pObj.gambar_url) : Promise.resolve(null),
+    muatImej(window.location.origin + "/logo-masjid.jpg"),
+    muatImej(window.location.origin + "/masjid-bg.jpg"),
+  ])
+
+  // ── Data ──
+  const iso = tarikhKeISO(slot.tarikh, bulanAktif?.bulan)
+  const dt = iso ? new Date(iso + "T00:00:00") : null
+  const tarikhStr = dt ? `${slot.hari || ""}, ${dt.getDate()} ${BLN[dt.getMonth()]} ${dt.getFullYear()}` : (slot.tarikh || "")
+  const masaStr = getMasaSlot(slot) || ""
+  const lokasiStr = data?.masjid || "Masjid Parit Setongkat"
+  const pengisian = getPengisian(slot)
+  const sepIdx = pengisian ? pengisian.indexOf(" – ") : -1
+  const rawTopik = pengisian ? (sepIdx >= 0 ? pengisian.slice(0, sepIdx) : pengisian) : ""
+  const topikStr = LABEL_GENERIK.includes(rawTopik.trim().toLowerCase()) ? "" : rawTopik.trim()
+  const kitabStr = pengisian && sepIdx >= 0 ? pengisian.slice(sepIdx + 3).trim() : ""
+  const prefix = (slot.penceramah || "").includes("Ustazah") ? "Al-Fadhilah" : "Al-Fadhil"
+  const inviteTxt = namaProgram === "Kelas Muslimat" ? "Muslimat dijemput hadir"
+    : namaProgram === "Tazkirah Jumaat" ? "Muslimin dijemput hadir"
+    : "Muslimin dan Muslimat dijemput hadir"
+
+  // Lukis keseluruhan poster; pulangkan berapa piksel kandungan melimpah ke bawah (0 = muat).
+  const lukis = ahArg => {
+  ctx.clearRect(0, 0, W, H)
+  // ── Latar ──
+  const bg = ctx.createLinearGradient(0, 0, 0, H)
+  bg.addColorStop(0, `rgb(${Math.round(TR * 1.25)},${Math.round(TG * 1.25)},${Math.round(TB * 1.25)})`)
+  bg.addColorStop(0.55, `rgb(${TR},${TG},${TB})`)
+  bg.addColorStop(1, `rgb(${Math.round(TR * 0.5)},${Math.round(TG * 0.5)},${Math.round(TB * 0.5)})`)
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H)
+  if (bgImg) {
+    const a = bgImg.naturalWidth / bgImg.naturalHeight
+    let dw = W, dh = W / a
+    if (dh < H) { dh = H; dw = H * a }
+    ctx.save(); ctx.globalAlpha = 0.14; ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh); ctx.restore()
+  }
+
+  // Bingkai emas berganda
+  ctx.strokeStyle = goldRgba(0.55); ctx.lineWidth = 2; ctx.strokeRect(26, 26, W - 52, H - 52)
+  ctx.strokeStyle = goldRgba(0.25); ctx.lineWidth = 1; ctx.strokeRect(38, 38, W - 76, H - 76)
+
+  // ── Pengepala ──
+  const hY = 112
+  const tajuk1 = "BIRO PENDIDIKAN DAN DAKWAH"
+  ctx.font = "700 21px Lato"
+  const t1W = ctx.measureText(tajuk1).width + tajuk1.length * 4
+  ctx.font = "700 36px 'Playfair Display'"
+  const t2W = ctx.measureText(lokasiStr).width
+  const grpW = 84 + 26 + Math.max(t1W, t2W)
+  const gx = CX - grpW / 2
+  ctx.save()
+  ctx.beginPath(); ctx.arc(gx + 42, hY, 42, 0, Math.PI * 2); ctx.closePath()
+  ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip()
+  if (logoImg) ctx.drawImage(logoImg, gx, hY - 42, 84, 84)
+  ctx.restore()
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gx + 42, hY, 42, 0, Math.PI * 2); ctx.stroke()
+  ctx.textAlign = "left"; ctx.fillStyle = GOLD; ctx.font = "700 21px Lato"
+  teksSpasi(ctx, tajuk1, gx + 110, hY - 6, 4)
+  ctx.fillStyle = "#fff"; ctx.font = "700 36px 'Playfair Display'"
+  ctx.fillText(lokasiStr, gx + 110, hY + 34)
+
+  // ── Mihrab + gambar penceramah ──
+  const aw = isZikir ? 420 : 460, ah = ahArg
+  const ax = CX - aw / 2, ay = 190
+  const glow = ctx.createRadialGradient(CX, ay + ah * 0.5, 40, CX, ay + ah * 0.5, 460)
+  glow.addColorStop(0, hexRgba(ACC, 0.5)); glow.addColorStop(1, hexRgba(ACC, 0))
+  ctx.fillStyle = glow; ctx.fillRect(0, ay - 120, W, ah + 300)
+
+  ctx.save()
+  laluanMihrab(ctx, ax, ay, aw, ah); ctx.clip()
+  const fill = ctx.createLinearGradient(0, ay, 0, ay + ah)
+  fill.addColorStop(0, hexRgba(ACC, 0.9)); fill.addColorStop(1, hexRgba(ACC, 0.35))
+  ctx.fillStyle = fill; ctx.fillRect(ax, ay, aw, ah)
+  if (fotoImg) {
+    const a = fotoImg.naturalWidth / fotoImg.naturalHeight
+    let dw = aw, dh = aw / a
+    if (dh < ah) { dh = ah; dw = ah * a }
+    ctx.drawImage(fotoImg, ax + (aw - dw) / 2, ay + (ah - dh) * 0.15, dw, dh)
+  } else {
+    ctx.fillStyle = "rgba(255,255,255,0.22)"
+    ctx.beginPath(); ctx.arc(CX, ay + ah * 0.42, aw * 0.17, 0, Math.PI * 2); ctx.fill()
+    ctx.beginPath(); ctx.ellipse(CX, ay + ah + 10, aw * 0.36, ah * 0.36, 0, Math.PI, Math.PI * 2); ctx.fill()
+  }
+  const lindung = ctx.createLinearGradient(0, ay + ah - 160, 0, ay + ah)
+  lindung.addColorStop(0, "rgba(0,0,0,0)"); lindung.addColorStop(1, "rgba(0,0,0,0.55)")
+  ctx.fillStyle = lindung; ctx.fillRect(ax, ay + ah - 160, aw, 160)
+  ctx.restore()
+  // Garis emas lengkung (luar tebal, dalam nipis)
+  ctx.save(); ctx.shadowColor = hexRgba(ACC, 0.8); ctx.shadowBlur = 18
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 3.5; laluanMihrab(ctx, ax, ay, aw, ah); ctx.stroke(); ctx.restore()
+  ctx.strokeStyle = goldRgba(0.4); ctx.lineWidth = 1.2; laluanMihrab(ctx, ax - 14, ay - 14, aw + 28, ah + 14); ctx.stroke()
+
+  // ── Plat nama ──
+  const namaPenuh = `${prefix} ${slot.penceramah || ""}`.trim()
+  const plW = 720
+  const nm = muatkanBaris(ctx, namaPenuh, s => `italic 700 ${s}px 'Playfair Display'`, plW - 70, 46, 28)
+  const nmH = nm.baris.length * (nm.saiz + 6)
+  const plH = 44 + nmH + 24
+  const plY = ay + ah - 36
+  ctx.save()
+  ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8
+  ctx.fillStyle = `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.96)`
+  ctx.beginPath(); ctx.roundRect(CX - plW / 2, plY, plW, plH, 6); ctx.fill(); ctx.restore()
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(CX - plW / 2, plY, plW, plH, 6); ctx.stroke()
+  ctx.textAlign = "center"; ctx.fillStyle = GOLD; ctx.font = "700 17px Lato"
+  teksSpasi(ctx, isZikir ? "PEMIMPIN MAJLIS" : "PENCERAMAH JEMPUTAN", CX, plY + 30, 5)
+  ctx.fillStyle = "#fff"; ctx.font = `italic 700 ${nm.saiz}px 'Playfair Display'`
+  nm.baris.forEach((b, i) => ctx.fillText(b, CX, plY + 44 + nm.saiz + i * (nm.saiz + 6) - 6))
+
+  // ── Tajuk program ──
+  let y = plY + plH + 30
+  const tj = muatkanBaris(ctx, namaProgram.toUpperCase(), s => `900 ${s}px 'Playfair Display'`, W - 150, 92, 52)
+  const tjAlas = tj.baris.length > 1 ? 1.08 : 1
+  tj.baris.forEach((b, i) => {
+    ctx.font = `900 ${tj.saiz}px 'Playfair Display'`
+    const mw = ctx.measureText(b).width
+    const g = ctx.createLinearGradient(CX - mw / 2, 0, CX + mw / 2, 0)
+    g.addColorStop(0, "#fff4c9"); g.addColorStop(0.5, "#e6c04f"); g.addColorStop(1, "#b8891b")
+    y += tj.saiz * tjAlas * (i === 0 ? 0.92 : 1)
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3
+    ctx.fillStyle = g; ctx.textAlign = "center"; ctx.fillText(b, CX, y); ctx.restore()
+  })
+  if (topikStr) {
+    const tp = muatkanBaris(ctx, topikStr, s => `italic 700 ${s}px 'Playfair Display'`, W - 170, 44, 28)
+    ctx.fillStyle = ACL
+    tp.baris.forEach(b => { y += tp.saiz + 12; ctx.font = `italic 700 ${tp.saiz}px 'Playfair Display'`; ctx.fillText(b, CX, y) })
+  }
+  if (kitabStr) {
+    const kt = muatkanBaris(ctx, kitabStr, s => `400 ${s}px Lato`, W - 190, 26, 18)
+    ctx.fillStyle = "rgba(255,255,255,0.78)"
+    kt.baris.forEach(b => { y += kt.saiz + 10; ctx.font = `400 ${kt.saiz}px Lato`; ctx.fillText(b, CX, y) })
+  }
+
+  // ── Bar maklumat (tarikh / masa / lokasi) ──
+  y += (topikStr || kitabStr) ? (isZikir ? 30 : 40) : 50
+  const lajur = [
+    { ik: "kalendar", label: "TARIKH", nilai: tarikhStr, w: 330 },
+    { ik: "jam", label: "MASA", nilai: masaStr, w: 290 },
+    { ik: "pin", label: "LOKASI", nilai: lokasiStr, w: 280 },
+  ]
+  const totalW = lajur.reduce((a, l) => a + l.w, 0)
+  const bx = CX - totalW / 2
+  const muat = lajur.map(l => muatkanBaris(ctx, l.nilai, s => `700 ${s}px Lato`, l.w - 56, 26, 20))
+  const barisMax = Math.max(...muat.map(m => m.baris.length))
+  const barH = 74 + barisMax * 30
+  ctx.strokeStyle = goldRgba(0.7); ctx.lineWidth = 1.5
+  ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + totalW, y); ctx.moveTo(bx, y + barH); ctx.lineTo(bx + totalW, y + barH); ctx.stroke()
+  let lx = bx
+  lajur.forEach((l, i) => {
+    const mx = lx + l.w / 2
+    if (i > 0) { ctx.save(); ctx.globalAlpha = 0.35; ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lx, y + 16); ctx.lineTo(lx, y + barH - 16); ctx.stroke(); ctx.restore() }
+    ikon(ctx, l.ik, mx, y + 26, 24)
+    ctx.fillStyle = GOLD; ctx.textAlign = "center"; ctx.font = "700 15px Lato"; teksSpasi(ctx, l.label, mx, y + 58, 4)
+    ctx.fillStyle = "#fff"; ctx.font = `700 ${muat[i].saiz}px Lato`
+    muat[i].baris.forEach((b, j) => ctx.fillText(b, mx, y + 90 + j * (muat[i].saiz + 4)))
+    lx += l.w
+  })
+  y += barH
+  if (slot.solatTasbih) {
+    y += 40
+    ctx.fillStyle = goldRgba(0.96); ctx.font = "700 24px Lato"; ctx.textAlign = "center"
+    ctx.fillText("✦ Didahului Solat Sunat Tasbih ✦", CX, y)
+  }
+
+  // ── Hadis (kaki) ──
+  y += isZikir ? 62 : 74
+  ctx.save(); ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = "#f4e3a8"
+  let ahf = isZikir ? 34 : 32
+  const arab = isZikir
+    ? ["إِذَا مَرَرْتُمْ بِرِيَاضِ الْجَنَّةِ فَارْتَعُوا", "قَالُوا: وَمَا رِيَاضُ الْجَنَّةِ؟ قَالَ: حِلَقُ الذِّكْرِ"]
+    : ["مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ"]
+  ctx.font = `400 ${ahf}px Amiri`
+  while (ahf > 22 && arab.some(l => ctx.measureText(l).width > W - 160)) { ahf -= 2; ctx.font = `400 ${ahf}px Amiri` }
+  arab.forEach((l, i) => ctx.fillText(l, CX, y + i * (ahf + 14)))
+  ctx.restore()
+  y += (arab.length - 1) * (ahf + 14)
+  const terj = isZikir
+    ? ["\"Apabila kamu melalui taman-taman syurga, maka singgahlah.\"", "Sahabat bertanya: \"Apakah taman-taman syurga itu?\"", "Nabi SAW menjawab: \"Halaqah-halaqah zikir.\""]
+    : ["\"Sesiapa yang menempuh jalan menuntut ilmu, Allah mudahkan baginya jalan ke syurga.\""]
+  let trf = isZikir ? 20 : 21
+  ctx.font = `italic 400 ${trf}px Lato`
+  while (trf > 15 && terj.some(l => ctx.measureText(l).width > W - 170)) { trf--; ctx.font = `italic 400 ${trf}px Lato` }
+  ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textAlign = "center"
+  terj.forEach((l, i) => ctx.fillText(l, CX, y + 38 + i * (trf + 8)))
+  y += 38 + (terj.length - 1) * (trf + 8)
+  ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "400 16px Lato"
+  ctx.fillText(`— Hadis Riwayat ${isZikir ? "At-Tirmidzi" : "Muslim"} —`, CX, y + 30)
+  y += 30
+
+  // ── Jemputan + nota ──
+  const iy = y + 50
+  ctx.fillStyle = GOLD; ctx.font = "700 italic 22px Lato"
+  ctx.fillText(inviteTxt, CX, iy)
+  ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.font = "italic 400 17px Lato"
+  const notaY = Math.max(iy + 32, H - 64)
+  ctx.fillText("*Tertakluk kepada perubahan tanpa notis awal", CX, notaY)
+  return Math.max(0, iy + 32 - (H - 64))
+  }
+  let ahMula = isZikir ? 460 : 520
+  const lebih = lukis(ahMula)
+  if (lebih > 0) lukis(Math.max(300, ahMula - lebih - 4))
+
+  // ── Pratonton ──
+  const penceramahNama = slot.penceramah || ""
+  const [fnY, fnM] = (bulanAktif?.bulan || "").split("-")
+  const bulanLabel = `${BLN[parseInt(fnM) - 1] || ""} ${fnY || ""}`.trim()
+  const filename = `${namaProgram} (${slot.hari || ""}, Minggu ${mingguKe}) - ${penceramahNama}${bulanLabel ? ` - ${bulanLabel}` : ""}.png`.replace(/\s+/g, " ").trim()
+  setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename })
+}

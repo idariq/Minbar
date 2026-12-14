@@ -1,8 +1,11 @@
 import { MAJLIS_BESAR_DATA } from "../konstanta.js"
 import { getNamaProgram, getPosterTheme, pastikanFontPoster } from "../program.js"
 import { tarikhKeISO } from "../tarikh.js"
+import { janaPosterMihrab } from "./posterMihrab.js"
 
 export async function janaPosterId(ruj, slot, mingguKe = 1) {
+  // Program rutin & Majlis Zikir → rangka Mihrab; majlis besar kekal reka bentuk khas di bawah.
+  if (!MAJLIS_BESAR_DATA[getNamaProgram(slot)]) return janaPosterMihrab(ruj, slot, mingguKe)
   const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster } = ruj
   const pObj = semPenceramah.find(p => p.nama === slot.penceramah)
   const gambarUrl = pObj?.gambar_url
