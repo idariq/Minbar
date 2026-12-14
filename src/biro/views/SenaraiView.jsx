@@ -1,19 +1,16 @@
+import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import { Calendar, Check, FileText, LayoutList, MoreVertical, Plus, Trash2, Users, X, Zap } from "lucide-react"
 import { labelDariBulan } from "../kosong.js"
 
 export default function SenaraiView(p) {
   const { C } = useTheme()
-  const { buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, navbarStyle, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading } = p
+  const { buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading } = p
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
     {/* Navbar */}
-    <div style={navbarStyle}>
-      <div style={{ flex: 1, padding: "0 6px" }}>
-        <div style={{ fontWeight: "700", fontSize: 16, color: "white" }}>Biro Pendidikan</div>
-        <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>Masjid Parit Setongkat</div>
-      </div>
-    </div>
+    <BarTajuk tajuk="Biro Pendidikan" sub="Masjid Parit Setongkat" />
 
     <div style={{ flex: 1, overflowY: "auto", background: C.bg }}>
     {/* Hero header */}
@@ -68,17 +65,13 @@ export default function SenaraiView(p) {
       {/* Rekod bulan */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
         <div style={{ fontSize: 11, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1 }}>Rekod Jadual</div>
-        <button onClick={() => setModalBulanBaru(true)} style={{ padding: "5px 12px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 11, fontWeight: "700", display: "flex", alignItems: "center", gap: 4 }}>
+        <button onClick={() => setModalBulanBaru(true)} style={{ minHeight: 44, padding: "5px 12px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 11, fontWeight: "700", display: "flex", alignItems: "center", gap: 4 }}>
           <Plus size={13} /> Bulan Baru
         </button>
       </div>
 
       {bulanList.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "40px 20px", color: C.txtMuted, background: C.card, borderRadius: 14, border: `1px solid ${C.border}` }}>
-          <Calendar size={36} color={C.border} style={{ display: "block", margin: "0 auto 10px" }} />
-          <div style={{ fontWeight: "600", fontSize: 13, marginBottom: 4 }}>Tiada rekod bulan</div>
-          <div style={{ fontSize: 12 }}>Tekan "Bulan Baru" untuk mulakan</div>
-        </div>
+        <KeadaanKosong ikon={Calendar} mesej="Tiada rekod bulan" petunjuk={'Tekan "Bulan Baru" untuk mulakan'} />
       ) : <>
         {menuBulan && <div style={{ position: "fixed", inset: 0, zIndex: 99 }} onClick={() => setMenuBulan(null)} />}
         {bulanList.map(b => (
@@ -90,13 +83,13 @@ export default function SenaraiView(p) {
               <div style={{ fontWeight: "700", fontSize: 14, color: C.txt }}>{b.label}</div>
               <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 2 }}>Dikemas: {new Date(b.dikemas_pada).toLocaleDateString("ms-MY")}</div>
             </div>
-            <button onClick={() => bukaBulan(b)} style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "600", flexShrink: 0 }}>Buka</button>
-            <button onClick={e => { e.stopPropagation(); setMenuBulan(menuBulan === b.id ? null : b.id) }} style={{ padding: "6px", background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", flexShrink: 0 }}>
+            <button onClick={() => bukaBulan(b)} style={{ minHeight: 44, padding: "7px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "600", flexShrink: 0 }}>Buka</button>
+            <button aria-label="Menu tindakan" onClick={e => { e.stopPropagation(); setMenuBulan(menuBulan === b.id ? null : b.id) }} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", flexShrink: 0 }}>
               <MoreVertical size={16} />
             </button>
             {menuBulan === b.id && (
               <div style={{ position: "absolute", right: 8, top: 52, zIndex: 100, background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,0.12)", minWidth: 160, overflow: "hidden" }}>
-                <button onClick={() => { setKonfirmasiPadam(b); setMenuBulan(null) }} style={{ width: "100%", padding: "10px 14px", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: C.danger, display: "flex", alignItems: "center", gap: 8, textAlign: "left" }}>
+                <button onClick={() => { setKonfirmasiPadam(b); setMenuBulan(null) }} style={{ minHeight: 44, width: "100%", padding: "10px 14px", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: C.danger, display: "flex", alignItems: "center", gap: 8, textAlign: "left" }}>
                   <Trash2 size={13} /> Padam bulan ini
                 </button>
               </div>
@@ -133,7 +126,7 @@ export default function SenaraiView(p) {
             ))}
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-            <button onClick={() => { setModalBulanBaru(false); setFormBulan({ bulan: "", kaedah: "template" }) }} style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 13 }}>Batal</button>
+            <button onClick={() => { setModalBulanBaru(false); setFormBulan({ bulan: "", kaedah: "template" }) }} style={{ minHeight: 44, flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 13 }}>Batal</button>
             <button
               onClick={buatBulanBaru}
               disabled={!formBulan.bulan || simpanLoading}
@@ -154,8 +147,8 @@ export default function SenaraiView(p) {
           <div style={{ fontWeight: "700", fontSize: 15, marginBottom: 8 }}>Padam {konfirmasiPadam.label}?</div>
           <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 20 }}>Semua data slot dan kewangan bulan ini akan dipadam.</div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={() => setKonfirmasiPadam(null)} style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 13 }}>Batal</button>
-            <button onClick={() => padamBulan(konfirmasiPadam.id)} style={{ flex: 1, padding: "10px", borderRadius: 10, border: "none", background: C.danger, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700" }}>Padam</button>
+            <button onClick={() => setKonfirmasiPadam(null)} style={{ minHeight: 44, flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 13 }}>Batal</button>
+            <button onClick={() => padamBulan(konfirmasiPadam.id)} style={{ minHeight: 44, flex: 1, padding: "10px", borderRadius: 10, border: "none", background: C.danger, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700" }}>Padam</button>
           </div>
         </div>
       </div>
