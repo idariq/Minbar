@@ -118,13 +118,13 @@ export async function janaJadualCetak(ctx) {
           const c = WAKTU_C[sl.waktu] || "#475569"
           const isTangguh = !!sl.ditangguhJadual
           const isRasmi = !!sl.programRasmi || (sl.jenisProgram || "").startsWith("Program ")
-          const pad = si === 0 ? `padding-right:${u(48)};` : ""
+          const pad = si === 0 ? `padding-right:${u(54)};` : ""
           if (isRasmi) {
             return `<div style="margin-top:${u(6)};border:2px solid ${GOLD};border-radius:8px;background:linear-gradient(135deg,#fff8dc,#fff);padding:${u(6)} ${u(10)};${pad}">
-              <div style="font-weight:900;font-size:${u(14)};letter-spacing:2px;color:#8a6a0a;line-height:1.25">★ ${esc(getNamaProgram(sl).toUpperCase())}</div>
-              ${sl.penceramah ? `<div style="font-family:'Playfair Display',serif;font-weight:700;font-size:${u(17)};color:#10213f;margin-top:2px;line-height:1.2;overflow-wrap:anywhere">${esc(sl.penceramah)}</div>` : ""}
-              ${sl.pengisian ? `<div style="font-size:${u(13)};color:#6b21a8;margin-top:2px;line-height:1.3;overflow-wrap:anywhere">${esc(sl.pengisian)}</div>` : ""}
-              ${sl.notaProgram ? `<div style="font-size:${u(12)};color:#6b21a8;font-style:italic;margin-top:2px;line-height:1.3;overflow-wrap:anywhere">${esc(sl.notaProgram)}</div>` : ""}
+              <div style="font-weight:900;font-size:${u(17)};letter-spacing:2px;color:#8a6a0a;line-height:1.25">★ ${esc(getNamaProgram(sl).toUpperCase())}</div>
+              ${sl.penceramah ? `<div style="font-family:'Playfair Display',serif;font-weight:700;font-size:${u(20)};color:#10213f;margin-top:2px;line-height:1.2;overflow-wrap:anywhere">${esc(sl.penceramah)}</div>` : ""}
+              ${sl.pengisian ? `<div style="font-size:${u(16)};color:#6b21a8;margin-top:2px;line-height:1.3;overflow-wrap:anywhere">${esc(sl.pengisian)}</div>` : ""}
+              ${sl.notaProgram ? `<div style="font-size:${u(15)};color:#6b21a8;font-style:italic;margin-top:2px;line-height:1.3;overflow-wrap:anywhere">${esc(sl.notaProgram)}</div>` : ""}
             </div>`
           }
           const nm = sl.penceramah || ""
@@ -133,24 +133,24 @@ export async function janaJadualCetak(ctx) {
           const masa = sl.waktu === "Duha" ? (MASA_KHAS[sl.hari + "|" + sl.waktu] || MASA[sl.waktu] || "") : ""
           const foto = gambarCache[nm]
           const cc = isTangguh ? "#b91c1c" : c
-          const av = `<div style="flex:0 0 ${u(48)};width:${u(48)};height:${u(48)};border-radius:50%;border:${u(3)} solid ${GOLD};overflow:hidden;box-sizing:border-box;background:${cc}">${foto ? `<img src="${foto}" style="width:100%;height:100%;object-fit:cover;display:block">` : avatarKosong(cc)}</div>`
-          const bd = isTangguh ? `<span style="background:#fee2e2;color:#b91c1c;font-weight:900;font-size:${u(11)};padding:${u(2)} ${u(7)};border-radius:8px;letter-spacing:1px">DITANGGUHKAN</span>` : ""
+          const av = `<div style="flex:0 0 ${u(54)};width:${u(54)};height:${u(54)};border-radius:50%;border:${u(3)} solid ${GOLD};overflow:hidden;box-sizing:border-box;background:${cc}">${foto ? `<img src="${foto}" style="width:100%;height:100%;object-fit:cover;display:block">` : avatarKosong(cc)}</div>`
+          const bd = isTangguh ? `<span style="background:#fee2e2;color:#b91c1c;font-weight:900;font-size:${u(13)};padding:${u(2)} ${u(7)};border-radius:8px;letter-spacing:1px">DITANGGUHKAN</span>` : ""
           return `<div style="display:flex;gap:${u(9)};align-items:center;padding:${u(5)} 0;${pad}border-bottom:1.5px dotted #d9ceb0">
             ${av}
             <div style="min-width:0;flex:1">
-              ${nm ? `<div style="font-weight:900;font-size:${u(18)};line-height:1.15;color:${isTangguh ? "#b91c1c" : "#10213f"};${isTangguh ? "text-decoration:line-through;" : ""}overflow-wrap:anywhere">${esc(nm)}</div>` : ""}
+              ${nm ? `<div style="font-weight:900;font-size:${u(21)};line-height:1.15;color:${isTangguh ? "#b91c1c" : "#10213f"};${isTangguh ? "text-decoration:line-through;" : ""}overflow-wrap:anywhere">${esc(nm)}</div>` : ""}
               <div style="display:flex;align-items:center;flex-wrap:wrap;gap:${u(3)} ${u(7)};margin-top:${u(3)}">
-                <span style="background:${cc};color:#fff;font-weight:900;font-size:${u(12)};letter-spacing:1.2px;padding:${u(2)} ${u(8)};border-radius:${u(9)};white-space:nowrap">${esc(pil)}</span>
-                ${masa ? `<span style="font-size:${u(12.5)};color:#6b7280;font-weight:700;white-space:nowrap">${esc(masa)}</span>` : ""}
+                <span style="background:${cc};color:#fff;font-weight:900;font-size:${u(15)};letter-spacing:1.2px;padding:${u(2)} ${u(8)};border-radius:${u(9)};white-space:nowrap">${esc(pil)}</span>
+                ${masa ? `<span style="font-size:${u(16)};color:#4b5563;font-weight:700;white-space:nowrap">${esc(masa)}</span>` : ""}
                 ${bd}
-                ${sl.pengisian ? `<span style="font-size:${u(13)};color:#5b6577;font-style:italic;line-height:1.25;overflow-wrap:anywhere">${esc(sl.pengisian)}</span>` : ""}
               </div>
-              ${isTangguh && sl.ganti ? `<div style="font-size:${u(13)};color:#b91c1c;font-style:italic;margin-top:2px;overflow-wrap:anywhere">${esc(sl.ganti)}</div>` : ""}
+              ${sl.pengisian ? `<div style="font-size:${u(16)};color:#3f4a5e;font-style:italic;line-height:1.25;margin-top:${u(2)};overflow-wrap:anywhere">${esc(sl.pengisian)}</div>` : ""}
+              ${isTangguh && sl.ganti ? `<div style="font-size:${u(15)};color:#b91c1c;font-style:italic;margin-top:2px;overflow-wrap:anywhere">${esc(sl.ganti)}</div>` : ""}
             </div>
           </div>`
         }).join("")
         return `<div style="position:relative;background:${jm ? "#f2f9f4" : "#fff"};border:1.5px solid ${jm ? "#cfe5d6" : "#e6dcc0"};border-radius:6px;padding:${u(6)} ${u(10)} ${u(8)};box-sizing:border-box;min-width:0">
-          <div style="position:absolute;right:${u(12)};top:${u(5)};font-family:'Playfair Display',serif;font-weight:900;font-size:${u(44)};line-height:1;color:${jm ? "#14583a" : NAVY}">${d}</div>
+          <div style="position:absolute;right:${u(12)};top:${u(5)};font-family:'Playfair Display',serif;font-weight:900;font-size:${u(46)};line-height:1;color:${jm ? "#14583a" : NAVY}">${d}</div>
           ${sHtml}
         </div>`
       }).join("")
@@ -189,7 +189,7 @@ export async function janaJadualCetak(ctx) {
 
     // A2 landscape = 594mm × 420mm = 2245px × 1587px @ 96dpi
     container = document.createElement("div")
-    container.style.cssText = "position:fixed;top:0;left:0;width:2245px;z-index:-9999;background:white;overflow:visible;pointer-events:none"
+    container.style.cssText = "position:fixed;top:0;left:-10000px;width:2245px;z-index:-9999;background:white;overflow:visible;pointer-events:none"
     document.body.appendChild(container)
     const tunggu = ms => new Promise(r => setTimeout(r, ms))
     const lukis = async (weeksSub, F, no, jum) => {
@@ -208,7 +208,7 @@ export async function janaJadualCetak(ctx) {
       }
       return F
     }
-    const SKALA_MIN = 0.72
+    const SKALA_MIN = 0.85
     let halaman = [weeks]
     let skala = [await cariSkala(weeks, 1, 1)]
     if (skala[0] < SKALA_MIN && weeks.length >= 4) {
