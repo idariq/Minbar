@@ -168,7 +168,18 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   ctx.save()
   laluanMihrab(ctx, ax, ay, aw, ah); ctx.clip()
   const fill = ctx.createLinearGradient(0, ay, 0, ay + ah)
-  fill.addColorStop(0, hexRgba(ACC, 0.9)); fill.addColorStop(1, hexRgba(ACC, 0.35))
+  if (fotoImg) {
+    // Gambar PNG tanpa latar: biar gambar masjid kelihatan menerusi kawasan lutsinar (hanya tona nipis).
+    if (bgImg) {
+      const a = bgImg.naturalWidth / bgImg.naturalHeight
+      let dw = W, dh = W / a
+      if (dh < H) { dh = H; dw = H * a }
+      ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh)
+    }
+    fill.addColorStop(0, hexRgba(ACC, 0.18)); fill.addColorStop(1, hexRgba(ACC, 0.32))
+  } else {
+    fill.addColorStop(0, hexRgba(ACC, 0.9)); fill.addColorStop(1, hexRgba(ACC, 0.35))
+  }
   ctx.fillStyle = fill; ctx.fillRect(ax, ay, aw, ah)
   if (fotoImg) {
     const a = fotoImg.naturalWidth / fotoImg.naturalHeight
