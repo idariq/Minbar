@@ -343,9 +343,9 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
           ["","","","","","BAKI (Peruntukan - Sebenar)", `RM ${bakiPeruntukan}`,"","","","","",""],
         ],
         showFoot: "lastPage",
-        styles: { fontSize: 8, cellPadding: 1.5, font: "helvetica" },
-        headStyles: { fillColor: [30,58,95], textColor: [255,255,255], fontStyle: "bold", fontSize: 8 },
-        footStyles: { fillColor: [239,246,255], textColor: [30,58,95], fontStyle: "bold", fontSize: 8 },
+        styles: { fontSize: 11, cellPadding: 1.5, font: "helvetica" },
+        headStyles: { fillColor: [30,58,95], textColor: [255,255,255], fontStyle: "bold", fontSize: 11 },
+        footStyles: { fillColor: [239,246,255], textColor: [30,58,95], fontStyle: "bold", fontSize: 11 },
         alternateRowStyles: { fillColor: [248,250,252] },
         columnStyles: {
           0: { halign:"center", cellWidth:8 }, 1: { cellWidth:14 }, 2: { cellWidth:12 },
@@ -462,9 +462,9 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
         <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
           <img src="/logo-masjid.jpg" alt="" style={{ width:40, height:40, objectFit:"contain", borderRadius:"50%", border:"2px solid #c9a227", background:"white", padding:2, boxSizing:"border-box" }} onError={e => e.target.style.display="none"} />
           <div style={{ flex:1 }}>
-            <div style={{ fontSize:11, color:"#c9a227", fontWeight:"700", letterSpacing:0.5 }}>LAPORAN KEWANGAN</div>
+            <div style={{ fontSize:12, color:"#c9a227", fontWeight:"700", letterSpacing:0.5 }}>LAPORAN KEWANGAN</div>
             <div style={{ fontSize:14, color:"white", fontWeight:"700" }}>{data?.masjid || "Biro Pendidikan"}</div>
-            <div style={{ fontSize:11, color:"rgba(201,162,39,0.8)" }}>Biro Pendidikan dan Dakwah</div>
+            <div style={{ fontSize:12, color:"rgba(201,162,39,0.8)" }}>Biro Pendidikan dan Dakwah</div>
           </div>
         </div>
         <select
@@ -501,7 +501,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                 ["Baki Akhir", `RM ${baki}`,                       baki >= 0 ? "#0f766e" : "#dc2626"],
               ].map(([l, v, c]) => (
                 <div key={l} style={{ background:C.card, border:`1.5px solid ${c}20`, borderRadius:9, padding:"7px 9px" }}>
-                  <div style={{ fontSize:11, color:C.txtMuted, fontWeight:"600", marginBottom:1 }}>{l}</div>
+                  <div style={{ fontSize:12, color:C.txtMuted, fontWeight:"600", marginBottom:1 }}>{l}</div>
                   <div style={{ fontSize:13, fontWeight:"700", color:c }}>{v}</div>
                 </div>
               ))}
@@ -511,18 +511,18 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
             <div style={{ background:C.purpleLt, border:`1.5px solid ${C.purple}`, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
               <div style={{ fontWeight:"700", color:C.purple, fontSize:12, marginBottom:8 }}>Baki Anjakan Bulan Lalu</div>
               {data.bakiLalu?.catatan && (
-                <div style={{ fontSize:11, color:C.purple, marginBottom:8, fontStyle:"italic" }}>{data.bakiLalu.catatan}</div>
+                <div style={{ fontSize:12, color:C.purple, marginBottom:8, fontStyle:"italic" }}>{data.bakiLalu.catatan}</div>
               )}
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-                <span style={{ fontSize:11, color:C.purple }}>Subuh ({_pb.subuhSlot} slot × RM150)</span>
-                <span style={{ fontSize:11, fontWeight:"700", color:C.purple }}>RM {_pb.subuhTotal}</span>
+                <span style={{ fontSize:12, color:C.purple }}>Subuh ({_pb.subuhSlot} slot × RM150)</span>
+                <span style={{ fontSize:12, fontWeight:"700", color:C.purple }}>RM {_pb.subuhTotal}</span>
               </div>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-                <span style={{ fontSize:11, color:C.purple }}>Selain Subuh ({data.bakiLalu?.selainSubuhSet || 0} slot × RM100)</span>
-                <span style={{ fontSize:11, fontWeight:"700", color:C.purple }}>RM {_pb.selainTotal}</span>
+                <span style={{ fontSize:12, color:C.purple }}>Selain Subuh ({data.bakiLalu?.selainSubuhSet || 0} slot × RM100)</span>
+                <span style={{ fontSize:12, fontWeight:"700", color:C.purple }}>RM {_pb.selainTotal}</span>
               </div>
               <div style={{ borderTop:"1px solid #a855f740", paddingTop:7, display:"flex", justifyContent:"space-between" }}>
-                <span style={{ fontSize:11, color:C.purple, fontWeight:"600" }}>Jumlah Baki</span>
+                <span style={{ fontSize:12, color:C.purple, fontWeight:"600" }}>Jumlah Baki</span>
                 <span style={{ fontSize:14, fontWeight:"800", color:C.purple }}>RM {bakiLaluTotal}</span>
               </div>
             </div>
@@ -534,10 +534,10 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                 <div style={{ fontSize:13, fontWeight:"800", color:C.navyTxt }}>RM {totalAgihan}</div>
               </div>
               {!(data.agihan || []).length ? (
-                <div style={{ fontSize:11, color:C.txtMuted, fontStyle:"italic" }}>Tiada agihan direkodkan</div>
+                <div style={{ fontSize:12, color:C.txtMuted, fontStyle:"italic" }}>Tiada agihan direkodkan</div>
               ) : (data.agihan || []).map((a, i) => (
                 <div key={a.id || i} style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom: i < data.agihan.length - 1 ? `1px solid ${C.border}` : "none" }}>
-                  <span style={{ fontSize:11, color:C.txtMuted }}>Agihan {i + 1}</span>
+                  <span style={{ fontSize:12, color:C.txtMuted }}>Agihan {i + 1}</span>
                   <span style={{ fontSize:12, fontWeight:"700", color:C.navyTxt }}>RM {a.jumlah || 0}</span>
                 </div>
               ))}
@@ -552,7 +552,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                 <div key={minggu.id || mIdx} style={{ background:C.card, border:`1px solid ${C.border}`, borderRadius:10, marginBottom:12, overflow:"hidden" }}>
                   <div style={{ background:"#1e3a5f", display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 12px" }}>
                     <div style={{ color:"white", fontWeight:"700", fontSize:13 }}>Minggu {mIdx + 1}</div>
-                    <div style={{ fontSize:11, color:"rgba(255,255,255,0.75)" }}>Dibayar: RM {dibayarMinggu}</div>
+                    <div style={{ fontSize:12, color:"rgba(255,255,255,0.75)" }}>Dibayar: RM {dibayarMinggu}</div>
                   </div>
                   <div style={{ padding:"8px 10px 4px" }}>
                     {slotTersaring.map((slot, sIdx) => {
@@ -560,25 +560,25 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                       return (
                         <div key={slot.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"7px 0", borderBottom: sIdx < slotTersaring.length - 1 ? `1px solid ${C.border}` : "none" }}>
                           <div style={{ minWidth:38, flexShrink:0 }}>
-                            <div style={{ fontSize:11, fontWeight:"700", color:C.navyTxt }}>{formatTarikh(slot.tarikh) || "—"}</div>
-                            <div style={{ fontSize:11, color:C.txtMuted }}>{slot.hari}</div>
+                            <div style={{ fontSize:12, fontWeight:"700", color:C.navyTxt }}>{formatTarikh(slot.tarikh) || "—"}</div>
+                            <div style={{ fontSize:12, color:C.txtMuted }}>{slot.hari}</div>
                           </div>
-                          <span style={{ fontSize:11, fontWeight:"600", padding:"1px 5px", borderRadius:4, background:WAKTU_WARNA[slot.waktu]||"#f1f5f9", color:WAKTU_TEXT[slot.waktu]||"#374151", whiteSpace:"nowrap", flexShrink:0 }}>{slot.waktu}</span>
+                          <span style={{ fontSize:12, fontWeight:"600", padding:"1px 5px", borderRadius:4, background:WAKTU_WARNA[slot.waktu]||"#f1f5f9", color:WAKTU_TEXT[slot.waktu]||"#374151", whiteSpace:"nowrap", flexShrink:0 }}>{slot.waktu}</span>
                           <div style={{ flex:1, minWidth:0 }}>
-                            <div style={{ fontSize:11, color:C.txt, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{slot.penceramah || "—"}</div>
-                            {slot.anjakanDari && <div style={{ fontSize:11, color:"#d97706" }}>Anjakan dari: {slot.anjakanDari}</div>}
-                            {slot.anjakanKe   && <div style={{ fontSize:11, color:"#d97706" }}>Anjakan ke: {slot.anjakanKe}</div>}
+                            <div style={{ fontSize:12, color:C.txt, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{slot.penceramah || "—"}</div>
+                            {slot.anjakanDari && <div style={{ fontSize:12, color:"#d97706" }}>Anjakan dari: {slot.anjakanDari}</div>}
+                            {slot.anjakanKe   && <div style={{ fontSize:12, color:"#d97706" }}>Anjakan ke: {slot.anjakanKe}</div>}
                           </div>
-                          {slot.status && <span style={{ fontSize:11, fontWeight:"600", color:STATUS_WARNA[slot.status]||C.txtMuted, whiteSpace:"nowrap", flexShrink:0 }}>{slot.status}</span>}
-                          <div style={{ fontSize:11, fontWeight:"700", color:dibayar > 0 ? "#16a34a" : C.txtMuted, minWidth:40, textAlign:"right", flexShrink:0 }}>
+                          {slot.status && <span style={{ fontSize:12, fontWeight:"600", color:STATUS_WARNA[slot.status]||C.txtMuted, whiteSpace:"nowrap", flexShrink:0 }}>{slot.status}</span>}
+                          <div style={{ fontSize:12, fontWeight:"700", color:dibayar > 0 ? "#16a34a" : C.txtMuted, minWidth:40, textAlign:"right", flexShrink:0 }}>
                             {dibayar > 0 ? `RM${dibayar}` : "—"}
                           </div>
                         </div>
                       )
                     })}
                     <div style={{ display:"flex", justifyContent:"space-between", padding:"6px 4px 2px", marginTop:4, borderTop:`1px solid ${C.border}` }}>
-                      <span style={{ fontSize:11, color:C.navyTxt }}>Jumlah minggu ini:</span>
-                      <span style={{ fontSize:11, fontWeight:"700", color:"#16a34a" }}>RM {dibayarMinggu}</span>
+                      <span style={{ fontSize:12, color:C.navyTxt }}>Jumlah minggu ini:</span>
+                      <span style={{ fontSize:12, fontWeight:"700", color:"#16a34a" }}>RM {dibayarMinggu}</span>
                     </div>
                   </div>
                 </div>
@@ -587,7 +587,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
 
             {/* Footer jumlah */}
             <div style={{ background:"#1e3a5f", borderRadius:10, padding:"14px", textAlign:"center", marginTop:4 }}>
-              <div style={{ fontSize:11, color:"rgba(255,255,255,0.65)", marginBottom:4 }}>Jumlah Dibayar — {bulanLabel}</div>
+              <div style={{ fontSize:12, color:"rgba(255,255,255,0.65)", marginBottom:4 }}>Jumlah Dibayar — {bulanLabel}</div>
               <div style={{ fontSize:24, fontWeight:"800", color:"white" }}>RM {totalDibayar}</div>
               <div style={{ marginTop:8, fontSize:12, color: baki >= 0 ? "#86efac" : "#fca5a5", fontWeight:"600" }}>
                 Baki Akhir: RM {baki}

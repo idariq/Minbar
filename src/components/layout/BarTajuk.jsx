@@ -19,7 +19,7 @@ export default function BarTajuk({ tajuk, sub, onKembali, kanan, tarasKembali = 
       )}
       <div style={{ flex: 1, minWidth: 0, padding: onKembali ? "0 4px" : "0 10px" }}>
         <h1 style={{ fontWeight: "700", fontSize: 16, lineHeight: 1.25, color: "white", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tajuk}</h1>
-        {sub && <div style={{ fontSize: 11, color: C.gold, letterSpacing: 0.5, marginTop: 1 }}>{sub}</div>}
+        {sub && <div style={{ fontSize: 12, color: C.gold, letterSpacing: 0.5, marginTop: 1 }}>{sub}</div>}
       </div>
       {kanan}
     </header>

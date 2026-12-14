@@ -12,7 +12,7 @@ function StatKad({ ikon: Ikon, nilai, label, warna }) {
     <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: "14px 10px", textAlign: "center", boxShadow: C.shadow, borderTop: `3px solid ${warna}` }}>
       <Ikon size={18} color={warna} aria-hidden="true" style={{ marginBottom: 4 }} />
       <div style={{ fontSize: 22, fontWeight: "800", color: warna, lineHeight: 1.1 }}>{nilai}</div>
-      <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 4, fontWeight: "600" }}>{label}</div>
+      <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 4, fontWeight: "600" }}>{label}</div>
     </div>
   )
 }
@@ -52,14 +52,14 @@ export default function Utama({ onBukaBulan, onKeKuliah, onKePegawai }) {
   const r = kuliah?.ringkas
   const seterusnya = r?.seterusnya?.[0]
   const lain = r?.seterusnya?.slice(1) || []
-  const label = { fontSize: 11, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1, margin: "20px 4px 8px" }
+  const label = { fontSize: 12, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1, margin: "20px 4px 8px" }
 
   return (
     <div>
       <div style={{ background: `linear-gradient(135deg, ${C.navy} 0%, ${C.navyDk} 100%)`, borderBottom: `2.5px solid ${C.gold}`, padding: "22px 20px 26px", display: "flex", alignItems: "center", gap: 14 }}>
         <img src="/logo-masjid.jpg" alt="" style={{ width: 54, height: 54, borderRadius: "50%", border: `2px solid ${C.gold}`, objectFit: "cover", flexShrink: 0 }} onError={e => { e.target.style.display = "none" }} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 11, color: C.gold, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase" }}>Assalamualaikum</div>
+          <div style={{ fontSize: 12, color: C.gold, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase" }}>Assalamualaikum</div>
           <h1 style={{ fontSize: 19, fontWeight: "800", color: "white", lineHeight: 1.25 }}>Masjid Parit Setongkat</h1>
           <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>{tarikhPanjang(hariISO)}</div>
         </div>

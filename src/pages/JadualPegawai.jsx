@@ -209,8 +209,8 @@ export default function JadualPegawai({ onDalam }) {
 
       <div style={{ flex: 1, overflowY: "auto", padding: "16px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-          <div style={{ fontSize: 11, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1 }}>Rekod Jadual</div>
-          <button onClick={() => setModalBulanBaru(true)} style={{ minHeight: 44, padding: "5px 12px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 11, fontWeight: "700", display: "flex", alignItems: "center", gap: 4 }}>
+          <div style={{ fontSize: 12, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1 }}>Rekod Jadual</div>
+          <button onClick={() => setModalBulanBaru(true)} style={{ minHeight: 44, padding: "5px 12px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "700", display: "flex", alignItems: "center", gap: 4 }}>
             <Plus size={13} /> Bulan Baru
           </button>
         </div>
@@ -226,7 +226,7 @@ export default function JadualPegawai({ onDalam }) {
               </div>
               <div style={{ flex: 1, cursor: "pointer", minWidth: 0 }} onClick={() => bukaBulan(b)}>
                 <div style={{ fontWeight: "700", fontSize: 14, color: C.txt }}>{b.label}</div>
-                <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 2 }}>Dikemas: {new Date(b.dikemas_pada).toLocaleDateString("ms-MY")}</div>
+                <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>Dikemas: {new Date(b.dikemas_pada).toLocaleDateString("ms-MY")}</div>
               </div>
               <button onClick={() => bukaBulan(b)} style={{ minHeight: 44, padding: "7px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "600", flexShrink: 0 }}>Buka</button>
               <button aria-label="Menu tindakan" onClick={e => { e.stopPropagation(); setMenuBulan(menuBulan === b.id ? null : b.id) }} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", flexShrink: 0 }}>
@@ -251,9 +251,9 @@ export default function JadualPegawai({ onDalam }) {
             <div style={{ marginBottom: 14 }}>
               <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 5 }}>Pilih Bulan</div>
               <input type="month" value={formBulan.bulan} onChange={e => setFormBulan(p => ({ ...p, bulan: e.target.value }))} style={inp} />
-              {formBulan.bulan && <div style={{ fontSize: 11, color: C.primary, marginTop: 4, fontWeight: "600" }}>{labelDariBulan(formBulan.bulan)}</div>}
+              {formBulan.bulan && <div style={{ fontSize: 12, color: C.primary, marginTop: 4, fontWeight: "600" }}>{labelDariBulan(formBulan.bulan)}</div>}
             </div>
-            <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 18, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 18, lineHeight: 1.5 }}>
               Jadual bermula kosong (semua hari &amp; waktu solat disediakan) — isi Imam &amp; Bilal untuk setiap slot ikut rotasi bulan ini.
             </div>
             <div style={{ display: "flex", gap: 8 }}>
@@ -287,7 +287,7 @@ export default function JadualPegawai({ onDalam }) {
       <BarTajuk tajuk={bulanAktif?.label} sub="Jadual Pegawai"
         onKembali={kembaliDariBulan}
         kanan={
-          <div style={{ fontSize: 11, fontWeight: "600", paddingRight: 8, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
+          <div style={{ fontSize: 12, fontWeight: "600", paddingRight: 8, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
             {statusSimpan ? "⚠ Gagal simpan" : simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}
           </div>
         } />
@@ -304,7 +304,7 @@ export default function JadualPegawai({ onDalam }) {
               <div style={{ background: C.navy, display: "flex", alignItems: "center", padding: "8px 12px", gap: 8, cursor: "pointer" }} onClick={() => setMingguBuka(p => ({ ...p, [mIdx]: !buka }))}>
                 <div style={{ flex: 1 }}>
                   <div style={{ color: "white", fontWeight: "700", fontSize: 13 }}>{minggu.label}</div>
-                  <div style={{ fontSize: 11, color: "rgba(255,255,255,0.65)", marginTop: 1 }}>{terisi}/{minggu.slots.length} slot diisi</div>
+                  <div style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", marginTop: 1 }}>{terisi}/{minggu.slots.length} slot diisi</div>
                 </div>
                 {buka ? <ChevronDown size={16} color="white" /> : <ChevronRight size={16} color="white" />}
               </div>
@@ -316,7 +316,7 @@ export default function JadualPegawai({ onDalam }) {
                     <div onClick={() => setExpandSlot(isExp ? null : slot.id)} style={{ padding: "10px 12px", cursor: "pointer" }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <div style={{ fontSize: 12, fontWeight: "700", color: C.txt }}>{formatTarikhPenuh(slot.tarikh, slot.hari)}</div>
-                        <div style={{ fontSize: 11, fontWeight: "700", color: C.navyTxt, background: C.primaryLt, padding: "2px 8px", borderRadius: 6 }}>{slot.waktu}</div>
+                        <div style={{ fontSize: 12, fontWeight: "700", color: C.navyTxt, background: C.primaryLt, padding: "2px 8px", borderRadius: 6 }}>{slot.waktu}</div>
                       </div>
                       <div style={{ fontSize: 12, color: kosong ? C.txtMuted : C.txt, marginTop: 4, display: "flex", gap: 14, fontStyle: kosong ? "italic" : "normal" }}>
                         {kosong ? "Belum diisi" : <>
@@ -329,11 +329,11 @@ export default function JadualPegawai({ onDalam }) {
                       <div style={{ padding: "0 12px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                           <div>
-                            <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 3 }}>Imam</div>
+                            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Imam</div>
                             <input value={slot.imam} onChange={e => kemasSlot(mIdx, slot.id, "imam", e.target.value)} list="pegawai-nama-cadangan" style={inp} />
                           </div>
                           <div>
-                            <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 3 }}>Bilal</div>
+                            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Bilal</div>
                             <input value={slot.bilal} onChange={e => kemasSlot(mIdx, slot.id, "bilal", e.target.value)} list="pegawai-nama-cadangan" style={inp} />
                           </div>
                         </div>

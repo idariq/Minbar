@@ -46,14 +46,14 @@ export default function PortalJadual({ token, pin, nama }) {
                     <div key={s.id || i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: i ? `1px solid ${C.border}` : "none", borderLeft: ini ? `3px solid ${C.gold}` : "none", paddingLeft: ini ? 8 : 0 }}>
                       <div style={{ minWidth: 44, flexShrink: 0 }}>
                         <div style={{ fontSize: 13, fontWeight: "700", color: C.navyTxt }}>{formatTarikh(s.tarikh) || "—"}</div>
-                        <div style={{ fontSize: 11, color: C.txtMuted }}>{s.hari}</div>
+                        <div style={{ fontSize: 12, color: C.txtMuted }}>{s.hari}</div>
                       </div>
-                      <span style={{ fontSize: 11, fontWeight: "700", padding: "2px 7px", borderRadius: 6, background: warna[s.waktu] || C.bg, color: teks[s.waktu] || C.txt, flexShrink: 0 }}>{s.waktu}</span>
+                      <span style={{ fontSize: 12, fontWeight: "700", padding: "2px 7px", borderRadius: 6, background: warna[s.waktu] || C.bg, color: teks[s.waktu] || C.txt, flexShrink: 0 }}>{s.waktu}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13, fontWeight: "700", color: C.txt }}>{s.programRasmi ? getNamaProgram(s) : (s.penceramah || "—")}</div>
                         <div style={{ fontSize: 12, color: C.txtMuted, overflowWrap: "anywhere" }}>{s.programRasmi ? (s.notaProgram || "") : (typeof s.pengisian === "string" ? s.pengisian : "")}</div>
                       </div>
-                      {lencana && <span style={{ fontSize: 11, fontWeight: "700", color: s.status === "Tangguh" ? C.warning : C.primaryDk, flexShrink: 0 }}>{lencana}</span>}
+                      {lencana && <span style={{ fontSize: 12, fontWeight: "700", color: s.status === "Tangguh" ? C.warning : C.primaryDk, flexShrink: 0 }}>{lencana}</span>}
                     </div>
                   )
                 })}

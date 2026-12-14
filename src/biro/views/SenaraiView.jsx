@@ -19,14 +19,14 @@ export default function SenaraiView(p) {
           <Check size={16} color={C.green} style={{ flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 13, fontWeight: "700", color: C.green }}>Jadual auto-dijana</div>
-            <div style={{ fontSize: 11, color: C.green, marginTop: 1 }}>{notisAutoJana} telah dijana dari templat</div>
+            <div style={{ fontSize: 12, color: C.green, marginTop: 1 }}>{notisAutoJana} telah dijana dari templat</div>
           </div>
           <button onClick={() => setNotisAutoJana(null)} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}><X size={14} color={C.green} /></button>
         </div>
       )}
 
       {/* Pengurusan */}
-      <div style={{ fontSize: 11, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>Pengurusan</div>
+      <div style={{ fontSize: 12, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>Pengurusan</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 24 }}>
         <button onClick={() => { setView("rujukan"); setTabRujukan("penceramah") }} style={{ padding: "16px 12px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.card, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, textAlign: "left" }}>
           <div style={{ width: 36, height: 36, borderRadius: 10, background: C.primaryLt, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -34,7 +34,7 @@ export default function SenaraiView(p) {
           </div>
           <div>
             <div style={{ fontSize: 13, fontWeight: "700", color: C.txt }}>Rujukan</div>
-            <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 2 }}>Penceramah & kitab</div>
+            <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>Penceramah & kitab</div>
           </div>
         </button>
         <button onClick={() => setView("templat")} style={{ padding: "16px 12px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.card, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, textAlign: "left" }}>
@@ -43,15 +43,15 @@ export default function SenaraiView(p) {
           </div>
           <div>
             <div style={{ fontSize: 13, fontWeight: "700", color: C.txt }}>Templat Jadual</div>
-            <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 2 }}>Jadual tetap mingguan</div>
+            <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>Jadual tetap mingguan</div>
           </div>
         </button>
       </div>
 
       {/* Rekod bulan */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <div style={{ fontSize: 11, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1 }}>Rekod Jadual</div>
-        <button onClick={() => setModalBulanBaru(true)} style={{ minHeight: 44, padding: "5px 12px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 11, fontWeight: "700", display: "flex", alignItems: "center", gap: 4 }}>
+        <div style={{ fontSize: 12, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1 }}>Rekod Jadual</div>
+        <button onClick={() => setModalBulanBaru(true)} style={{ minHeight: 44, padding: "5px 12px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "700", display: "flex", alignItems: "center", gap: 4 }}>
           <Plus size={13} /> Bulan Baru
         </button>
       </div>
@@ -67,7 +67,7 @@ export default function SenaraiView(p) {
             </div>
             <div style={{ flex: 1, cursor: "pointer", minWidth: 0 }} onClick={() => bukaBulan(b)}>
               <div style={{ fontWeight: "700", fontSize: 14, color: C.txt }}>{b.label}</div>
-              <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 2 }}>Dikemas: {new Date(b.dikemas_pada).toLocaleDateString("ms-MY")}</div>
+              <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>Dikemas: {new Date(b.dikemas_pada).toLocaleDateString("ms-MY")}</div>
             </div>
             <button onClick={() => bukaBulan(b)} style={{ minHeight: 44, padding: "7px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "600", flexShrink: 0 }}>Buka</button>
             <button aria-label="Menu tindakan" onClick={e => { e.stopPropagation(); setMenuBulan(menuBulan === b.id ? null : b.id) }} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", flexShrink: 0 }}>
@@ -94,7 +94,7 @@ export default function SenaraiView(p) {
           <div style={{ marginBottom: 14 }}>
             <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 5 }}>Pilih Bulan</div>
             <input type="month" value={formBulan.bulan} onChange={e => setFormBulan(p => ({ ...p, bulan: e.target.value }))} style={inp} />
-            {formBulan.bulan && <div style={{ fontSize: 11, color: C.primary, marginTop: 4, fontWeight: "600" }}>{labelDariBulan(formBulan.bulan)}</div>}
+            {formBulan.bulan && <div style={{ fontSize: 12, color: C.primary, marginTop: 4, fontWeight: "600" }}>{labelDariBulan(formBulan.bulan)}</div>}
           </div>
           <div style={{ marginBottom: 14 }}>
             <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 7 }}>Kaedah Pengisian</div>
@@ -107,7 +107,7 @@ export default function SenaraiView(p) {
                 <input type="radio" name="kaedah" value={opt.val} checked={formBulan.kaedah === opt.val} onChange={() => {}} style={{ marginTop: 3, accentColor: C.navyTxt }} />
                 <div>
                   <div style={{ fontSize: 13, fontWeight: "600", color: C.txt, display: "flex", alignItems: "center", gap: 6 }}>{opt.icon} {opt.label}</div>
-                  <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 2 }}>{opt.desc}</div>
+                  <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>{opt.desc}</div>
                 </div>
               </label>
             ))}

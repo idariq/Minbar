@@ -111,12 +111,12 @@ export default function AksesPortal() {
               style={{ all: "unset", cursor: "pointer", display: "block", width: "100%", minHeight: 44, boxSizing: "border-box" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <div style={{ flex: 1, fontWeight: "800", fontSize: 14, color: C.txt }}>{a.nama}</div>
-                {kunci && <span style={{ fontSize: 11, fontWeight: "700", color: C.danger }}>Dikunci</span>}
-                {!a.aktif && <span style={{ fontSize: 11, fontWeight: "700", color: C.txtMuted }}>Dibatalkan</span>}
+                {kunci && <span style={{ fontSize: 12, fontWeight: "700", color: C.danger }}>Dikunci</span>}
+                {!a.aktif && <span style={{ fontSize: 12, fontWeight: "700", color: C.txtMuted }}>Dibatalkan</span>}
                 {a.perlu_pin && <Lock size={13} color={C.txtMuted} aria-label="Dilindungi PIN" />}
               </div>
               <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 3 }}>{a.skop.map(k => NAMA_SKOP[k] || k).join(" · ")}</div>
-              <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 2 }}>{masaLalu(a.terakhir_guna)}</div>
+              <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>{masaLalu(a.terakhir_guna)}</div>
             </button>
             {terbuka && (
               <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -155,7 +155,7 @@ export default function AksesPortal() {
               {SKOP.map(([k, n, ket]) => (
                 <label key={k} style={{ display: "flex", alignItems: "flex-start", gap: 10, minHeight: 44, padding: "6px 0", cursor: "pointer" }}>
                   <input type="checkbox" checked={skop.includes(k)} onChange={() => togolSkop(k)} style={{ width: 20, height: 20, marginTop: 1, accentColor: C.navy }} />
-                  <span><span style={{ fontSize: 14, fontWeight: "600", color: C.txt }}>{n}</span><br /><span style={{ fontSize: 11, color: C.txtMuted }}>{ket}</span></span>
+                  <span><span style={{ fontSize: 14, fontWeight: "600", color: C.txt }}>{n}</span><br /><span style={{ fontSize: 12, color: C.txtMuted }}>{ket}</span></span>
                 </label>
               ))}
             </fieldset>

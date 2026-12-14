@@ -1,5 +1,6 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import Lungsur from "../../components/ui/Lungsur.jsx"
 import { useState } from "react"
 import { ChevronDown, ChevronRight, Copy, Plus, Repeat, RotateCcw, Trash2 } from "lucide-react"
 import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "../konstanta.js"
@@ -9,7 +10,7 @@ export default function TemplatView(p) {
   const { C } = useTheme()
   const [gantiLama, setGantiLama] = useState("")
   const [gantiBaru, setGantiBaru] = useState("")
-  const { samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
+  const { samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
     <BarTajuk tajuk="Templat Jadual" sub={templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"} onKembali={kembaliTemplat}
@@ -23,11 +24,8 @@ export default function TemplatView(p) {
         return (
           <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: "12px 14px", marginBottom: 12 }}>
             <div style={{ fontWeight: "700", fontSize: 13, color: C.txt, marginBottom: 2, display: "flex", alignItems: "center", gap: 6 }}><Repeat size={14} /> Ganti Penceramah (semua slot)</div>
-            <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 8 }}>Tukar satu penceramah kepada orang lain di seluruh templat sekali gus.</div>
-            <select value={gantiLama} onChange={e => setGantiLama(e.target.value)} style={{ ...sel, width: "100%", marginBottom: 6 }}>
-              <option value="">— Penceramah dalam templat —</option>
-              {dalamTemplat.map(n => <option key={n} value={n}>{n}</option>)}
-            </select>
+            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 8 }}>Tukar satu penceramah kepada orang lain di seluruh templat sekali gus.</div>
+            <div style={{ marginBottom: 6 }}><Lungsur label="Penceramah dalam templat" nilai={gantiLama} onUbah={setGantiLama} pilihan={[{ nilai: "", label: "— Penceramah dalam templat —" }, ...dalamTemplat]} /></div>
             <input value={gantiBaru} onChange={e => setGantiBaru(e.target.value)} placeholder="Diganti dengan..." list="biro-penceramah-tmpl" style={{ ...inp, marginBottom: 6 }} />
             <button disabled={!gantiLama || !gantiBaru.trim() || gantiLama === gantiBaru.trim()}
               onClick={async () => {
@@ -49,7 +47,7 @@ export default function TemplatView(p) {
             <div style={{ background: terbuka ? C.navyTxt : C.card, padding: "12px 14px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={() => setTemplatExpandGrup(p => ({ ...p, [gKey]: !terbuka }))}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: "700", fontSize: 13, color: terbuka ? "white" : C.txt }}>{grup.hari} — {grup.waktu}</div>
-                <div style={{ fontSize: 11, color: terbuka ? "rgba(255,255,255,0.6)" : C.txtMuted, marginTop: 1 }}>{grup.minggu.length} slot minggu</div>
+                <div style={{ fontSize: 12, color: terbuka ? "rgba(255,255,255,0.6)" : C.txtMuted, marginTop: 1 }}>{grup.minggu.length} slot minggu</div>
               </div>
               {terbuka ? <ChevronDown size={16} color="white" /> : <ChevronRight size={16} color={C.txtMuted} />}
             </div>
@@ -58,10 +56,10 @@ export default function TemplatView(p) {
                 {grup.minggu.map((m, mIdx) => (
                   <div key={mIdx} style={{ padding: "10px 12px", borderTop: `1px solid ${C.border}`, background: C.card }}>
                     <div style={{ display: "flex", alignItems: "center", marginBottom: 6, gap: 6 }}>
-                      <div style={{ fontSize: 11, color: C.navyTxt, fontWeight: "700", background: C.primaryLt, padding: "2px 7px", borderRadius: 4 }}>Minggu {m.ke}</div>
+                      <div style={{ fontSize: 12, color: C.navyTxt, fontWeight: "700", background: C.primaryLt, padding: "2px 7px", borderRadius: 4 }}>Minggu {m.ke}</div>
                       {grup.minggu.length > 1 && (
                         <button onClick={async () => { if (await sahkan({ tajuk: "Samakan semua minggu?", mesej: `Salin penceramah, program, pengisian & kadar Minggu ${m.ke} ke ${grup.minggu.length - 1} minggu lain dalam ${grup.hari} — ${grup.waktu}?`, labelYa: "Samakan" })) samakanSemuaMinggu(gIdx, mIdx) }}
-                          style={{ minHeight: 32, padding: "2px 8px", borderRadius: 6, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 11, color: C.navyTxt, display: "flex", alignItems: "center", gap: 4 }}>
+                          style={{ minHeight: 32, padding: "2px 8px", borderRadius: 6, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.navyTxt, display: "flex", alignItems: "center", gap: 4 }}>
                           <Copy size={11} /> Samakan semua minggu
                         </button>
                       )}
@@ -75,29 +73,25 @@ export default function TemplatView(p) {
                       if (pgl.length === 1) kemasTemplatSlot(gIdx, mIdx, "pengisian", [pgl[0].pengisian, kitabTeks(pgl[0])].filter(Boolean).join(" – "))
                       else if (pgl.length > 1) kemasTemplatSlot(gIdx, mIdx, "pengisian", "")
                     }} placeholder="Penceramah..." list="biro-penceramah-tmpl" style={{ ...inp, marginBottom: 5 }} />
-                    <select value={m.jenisProgram || ""} onChange={e => kemasTemplatSlot(gIdx, mIdx, "jenisProgram", e.target.value)} style={{ ...inp, marginBottom: 5 }}>
-                      <option value="">— {DEFAULT_PROGRAM[grup.waktu] || "Pilih Program"} —</option>
-                      {PROGRAM_OPTS.map(p => <option key={p} value={p}>{p}</option>)}
-                    </select>
+                    <div style={{ marginBottom: 5 }}><Lungsur label="Jenis Program" nilai={m.jenisProgram || ""} onUbah={v => kemasTemplatSlot(gIdx, mIdx, "jenisProgram", v)}
+                      pilihan={[{ nilai: "", label: `— ${DEFAULT_PROGRAM[grup.waktu] || "Pilih Program"} —` }, ...PROGRAM_OPTS]} /></div>
                     {(() => {
                       const profil = cariPenceramah(m.penceramah)
                       const pgl = (profil?.pengisian_list || []).filter(x => x.pengisian || kitabTeks(x))
                       if (pgl.length === 1) return <div style={{ padding: "6px 8px", borderRadius: 6, border: `1px solid ${C.border}`, fontSize: 12, background: C.bg, color: C.txt, marginBottom: 5 }}>{[pgl[0].pengisian, kitabTeks(pgl[0])].filter(Boolean).join(" – ") || "—"}</div>
                       if (pgl.length > 1) return (
-                        <select value={m.pengisian} onChange={e => kemasTemplatSlot(gIdx, mIdx, "pengisian", e.target.value)} style={{ ...inp, marginBottom: 5 }}>
-                          <option value="">— Pilih pengisian —</option>
-                          {pgl.map((x, i) => { const v = [x.pengisian, kitabTeks(x)].filter(Boolean).join(" – "); return <option key={i} value={v}>{v}</option> })}
-                        </select>
+                        <div style={{ marginBottom: 5 }}><Lungsur label="Pengisian / Kitab" nilai={m.pengisian} onUbah={v => kemasTemplatSlot(gIdx, mIdx, "pengisian", v)}
+                          pilihan={[{ nilai: "", label: "— Pilih pengisian —" }, ...pgl.map(x => { const v = [x.pengisian, kitabTeks(x)].filter(Boolean).join(" – "); return { nilai: v, label: v } })]} /></div>
                       )
                       return <input value={m.pengisian} onChange={e => kemasTemplatSlot(gIdx, mIdx, "pengisian", e.target.value)} placeholder="Pengisian / Topik..." style={{ ...inp, marginBottom: 5 }} />
                     })()}
                     <div style={{ display: "flex", gap: 8 }}>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 2 }}>Saguhati (RM)</div>
+                        <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Saguhati (RM)</div>
                         <input type="number" value={m.kadar} onChange={e => kemasTemplatSlot(gIdx, mIdx, "kadar", e.target.value)} onFocus={e => e.target.select()} style={{ ...inp, fontSize: 12 }} />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 2 }}>Sarapan (RM)</div>
+                        <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Sarapan (RM)</div>
                         <input type="number" value={m.sarapan} onChange={e => kemasTemplatSlot(gIdx, mIdx, "sarapan", e.target.value)} onFocus={e => e.target.select()} style={{ ...inp, fontSize: 12 }} />
                       </div>
                     </div>
@@ -106,7 +100,7 @@ export default function TemplatView(p) {
                 <button onClick={() => tambahTemplatMinggu(gIdx)} style={{ minHeight: 44, width: "100%", padding: "9px", border: "none", borderTop: `1px solid ${C.border}`, background: C.bg, cursor: "pointer", fontSize: 12, color: C.navyTxt, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
                   <Plus size={13} /> Tambah Minggu
                 </button>
-                <button onClick={async () => { if (await sahkan({ tajuk: "Padam slot templat?", mesej: `Padam slot ${grup.hari} — ${grup.waktu}?`, labelYa: "Padam", bahaya: true })) padamTemplatGrup(gIdx) }} style={{ minHeight: 44, width: "100%", padding: "7px", border: "none", borderTop: `1px solid ${C.border}`, background: C.dangerLt, cursor: "pointer", fontSize: 11, color: C.danger }}>
+                <button onClick={async () => { if (await sahkan({ tajuk: "Padam slot templat?", mesej: `Padam slot ${grup.hari} — ${grup.waktu}?`, labelYa: "Padam", bahaya: true })) padamTemplatGrup(gIdx) }} style={{ minHeight: 44, width: "100%", padding: "7px", border: "none", borderTop: `1px solid ${C.border}`, background: C.dangerLt, cursor: "pointer", fontSize: 12, color: C.danger }}>
                   Padam Slot Ini
                 </button>
               </div>
@@ -121,16 +115,12 @@ export default function TemplatView(p) {
             <div style={{ fontWeight: "700", fontSize: 13, color: C.txt, marginBottom: 12 }}>Tambah Slot Tetap Baru</div>
             <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 4 }}>Hari</div>
-                <select value={templFormGrup.hari} onChange={e => setTemplFormGrup(p => ({ ...p, hari: e.target.value }))} style={{ ...sel, width: "100%" }}>
-                  {["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"].map(h => <option key={h} value={h}>{h}</option>)}
-                </select>
+                <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 4 }}>Hari</div>
+                <Lungsur label="Hari" nilai={templFormGrup.hari} onUbah={v => setTemplFormGrup(p => ({ ...p, hari: v }))} pilihan={["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"]} />
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 4 }}>Waktu</div>
-                <select value={templFormGrup.waktu} onChange={e => setTemplFormGrup(p => ({ ...p, waktu: e.target.value }))} style={{ ...sel, width: "100%" }}>
-                  {["Subuh","Duha","Asar","Jumaat","Maghrib","Isyak"].map(w => <option key={w} value={w}>{w}</option>)}
-                </select>
+                <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 4 }}>Waktu</div>
+                <Lungsur label="Waktu" nilai={templFormGrup.waktu} onUbah={v => setTemplFormGrup(p => ({ ...p, waktu: v }))} pilihan={["Subuh","Duha","Asar","Jumaat","Maghrib","Isyak"]} />
               </div>
             </div>
             <div style={{ display: "flex", gap: 8 }}>

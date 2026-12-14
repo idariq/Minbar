@@ -24,7 +24,7 @@ export default function BottomNav({ aktif, onTukar, senarai = TAB_UTAMA, label: 
             style={{
               flex: 1, minHeight: 58, border: "none", background: "none", cursor: "pointer", position: "relative",
               display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3,
-              color: on ? C.navyTxt : C.txtMuted, fontSize: 11, fontWeight: on ? "700" : "600",
+              color: on ? C.navyTxt : C.txtMuted, fontSize: 12, fontWeight: on ? "700" : "600",
             }}>
             {on && <span aria-hidden="true" style={{ position: "absolute", top: 0, width: 28, height: 3, borderRadius: "0 0 3px 3px", background: C.gold }} />}
             <Ikon size={22} strokeWidth={on ? 2.4 : 2} aria-hidden="true" />
