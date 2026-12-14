@@ -1,5 +1,6 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import BarisTindakan from "../../components/ui/BarisTindakan.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { useState } from "react"
 import { ChevronDown, ChevronRight, Copy, Plus, Repeat, RotateCcw, Trash2 } from "lucide-react"
@@ -14,9 +15,7 @@ export default function TemplatView(p) {
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
     <BarTajuk tajuk="Templat Jadual" sub={templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"} onKembali={kembaliTemplat}
-      kanan={templatUbah && (
-        <button type="button" onClick={simpanTemplat} style={{ minHeight: 44, padding: "0 16px", borderRadius: 10, border: "none", background: C.green, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700", flexShrink: 0 }}>Simpan</button>
-      )} />
+      />
     <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px 88px" }}>
       <datalist id="biro-penceramah-tmpl">{semPenceramah.map(p => <option key={p.id} value={p.nama} />)}</datalist>
       {(() => {
@@ -139,6 +138,7 @@ export default function TemplatView(p) {
         <RotateCcw size={13} /> Reset ke Templat Asal
       </button>
     </div>
+    {templatUbah && <BarisTindakan onBatal={kembaliTemplat} batalLabel="Tutup" onSimpan={simpanTemplat} simpanLabel="Simpan templat" />}
   </div>
   )
 }
