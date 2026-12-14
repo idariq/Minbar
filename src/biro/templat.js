@@ -35,7 +35,7 @@ export function cariTarikhMingguKe(tahun, bulan, hariDOW, mingguKe) {
   return null
 }
 
-export function janaJadualDariTemplate(yyyymm) {
+export function janaJadualDariTemplate(yyyymm, sumberTemplat) {
   const [tahun, bulan] = yyyymm.split("-").map(Number)
   const label = NAMA_BULAN_SINGKAT[bulan]
   const LABEL_MINGGU = [
@@ -44,8 +44,10 @@ export function janaJadualDariTemplate(yyyymm) {
   ]
   const kumpulan = [[], [], [], [], []]
 
-  let tmplSource = migrasiTemplat(TEMPLATE_JADUAL.map(g => ({ ...g, minggu: g.minggu.map(m => ({ ...m })) })))
-  try { const s = localStorage.getItem("alc_biro_templat"); if (s) tmplSource = migrasiTemplat(JSON.parse(s)) } catch { /* abaikan */ }
+  // sumberTemplat = templat dikongsi (Supabase) yang dihantar pemanggil; jika tiada, guna lalai dalam kod
+  const tmplSource = migrasiTemplat(Array.isArray(sumberTemplat) && sumberTemplat.length
+    ? sumberTemplat
+    : TEMPLATE_JADUAL.map(g => ({ ...g, minggu: g.minggu.map(m => ({ ...m })) })))
   for (const tmpl of tmplSource) {
     const dow = HARI_DOW_MAP[tmpl.hari]
     for (const m of tmpl.minggu) {
