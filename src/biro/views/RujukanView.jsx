@@ -37,10 +37,10 @@ export default function RujukanView(p) {
                   {p.gambar_url && <img src={p.gambar_url} alt="" style={{ width: 36, height: 36, objectFit: "cover", borderRadius: 6, border: `1px solid ${C.border}`, flexShrink: 0 }} />}
                   <div>
                     <div style={{ fontSize: 13, fontWeight: "600", color: p.aktif ? C.txt : C.txtMuted, textDecoration: p.aktif ? "none" : "line-through" }}>{p.nama}</div>
-                    {!isEdit && p.pengisian_list?.filter(x => x.pengisian || kitabTeks(x)).map((x, i) => <div key={i} style={{ fontSize: 11, color: C.txtMuted, marginTop: i === 0 ? 2 : 1 }}>{[x.pengisian, kitabTeks(x)].filter(Boolean).join(" – ")}</div>)}
+                    {!isEdit && p.pengisian_list?.filter(x => x.pengisian || kitabTeks(x)).map((x, i) => <div key={i} style={{ fontSize: 12, color: C.txtMuted, marginTop: i === 0 ? 2 : 1 }}>{[x.pengisian, kitabTeks(x)].filter(Boolean).join(" – ")}</div>)}
                   </div>
                 </div>
-                <button onClick={e => { e.stopPropagation(); togolPenceramah(p.id, p.aktif) }} style={{ minHeight: 44, padding: "4px 10px", borderRadius: 6, border: `1px solid ${p.aktif ? C.border : C.primary}`, background: p.aktif ? C.card : `${C.primary}15`, cursor: "pointer", fontSize: 11, color: p.aktif ? C.txtMuted : C.primary, fontWeight: "600", flexShrink: 0 }}>
+                <button onClick={e => { e.stopPropagation(); togolPenceramah(p.id, p.aktif) }} style={{ minHeight: 44, padding: "4px 10px", borderRadius: 6, border: `1px solid ${p.aktif ? C.border : C.primary}`, background: p.aktif ? C.card : `${C.primary}15`, cursor: "pointer", fontSize: 12, color: p.aktif ? C.txtMuted : C.primary, fontWeight: "600", flexShrink: 0 }}>
                   {p.aktif ? "Nyahaktif" : "Aktifkan"}
                 </button>
                 {isEdit ? <ChevronDown size={14} color={C.txtMuted} style={{ flexShrink: 0 }} /> : <ChevronRight size={14} color={C.txtMuted} style={{ flexShrink: 0 }} />}
@@ -48,15 +48,15 @@ export default function RujukanView(p) {
               {isEdit && (
                 <div style={{ padding: "8px 4px 12px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
                   <div style={{ marginBottom: 8 }}>
-                    <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 3 }}>Nama</div>
+                    <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Nama</div>
                     <input aria-label="Nama penceramah" value={editPenceramah.nama} onChange={e => setEditPenceramah(p => ({ ...p, nama: e.target.value }))} style={inp} />
                   </div>
                   <div style={{ marginBottom: 10 }}>
-                    <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 4 }}>Gambar Penceramah</div>
+                    <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 4 }}>Gambar Penceramah</div>
                     {editPenceramah.gambar_url ? (
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <img src={editPenceramah.gambar_url} alt="" style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8, border: `1px solid ${C.border}` }} />
-                        <button onClick={() => setEditPenceramah(p => ({ ...p, gambar_url: "" }))} style={{ fontSize: 11, color: C.danger, background: "none", border: "none", cursor: "pointer" }}>Buang gambar</button>
+                        <button onClick={() => setEditPenceramah(p => ({ ...p, gambar_url: "" }))} style={{ fontSize: 12, color: C.danger, background: "none", border: "none", cursor: "pointer" }}>Buang gambar</button>
                       </div>
                     ) : (
                       <label style={{ display: "inline-flex", alignItems: "center", gap: 6, border: `1.5px dashed ${C.border}`, borderRadius: 8, padding: "7px 12px", cursor: gambarUploadLoading ? "not-allowed" : "pointer", fontSize: 12, color: C.primary }}>
@@ -66,29 +66,29 @@ export default function RujukanView(p) {
                     )}
                   </div>
                   <div style={{ marginBottom: 10 }}>
-                    <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 4 }}>No. Telefon</div>
+                    <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 4 }}>No. Telefon</div>
                     <input value={editPenceramah.no_tel || ""} onChange={e => setEditPenceramah(p => ({ ...p, no_tel: e.target.value }))} placeholder="cth: 0123456789" style={inp} />
                   </div>
-                  <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 5 }}>Pengisian &amp; Kitab</div>
+                  <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 5 }}>Pengisian &amp; Kitab</div>
                   <datalist id="biro-pengisian-jenis-ruj">{senaraiPengisian.map(x => <option key={x.id} value={x.nilai} />)}</datalist>
                   <datalist id="biro-kitab-list-ruj">{senaraiKitab.map(x => <option key={x.id} value={x.nilai} />)}</datalist>
                   {editPenceramah.pengisian_list.map((item, idx) => (
                     <div key={idx} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: "8px", marginBottom: 6 }}>
                       <div style={{ display: "flex", gap: 6, marginBottom: 5 }}>
                         <div style={{ flex: 1 }}>
-                          <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 2 }}>Pengisian</div>
+                          <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Pengisian</div>
                           <input value={item.pengisian} onChange={e => editPgList(idx, "pengisian", e.target.value)} placeholder="cth: Tasauf" list="biro-pengisian-jenis-ruj" style={{ ...inp, fontSize: 12 }} />
                         </div>
                         <button aria-label="Buang pengisian" onClick={() => removePgList(idx)} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.danger, flexShrink: 0, alignSelf: "flex-end", marginBottom: 2 }}><X size={14} /></button>
                       </div>
-                      <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 2 }}>Kitab / Nota</div>
+                      <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Kitab / Nota</div>
                       {(Array.isArray(item.kitab) ? item.kitab : [item.kitab || ""]).map((k, kIdx, arr) => (
                         <div key={kIdx} style={{ display: "flex", gap: 6, marginBottom: 4 }}>
                           <input value={k} onChange={e => editPgKitab(idx, kIdx, e.target.value)} placeholder="cth: Kitab Mukashafah Al-Qulub" list="biro-kitab-list-ruj" style={{ ...inp, fontSize: 12, flex: 1 }} />
                           {arr.length > 1 && <button aria-label="Buang kitab" onClick={() => removePgKitab(idx, kIdx)} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.danger, flexShrink: 0 }}><X size={14} /></button>}
                         </div>
                       ))}
-                      <button onClick={() => addPgKitab(idx)} style={{ minHeight: 44, padding: "3px 8px", borderRadius: 6, border: `1px dashed ${C.border}`, background: "none", cursor: "pointer", fontSize: 11, color: C.primary }}>+ Tambah Kitab</button>
+                      <button onClick={() => addPgKitab(idx)} style={{ minHeight: 44, padding: "3px 8px", borderRadius: 6, border: `1px dashed ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.primary }}>+ Tambah Kitab</button>
                     </div>
                   ))}
                   <button onClick={addPgList} style={{ minHeight: 44, width: "100%", padding: "7px", borderRadius: 8, border: `1.5px dashed ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.primary, marginBottom: 10 }}>+ Tambah Pengisian</button>
@@ -117,11 +117,11 @@ export default function RujukanView(p) {
                 <div key={item.id} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 4px", borderBottom: `1px solid ${C.border}` }}>
                   {isEdit ? (<>
                     <input value={editSenarai.nilai} onChange={e => setEditSenarai(p => ({ ...p, nilai: e.target.value }))} onKeyDown={e => e.key === "Enter" && kemasSenarai(item.id, jenis, editSenarai.nilai)} autoFocus style={{ ...inp, flex: 1, fontSize: 12 }} />
-                    <button onClick={() => kemasSenarai(item.id, jenis, editSenarai.nilai)} style={{ minHeight: 44, padding: "5px 10px", borderRadius: 6, border: "none", background: C.green, color: "white", cursor: "pointer", fontSize: 11, fontWeight: "700" }}>Simpan</button>
-                    <button onClick={() => setEditSenarai(null)} style={{ minHeight: 44, padding: "5px 8px", borderRadius: 6, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 11 }}>Batal</button>
+                    <button onClick={() => kemasSenarai(item.id, jenis, editSenarai.nilai)} style={{ minHeight: 44, padding: "5px 10px", borderRadius: 6, border: "none", background: C.green, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "700" }}>Simpan</button>
+                    <button onClick={() => setEditSenarai(null)} style={{ minHeight: 44, padding: "5px 8px", borderRadius: 6, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12 }}>Batal</button>
                   </>) : (<>
                     <div style={{ flex: 1, fontSize: 13, color: C.txt }}>{item.nilai}</div>
-                    <button onClick={() => setEditSenarai({ id: item.id, nilai: item.nilai })} style={{ minHeight: 44, padding: "4px 8px", borderRadius: 6, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 11, color: C.primary, fontWeight: "600" }}>Edit</button>
+                    <button onClick={() => setEditSenarai({ id: item.id, nilai: item.nilai })} style={{ minHeight: 44, padding: "4px 8px", borderRadius: 6, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.primary, fontWeight: "600" }}>Edit</button>
                     <button onClick={() => padamSenarai(item.id, jenis)} style={{ padding: "4px 6px", borderRadius: 6, border: "none", background: "none", cursor: "pointer", color: C.danger, display: "flex", alignItems: "center" }}><Trash2 size={14} /></button>
                   </>)}
                 </div>

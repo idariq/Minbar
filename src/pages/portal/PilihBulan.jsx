@@ -1,13 +1,9 @@
-import { useTheme } from "../../context/ThemeContext.jsx"
+import Lungsur from "../../components/ui/Lungsur.jsx"
 
 export default function PilihBulan({ senarai, nilai, onUbah, label = "Pilih bulan" }) {
-  const { C } = useTheme()
   return (
-    <select aria-label={label} value={nilai || ""} onChange={e => onUbah(e.target.value)} style={{
-      width: "100%", minHeight: 44, padding: "0 12px", borderRadius: 12, fontSize: 14, fontWeight: "700",
-      border: `1.5px solid ${C.border}`, background: C.card, color: C.txt,
-    }}>
-      {senarai.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
-    </select>
+    <Lungsur label={label} tajuk={label} nilai={nilai || ""} onUbah={onUbah}
+      pilihan={senarai.map(b => ({ nilai: b.id, label: b.label }))}
+      style={{ minHeight: 48, fontSize: 14, fontWeight: "700", borderRadius: 12, borderWidth: 1.5 }} />
   )
 }

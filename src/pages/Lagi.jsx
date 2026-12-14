@@ -45,7 +45,7 @@ export default function Lagi({ onLogKeluar }) {
     catch { notis("Gagal menyalin. Salin secara manual.") }
   }
 
-  const label = { fontSize: 11, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1, margin: "20px 4px 8px" }
+  const label = { fontSize: 12, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1, margin: "20px 4px 8px" }
   return (
     <div>
       <BarTajuk tajuk="Lagi" sub="Tetapan & akaun" />
@@ -79,7 +79,7 @@ export default function Lagi({ onLogKeluar }) {
 
         <div style={label}>Akaun</div>
         <Butang varian="bahayaHalus" ikon={LogOut} onClick={() => setDialog(true)}>Log keluar</Butang>
-        <div style={{ textAlign: "center", fontSize: 11, color: C.txtMuted, marginTop: 24 }}>Minbar · Masjid Parit Setongkat</div>
+        <div style={{ textAlign: "center", fontSize: 12, color: C.txtMuted, marginTop: 24 }}>Minbar · Masjid Parit Setongkat</div>
       </div>
 
       {dialog && (
