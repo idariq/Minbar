@@ -47,12 +47,12 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
 
   // ── Reka letak ──
   const CW = 1080, CX = CW / 2
-  // Saiz kad ikut bilangan slot: 1 → besar & di tengah; 2–4 → dua lajur; 5–12 → tiga lajur; >12 → empat lajur (lebih padat)
+  // Saiz poster & kad ikut bilangan slot: 1 → besar & di tengah; 2–4 → dua lajur; 5–12 → tiga lajur; >12 → empat lajur (lebih padat)
   const BIL = semSlot.length
   const COLS = BIL === 1 ? 1 : BIL <= 4 ? 2 : BIL <= 12 ? 3 : 4
-  const SK = BIL === 1 ? 1.35 : BIL === 2 ? 1.12 : COLS === 4 ? 0.82 : 1   // faktor skala fon & tinggi kad
+  const SK = BIL === 1 ? 1.2 : BIL === 2 ? 1.08 : COLS === 4 ? 0.82 : 1   // faktor skala fon & tinggi kad
   const PAD = 30, GAP = 14
-  const cardW = BIL === 1 ? 600 : Math.floor((CW - PAD * 2 - GAP * (COLS - 1)) / COLS)
+  const cardW = BIL === 1 ? 540 : Math.floor((CW - PAD * 2 - GAP * (COLS - 1)) / COLS)
   const cardH = Math.round(212 * SK)
   const ROWS = Math.ceil(semSlot.length / COLS)
   const gridH = ROWS * cardH + Math.max(0, ROWS - 1) * GAP
@@ -64,7 +64,9 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const plH = 44 + nm.baris.length * (nm.saiz + 6) + 24
 
   const hY = 100
-  const aw = 400, ah = 460, ax = CX - aw / 2, ay = 190
+  // Bahagian atas (lengkung gambar) mengecil bila slot sedikit supaya poster keseluruhan tidak terlalu besar
+  const HK = BIL === 1 ? 0.68 : BIL === 2 ? 0.78 : BIL <= 4 ? 0.9 : 1
+  const aw = Math.round(400 * HK), ah = Math.round(460 * HK), ax = CX - aw / 2, ay = 190
   const plY = ay + ah - 34
   const KULIAH_PROGS = ["Kuliah Subuh", "Kuliah Duha", "Kuliah Asar", "Kuliah Maghrib", "Kuliah Isyak", "Tazkirah Jumaat", "Pengajian Am"]
   const bilangan = {}
