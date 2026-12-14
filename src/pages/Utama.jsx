@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { CalendarDays, Clock, UserX, Wallet, ChevronRight, BookOpen, Plus } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
+import { Ske } from "../components/ui/Ske.jsx"
 import Kad from "../components/ui/Kad.jsx"
 import { ringkasKuliah, pegawaiHariIni, isoHariIni, tarikhPanjang } from "../biro/ringkasan.js"
 
@@ -17,8 +18,7 @@ function StatKad({ ikon: Ikon, nilai, label, warna }) {
 }
 
 function Skeleton({ tinggi }) {
-  const { C } = useTheme()
-  return <div aria-hidden="true" style={{ height: tinggi, borderRadius: 16, background: C.border, opacity: 0.5, marginBottom: 14 }} />
+  return <Ske tinggi={tinggi} jejari={16} style={{ marginBottom: 14 }} />
 }
 
 /** Halaman Utama: ringkasan bulan semasa — kuliah seterusnya, statistik, pegawai bertugas hari ini. */

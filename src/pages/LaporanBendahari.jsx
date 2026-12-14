@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { supabase } from "../supabase.js"
 import { importSelamat } from "../importSelamat.js"
 import { useTheme } from "../context/ThemeContext.jsx"
+import { Ske } from "../components/ui/Ske.jsx"
 import { useUi } from "../context/UiContext.jsx"
 import { Download, X } from "lucide-react"
 
@@ -510,7 +511,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
         <div style={{ fontSize:40, marginBottom:12 }}>🔒</div>
         <div style={{ fontSize:15, fontWeight:"700", color:C.txt, marginBottom:8 }}>Akses Tidak Sah</div>
         <div style={{ fontSize:13, color:C.txtMuted, marginBottom:20 }}>Link laporan ini tidak sah atau telah tamat tempoh.</div>
-        <button onClick={onAdminLogin} style={{ padding:"9px 20px", borderRadius:8, border:"none", background:"#1e3a5f", color:"white", cursor:"pointer", fontSize:13, fontWeight:"600" }}>
+        <button onClick={onAdminLogin} style={{ minHeight: 44, padding:"9px 20px", borderRadius:8, border:"none", background:"#1e3a5f", color:"white", cursor:"pointer", fontSize:13, fontWeight:"600" }}>
           Log Masuk Admin
         </button>
       </div>
@@ -540,7 +541,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
 
       <div style={{ padding:"14px 14px 60px" }}>
         {muatData && (
-          <div style={{ textAlign:"center", padding:40, color:C.txtMuted, fontSize:13 }}>Memuatkan...</div>
+          <div role="status" aria-label="Memuatkan"><Ske tinggi={84} jejari={12} style={{ marginBottom: 10 }} /><Ske tinggi={150} jejari={12} style={{ marginBottom: 10 }} /><Ske tinggi={110} jejari={12} /></div>
         )}
 
         {ralatMuat && (
@@ -563,7 +564,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
                 ["Baki Akhir", `RM ${baki}`,                       baki >= 0 ? "#0f766e" : "#dc2626"],
               ].map(([l, v, c]) => (
                 <div key={l} style={{ background:C.card, border:`1.5px solid ${c}20`, borderRadius:9, padding:"7px 9px" }}>
-                  <div style={{ fontSize:9, color:C.txtMuted, fontWeight:"600", marginBottom:1 }}>{l}</div>
+                  <div style={{ fontSize:11, color:C.txtMuted, fontWeight:"600", marginBottom:1 }}>{l}</div>
                   <div style={{ fontSize:13, fontWeight:"700", color:c }}>{v}</div>
                 </div>
               ))}
@@ -623,15 +624,15 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
                         <div key={slot.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"7px 0", borderBottom: sIdx < slotTersaring.length - 1 ? `1px solid ${C.border}` : "none" }}>
                           <div style={{ minWidth:38, flexShrink:0 }}>
                             <div style={{ fontSize:11, fontWeight:"700", color:C.navyTxt }}>{formatTarikh(slot.tarikh) || "—"}</div>
-                            <div style={{ fontSize:9, color:C.txtMuted }}>{slot.hari}</div>
+                            <div style={{ fontSize:11, color:C.txtMuted }}>{slot.hari}</div>
                           </div>
-                          <span style={{ fontSize:10, fontWeight:"600", padding:"1px 5px", borderRadius:4, background:WAKTU_WARNA[slot.waktu]||"#f1f5f9", color:WAKTU_TEXT[slot.waktu]||"#374151", whiteSpace:"nowrap", flexShrink:0 }}>{slot.waktu}</span>
+                          <span style={{ fontSize:11, fontWeight:"600", padding:"1px 5px", borderRadius:4, background:WAKTU_WARNA[slot.waktu]||"#f1f5f9", color:WAKTU_TEXT[slot.waktu]||"#374151", whiteSpace:"nowrap", flexShrink:0 }}>{slot.waktu}</span>
                           <div style={{ flex:1, minWidth:0 }}>
                             <div style={{ fontSize:11, color:C.txt, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{slot.penceramah || "—"}</div>
-                            {slot.anjakanDari && <div style={{ fontSize:9, color:"#d97706" }}>Anjakan dari: {slot.anjakanDari}</div>}
-                            {slot.anjakanKe   && <div style={{ fontSize:9, color:"#d97706" }}>Anjakan ke: {slot.anjakanKe}</div>}
+                            {slot.anjakanDari && <div style={{ fontSize:11, color:"#d97706" }}>Anjakan dari: {slot.anjakanDari}</div>}
+                            {slot.anjakanKe   && <div style={{ fontSize:11, color:"#d97706" }}>Anjakan ke: {slot.anjakanKe}</div>}
                           </div>
-                          {slot.status && <span style={{ fontSize:10, fontWeight:"600", color:STATUS_WARNA[slot.status]||C.txtMuted, whiteSpace:"nowrap", flexShrink:0 }}>{slot.status}</span>}
+                          {slot.status && <span style={{ fontSize:11, fontWeight:"600", color:STATUS_WARNA[slot.status]||C.txtMuted, whiteSpace:"nowrap", flexShrink:0 }}>{slot.status}</span>}
                           <div style={{ fontSize:11, fontWeight:"700", color:dibayar > 0 ? "#16a34a" : C.txtMuted, minWidth:40, textAlign:"right", flexShrink:0 }}>
                             {dibayar > 0 ? `RM${dibayar}` : "—"}
                           </div>
@@ -683,7 +684,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
         <div style={{ position: "fixed", inset: 0, zIndex: 20000, background: "rgba(0,0,0,0.92)", display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", background: "#1e3a5f", flexShrink: 0 }}>
             <span style={{ fontSize: 14, fontWeight: "700", color: "white" }}>Pratonton Laporan PDF</span>
-            <button onClick={() => { URL.revokeObjectURL(praState.url); setPraState(null) }} style={{ background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex" }}>
+            <button aria-label="Tutup pratonton" onClick={() => { URL.revokeObjectURL(praState.url); setPraState(null) }} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center", display: "flex" }}>
               <X size={20} color="white" />
             </button>
           </div>

@@ -1,25 +1,18 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { ArrowLeft, ChevronDown, ChevronRight, Plus, RotateCcw, Trash2 } from "lucide-react"
+import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import { ChevronDown, ChevronRight, Plus, RotateCcw, Trash2 } from "lucide-react"
 import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "../konstanta.js"
 import { kitabTeks } from "../program.js"
 
 export default function TemplatView(p) {
   const { C } = useTheme()
-  const { cariPenceramah, inp, kemasTemplatSlot, navbarStyle, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, setView, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
+  const { cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, setView, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-    <div style={navbarStyle}>
-      <button onClick={() => setView("senarai")} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
-        <ArrowLeft size={20} />
-      </button>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontWeight: "700", fontSize: 16, color: "white" }}>Templat Jadual</div>
-        <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>{templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"}</div>
-      </div>
-      {templatUbah && (
-        <button onClick={simpanTemplat} style={{ padding: "6px 14px", borderRadius: 8, border: "none", background: C.green, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "700", flexShrink: 0 }}>Simpan</button>
-      )}
-    </div>
+    <BarTajuk tajuk="Templat Jadual" sub={templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"} onKembali={() => setView("senarai")}
+      kanan={templatUbah && (
+        <button type="button" onClick={simpanTemplat} style={{ minHeight: 44, padding: "0 16px", borderRadius: 10, border: "none", background: C.green, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700", flexShrink: 0 }}>Simpan</button>
+      )} />
     <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px 88px" }}>
       <datalist id="biro-penceramah-tmpl">{semPenceramah.map(p => <option key={p.id} value={p.nama} />)}</datalist>
       {templatData.map((grup, gIdx) => {
@@ -30,7 +23,7 @@ export default function TemplatView(p) {
             <div style={{ background: terbuka ? C.navyTxt : C.card, padding: "12px 14px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={() => setTemplatExpandGrup(p => ({ ...p, [gKey]: !terbuka }))}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: "700", fontSize: 13, color: terbuka ? "white" : C.txt }}>{grup.hari} — {grup.waktu}</div>
-                <div style={{ fontSize: 10, color: terbuka ? "rgba(255,255,255,0.6)" : C.txtMuted, marginTop: 1 }}>{grup.minggu.length} slot minggu</div>
+                <div style={{ fontSize: 11, color: terbuka ? "rgba(255,255,255,0.6)" : C.txtMuted, marginTop: 1 }}>{grup.minggu.length} slot minggu</div>
               </div>
               {terbuka ? <ChevronDown size={16} color="white" /> : <ChevronRight size={16} color={C.txtMuted} />}
             </div>
@@ -39,7 +32,7 @@ export default function TemplatView(p) {
                 {grup.minggu.map((m, mIdx) => (
                   <div key={mIdx} style={{ padding: "10px 12px", borderTop: `1px solid ${C.border}`, background: C.card }}>
                     <div style={{ display: "flex", alignItems: "center", marginBottom: 6 }}>
-                      <div style={{ fontSize: 10, color: C.navyTxt, fontWeight: "700", background: C.primaryLt, padding: "2px 7px", borderRadius: 4 }}>Minggu {m.ke}</div>
+                      <div style={{ fontSize: 11, color: C.navyTxt, fontWeight: "700", background: C.primaryLt, padding: "2px 7px", borderRadius: 4 }}>Minggu {m.ke}</div>
                       <button onClick={() => padamTemplatMinggu(gIdx, mIdx)} style={{ marginLeft: "auto", padding: "3px 6px", borderRadius: 6, border: "none", background: "none", cursor: "pointer", color: C.danger, display: "flex", alignItems: "center" }}><Trash2 size={13} /></button>
                     </div>
                     <input value={m.penceramah} onChange={e => {
@@ -68,20 +61,20 @@ export default function TemplatView(p) {
                     })()}
                     <div style={{ display: "flex", gap: 8 }}>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 9, color: C.txtMuted, marginBottom: 2 }}>Saguhati (RM)</div>
+                        <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 2 }}>Saguhati (RM)</div>
                         <input type="number" value={m.kadar} onChange={e => kemasTemplatSlot(gIdx, mIdx, "kadar", e.target.value)} onFocus={e => e.target.select()} style={{ ...inp, fontSize: 12 }} />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 9, color: C.txtMuted, marginBottom: 2 }}>Sarapan (RM)</div>
+                        <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 2 }}>Sarapan (RM)</div>
                         <input type="number" value={m.sarapan} onChange={e => kemasTemplatSlot(gIdx, mIdx, "sarapan", e.target.value)} onFocus={e => e.target.select()} style={{ ...inp, fontSize: 12 }} />
                       </div>
                     </div>
                   </div>
                 ))}
-                <button onClick={() => tambahTemplatMinggu(gIdx)} style={{ width: "100%", padding: "9px", border: "none", borderTop: `1px solid ${C.border}`, background: C.bg, cursor: "pointer", fontSize: 12, color: C.navyTxt, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
+                <button onClick={() => tambahTemplatMinggu(gIdx)} style={{ minHeight: 44, width: "100%", padding: "9px", border: "none", borderTop: `1px solid ${C.border}`, background: C.bg, cursor: "pointer", fontSize: 12, color: C.navyTxt, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
                   <Plus size={13} /> Tambah Minggu
                 </button>
-                <button onClick={async () => { if (await sahkan({ tajuk: "Padam slot templat?", mesej: `Padam slot ${grup.hari} — ${grup.waktu}?`, labelYa: "Padam", bahaya: true })) padamTemplatGrup(gIdx) }} style={{ width: "100%", padding: "7px", border: "none", borderTop: `1px solid ${C.border}`, background: C.dangerLt, cursor: "pointer", fontSize: 11, color: C.danger }}>
+                <button onClick={async () => { if (await sahkan({ tajuk: "Padam slot templat?", mesej: `Padam slot ${grup.hari} — ${grup.waktu}?`, labelYa: "Padam", bahaya: true })) padamTemplatGrup(gIdx) }} style={{ minHeight: 44, width: "100%", padding: "7px", border: "none", borderTop: `1px solid ${C.border}`, background: C.dangerLt, cursor: "pointer", fontSize: 11, color: C.danger }}>
                   Padam Slot Ini
                 </button>
               </div>
@@ -109,8 +102,8 @@ export default function TemplatView(p) {
               </div>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setTemplTunjukFormGrup(false)} style={{ flex: 1, padding: "9px", borderRadius: 9, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 13 }}>Batal</button>
-              <button onClick={tambahTemplatGrup} style={{ flex: 2, padding: "9px", borderRadius: 9, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700" }}>+ Tambah</button>
+              <button onClick={() => setTemplTunjukFormGrup(false)} style={{ minHeight: 44, flex: 1, padding: "9px", borderRadius: 9, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 13 }}>Batal</button>
+              <button onClick={tambahTemplatGrup} style={{ minHeight: 44, flex: 2, padding: "9px", borderRadius: 9, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700" }}>+ Tambah</button>
             </div>
           </div>
         ) : (
@@ -120,7 +113,7 @@ export default function TemplatView(p) {
         )}
       </div>
 
-      <button onClick={async () => { if (await sahkan({ tajuk: "Reset templat?", mesej: "Reset semua templat ke asal? Perubahan yang dibuat akan hilang.", labelYa: "Reset", bahaya: true })) resetTemplat() }} style={{ width: "100%", padding: "10px", marginTop: 10, borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+      <button onClick={async () => { if (await sahkan({ tajuk: "Reset templat?", mesej: "Reset semua templat ke asal? Perubahan yang dibuat akan hilang.", labelYa: "Reset", bahaya: true })) resetTemplat() }} style={{ minHeight: 44, width: "100%", padding: "10px", marginTop: 10, borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
         <RotateCcw size={13} /> Reset ke Templat Asal
       </button>
     </div>

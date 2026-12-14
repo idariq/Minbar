@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react"
+import { SkeSenarai } from "../components/ui/Ske.jsx"
+import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { supabase } from "../supabase.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useUi } from "../context/UiContext.jsx"
@@ -733,41 +735,26 @@ export default function BiroPendidikan({ onDalam, bukaBulanId, onBukaDiguna }) {
   const sel = { ...inp, cursor: "pointer" }
 
   // ── NAVBAR SHARED ──────────────────────────────────────────────────────────
-  const navbarStyle = {
-    background: `linear-gradient(135deg, ${C.navy} 0%, ${C.navyDk} 100%)`,
-    borderBottom: `2.5px solid ${C.gold}`,
-    padding: "0 8px 0 4px",
-    height: 56,
-    display: "flex",
-    alignItems: "center",
-    gap: 4,
-    flexShrink: 0,
-  }
 
   // ── LOADING ────────────────────────────────────────────────────────────────
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
-      <div style={navbarStyle}>
-        <div style={{ flex: 1, fontWeight: "700", fontSize: 16, color: "white" }}>Biro Pendidikan</div>
-      </div>
-      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ width: 36, height: 36, border: `3px solid ${C.navyTxt}30`, borderTopColor: C.navy, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-        <style>{`@keyframes spin{to{transform:rotate(360deg)}}@keyframes anjakan-pulse{0%,100%{box-shadow:0 0 0 3px ${C.gold}60}50%{box-shadow:0 0 0 6px ${C.gold}30}}`}</style>
-      </div>
+      <BarTajuk tajuk="Biro Pendidikan" sub="Masjid Parit Setongkat" />
+      <SkeSenarai />
     </div>
   )
 
   // ── SENARAI / DASHBOARD ────────────────────────────────────────────────────
-  if (view === "senarai") return <SenaraiView {...{ buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, navbarStyle, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading }} />
+  if (view === "senarai") return <SenaraiView {...{ buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading }} />
 
   // ── RUJUKAN ────────────────────────────────────────────────────────────────
-  if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, editSenarai, gambarUploadLoading, handleGambarUpload, inp, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, navbarStyle, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setEditSenarai, setInputSenarai, setPenceramahBaru, setTabRujukan, setView, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />
+  if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, editSenarai, gambarUploadLoading, handleGambarUpload, inp, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setEditSenarai, setInputSenarai, setPenceramahBaru, setTabRujukan, setView, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />
 
   // ── TEMPLAT JADUAL ─────────────────────────────────────────────────────────
-  if (view === "templat") return <TemplatView {...{ cariPenceramah, inp, kemasTemplatSlot, navbarStyle, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, setView, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah }} />
+  if (view === "templat") return <TemplatView {...{ cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, setView, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah }} />
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
-  if (view === "bulan" && data) return <BulanView {...{ adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, laporanLoading, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, navbarStyle, notis, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, salinLink, sel, semPenceramah, senaraiKitab, senaraiPengisian, setBulanAktif, setData, setEditPenceramah, setExpandSlot, setMasaProgram, setMasaWaktu, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setSalinLink, setShowFabMenu, setShowSenaraiKad, setStatusSimpan, setTab, setView, showFabMenu, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak, waLoading, waktuText, waktuWarna }} />
+  if (view === "bulan" && data) return <BulanView {...{ adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, laporanLoading, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, salinLink, sel, semPenceramah, senaraiKitab, senaraiPengisian, setBulanAktif, setData, setEditPenceramah, setExpandSlot, setMasaProgram, setMasaWaktu, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setSalinLink, setShowFabMenu, setShowSenaraiKad, setStatusSimpan, setTab, setView, showFabMenu, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak, waLoading, waktuText, waktuWarna }} />
 
 
   return null

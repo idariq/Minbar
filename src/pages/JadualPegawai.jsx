@@ -1,11 +1,14 @@
 import { useState, useEffect, useRef } from "react"
 import { supabase } from "../supabase.js"
+import KeadaanKosong from "../components/ui/KeadaanKosong.jsx"
+import { SkeSenarai } from "../components/ui/Ske.jsx"
+import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import BannerSimpan from "../components/BannerSimpan.jsx"
 import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import {
-  ArrowLeft, Calendar, Plus, MoreVertical, Trash2,
+  Calendar, Plus, MoreVertical, Trash2,
   ChevronDown, ChevronRight, Check
 } from "lucide-react"
 
@@ -183,54 +186,30 @@ export default function JadualPegawai({ onDalam }) {
   const namaCadangan = Array.from(new Set(pegawaiList.map(p => p.nama).filter(Boolean)))
 
   const inp = { padding: "6px 8px", borderRadius: 6, border: `1px solid ${C.border}`, fontSize: 12, background: C.card, color: C.txt, width: "100%", boxSizing: "border-box" }
-  const navbarStyle = {
-    background: `linear-gradient(135deg, ${C.navy} 0%, ${C.navyDk} 100%)`,
-    borderBottom: `2.5px solid ${C.gold}`,
-    padding: "0 8px 0 4px",
-    height: 56,
-    display: "flex",
-    alignItems: "center",
-    gap: 4,
-    flexShrink: 0,
-  }
 
   // ── LOADING ──
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
-      <div style={navbarStyle}>
-        <div style={{ flex: 1, fontWeight: "700", fontSize: 16, color: "white" }}>Jadual Pegawai</div>
-      </div>
-      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ width: 36, height: 36, border: `3px solid ${C.navyTxt}30`, borderTopColor: C.navy, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-        <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-      </div>
+      <BarTajuk tajuk="Jadual Pegawai" />
+      <SkeSenarai />
     </div>
   )
 
   // ── SENARAI BULAN ──
   if (view === "senarai") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <div style={navbarStyle}>
-        <div style={{ flex: 1, padding: "0 6px" }}>
-          <div style={{ fontWeight: "700", fontSize: 16, color: "white" }}>Jadual Pegawai</div>
-          <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>Masjid Parit Setongkat</div>
-        </div>
-      </div>
+      <BarTajuk tajuk="Jadual Pegawai" sub="Masjid Parit Setongkat" />
 
       <div style={{ flex: 1, overflowY: "auto", padding: "16px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <div style={{ fontSize: 11, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1 }}>Rekod Jadual</div>
-          <button onClick={() => setModalBulanBaru(true)} style={{ padding: "5px 12px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 11, fontWeight: "700", display: "flex", alignItems: "center", gap: 4 }}>
+          <button onClick={() => setModalBulanBaru(true)} style={{ minHeight: 44, padding: "5px 12px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 11, fontWeight: "700", display: "flex", alignItems: "center", gap: 4 }}>
             <Plus size={13} /> Bulan Baru
           </button>
         </div>
 
         {bulanList.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "40px 20px", color: C.txtMuted, background: C.card, borderRadius: 14, border: `1px solid ${C.border}` }}>
-            <Calendar size={36} color={C.border} style={{ display: "block", margin: "0 auto 10px" }} />
-            <div style={{ fontWeight: "600", fontSize: 13, marginBottom: 4 }}>Tiada rekod bulan</div>
-            <div style={{ fontSize: 12 }}>Tekan "Bulan Baru" untuk mulakan</div>
-          </div>
+          <KeadaanKosong ikon={Calendar} mesej="Tiada rekod bulan" petunjuk={'Tekan "Bulan Baru" untuk mulakan'} />
         ) : <>
           {menuBulan && <div style={{ position: "fixed", inset: 0, zIndex: 99 }} onClick={() => setMenuBulan(null)} />}
           {bulanList.map(b => (
@@ -242,13 +221,13 @@ export default function JadualPegawai({ onDalam }) {
                 <div style={{ fontWeight: "700", fontSize: 14, color: C.txt }}>{b.label}</div>
                 <div style={{ fontSize: 11, color: C.txtMuted, marginTop: 2 }}>Dikemas: {new Date(b.dikemas_pada).toLocaleDateString("ms-MY")}</div>
               </div>
-              <button onClick={() => bukaBulan(b)} style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "600", flexShrink: 0 }}>Buka</button>
-              <button onClick={e => { e.stopPropagation(); setMenuBulan(menuBulan === b.id ? null : b.id) }} style={{ padding: "6px", background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", flexShrink: 0 }}>
+              <button onClick={() => bukaBulan(b)} style={{ minHeight: 44, padding: "7px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "600", flexShrink: 0 }}>Buka</button>
+              <button aria-label="Menu tindakan" onClick={e => { e.stopPropagation(); setMenuBulan(menuBulan === b.id ? null : b.id) }} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", flexShrink: 0 }}>
                 <MoreVertical size={16} />
               </button>
               {menuBulan === b.id && (
                 <div style={{ position: "absolute", right: 8, top: 52, zIndex: 100, background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,0.12)", minWidth: 160, overflow: "hidden" }}>
-                  <button onClick={() => { setKonfirmasiPadam(b); setMenuBulan(null) }} style={{ width: "100%", padding: "10px 14px", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: C.danger, display: "flex", alignItems: "center", gap: 8, textAlign: "left" }}>
+                  <button onClick={() => { setKonfirmasiPadam(b); setMenuBulan(null) }} style={{ minHeight: 44, width: "100%", padding: "10px 14px", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: C.danger, display: "flex", alignItems: "center", gap: 8, textAlign: "left" }}>
                     <Trash2 size={13} /> Padam bulan ini
                   </button>
                 </div>
@@ -271,8 +250,8 @@ export default function JadualPegawai({ onDalam }) {
               Jadual bermula kosong (semua hari &amp; waktu solat disediakan) — isi Imam &amp; Bilal untuk setiap slot ikut rotasi bulan ini.
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setModalBulanBaru(false)} style={{ flex: 1, padding: "10px", borderRadius: 9, border: `1px solid ${C.border}`, background: "none", color: C.txt, cursor: "pointer", fontSize: 13, fontWeight: "600" }}>Batal</button>
-              <button onClick={buatBulanBaru} disabled={!formBulan.bulan || simpanLoading} style={{ flex: 1, padding: "10px", borderRadius: 9, border: "none", background: C.navy, color: "white", cursor: formBulan.bulan ? "pointer" : "not-allowed", opacity: formBulan.bulan ? 1 : 0.5, fontSize: 13, fontWeight: "700" }}>
+              <button onClick={() => setModalBulanBaru(false)} style={{ minHeight: 44, flex: 1, padding: "10px", borderRadius: 9, border: `1px solid ${C.border}`, background: "none", color: C.txt, cursor: "pointer", fontSize: 13, fontWeight: "600" }}>Batal</button>
+              <button onClick={buatBulanBaru} disabled={!formBulan.bulan || simpanLoading} style={{ minHeight: 44, flex: 1, padding: "10px", borderRadius: 9, border: "none", background: C.navy, color: "white", cursor: formBulan.bulan ? "pointer" : "not-allowed", opacity: formBulan.bulan ? 1 : 0.5, fontSize: 13, fontWeight: "700" }}>
                 {simpanLoading ? "Menjana..." : "Buat"}
               </button>
             </div>
@@ -286,8 +265,8 @@ export default function JadualPegawai({ onDalam }) {
             <div style={{ fontWeight: "800", fontSize: 15, color: C.txt, marginBottom: 8 }}>Padam "{konfirmasiPadam.label}"?</div>
             <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 18 }}>Tindakan ini tidak boleh dibatalkan.</div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setKonfirmasiPadam(null)} style={{ flex: 1, padding: "9px", borderRadius: 9, border: `1px solid ${C.border}`, background: "none", color: C.txt, cursor: "pointer", fontSize: 13, fontWeight: "600" }}>Batal</button>
-              <button onClick={() => padamBulan(konfirmasiPadam.id)} style={{ flex: 1, padding: "9px", borderRadius: 9, border: "none", background: C.danger, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700" }}>Padam</button>
+              <button onClick={() => setKonfirmasiPadam(null)} style={{ minHeight: 44, flex: 1, padding: "9px", borderRadius: 9, border: `1px solid ${C.border}`, background: "none", color: C.txt, cursor: "pointer", fontSize: 13, fontWeight: "600" }}>Batal</button>
+              <button onClick={() => padamBulan(konfirmasiPadam.id)} style={{ minHeight: 44, flex: 1, padding: "9px", borderRadius: 9, border: "none", background: C.danger, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700" }}>Padam</button>
             </div>
           </div>
         </div>
@@ -298,18 +277,13 @@ export default function JadualPegawai({ onDalam }) {
   // ── BULAN (jadual mingguan) ──
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <div style={navbarStyle}>
-        <button onClick={async () => { if (adaUbah && !(await sahkan({ tajuk: "Tutup tanpa simpan?", mesej: "Ada perubahan belum disimpan. Tutup tanpa simpan?", labelYa: "Tutup", bahaya: true }))) return; setView("senarai") }} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
-          <ArrowLeft size={20} />
-        </button>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: "700", fontSize: 15, color: "white" }}>{bulanAktif?.label}</div>
-          <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>Jadual Pegawai</div>
-        </div>
-        <div style={{ fontSize: 11, fontWeight: "600", paddingRight: 8, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
-          {statusSimpan ? "⚠ Gagal simpan" : simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}
-        </div>
-      </div>
+      <BarTajuk tajuk={bulanAktif?.label} sub="Jadual Pegawai"
+        onKembali={async () => { if (adaUbah && !(await sahkan({ tajuk: "Tutup tanpa simpan?", mesej: "Ada perubahan belum disimpan. Tutup tanpa simpan?", labelYa: "Tutup", bahaya: true }))) return; setView("senarai") }}
+        kanan={
+          <div style={{ fontSize: 11, fontWeight: "600", paddingRight: 8, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
+            {statusSimpan ? "⚠ Gagal simpan" : simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}
+          </div>
+        } />
 
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
       <datalist id="pegawai-nama-cadangan">{namaCadangan.map(n => <option key={n} value={n} />)}</datalist>
@@ -335,7 +309,7 @@ export default function JadualPegawai({ onDalam }) {
                     <div onClick={() => setExpandSlot(isExp ? null : slot.id)} style={{ padding: "10px 12px", cursor: "pointer" }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <div style={{ fontSize: 12, fontWeight: "700", color: C.txt }}>{formatTarikhPenuh(slot.tarikh, slot.hari)}</div>
-                        <div style={{ fontSize: 10, fontWeight: "700", color: C.navyTxt, background: C.primaryLt, padding: "2px 8px", borderRadius: 6 }}>{slot.waktu}</div>
+                        <div style={{ fontSize: 11, fontWeight: "700", color: C.navyTxt, background: C.primaryLt, padding: "2px 8px", borderRadius: 6 }}>{slot.waktu}</div>
                       </div>
                       <div style={{ fontSize: 12, color: kosong ? C.txtMuted : C.txt, marginTop: 4, display: "flex", gap: 14, fontStyle: kosong ? "italic" : "normal" }}>
                         {kosong ? "Belum diisi" : <>
@@ -348,11 +322,11 @@ export default function JadualPegawai({ onDalam }) {
                       <div style={{ padding: "0 12px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                           <div>
-                            <div style={{ fontSize: 10, color: C.txtMuted, marginBottom: 3 }}>Imam</div>
+                            <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 3 }}>Imam</div>
                             <input value={slot.imam} onChange={e => kemasSlot(mIdx, slot.id, "imam", e.target.value)} list="pegawai-nama-cadangan" style={inp} />
                           </div>
                           <div>
-                            <div style={{ fontSize: 10, color: C.txtMuted, marginBottom: 3 }}>Bilal</div>
+                            <div style={{ fontSize: 11, color: C.txtMuted, marginBottom: 3 }}>Bilal</div>
                             <input value={slot.bilal} onChange={e => kemasSlot(mIdx, slot.id, "bilal", e.target.value)} list="pegawai-nama-cadangan" style={inp} />
                           </div>
                         </div>
@@ -370,7 +344,7 @@ export default function JadualPegawai({ onDalam }) {
       </div>
 
       <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, padding: "10px 12px", background: C.card, borderTop: `1px solid ${C.border}`, display: "flex", gap: 8 }}>
-        <button onClick={() => simpan()} disabled={!adaUbah || simpanLoading} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: adaUbah ? C.navyTxt : C.border, color: "white", cursor: adaUbah ? "pointer" : "not-allowed", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        <button onClick={() => simpan()} disabled={!adaUbah || simpanLoading} style={{ flex: 1, minHeight: 48, padding: "12px", borderRadius: 10, border: "none", background: adaUbah ? C.navyTxt : C.border, color: "white", cursor: adaUbah ? "pointer" : "not-allowed", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
           <Check size={16} /> {simpanLoading ? "Menyimpan..." : "Simpan"}
         </button>
       </div>
