@@ -1,5 +1,6 @@
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
-import { getNamaProgram, getPosterTheme, pastikanFontPoster } from "../program.js"
+import { POSTER_THEMES } from "../konstanta.js"
+import { getNamaProgram, pastikanFontPoster } from "../program.js"
 import { hexRgba, ikon, lukisLengkungFoto, muatkanBaris, teksSpasi } from "./posterMihrab.js"
 
 export async function janaKadPenceramah(ruj, namaPenceramah) {
@@ -24,11 +25,18 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
     loadImg(window.location.origin + "/masjid-bg.jpg"),
   ])
 
-  // ── Tema: ikut program paling banyak dalam senarai (konsisten dgn poster) ──
-  const bilangan = {}
-  semSlot.forEach(sl => { const n = getNamaProgram(sl); bilangan[n] = (bilangan[n] || 0) + 1 })
-  const progUtama = Object.keys(bilangan).sort((a, b) => bilangan[b] - bilangan[a])[0]
-  const theme = getPosterTheme(semSlot.find(sl => getNamaProgram(sl) === progUtama))
+  // ── Tema: rawak setiap kali dijana (sengaja, untuk kepelbagaian) ──
+  // Kumpulan = warna khas kad (ada yang tiada pada poster) + semua warna tema poster.
+  const TEMA_KAD = [
+    { bg: [28, 14, 2], acc: "#d97706", acl: "#fbbf24" },  // Emas/Amber
+    { bg: [4, 20, 10], acc: "#059669", acl: "#6ee7b7" },  // Zamrud
+    { bg: [4, 10, 30], acc: "#1d4ed8", acl: "#93c5fd" },  // Nilam
+    { bg: [24, 4, 4], acc: "#b91c1c", acl: "#fca5a5" },   // Delima
+    { bg: [2, 16, 20], acc: "#0e7490", acl: "#67e8f9" },  // Langit/Teal
+    { bg: [20, 6, 2], acc: "#b45309", acl: "#fdba74" },   // Gangsa
+    ...Object.values(POSTER_THEMES),
+  ]
+  const theme = TEMA_KAD[Math.floor(Math.random() * TEMA_KAD.length)]
   const [TR, TG, TB] = theme.bg
   const ACC = theme.acc, ACL = theme.acl
   const GOLD = "#c9a227"
@@ -56,6 +64,9 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const aw = 400, ah = 460, ax = CX - aw / 2, ay = 190
   const plY = ay + ah - 34
   const KULIAH_PROGS = ["Kuliah Subuh", "Kuliah Duha", "Kuliah Asar", "Kuliah Maghrib", "Kuliah Isyak", "Tazkirah Jumaat", "Pengajian Am"]
+  const bilangan = {}
+  semSlot.forEach(sl => { const n = getNamaProgram(sl); bilangan[n] = (bilangan[n] || 0) + 1 })
+  const progUtama = Object.keys(bilangan).sort((a, b) => bilangan[b] - bilangan[a])[0]
   const takwimLabel = KULIAH_PROGS.includes(progUtama) ? "TAKWIM KULIAH" : `TAKWIM ${progUtama.toUpperCase()}`
   const tajukY = plY + plH + 84
   const bulanY = tajukY + 56
