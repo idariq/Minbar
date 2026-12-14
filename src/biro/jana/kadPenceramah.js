@@ -85,11 +85,18 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
 
   // ── Latar: gambar masjid warna asal + lapisan tema (pekat hanya di kawasan jadual) ──
   ctx.fillStyle = `rgb(${TR},${TG},${TB})`; ctx.fillRect(0, 0, CW, CH)
+  // Gambar sentiasa muat lebar penuh dari atas (tiada pembesaran/pemotongan sisi bumbung);
+  // jika poster lebih tinggi daripada gambar, bahagian bawah gambar dipudarkan ke warna tema.
+  let bgRect = null
   if (masjidImg) {
-    const a = masjidImg.naturalWidth / masjidImg.naturalHeight
-    let dw = CW, dh = CW / a
-    if (dh < CH) { dh = CH; dw = CH * a }
-    ctx.drawImage(masjidImg, (CW - dw) / 2, 0, dw, dh)
+    const dh = Math.round(CW * masjidImg.naturalHeight / masjidImg.naturalWidth)
+    bgRect = { x: 0, y: 0, w: CW, h: dh }
+    ctx.drawImage(masjidImg, 0, 0, CW, dh)
+    if (dh < CH) {
+      const pd = ctx.createLinearGradient(0, dh - 260, 0, dh)
+      pd.addColorStop(0, `rgba(${TR},${TG},${TB},0)`); pd.addColorStop(1, `rgba(${TR},${TG},${TB},1)`)
+      ctx.fillStyle = pd; ctx.fillRect(0, dh - 260, CW, 260)
+    }
   }
   const lap = ctx.createLinearGradient(0, 0, 0, CH)
   const fr = v => Math.min(1, Math.max(0, v / CH))
@@ -127,7 +134,7 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   ctx.restore()
 
   // ── Lengkung mihrab + plat nama ──
-  lukisLengkungFoto(ctx, { W: CW, H: CH, ax, ay, aw, ah, fotoImg: photoImg, bgImg: masjidImg, ACC })
+  lukisLengkungFoto(ctx, { W: CW, H: CH, ax, ay, aw, ah, fotoImg: photoImg, bgImg: masjidImg, bgRect, ACC })
   if (!photoImg) {
     const inisial = namaPenceramah.split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase()
     ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.font = "700 84px Lato"; ctx.textAlign = "center"
