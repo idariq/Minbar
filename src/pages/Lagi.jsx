@@ -1,3 +1,4 @@
+import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { useState, useEffect } from "react"
 import { Sun, Moon, Monitor, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
 import { supabase, EMEL_AKAUN } from "../supabase.js"
@@ -44,10 +45,7 @@ export default function Lagi({ onLogKeluar }) {
   const label = { fontSize: 11, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1, margin: "20px 4px 8px" }
   return (
     <div>
-      <div style={{ background: `linear-gradient(135deg, ${C.navy} 0%, ${C.navyDk} 100%)`, borderBottom: `2.5px solid ${C.gold}`, padding: "18px 20px" }}>
-        <h1 style={{ fontSize: 18, fontWeight: "800", color: "white" }}>Lagi</h1>
-        <div style={{ fontSize: 11, color: C.gold, letterSpacing: 0.5 }}>Tetapan & akaun</div>
-      </div>
+      <BarTajuk tajuk="Lagi" sub="Tetapan & akaun" />
       <div style={{ padding: "0 16px 24px" }}>
         <div style={label}>Mod paparan</div>
         <div role="radiogroup" aria-label="Mod paparan" style={{ display: "flex", gap: 4, background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, padding: 4 }}>
