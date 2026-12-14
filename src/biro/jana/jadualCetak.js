@@ -1,4 +1,4 @@
-import { getNamaProgram } from "../program.js"
+import { getNamaProgram, pastikanFontPoster } from "../program.js"
 import { importSelamat } from "../../importSelamat.js"
 import { renderPdfKeImej } from "./pdfImej.js"
 import { tarikhKeISO } from "../tarikh.js"
@@ -39,27 +39,10 @@ export async function janaJadualCetak(ctx) {
     while (cells.length % 7) cells.push(null)
     const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7))
 
-    // A2 landscape — Islamik Elegan
-    const S = {
-      thPad:       "11px 6px",
-      thFont:      "16pt",
-      cellPad:     "5px",
-      dateFont:    "19pt",
-      dateMB:      "5px",
-      nameFont:    "16pt",
-      topicFont:   "13pt",
-      waktuFont:   "14pt",
-      masaFont:    "12pt",
-      slotMB:      "3px",
-      emptyH:      "30px",
-      slotHdrPad:  "4px 8px",
-      slotBodyPad: "5px 8px 6px 8px",
-      hdrMB:       "10px",
-      hdrFont:     "25pt",
-      logoSize:    "110px",
-      contPad:     "16px 22px",
-    }
-
+    await pastikanFontPoster()
+    const NAVY = "#14305a", GOLD = "#c9a227"
+    const PIL_PENDEK = { "Kuliah Subuh": "Subuh", "Kuliah Duha": "Duha", "Kuliah Asar": "Asar", "Kuliah Maghrib": "Maghrib", "Kuliah Isyak": "Isyak", "Tazkirah Jumaat": "Tazkirah" }
+    const esc = t => String(t ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]))
     // Preload logo sebagai dataURL supaya html2canvas boleh render tanpa CORS
     const logoDataUrl = await new Promise(resolve => {
       const img = new Image()
@@ -110,156 +93,146 @@ export async function janaJadualCetak(ctx) {
       }
     }))
 
-    // Lebar lajur dinamik — ikut bilangan slot maksimum bagi setiap hari seminggu
+    // Lebar lajur — ikut bilangan slot maksimum bagi setiap hari seminggu (lembut supaya lajur tidak terlalu tidak seimbang)
     const maxSlotsPerDow = Array(7).fill(0)
     weeks.forEach(week => week.forEach((d, dow) => {
       if (d) maxSlotsPerDow[dow] = Math.max(maxSlotsPerDow[dow], (dayMap[d] || []).length)
     }))
-    // Berat: hari tiada slot = 0.6, 1 slot = 1.0, 2 slot = 1.6, 3+ = 2.1
-    const colWeights = maxSlotsPerDow.map(n => n === 0 ? 0.6 : n === 1 ? 1.0 : n === 2 ? 1.6 : 2.1)
-    const totalColW = colWeights.reduce((a, b) => a + b, 0)
-    const colGroupHtml = colWeights.map(w => `<col style="width:${(w / totalColW * 100).toFixed(2)}%">`).join("")
-
+    const colWeights = maxSlotsPerDow.map(n => n === 0 ? 0.7 : n === 1 ? 1.0 : n === 2 ? 1.25 : 1.45)
+    const gridCols = colWeights.map(w => `minmax(0,${w}fr)`).join(" ")
     const DAYS = ["AHAD", "ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT", "SABTU"]
-    const dayHdr = DAYS.map((d, i) => {
-      const [bg, bgDark] = i === 5 ? ["#166534","#0f3d20"] : i === 0 ? ["#7c1d1d","#4a0f0f"] : ["#1e3a5f","#0f1f35"]
-      return `<th style="background:linear-gradient(180deg,${bg} 0%,${bgDark} 100%);color:#fff;font-size:${S.thFont};font-weight:800;padding:${S.thPad};text-align:center;letter-spacing:1.5px;border:1.5px solid #c9a227">${d}</th>`
-    }).join("")
 
-    const weekHtml = weeks.map(week => {
-      const tds = week.map(d => {
-        if (!d) return `<td style="background:#f5f3ee;border:1.5px solid #c9a227"></td>`
+    const avatarKosong = c => `<svg viewBox="0 0 48 48" style="width:100%;height:100%"><rect width="48" height="48" fill="${c}"/><circle cx="24" cy="18" r="8.5" fill="#fff" opacity=".92"/><path d="M6 48c1-11 9-17 18-17s17 6 18 17z" fill="#fff" opacity=".92"/></svg>`
+
+    // Bina HTML satu halaman. F = faktor skala (kandungan sel sahaja; pengepala & kaki tetap)
+    const binaHalaman = (weeksSub, F, nomorHalaman, jumlahHalaman) => {
+      const u = v => `${(v * F).toFixed(2)}px`
+      const th = DAYS.map((x, i) => `<div style="background:linear-gradient(180deg,${i === 5 ? "#22875a,#14583a" : "#14305a,#0c1e3b"});color:#fff;font-weight:900;font-size:24px;letter-spacing:6px;text-align:center;padding:9px 0;border-radius:6px 6px 0 0;border-bottom:3px solid ${GOLD}">${x}</div>`).join("")
+
+      const cellsHtml = weeksSub.flat().map((d, idx) => {
+        const dow = idx % 7
+        const jm = dow === 5
+        if (!d) return `<div style="background:repeating-linear-gradient(135deg,#f6f1e4 0 10px,#f9f5ea 10px 20px);border:1.5px dashed #e6dcc0;border-radius:6px;min-height:40px"></div>`
         const slots = dayMap[d] || []
-        const dow = new Date(yr, mo - 1, d).getDay()
-        const DAY_BG    = ["#fff7f7","#eff6ff","#faf5ff","#fff7ed","#f0fdfa","#f0fdf4","#fefce8"]
-        const DAY_COLOR = ["#7c1d1d","#1d4ed8","#7c3aed","#c2410c","#0f766e","#166534","#a16207"]
-        const dateBg    = DAY_BG[dow]
-        const dateColor = DAY_COLOR[dow]
-        const sHtml = slots.map(s => {
-          const c = WAKTU_C[s.waktu] || "#475569"
-          const masaLabel = s.waktu === "Duha" ? (MASA_KHAS[s.hari + "|" + s.waktu] || MASA[s.waktu] || "") : ""
-          const isTangguh = !!s.ditangguhJadual
-          const isProgramRasmi = !!s.programRasmi || (s.jenisProgram || "").startsWith("Program ")
-
-          if (isProgramRasmi) {
-            const namaProgram = s.penceramah ? `<div style="font-size:${S.nameFont};font-weight:700;color:#4a1d96;line-height:1.45;overflow-wrap:break-word;word-break:break-word">${s.penceramah}</div>` : ""
-            const huraian = s.pengisian ? `<div style="font-size:${S.topicFont};color:#6b21a8;margin-top:3px;line-height:1.4;overflow-wrap:break-word;word-break:break-word">${s.pengisian}</div>` : ""
-            const nota = s.notaProgram ? `<div style="font-size:9pt;color:#6b21a8;font-style:italic;margin-top:3px;line-height:1.4;overflow-wrap:break-word">${s.notaProgram}</div>` : ""
-            return `<div style="border:1px solid #d8b4fe;border-left:5px solid #7e22ce;border-radius:0 5px 5px 0;margin-bottom:${S.slotMB};overflow:hidden;background:#faf5ff">
-              <div style="padding:${S.slotHdrPad};border-bottom:1px solid #e9d5ff">
-                <span style="font-size:${S.waktuFont};font-weight:800;color:#7e22ce">★ ${getNamaProgram(s).toUpperCase()}</span>
-              </div>
-              <div style="padding:${S.slotBodyPad}">${namaProgram}${huraian}${nota}</div>
+        const sHtml = slots.map((sl, si) => {
+          const c = WAKTU_C[sl.waktu] || "#475569"
+          const isTangguh = !!sl.ditangguhJadual
+          const isRasmi = !!sl.programRasmi || (sl.jenisProgram || "").startsWith("Program ")
+          const pad = si === 0 ? `padding-right:${u(48)};` : ""
+          if (isRasmi) {
+            return `<div style="margin-top:${u(6)};border:2px solid ${GOLD};border-radius:8px;background:linear-gradient(135deg,#fff8dc,#fff);padding:${u(6)} ${u(10)};${pad}">
+              <div style="font-weight:900;font-size:${u(14)};letter-spacing:2px;color:#8a6a0a;line-height:1.25">★ ${esc(getNamaProgram(sl).toUpperCase())}</div>
+              ${sl.penceramah ? `<div style="font-family:'Playfair Display',serif;font-weight:700;font-size:${u(17)};color:#10213f;margin-top:2px;line-height:1.2;overflow-wrap:anywhere">${esc(sl.penceramah)}</div>` : ""}
+              ${sl.pengisian ? `<div style="font-size:${u(13)};color:#6b21a8;margin-top:2px;line-height:1.3;overflow-wrap:anywhere">${esc(sl.pengisian)}</div>` : ""}
+              ${sl.notaProgram ? `<div style="font-size:${u(12)};color:#6b21a8;font-style:italic;margin-top:2px;line-height:1.3;overflow-wrap:anywhere">${esc(sl.notaProgram)}</div>` : ""}
             </div>`
           }
-
-          const namaAsal = s.penceramah || ""
-          const nama = namaAsal ? `<div style="font-size:${S.nameFont};font-weight:700;color:${isTangguh ? "#b91c1c" : "#1e293b"};line-height:1.45;overflow-wrap:break-word;word-break:break-word">${namaAsal}</div>` : ""
-          const topik = s.pengisian ? `<div style="font-size:${S.topicFont};color:#64748b;margin-top:3px;line-height:1.4;overflow-wrap:break-word;word-break:break-word">${s.pengisian}</div>` : ""
-          const tangguhBadge = isTangguh ? `<div style="display:inline-block;font-size:${S.waktuFont};font-weight:700;color:#b91c1c;background:#fee2e2;border-radius:3px;padding:3px 8px;margin-top:4px">✕ DITANGGUHKAN</div>` : ""
-          const tangguhNota = (isTangguh && s.ganti) ? `<div style="font-size:${S.topicFont};color:#b91c1c;font-style:italic;margin-top:3px;line-height:1.4;overflow-wrap:break-word">${s.ganti}</div>` : ""
-          const borderColor = isTangguh ? "#b91c1c" : c
-          const gambarDataUrl = gambarCache[namaAsal]
-          const photoHtml = gambarDataUrl
-            ? `<img src="${gambarDataUrl}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid ${borderColor};margin-top:1px">`
-            : ""
-          const bodyInner = gambarDataUrl
-            ? `<div style="display:flex;align-items:flex-start;gap:7px">${photoHtml}<div style="flex:1;min-width:0">${nama}${topik}${tangguhBadge}${tangguhNota}</div></div>`
-            : `${nama}${topik}${tangguhBadge}${tangguhNota}`
-          return `<div style="border:1px solid #e2e8f0;border-left:5px solid ${borderColor};border-radius:0 5px 5px 0;margin-bottom:${S.slotMB};overflow:hidden;background:${isTangguh ? "#fff5f5" : "white"}">
-            <div style="padding:${S.slotHdrPad};display:flex;align-items:center;gap:7px;border-bottom:1px solid #f1f5f9">
-              <span style="font-size:${S.waktuFont};font-weight:800;color:${borderColor};text-transform:uppercase">${getNamaProgram(s)}</span>
-              ${masaLabel ? `<span style="font-size:${S.masaFont};color:#94a3b8">${masaLabel}</span>` : ""}
+          const nm = sl.penceramah || ""
+          const prog = getNamaProgram(sl)
+          const pil = (PIL_PENDEK[prog] || prog).toUpperCase()
+          const masa = sl.waktu === "Duha" ? (MASA_KHAS[sl.hari + "|" + sl.waktu] || MASA[sl.waktu] || "") : ""
+          const foto = gambarCache[nm]
+          const cc = isTangguh ? "#b91c1c" : c
+          const av = `<div style="flex:0 0 ${u(48)};width:${u(48)};height:${u(48)};border-radius:50%;border:${u(3)} solid ${GOLD};overflow:hidden;box-sizing:border-box;background:${cc}">${foto ? `<img src="${foto}" style="width:100%;height:100%;object-fit:cover;display:block">` : avatarKosong(cc)}</div>`
+          const bd = isTangguh ? `<span style="background:#fee2e2;color:#b91c1c;font-weight:900;font-size:${u(11)};padding:${u(2)} ${u(7)};border-radius:8px;letter-spacing:1px">DITANGGUHKAN</span>` : ""
+          return `<div style="display:flex;gap:${u(9)};align-items:center;padding:${u(5)} 0;${pad}border-bottom:1.5px dotted #d9ceb0">
+            ${av}
+            <div style="min-width:0;flex:1">
+              ${nm ? `<div style="font-weight:900;font-size:${u(18)};line-height:1.15;color:${isTangguh ? "#b91c1c" : "#10213f"};${isTangguh ? "text-decoration:line-through;" : ""}overflow-wrap:anywhere">${esc(nm)}</div>` : ""}
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:${u(3)} ${u(7)};margin-top:${u(3)}">
+                <span style="background:${cc};color:#fff;font-weight:900;font-size:${u(12)};letter-spacing:1.2px;padding:${u(2)} ${u(8)};border-radius:${u(9)};white-space:nowrap">${esc(pil)}</span>
+                ${masa ? `<span style="font-size:${u(12.5)};color:#6b7280;font-weight:700;white-space:nowrap">${esc(masa)}</span>` : ""}
+                ${bd}
+                ${sl.pengisian ? `<span style="font-size:${u(13)};color:#5b6577;font-style:italic;line-height:1.25;overflow-wrap:anywhere">${esc(sl.pengisian)}</span>` : ""}
+              </div>
+              ${isTangguh && sl.ganti ? `<div style="font-size:${u(13)};color:#b91c1c;font-style:italic;margin-top:2px;overflow-wrap:anywhere">${esc(sl.ganti)}</div>` : ""}
             </div>
-            <div style="padding:${S.slotBodyPad}">${bodyInner}</div>
           </div>`
         }).join("")
-        return `<td style="border:1.5px solid #c9a227;vertical-align:top;padding:${S.cellPad};background:${dateBg}">
-          <div style="display:inline-block;font-size:${S.dateFont};font-weight:900;color:${dateColor};line-height:1;margin-bottom:${S.dateMB};padding-bottom:3px;border-bottom:2.5px solid ${dateColor}">${d}</div>
+        return `<div style="position:relative;background:${jm ? "#f2f9f4" : "#fff"};border:1.5px solid ${jm ? "#cfe5d6" : "#e6dcc0"};border-radius:6px;padding:${u(6)} ${u(10)} ${u(8)};box-sizing:border-box;min-width:0">
+          <div style="position:absolute;right:${u(12)};top:${u(5)};font-family:'Playfair Display',serif;font-weight:900;font-size:${u(44)};line-height:1;color:${jm ? "#14583a" : NAVY}">${d}</div>
           ${sHtml}
-        </td>`
+        </div>`
       }).join("")
-      return `<tr>${tds}</tr>`
-    }).join("")
 
-    const legendaHtml = Object.entries(WAKTU_C).filter(([w]) => PANDUAN[w]).map(([w, c]) =>
-      `<div style="display:flex;align-items:center;gap:7px"><div style="width:4px;height:18px;border-radius:2px;background:${c};flex-shrink:0"></div><span style="font-size:10pt;color:#475569"><b style="color:${c}">${w}</b> — ${PANDUAN[w]}</span></div>`
-    ).join("")
+      const progAda = [...new Set(Object.values(dayMap).flat().map(sl => sl.waktu))].filter(w => WAKTU_C[w])
+      const legenda = WAKTU_ORD.filter(w => progAda.includes(w)).map(w => {
+        const nama = { Subuh: "Kuliah Subuh", Duha: "Kuliah Duha", Asar: "Kuliah Asar", Jumaat: "Tazkirah Jumaat", Maghrib: "Kuliah Maghrib", Isyak: "Kuliah Isyak" }[w]
+        return `<div style="display:flex;align-items:center;gap:9px;font-size:16px;color:#4b5563"><i style="width:14px;height:14px;border-radius:50%;background:${WAKTU_C[w]};display:block;flex:0 0 14px"></i><b style="color:#10213f">${nama}</b>${PANDUAN[w] ? `<span>${esc(PANDUAN[w])}</span>` : ""}</div>`
+      }).join("")
 
-    const cornerTL = `<svg width="65" height="65" viewBox="0 0 65 65" xmlns="http://www.w3.org/2000/svg"><path d="M5 5 L5 38 L10 38 L10 10 L38 10 L38 5 Z" fill="#c9a227"/><path d="M14 14 L14 30 L19 30 L19 19 L30 19 L30 14 Z" fill="#c9a227" opacity="0.55"/><circle cx="5" cy="5" r="4" fill="#c9a227"/></svg>`
-    const cornerTR = `<svg width="65" height="65" viewBox="0 0 65 65" xmlns="http://www.w3.org/2000/svg"><path d="M60 5 L60 38 L55 38 L55 10 L27 10 L27 5 Z" fill="#c9a227"/><path d="M51 14 L51 30 L46 30 L46 19 L35 19 L35 14 Z" fill="#c9a227" opacity="0.55"/><circle cx="60" cy="5" r="4" fill="#c9a227"/></svg>`
-    const cornerBL = `<svg width="65" height="65" viewBox="0 0 65 65" xmlns="http://www.w3.org/2000/svg"><path d="M5 60 L5 27 L10 27 L10 55 L38 55 L38 60 Z" fill="#c9a227"/><path d="M14 51 L14 35 L19 35 L19 46 L30 46 L30 51 Z" fill="#c9a227" opacity="0.55"/><circle cx="5" cy="60" r="4" fill="#c9a227"/></svg>`
-    const cornerBR = `<svg width="65" height="65" viewBox="0 0 65 65" xmlns="http://www.w3.org/2000/svg"><path d="M60 60 L60 27 L55 27 L55 55 L27 55 L27 60 Z" fill="#c9a227"/><path d="M51 51 L51 35 L46 35 L46 46 L35 46 L35 51 Z" fill="#c9a227" opacity="0.55"/><circle cx="60" cy="60" r="4" fill="#c9a227"/></svg>`
-    const logoEl = logoDataUrl
-      ? `<img src="${logoDataUrl}" style="width:${S.logoSize};height:${S.logoSize};object-fit:contain;flex-shrink:0;border-radius:50%;border:4px solid #c9a227;background:white;padding:4px;box-sizing:border-box">`
-      : `<div style="width:${S.logoSize};flex-shrink:0"></div>`
-
-    const innerHtml = `
-      <div style="position:absolute;top:10px;left:10px;pointer-events:none">${cornerTL}</div>
-      <div style="position:absolute;top:10px;right:10px;pointer-events:none">${cornerTR}</div>
-      <div style="position:absolute;bottom:10px;left:10px;pointer-events:none">${cornerBL}</div>
-      <div style="position:absolute;bottom:10px;right:10px;pointer-events:none">${cornerBR}</div>
-      <div style="background:linear-gradient(135deg,#0f1f35 0%,#1e3a5f 60%,#2a4f7a 100%);padding:22px 32px;border-top:4px solid #c9a227;border-bottom:4px solid #c9a227;display:flex;align-items:center;gap:24px;margin-bottom:${S.hdrMB}">
-        ${logoEl}
-        <div style="flex:1;text-align:center">
-          <div style="font-size:11pt;color:#c9a227;letter-spacing:6px;text-transform:uppercase;margin-bottom:6px">Jadual Kuliah Bulanan</div>
-          <div style="font-size:${S.hdrFont};font-weight:900;color:#ffffff;letter-spacing:2px;line-height:1.1;text-transform:uppercase">${data.masjid}</div>
-          <div style="width:200px;height:2px;background:linear-gradient(90deg,transparent,#c9a227,transparent);margin:8px auto"></div>
-          <div style="font-size:18pt;color:#ffffff;font-weight:900;letter-spacing:3px;margin-bottom:4px">${bulanAktif.label.toUpperCase()}</div>
-          <div style="font-size:10pt;color:rgba(201,162,39,0.85);letter-spacing:1.5px;text-transform:uppercase">Biro Pendidikan dan Dakwah</div>
+      const logoEl = logoDataUrl
+        ? `<img src="${logoDataUrl}" style="position:absolute;left:44px;top:23px;width:150px;height:150px;border-radius:50%;border:5px solid ${GOLD};background:#fff;object-fit:cover;box-sizing:border-box">`
+        : ""
+      const labelBulan = bulanAktif.label.toUpperCase() + (jumlahHalaman > 1 ? `  ·  ${nomorHalaman}/${jumlahHalaman}` : "")
+      return `<div class="_jkcetak" style="position:relative;width:2245px;height:1587px;overflow:hidden;background:#fbf8f1;font-family:'Lato',Arial,sans-serif;color:#10213f;box-sizing:border-box;display:flex;flex-direction:column;padding:236px 44px 38px">
+        <div style="position:absolute;inset:14px;border:3px solid ${GOLD};border-radius:4px;pointer-events:none"></div>
+        <div style="position:absolute;inset:26px;border:1px solid rgba(201,162,39,.5);border-radius:3px;pointer-events:none"></div>
+        <div style="position:absolute;left:26px;right:26px;top:26px;height:196px;background:linear-gradient(120deg,#0a1830 0%,#13294f 55%,#1d3d70 100%);display:flex;align-items:center;justify-content:center;border-bottom:4px solid ${GOLD}">
+          <div style="position:absolute;inset:0;background-image:radial-gradient(circle at 20px 20px,rgba(201,162,39,.18) 1.5px,transparent 2px);background-size:40px 40px;opacity:.7"></div>
+          ${logoEl}
+          <div style="text-align:center;position:relative">
+            <div style="font-size:21px;letter-spacing:12px;color:#e6c04f;font-weight:700">JADUAL KULIAH BULANAN</div>
+            <div style="font-family:'Playfair Display',serif;font-size:${jumlahHalaman > 1 ? 82 : 92}px;font-weight:900;line-height:1.05;margin:2px 0 4px;color:#e6c04f;letter-spacing:4px">${esc(labelBulan)}</div>
+            <div style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;font-style:italic;font-weight:700">${esc(data.masjid)} <span style="color:${GOLD};margin:0 8px">·</span> Biro Pendidikan dan Dakwah</div>
+          </div>
+          <div style="position:absolute;right:44px;top:23px;width:150px;height:150px"><div style="width:112px;height:150px;margin-left:19px;border:4px solid ${GOLD};border-radius:56px 56px 4px 4px/80px 80px 4px 4px;background:radial-gradient(circle at 50% 40%,rgba(201,162,39,.35),transparent 70%);box-sizing:border-box"></div></div>
         </div>
-        <div style="width:${S.logoSize};flex-shrink:0"></div>
-      </div>
-      <div style="flex:1;min-height:0;overflow:hidden">
-        <table style="width:100%;height:100%;border-collapse:collapse;table-layout:fixed"><colgroup>${colGroupHtml}</colgroup><thead><tr>${dayHdr}</tr></thead><tbody>${weekHtml}</tbody></table>
-      </div>
-      <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:2px solid #c9a227;padding-top:8px">
-        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">${legendaHtml}</div>
-        <div style="text-align:right;flex-shrink:0">
-          <div style="font-size:10pt;color:#64748b;letter-spacing:0.3px;white-space:nowrap">Disediakan Oleh Biro Pendidikan dan Dakwah MPS</div>
-          <div style="font-size:9pt;color:#94a3b8;font-style:italic;white-space:nowrap;margin-top:2px">*Jadual ini tertakluk kepada perubahan tanpa notis awal.</div>
+        <div style="display:grid;grid-template-columns:${gridCols};gap:6px;margin-bottom:6px">${th}</div>
+        <div class="_jkgrid" style="flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:${gridCols};grid-auto-rows:auto;gap:6px;align-content:stretch">${cellsHtml}</div>
+        <div style="height:96px;flex:0 0 96px;margin-top:10px;border-top:3px solid ${GOLD};display:flex;align-items:center;justify-content:space-between;padding-top:8px">
+          <div style="display:flex;gap:6px 36px;flex-wrap:wrap;max-width:1500px">${legenda}</div>
+          <div style="text-align:right;font-size:17px;color:#4b5563"><div>Disediakan oleh Biro Pendidikan dan Dakwah MPS</div><div style="font-size:15px;color:#6b7280;font-style:italic;margin-top:3px">*Jadual ini tertakluk kepada perubahan tanpa notis awal.</div></div>
         </div>
-      </div>
-    `
-
-    // A2 landscape = 594mm × 420mm = 2245px × 1587px @ 96dpi
-    const CONT_W = 2245
-    const MAX_H = 1587
-    container = document.createElement("div")
-    container.style.cssText = `position:fixed;top:0;left:0;width:${CONT_W}px;z-index:-9999;background:white;overflow:visible;pointer-events:none`
-    document.body.appendChild(container)
-    container.innerHTML = `<div class="_jkcetak" style="position:relative;width:${CONT_W}px;background:#fff;font-family:Arial,sans-serif;padding:${S.contPad};box-sizing:border-box;border:3px solid #c9a227;display:flex;flex-direction:column">${innerHtml}</div>`
-    await new Promise(r => setTimeout(r, 300))
-
-    const el = container.querySelector("._jkcetak")
-    if (!el) throw new Error("Element not found")
-
-    // Jika konten lebih pendek dari MAX_H, stretch jadual penuhi halaman
-    if (el.scrollHeight <= MAX_H) {
-      el.style.height = MAX_H + "px"
-      el.style.overflow = "hidden"
-      await new Promise(r => setTimeout(r, 100))
+      </div>`
     }
 
-    // Render canvas terus — jangan guna html2pdf (ia paginate automatik)
-    const { default: html2canvas } = await importSelamat(() => import("html2canvas"))
-    const canvas = await html2canvas(el, {
-      scale: 1.5,
-      useCORS: true,
-      logging: false,
-      backgroundColor: "#ffffff",
-      windowWidth: CONT_W,
-      width: CONT_W,
-    })
+    // A2 landscape = 594mm × 420mm = 2245px × 1587px @ 96dpi
+    container = document.createElement("div")
+    container.style.cssText = "position:fixed;top:0;left:0;width:2245px;z-index:-9999;background:white;overflow:visible;pointer-events:none"
+    document.body.appendChild(container)
+    const tunggu = ms => new Promise(r => setTimeout(r, ms))
+    const lukis = async (weeksSub, F, no, jum) => {
+      container.innerHTML = binaHalaman(weeksSub, F, no, jum)
+      await tunggu(120)
+      const g = container.querySelector("._jkgrid")
+      return { perlu: g.scrollHeight, ada: g.clientHeight }
+    }
+    // Cari skala terbesar (<=1) supaya semua baris muat dalam satu halaman — kandungan tidak dipotong/terherot
+    const cariSkala = async (weeksSub, no, jum) => {
+      let F = 1
+      for (let i = 0; i < 6; i++) {
+        const r = await lukis(weeksSub, F, no, jum)
+        if (r.perlu <= r.ada + 2) return F
+        F = Math.max(0.35, F * (r.ada / r.perlu) * 0.985)
+      }
+      return F
+    }
+    const SKALA_MIN = 0.72
+    let halaman = [weeks]
+    let skala = [await cariSkala(weeks, 1, 1)]
+    if (skala[0] < SKALA_MIN && weeks.length >= 4) {
+      // Terlalu padat untuk satu halaman: pecah kepada 2 halaman A2 supaya teks kekal besar
+      const sep = Math.ceil(weeks.length / 2)
+      halaman = [weeks.slice(0, sep), weeks.slice(sep)]
+      skala = []
+      for (let i = 0; i < halaman.length; i++) skala.push(await cariSkala(halaman[i], i + 1, halaman.length))
+    }
 
-    // Paksa imej isi penuh 1 halaman A2 landscape (594 × 420 mm)
+    const { default: html2canvas } = await importSelamat(() => import("html2canvas"))
     const { jsPDF } = await importSelamat(() => import("jspdf"))
     const namaFail = `Jadual_Kuliah_${bulanAktif.label.replace(/\s/g, "_")}.pdf`
     const pdf = new jsPDF({ unit: "mm", format: "a2", orientation: "landscape" })
-    pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 594, 420)
+    for (let i = 0; i < halaman.length; i++) {
+      await lukis(halaman[i], skala[i], i + 1, halaman.length)
+      const el = container.querySelector("._jkcetak")
+      const canvas = await html2canvas(el, { scale: 1.5, useCORS: true, logging: false, backgroundColor: "#ffffff", windowWidth: 2245, width: 2245, height: 1587 })
+      if (i > 0) pdf.addPage("a2", "landscape")
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 594, 420)
+    }
     const blobUrl = URL.createObjectURL(pdf.output("blob"))
-
     document.body.removeChild(container)
+    container = null
 
     const resp = await fetch(blobUrl)
     const arrayBuffer = await resp.arrayBuffer()
