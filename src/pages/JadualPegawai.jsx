@@ -1,5 +1,8 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { supabase } from "../supabase.js"
+import { simpanBulan, versiTerkini } from "../simpanBulan.js"
+import BannerSimpan from "../components/BannerSimpan.jsx"
+import NotisRalat from "../components/NotisRalat.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import {
   ArrowLeft, Calendar, Plus, MoreVertical, Trash2,
@@ -56,6 +59,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   const { C } = useTheme()
   const [view, setView] = useState("senarai") // senarai | bulan
   const [bulanList, setBulanList] = useState([])
+  const dataTerkini = useRef(null)
   const [bulanAktif, setBulanAktif] = useState(null)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -68,6 +72,10 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   const [menuBulan, setMenuBulan] = useState(null)
   const [konfirmasiPadam, setKonfirmasiPadam] = useState(null)
   const [pegawaiList, setPegawaiList] = useState([])
+  useEffect(() => { dataTerkini.current = data }, [data])
+  const [statusSimpan, setStatusSimpan] = useState(null) // null | { jenis: "ralat" | "konflik", mesej? }
+  const [notisRalat, setNotisRalat] = useState("")
+  const tutupNotisRalat = useCallback(() => setNotisRalat(""), [])
 
   useEffect(() => { muatSemua() }, [])
 
@@ -84,7 +92,13 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
 
   async function bukaBulan(rekod) {
     setLoading(true)
-    const { data: d } = await supabase.from("pegawai_bulan").select("*").eq("id", rekod.id).single()
+    const { data: d, error: ralatBuka } = await supabase.from("pegawai_bulan").select("*").eq("id", rekod.id).single()
+    if (ralatBuka || !d) {
+      setNotisRalat("Gagal membuka bulan: " + (ralatBuka?.message || "tidak ditemui"))
+      setLoading(false)
+      return
+    }
+    setStatusSimpan(null)
     setBulanAktif(d)
     setData(d.data)
     setAdaUbah(false)
@@ -101,17 +115,20 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
       .insert({ bulan: formBulan.bulan, label: labelDariBulan(formBulan.bulan), data: newData })
       .select().single()
     setSimpanLoading(false)
-    if (!error) {
-      setModalBulanBaru(false)
-      setFormBulan({ bulan: "" })
-      await muatSemua()
-      if (baru) bukaBulan(baru)
+    if (error) {
+      setNotisRalat(error.code === "23505" ? "Bulan itu sudah wujud." : "Gagal membuat bulan: " + error.message)
+      return
     }
+    setModalBulanBaru(false)
+    setFormBulan({ bulan: "" })
+    await muatSemua()
+    if (baru) bukaBulan(baru)
   }
 
   async function padamBulan(id) {
-    await supabase.from("pegawai_bulan").delete().eq("id", id)
+    const { error } = await supabase.from("pegawai_bulan").delete().eq("id", id)
     setKonfirmasiPadam(null)
+    if (error) { setNotisRalat("Gagal memadam bulan: " + error.message); return }
     await muatSemua()
   }
 
@@ -122,18 +139,42 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
       return next
     })
     setAdaUbah(true)
+    setStatusSimpan(s => (s?.jenis === "ralat" ? null : s))
   }
 
   function kemasSlot(mIdx, id, field, val) {
     kemas(d => { const s = d.minggu[mIdx].slots.find(s => s.id === id); if (s) s[field] = val })
   }
 
-  async function simpan() {
-    if (!bulanAktif || simpanLoading) return
+  async function simpan(rekodOverride) {
+    const rekod = rekodOverride?.id ? rekodOverride : bulanAktif
+    if (!rekod || simpanLoading) return
     setSimpanLoading(true)
-    await supabase.from("pegawai_bulan").update({ data, dikemas_pada: new Date().toISOString() }).eq("id", bulanAktif.id)
+    const snap = data
+    let r
+    try { r = await simpanBulan("pegawai_bulan", rekod, snap) }
+    catch (e) { r = { ok: false, jenis: "ralat", mesej: e?.message } }
     setSimpanLoading(false)
+    if (!r.ok) { setStatusSimpan(r); return }
+    setStatusSimpan(null)
+    setBulanAktif(b => ({ ...b, dikemas_pada: r.dikemas_pada }))
+    // jangan tandakan "tersimpan" jika pengguna mengedit lagi semasa menyimpan
+    setAdaUbah(dataTerkini.current !== snap)
+  }
+
+  async function muatSemulaBulanAktif() {
+    setStatusSimpan(null)
     setAdaUbah(false)
+    if (bulanAktif) await bukaBulan(bulanAktif)
+  }
+
+  async function timpaDenganVersiSaya() {
+    if (!bulanAktif) return
+    const v = await versiTerkini("pegawai_bulan", bulanAktif.id)
+    const rekod = { ...bulanAktif, dikemas_pada: v }
+    setBulanAktif(rekod)
+    setStatusSimpan(null)
+    simpan(rekod)
   }
 
   const namaCadangan = Array.from(new Set(pegawaiList.map(p => p.nama).filter(Boolean)))
@@ -169,6 +210,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   // ── SENARAI BULAN ──
   if (view === "senarai") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
+      <NotisRalat mesej={notisRalat} onTutup={tutupNotisRalat} />
       <div style={navbarStyle}>
         <button onClick={onKembali} style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
           <ArrowLeft size={20} />
@@ -273,11 +315,13 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
           <div style={{ fontWeight: "700", fontSize: 15, color: "white" }}>{bulanAktif?.label}</div>
           <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>Jadual Pegawai</div>
         </div>
-        <div style={{ fontSize: 11, fontWeight: "600", paddingRight: 8, color: simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
-          {simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}
+        <div style={{ fontSize: 11, fontWeight: "600", paddingRight: 8, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
+          {statusSimpan ? "⚠ Gagal simpan" : simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}
         </div>
       </div>
 
+      <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
+      <NotisRalat mesej={notisRalat} onTutup={tutupNotisRalat} />
       <datalist id="pegawai-nama-cadangan">{namaCadangan.map(n => <option key={n} value={n} />)}</datalist>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "12px 12px 88px" }}>
@@ -336,7 +380,7 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
       </div>
 
       <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, padding: "10px 12px", background: C.card, borderTop: `1px solid ${C.border}`, display: "flex", gap: 8 }}>
-        <button onClick={simpan} disabled={!adaUbah || simpanLoading} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: adaUbah ? C.navy : C.border, color: "white", cursor: adaUbah ? "pointer" : "not-allowed", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        <button onClick={() => simpan()} disabled={!adaUbah || simpanLoading} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: adaUbah ? C.navy : C.border, color: "white", cursor: adaUbah ? "pointer" : "not-allowed", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
           <Check size={16} /> {simpanLoading ? "Menyimpan..." : "Simpan"}
         </button>
       </div>

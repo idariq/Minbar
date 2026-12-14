@@ -83,15 +83,23 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
   const [status, setStatus] = useState("loading") // loading | valid | invalid
   const [bulanList, setBulanList] = useState([])
   const [bulanAktifId, setBulanAktifId] = useState(null)
-  const [bulanLabel, setBulanLabel] = useState("")
-  const [data, setData] = useState(null)
-  const [muatData, setMuatData] = useState(false)
+  // Hasil muat bulan: { id, label, data, ralat } — dikaitkan dengan id supaya respons lapuk
+  // (pengguna tukar bulan pantas) tak menimpa bulan yang sedang dipilih.
+  const [hasil, setHasil] = useState(null)
+  const [cuba, setCuba] = useState(0)
+  const sepadan = hasil?.id === bulanAktifId
+  const bulanLabel = sepadan ? hasil.label : ""
+  const data = sepadan ? hasil.data : null
+  const ralatMuat = sepadan ? hasil.ralat : null
+  const muatData = status === "valid" && !!bulanAktifId && !sepadan
   const [janaPDF, setJanaPDF] = useState(false)
   const [praState, setPraState] = useState(null)
 
   useEffect(() => {
     async function init() {
-      const { data: result, error } = await supabase.rpc("get_laporan_bendahari", { p_token: token })
+      let result, error
+      try { ({ data: result, error } = await supabase.rpc("get_laporan_bendahari", { p_token: token })) }
+      catch (e) { error = e }
       if (error || !result || !Array.isArray(result)) { setStatus("invalid"); return }
       setBulanList(result)
       setStatus("valid")
@@ -102,14 +110,16 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
 
   useEffect(() => {
     if (!bulanAktifId || status !== "valid") return
-    setMuatData(true)
-    setData(null)
+    let batal = false
     supabase.rpc("get_laporan_bendahari", { p_token: token, p_bulan_id: bulanAktifId })
-      .then(({ data: result }) => {
-        if (result) { setBulanLabel(result.label || ""); setData(result.data) }
-        setMuatData(false)
+      .then(({ data: result, error }) => {
+        if (batal) return
+        if (error || !result) setHasil({ id: bulanAktifId, label: "", data: null, ralat: error?.message || "Data tidak ditemui." })
+        else setHasil({ id: bulanAktifId, label: result.label || "", data: result.data, ralat: null })
       })
-  }, [bulanAktifId, status])
+      .catch(e => { if (!batal) setHasil({ id: bulanAktifId, label: "", data: null, ralat: e?.message || "Sambungan bermasalah." }) })
+    return () => { batal = true }
+  }, [bulanAktifId, status, token, cuba])
 
   const semuaSlot   = (data?.minggu?.flatMap(m => m.slots) || []).filter(s => !s.muslimat && !s.ditangguhJadual)
   const _pb         = pecahBaki(data?.bakiLalu)
@@ -219,7 +229,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
           return { id: gantian.id, kadar: gantian.kadar, sarapan: gantian.sarapan, waktu: gantian.waktu, tarikh: gantian.tarikh, hari: gantian.hari }
         })
         .filter(Boolean)
-      const { permulaan: slotPermulaanPdf, covered: coveredSeq, kumIsi: kumIsiPdf, sisaSelepas: sisaSelepasPdf } = hitungAgihanInfo(data.agihan || [], eligibleForSeq, pb.selainTotal)
+      const { permulaan: slotPermulaanPdf, covered: coveredSeq, sisaSelepas: sisaSelepasPdf } = hitungAgihanInfo(data.agihan || [], eligibleForSeq, pb.selainTotal)
       // Baki yang tak habis dibelanjakan satu agihan bawa terus (cumulative) ke agihan seterusnya —
       // jadi hanya baki SELEPAS AGIHAN TERAKHIR yang jadi "Lebihan" sebenar (dibawa ke bulan depan)
       const surplusAgihan = (data.agihan || []).map((_, i) =>
@@ -528,6 +538,13 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false 
       <div style={{ padding:"14px 14px 60px" }}>
         {muatData && (
           <div style={{ textAlign:"center", padding:40, color:C.txtMuted, fontSize:13 }}>Memuatkan...</div>
+        )}
+
+        {ralatMuat && (
+          <div role="alert" style={{ textAlign:"center", padding:24, color:C.danger, fontSize:13 }}>
+            Gagal memuatkan laporan bulan ini. {ralatMuat}
+            <div><button onClick={() => { setHasil(null); setCuba(c => c + 1) }} style={{ marginTop:10, padding:"8px 14px", borderRadius:8, border:`1px solid ${C.danger}`, background:"transparent", color:C.danger, fontWeight:"700", cursor:"pointer" }}>Cuba lagi</button></div>
+          </div>
         )}
 
         {!muatData && data && (
