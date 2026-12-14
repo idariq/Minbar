@@ -189,7 +189,7 @@ export async function janaJadualCetak(ctx) {
 
     // A2 landscape = 594mm × 420mm = 2245px × 1587px @ 96dpi
     container = document.createElement("div")
-    container.style.cssText = "position:fixed;top:0;left:0;width:2245px;z-index:-9999;background:white;overflow:visible;pointer-events:none"
+    container.style.cssText = "position:fixed;top:0;left:-10000px;width:2245px;z-index:-9999;background:white;overflow:visible;pointer-events:none"
     document.body.appendChild(container)
     const tunggu = ms => new Promise(r => setTimeout(r, ms))
     const lukis = async (weeksSub, F, no, jum) => {
