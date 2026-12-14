@@ -201,23 +201,16 @@ export async function janaJadualCetak(ctx) {
     // Cari skala terbesar (<=1) supaya semua baris muat dalam satu halaman — kandungan tidak dipotong/terherot
     const cariSkala = async (weeksSub, no, jum) => {
       let F = 1
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 10; i++) {
         const r = await lukis(weeksSub, F, no, jum)
         if (r.perlu <= r.ada + 2) return F
-        F = Math.max(0.35, F * (r.ada / r.perlu) * 0.985)
+        F = Math.max(0.2, F * (r.ada / r.perlu) * 0.97)
       }
       return F
     }
-    const SKALA_MIN = 0.85
-    let halaman = [weeks]
-    let skala = [await cariSkala(weeks, 1, 1)]
-    if (skala[0] < SKALA_MIN && weeks.length >= 4) {
-      // Terlalu padat untuk satu halaman: pecah kepada 2 halaman A2 supaya teks kekal besar
-      const sep = Math.ceil(weeks.length / 2)
-      halaman = [weeks.slice(0, sep), weeks.slice(sep)]
-      skala = []
-      for (let i = 0; i < halaman.length; i++) skala.push(await cariSkala(halaman[i], i + 1, halaman.length))
-    }
+    // Sentiasa 1 halaman A2: skala dicari supaya semua baris muat
+    const halaman = [weeks]
+    const skala = [await cariSkala(weeks, 1, 1)]
 
     const { default: html2canvas } = await importSelamat(() => import("html2canvas"))
     const { jsPDF } = await importSelamat(() => import("jspdf"))
