@@ -1,7 +1,7 @@
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { useState, useEffect } from "react"
 import { Sun, Moon, Monitor, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
-import { supabase, EMEL_AKAUN } from "../supabase.js"
+import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useUi } from "../context/UiContext.jsx"
 import Kad from "../components/ui/Kad.jsx"
@@ -31,7 +31,9 @@ export default function Lagi({ onLogKeluar }) {
     e.preventDefault()
     if (!password) return setRalat("Sila masuk kata laluan.")
     setMuat(true); setRalat("")
-    const { error } = await supabase.auth.signInWithPassword({ email: EMEL_AKAUN, password })
+    // Emel diambil daripada sesi semasa (bukan pemalar dalam kod)
+    const { data: { session } } = await supabase.auth.getSession()
+    const { error } = await supabase.auth.signInWithPassword({ email: session?.user?.email || "", password })
     setMuat(false)
     if (error) setRalat("Kata laluan salah.")
     else onLogKeluar()
