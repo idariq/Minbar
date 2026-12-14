@@ -30,8 +30,12 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", resolvedTheme)
+    document.documentElement.style.colorScheme = resolvedTheme
     document.body.style.background = C.bg
-  }, [resolvedTheme, C.bg])
+    document.body.style.color = C.txt
+    // Bar status telefon: navy jenama (terang) / latar gelap (gelap)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolvedTheme === "dark" ? C.card : C.navy)
+  }, [resolvedTheme, C.bg, C.txt, C.card, C.navy])
 
   function setMode(baruan) {
     setModeState(baruan)

@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react"
 import { supabase } from "./supabase.js"
 import { ThemeProvider, useTheme } from "./context/ThemeContext.jsx"
-import { BookOpen, Users2, LogOut } from "lucide-react"
+import { UiProvider } from "./context/UiContext.jsx"
+import { BookOpen, Users2, LogOut, Sun, Moon, Monitor } from "lucide-react"
 import Login from "./pages/Login.jsx"
 import BiroPendidikan from "./pages/BiroPendidikan.jsx"
 import JadualPegawai from "./pages/JadualPegawai.jsx"
 import LaporanBendahari from "./pages/LaporanBendahari.jsx"
 
 function PemilihModul({ onPilih, onLogKeluar }) {
-  const { C } = useTheme()
+  const { C, mode, setMode } = useTheme()
   return (
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg }}>
       <div style={{ background: `linear-gradient(135deg, ${C.navy} 0%, ${C.navyDk} 100%)`, padding: "28px 20px 24px", display: "flex", alignItems: "center", gap: 14 }}>
@@ -17,7 +18,7 @@ function PemilihModul({ onPilih, onLogKeluar }) {
           <div style={{ fontSize: 11, color: C.gold, fontWeight: "600", letterSpacing: 1, textTransform: "uppercase", marginBottom: 2 }}>Minbar</div>
           <div style={{ fontSize: 18, fontWeight: "800", color: "white" }}>Masjid Parit Setongkat</div>
         </div>
-        <button onClick={onLogKeluar} style={{ background: "none", border: "none", cursor: "pointer", padding: 8, color: "white" }}>
+        <button onClick={onLogKeluar} aria-label="Log keluar" style={{ background: "none", border: "none", cursor: "pointer", padding: 10, color: "white", minWidth: 44, minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <LogOut size={20} />
         </button>
       </div>
@@ -40,6 +41,15 @@ function PemilihModul({ onPilih, onLogKeluar }) {
             <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>Rotasi Imam &amp; Bilal setiap waktu solat</div>
           </div>
         </button>
+        <div role="radiogroup" aria-label="Mod paparan" style={{ display: "flex", gap: 4, background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: 4, marginTop: 8 }}>
+          {[["light", "Terang", Sun], ["dark", "Gelap", Moon], ["system", "Ikut Sistem", Monitor]].map(([k, label, Ikon]) => (
+            <button key={k} role="radio" aria-checked={mode === k} onClick={() => setMode(k)} style={{
+              flex: 1, minHeight: 40, borderRadius: 9, border: "none", cursor: "pointer", fontSize: 12, fontWeight: "700",
+              display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+              background: mode === k ? C.navy : "transparent", color: mode === k ? "white" : C.txtMuted,
+            }}><Ikon size={14} aria-hidden="true" />{label}</button>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -88,7 +98,9 @@ function AppDalaman() {
 function App() {
   return (
     <ThemeProvider>
-      <AppDalaman />
+      <UiProvider>
+        <AppDalaman />
+      </UiProvider>
     </ThemeProvider>
   )
 }

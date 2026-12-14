@@ -2,6 +2,8 @@ import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { supabase, EMEL_AKAUN } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
+import Medan from "../components/ui/Medan.jsx"
+import Butang from "../components/ui/Butang.jsx"
 
 function Login() {
   const { C } = useTheme()
@@ -31,37 +33,37 @@ function Login() {
     }}>
       <form onSubmit={handleLogin} style={{
         background: C.card, padding: "36px 28px", borderRadius: 20,
-        textAlign: "center", width: "100%", maxWidth: 320, boxShadow: C.shadowMd,
+        width: "100%", maxWidth: 340, boxShadow: C.shadowMd,
       }}>
-        <h2 style={{ color: C.navy, fontSize: 22, fontWeight: "800", marginBottom: 4 }}>Minbar</h2>
-        <p style={{ color: C.txtMuted, fontSize: 13, marginBottom: 28 }}>Pentadbiran Biro Pendidikan</p>
+        <div style={{ textAlign: "center", marginBottom: 24 }}>
+          <img src="/logo-masjid.jpg" alt="" style={{ width: 56, height: 56, borderRadius: "50%", border: `2px solid ${C.gold}`, objectFit: "cover", marginBottom: 10 }} onError={e => { e.target.style.display = "none" }} />
+          <h1 style={{ color: C.txt, fontSize: 22, fontWeight: "800" }}>Minbar</h1>
+          <p style={{ color: C.txtMuted, fontSize: 13, marginTop: 2 }}>Pentadbiran Biro Pendidikan</p>
+        </div>
 
-        <div style={{ position: "relative", marginBottom: 8 }}>
-          <input
+        {/* Medan nama pengguna tersembunyi — supaya pengurus kata laluan peranti mengenali akaun */}
+        <input type="text" name="username" value={EMEL_AKAUN} autoComplete="username" readOnly hidden />
+        <div style={{ position: "relative" }}>
+          <Medan
+            label="Kata laluan"
+            name="password"
             type={tunjukPassword ? "text" : "password"}
-            placeholder="Kata Laluan"
+            autoComplete="current-password"
             value={password}
             autoFocus
+            ralat={ralat}
+            jarak={14}
             onChange={e => { setPassword(e.target.value); setRalat("") }}
-            style={{ width: "100%", padding: "12px 44px 12px 14px", borderRadius: 10, border: `1px solid ${C.border}`, fontSize: 14, boxSizing: "border-box" }}
+            style={{ paddingRight: 48 }}
           />
-          <button type="button" onClick={() => setTunjukPassword(v => !v)} style={{
-            position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
-            background: "none", border: "none", cursor: "pointer", padding: 4, color: C.txtMuted, display: "flex",
-          }}>
+          <button type="button" onClick={() => setTunjukPassword(v => !v)}
+            aria-label={tunjukPassword ? "Sembunyikan kata laluan" : "Tunjukkan kata laluan"}
+            style={{ position: "absolute", right: 4, top: 24, width: 44, height: 46, background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center" }}>
             {tunjukPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
 
-        {ralat && <p style={{ color: C.danger, fontSize: 13, marginBottom: 8 }}>{ralat}</p>}
-
-        <button type="submit" disabled={loading} style={{
-          width: "100%", padding: 12, borderRadius: 10, border: "none",
-          background: C.navy, color: "white", fontSize: 14, fontWeight: "700",
-          cursor: loading ? "default" : "pointer", opacity: loading ? 0.7 : 1, marginTop: 4,
-        }}>
-          {loading ? "Mengesahkan…" : "Log Masuk"}
-        </button>
+        <Butang type="submit" disabled={loading}>{loading ? "Mengesahkan…" : "Log Masuk"}</Butang>
       </form>
     </div>
   )
