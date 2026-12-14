@@ -1,5 +1,7 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
+import StatMini from "../../components/ui/StatMini.jsx"
+import TabBaris from "../../components/ui/TabBaris.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import IkonBtn from "../../components/ui/IkonBtn.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
@@ -132,13 +134,7 @@ export default function BulanView(p) {
     <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpanSekarang() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
     {/* Tab selector */}
-    <div style={{ display: "flex", background: C.card, borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
-      {[{ key: "jadual", icon: <Calendar size={14} />, label: "Jadual" }, { key: "kewangan", icon: <Wallet size={14} />, label: "Laporan" }].map(({ key, icon, label }) => (
-        <button key={key} onClick={() => setTab(key)} style={{ minHeight: 44, flex: 1, padding: "11px 0", border: "none", background: "none", cursor: "pointer", fontSize: 13, fontWeight: "700", color: tab === key ? C.navyTxt : C.txtMuted, borderBottom: tab === key ? `3px solid ${C.navyTxt}` : "3px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
-          {icon} {label}
-        </button>
-      ))}
-    </div>
+    <TabBaris label="Bahagian bulan" aktif={tab} onTukar={setTab} tab={[{ kunci: "jadual", ikon: <Calendar size={14} />, label: "Jadual" }, { kunci: "kewangan", ikon: <Wallet size={14} />, label: "Laporan" }]} />
 
     <div style={{ flex: 1, overflowY: "auto", padding: "12px 12px 88px" }}>
 
@@ -374,10 +370,7 @@ export default function BulanView(p) {
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7, marginBottom: 12 }}>
             {[["Baki Lalu", `RM ${bakiLaluTotal}`, C.purple], ["Diagihkan", `RM ${totalAgihan}`, C.navyTxt], ["Tersedia", `RM ${bakiLaluTotal + totalAgihan}`, C.green], ["Dibayar", `RM ${totalDibayar}`, C.green], ["Anjakan", `RM ${totalGanjak}`, C.warning], ["Baki Akhir", `RM ${baki}`, baki >= 0 ? C.green : C.danger]].map(([l, v, c]) => (
-              <div key={l} style={{ background: C.card, border: `1.5px solid ${c}20`, borderRadius: 9, padding: "7px 9px" }}>
-                <div style={{ fontSize: 12, color: C.txtMuted, fontWeight: "600", marginBottom: 1 }}>{l}</div>
-                <div style={{ fontSize: 13, fontWeight: "700", color: c }}>{v}</div>
-              </div>
+              <StatMini key={l} label={l} nilai={v} warna={c} />
             ))}
           </div>
 

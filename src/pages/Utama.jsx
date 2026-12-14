@@ -4,18 +4,8 @@ import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { Ske } from "../components/ui/Ske.jsx"
 import Kad from "../components/ui/Kad.jsx"
+import StatKad from "../components/ui/StatKad.jsx"
 import { ringkasKuliah, pegawaiHariIni, isoHariIni, tarikhPanjang } from "../biro/ringkasan.js"
-
-function StatKad({ ikon: Ikon, nilai, label, warna }) {
-  const { C } = useTheme()
-  return (
-    <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: "14px 10px", textAlign: "center", boxShadow: C.shadow, borderTop: `3px solid ${warna}` }}>
-      <Ikon size={18} color={warna} aria-hidden="true" style={{ marginBottom: 4 }} />
-      <div style={{ fontSize: 22, fontWeight: "800", color: warna, lineHeight: 1.1 }}>{nilai}</div>
-      <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 4, fontWeight: "600" }}>{label}</div>
-    </div>
-  )
-}
 
 function Skeleton({ tinggi }) {
   return <Ske tinggi={tinggi} jejari={16} style={{ marginBottom: 14 }} />

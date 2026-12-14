@@ -1,5 +1,6 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import TabBaris from "../../components/ui/TabBaris.jsx"
 import { BookOpen, ChevronDown, ChevronRight, Trash2, Upload, Users, X } from "lucide-react"
 import { PENCERAMAH_SEDIA_ADA } from "../konstanta.js"
 import { kitabTeks } from "../program.js"
@@ -10,13 +11,7 @@ export default function RujukanView(p) {
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
     <BarTajuk tajuk="Rujukan" sub="Penceramah & Pengisian" onKembali={() => setView("senarai")} />
-    <div style={{ display: "flex", background: C.card, borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
-      {[{ key: "penceramah", icon: <Users size={14} />, label: "Penceramah" }, { key: "pengisian", icon: <BookOpen size={14} />, label: "Pengisian & Kitab" }].map(({ key, icon, label }) => (
-        <button key={key} onClick={() => setTabRujukan(key)} style={{ minHeight: 44, flex: 1, padding: "11px 0", border: "none", background: "none", cursor: "pointer", fontSize: 13, fontWeight: "700", color: tabRujukan === key ? C.navyTxt : C.txtMuted, borderBottom: tabRujukan === key ? `3px solid ${C.navyTxt}` : "3px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
-          {icon} {label}
-        </button>
-      ))}
-    </div>
+    <TabBaris label="Rujukan" aktif={tabRujukan} onTukar={setTabRujukan} tab={[{ kunci: "penceramah", ikon: <Users size={14} />, label: "Penceramah" }, { kunci: "pengisian", ikon: <BookOpen size={14} />, label: "Pengisian & Kitab" }]} />
     <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px 88px" }}>
       {tabRujukan === "penceramah" && (<>
         {semPenceramah.length === 0 && (

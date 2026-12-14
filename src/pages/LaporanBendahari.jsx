@@ -1,3 +1,4 @@
+import StatMini from "../components/ui/StatMini.jsx"
 import { useState, useEffect } from "react"
 import { supabase } from "../supabase.js"
 import { importSelamat } from "../importSelamat.js"
@@ -500,10 +501,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                 ["Anjakan",    `RM ${totalGanjak}`,                C.amber],
                 ["Baki Akhir", `RM ${baki}`,                       baki >= 0 ? C.teal : C.danger],
               ].map(([l, v, c]) => (
-                <div key={l} style={{ background:C.card, border:`1.5px solid ${c}20`, borderRadius:9, padding:"7px 9px" }}>
-                  <div style={{ fontSize:12, color:C.txtMuted, fontWeight:"600", marginBottom:1 }}>{l}</div>
-                  <div style={{ fontSize:13, fontWeight:"700", color:c }}>{v}</div>
-                </div>
+                <StatMini key={l} label={l} nilai={v} warna={c} />
               ))}
             </div>
 
