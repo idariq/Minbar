@@ -1,6 +1,5 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
-import TukarPenceramahPukal from "./TukarPenceramahPukal.jsx"
 import StatMini from "../../components/ui/StatMini.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -142,7 +141,6 @@ export default function BulanView(p) {
       {/* ── TAB JADUAL ── */}
       {tab === "jadual" && (
         <>
-        <TukarPenceramahPukal data={data} bulan={bulanAktif?.bulan} penceramahList={penceramahList} kemas={kemas} notis={notis} sahkan={sahkan} />
         {data.minggu.map((minggu, mIdx) => {
         const buka = !!mingguBuka[mIdx]
         return (
