@@ -47,10 +47,13 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
 
   // ── Reka letak ──
   const CW = 1080, CX = CW / 2
-  const COLS = semSlot.length <= 4 ? 2 : 3
+  // Saiz kad ikut bilangan slot: 1 → besar & di tengah; 2–4 → dua lajur; 5–12 → tiga lajur; >12 → empat lajur (lebih padat)
+  const BIL = semSlot.length
+  const COLS = BIL === 1 ? 1 : BIL <= 4 ? 2 : BIL <= 12 ? 3 : 4
+  const SK = BIL === 1 ? 1.35 : BIL === 2 ? 1.12 : COLS === 4 ? 0.82 : 1   // faktor skala fon & tinggi kad
   const PAD = 30, GAP = 14
-  const cardW = Math.floor((CW - PAD * 2 - GAP * (COLS - 1)) / COLS)
-  const cardH = 212
+  const cardW = BIL === 1 ? 600 : Math.floor((CW - PAD * 2 - GAP * (COLS - 1)) / COLS)
+  const cardH = Math.round(212 * SK)
   const ROWS = Math.ceil(semSlot.length / COLS)
   const gridH = ROWS * cardH + Math.max(0, ROWS - 1) * GAP
 
@@ -150,6 +153,7 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   ctx.fillText(bulanLabel, CX, bulanY)
 
   // ── Grid kalendar ──
+  const K = v => Math.round(v * SK)
   semSlot.forEach((sl, i) => {
     const col = i % COLS, row = Math.floor(i / COLS)
     const cx = semSlot.length === 1 ? Math.floor((CW - cardW) / 2) : PAD + col * (cardW + GAP)
@@ -168,47 +172,47 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
     // Tarikh besar + bulan
     const dateNum = formatTarikh(sl.tarikh).replace(/\s.*$/, "") || "–"
     ctx.textAlign = "left"
-    ctx.fillStyle = "#fff"; ctx.font = "900 78px 'Playfair Display'"
-    ctx.fillText(dateNum, cx + 18, cy + 82)
+    ctx.fillStyle = "#fff"; ctx.font = `900 ${K(78)}px 'Playfair Display'`
+    ctx.fillText(dateNum, cx + K(18), cy + K(82))
     const numW = ctx.measureText(dateNum).width
-    ctx.fillStyle = ACL; ctx.font = "italic 700 26px 'Playfair Display'"
-    ctx.fillText((BNAM[parseInt(tM)] || "").slice(0, 3), cx + 18 + numW + 10, cy + 64)
+    ctx.fillStyle = ACL; ctx.font = `italic 700 ${K(26)}px 'Playfair Display'`
+    ctx.fillText((BNAM[parseInt(tM)] || "").slice(0, 3), cx + K(18) + numW + 10, cy + K(64))
 
     // Hari — pil aksen
     if (sl.hari) {
-      ctx.font = "700 15px Lato"
+      ctx.font = `700 ${K(15)}px Lato`
       const hw = ctx.measureText(sl.hari.toUpperCase()).width + 26 + sl.hari.length * 1.5
       ctx.fillStyle = hexRgba(ACC, 0.9)
-      ctx.beginPath(); ctx.roundRect(cx + cardW - hw - 14, cy + 14, hw, 28, 14); ctx.fill()
+      ctx.beginPath(); ctx.roundRect(cx + cardW - hw - K(14), cy + K(14), hw, K(28), K(14)); ctx.fill()
       ctx.fillStyle = "#fff"; ctx.textAlign = "center"
-      teksSpasi(ctx, sl.hari.toUpperCase(), cx + cardW - hw / 2 - 14 - sl.hari.length * 0.75, cy + 33, 1.5)
+      teksSpasi(ctx, sl.hari.toUpperCase(), cx + cardW - hw / 2 - K(14) - sl.hari.length * 0.75, cy + K(33), 1.5)
       ctx.textAlign = "left"
     }
 
     ctx.save(); ctx.globalAlpha = 0.3; ctx.strokeStyle = GOLD; ctx.lineWidth = 1
-    ctx.beginPath(); ctx.moveTo(cx + 18, cy + 102); ctx.lineTo(cx + cardW - 18, cy + 102); ctx.stroke(); ctx.restore()
+    ctx.beginPath(); ctx.moveTo(cx + K(18), cy + K(102)); ctx.lineTo(cx + cardW - K(18), cy + K(102)); ctx.stroke(); ctx.restore()
 
     const namaProgram = getNamaProgram(sl)
     const rawPeng = getPengisian(sl)
     const pengisian = ["umum", "am", "tiada", "-", "–"].includes(rawPeng.trim().toLowerCase()) ? "" : rawPeng
-    let pf = 22; ctx.font = `700 ${pf}px Lato`
-    while (ctx.measureText(namaProgram).width > cardW - 36 && pf > 15) { pf--; ctx.font = `700 ${pf}px Lato` }
+    let pf = K(22); ctx.font = `700 ${pf}px Lato`
+    while (ctx.measureText(namaProgram).width > cardW - K(36) && pf > K(15)) { pf--; ctx.font = `700 ${pf}px Lato` }
     ctx.fillStyle = "#fff"; ctx.textAlign = "left"
-    ctx.fillText(namaProgram, cx + 18, cy + (pengisian ? 128 : 142))
+    ctx.fillText(namaProgram, cx + K(18), cy + K(pengisian ? 128 : 142))
     if (pengisian) {
-      ctx.fillStyle = ACL; ctx.font = "italic 400 18px Lato"
+      ctx.fillStyle = ACL; ctx.font = `italic 400 ${K(18)}px Lato`
       let pt = pengisian
-      while (ctx.measureText(pt).width > cardW - 36 && pt.length > 10) pt = pt.slice(0, -4) + "…"
-      ctx.fillText(pt, cx + 18, cy + 154)
+      while (ctx.measureText(pt).width > cardW - K(36) && pt.length > 10) pt = pt.slice(0, -4) + "…"
+      ctx.fillText(pt, cx + K(18), cy + K(154))
     }
 
     const waktuLabel = getMasaSlot(sl) || sl.waktu || ""
     if (waktuLabel) {
-      let wf = 16; ctx.font = `600 ${wf}px Lato`
-      while (ctx.measureText(waktuLabel).width > cardW - 62 && wf > 12) { wf--; ctx.font = `600 ${wf}px Lato` }
-      ikon(ctx, "jam", cx + 28, cy + cardH - 22, 14)
+      let wf = K(16); ctx.font = `600 ${wf}px Lato`
+      while (ctx.measureText(waktuLabel).width > cardW - K(62) && wf > K(12)) { wf--; ctx.font = `600 ${wf}px Lato` }
+      ikon(ctx, "jam", cx + K(28), cy + cardH - K(22), K(14))
       ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textAlign = "left"
-      ctx.fillText(waktuLabel, cx + 44, cy + cardH - 17)
+      ctx.fillText(waktuLabel, cx + K(44), cy + cardH - K(17))
     }
   })
 
