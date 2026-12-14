@@ -80,6 +80,16 @@ function ikon(ctx, jenis, cx, cy, s) {
   ctx.stroke(); ctx.restore()
 }
 
+// Kesan PNG tanpa latar: kedua-dua penjuru atas lutsinar.
+function adaLutsinarAtas(img) {
+  try {
+    const c = document.createElement("canvas"); c.width = 32; c.height = 32
+    const x = c.getContext("2d", { willReadFrequently: true })
+    x.drawImage(img, 0, 0, 32, 32)
+    return x.getImageData(0, 0, 1, 1).data[3] < 20 && x.getImageData(31, 0, 1, 1).data[3] < 20
+  } catch { return false }
+}
+
 export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster } = ruj
   const namaProgram = getNamaProgram(slot)
@@ -190,9 +200,15 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   ctx.fillStyle = fill; ctx.fillRect(ax, ay, aw, ah)
   if (fotoImg) {
     const a = fotoImg.naturalWidth / fotoImg.naturalHeight
-    let dw = aw, dh = aw / a
-    if (dh < ah) { dh = ah; dw = ah * a }
-    ctx.drawImage(fotoImg, ax + (aw - dw) / 2, ay + (ah - dh) * 0.15, dw, dh)
+    if (adaLutsinarAtas(fotoImg)) {
+      // PNG tanpa latar: kecilkan sedikit & sauh ke bawah supaya ada ruang di atas kepala
+      const dh = ah * 0.84, dw = dh * a
+      ctx.drawImage(fotoImg, CX - dw / 2, ay + ah - dh, dw, dh)
+    } else {
+      let dw = aw, dh = aw / a
+      if (dh < ah) { dh = ah; dw = ah * a }
+      ctx.drawImage(fotoImg, ax + (aw - dw) / 2, ay + (ah - dh) * 0.15, dw, dh)
+    }
   } else {
     ctx.fillStyle = "rgba(255,255,255,0.22)"
     ctx.beginPath(); ctx.arc(CX, ay + ah * 0.42, aw * 0.17, 0, Math.PI * 2); ctx.fill()
