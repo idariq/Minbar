@@ -50,10 +50,45 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   // Saiz kad slot SAMA tidak kira bilangan; yang berubah ialah bilangan lajur/baris & saiz poster keseluruhan.
   const BIL = semSlot.length
   const COLS = BIL <= 2 ? BIL : BIL === 4 ? 2 : 3
-  const SK = 1
   const PAD = 30, GAP = 14
   const cardW = Math.floor((CW - PAD * 2 - GAP * 2) / 3)   // lebar tetap (= kad satu lajur drpd tiga)
-  const cardH = 212
+  // Rincian setiap kad: dibungkus (maks 2 baris setiap bahagian), tidak dipotong sehingga hilang makna.
+  const FON = { prog: "700 25px Lato", topik: "italic 400 22px Lato", kitab: "400 21px Lato", masa: "600 19px Lato" }
+  const LH = { prog: 31, topik: 27, kitab: 26, masa: 25 }
+  const ukurK = document.createElement("canvas").getContext("2d")
+  const bungkus = (teks, font, maxW, maxBaris = 2) => {
+    if (!teks) return []
+    ukurK.font = font
+    const baris = []; let b = ""
+    for (const k of teks.split(" ")) {
+      const t = b ? b + " " + k : k
+      if (b && ukurK.measureText(t).width > maxW) { baris.push(b); b = k } else b = t
+    }
+    if (b) baris.push(b)
+    if (baris.length > maxBaris) {
+      let akhir = baris.slice(maxBaris - 1).join(" ")
+      while (akhir.length > 4 && ukurK.measureText(akhir + "…").width > maxW) akhir = akhir.slice(0, -1).trimEnd()
+      return [...baris.slice(0, maxBaris - 1), akhir + "…"]
+    }
+    return baris
+  }
+  const dalamW = cardW - 36
+  const rincian = sl => {
+    const raw = (getPengisian(sl) || "").trim()
+    const idx = raw.indexOf(" – ")
+    const topikRaw = idx >= 0 ? raw.slice(0, idx).trim() : raw
+    const topik = ["umum", "am", "tiada", "-", "–"].includes(topikRaw.toLowerCase()) ? "" : topikRaw
+    const kitab = idx >= 0 ? raw.slice(idx + 3).trim() : ""
+    return {
+      prog: bungkus(getNamaProgram(sl), FON.prog, dalamW, 3),
+      topik: bungkus(topik, FON.topik, dalamW),
+      kitab: bungkus(kitab, FON.kitab, dalamW),
+      masa: bungkus(getMasaSlot(sl) || sl.waktu || "", FON.masa, dalamW - 26),
+    }
+  }
+  const rincianSemua = semSlot.map(rincian)
+  const tinggiRincian = r => r.prog.length * LH.prog + r.topik.length * LH.topik + r.kitab.length * LH.kitab + r.masa.length * LH.masa + (r.topik.length || r.kitab.length ? 8 : 0) + 8
+  const cardH = 112 + Math.max(...rincianSemua.map(tinggiRincian)) + 14
   const ROWS = Math.ceil(BIL / COLS)
   const gridH = ROWS * cardH + Math.max(0, ROWS - 1) * GAP
 
@@ -162,8 +197,8 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   ctx.fillText(bulanLabel, CX, bulanY)
 
   // ── Grid kalendar ──
-  const K = v => Math.round(v * SK)
   semSlot.forEach((sl, i) => {
+    const r = rincianSemua[i]
     const col = i % COLS, row = Math.floor(i / COLS)
     const bilBaris = Math.min(COLS, BIL - row * COLS)
     const lebarBaris = bilBaris * cardW + (bilBaris - 1) * GAP
@@ -173,8 +208,8 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
     ctx.save()
     ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4
     const cBg = ctx.createLinearGradient(cx, cy, cx, cy + cardH)
-    cBg.addColorStop(0, `rgba(${TR + 14},${TG + 14},${TB + 18},0.86)`)
-    cBg.addColorStop(1, `rgba(${TR},${TG},${TB},0.8)`)
+    cBg.addColorStop(0, `rgba(${TR + 14},${TG + 14},${TB + 18},0.88)`)
+    cBg.addColorStop(1, `rgba(${TR},${TG},${TB},0.84)`)
     ctx.fillStyle = cBg; ctx.beginPath(); ctx.roundRect(cx, cy, cardW, cardH, 16); ctx.fill()
     ctx.restore()
     ctx.strokeStyle = goldRgba(0.4); ctx.lineWidth = 1.2
@@ -183,63 +218,40 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
     // Tarikh besar + bulan
     const dateNum = formatTarikh(sl.tarikh).replace(/\s.*$/, "") || "–"
     ctx.textAlign = "left"
-    ctx.fillStyle = "#fff"; ctx.font = `900 ${K(78)}px 'Playfair Display'`
-    ctx.fillText(dateNum, cx + K(18), cy + K(82))
+    ctx.fillStyle = "#fff"; ctx.font = "900 78px 'Playfair Display'"
+    ctx.fillText(dateNum, cx + 18, cy + 82)
     const numW = ctx.measureText(dateNum).width
-    ctx.fillStyle = ACL; ctx.font = `italic 700 ${K(26)}px 'Playfair Display'`
-    ctx.fillText((BNAM[parseInt(tM)] || "").slice(0, 3), cx + K(18) + numW + 10, cy + K(64))
+    ctx.fillStyle = ACL; ctx.font = "italic 700 28px 'Playfair Display'"
+    ctx.fillText((BNAM[parseInt(tM)] || "").slice(0, 3), cx + 18 + numW + 10, cy + 64)
 
     // Hari — pil aksen
     if (sl.hari) {
-      ctx.font = `700 ${K(15)}px Lato`
-      const hw = ctx.measureText(sl.hari.toUpperCase()).width + 26 + sl.hari.length * 1.5
-      ctx.fillStyle = hexRgba(ACC, 0.9)
-      ctx.beginPath(); ctx.roundRect(cx + cardW - hw - K(14), cy + K(14), hw, K(28), K(14)); ctx.fill()
+      ctx.font = "700 17px Lato"
+      const hari = sl.hari.toUpperCase()
+      const hw = ctx.measureText(hari).width + 28 + hari.length * 1.5
+      ctx.fillStyle = hexRgba(ACC, 0.92)
+      ctx.beginPath(); ctx.roundRect(cx + cardW - hw - 14, cy + 14, hw, 31, 15); ctx.fill()
       ctx.fillStyle = "#fff"; ctx.textAlign = "center"
-      teksSpasi(ctx, sl.hari.toUpperCase(), cx + cardW - hw / 2 - K(14) - sl.hari.length * 0.75, cy + K(33), 1.5)
+      teksSpasi(ctx, hari, cx + cardW - hw / 2 - 14 - hari.length * 0.75, cy + 36, 1.5)
       ctx.textAlign = "left"
     }
 
     ctx.save(); ctx.globalAlpha = 0.3; ctx.strokeStyle = GOLD; ctx.lineWidth = 1
-    ctx.beginPath(); ctx.moveTo(cx + K(18), cy + K(102)); ctx.lineTo(cx + cardW - K(18), cy + K(102)); ctx.stroke(); ctx.restore()
+    ctx.beginPath(); ctx.moveTo(cx + 18, cy + 100); ctx.lineTo(cx + cardW - 18, cy + 100); ctx.stroke(); ctx.restore()
 
-    const namaProgram = getNamaProgram(sl)
-    const rawPeng = getPengisian(sl)
-    const pengisian = ["umum", "am", "tiada", "-", "–"].includes(rawPeng.trim().toLowerCase()) ? "" : rawPeng
-    let pf = K(22); ctx.font = `700 ${pf}px Lato`
-    while (ctx.measureText(namaProgram).width > cardW - K(36) && pf > K(15)) { pf--; ctx.font = `700 ${pf}px Lato` }
-    ctx.fillStyle = "#fff"; ctx.textAlign = "left"
-    ctx.fillText(namaProgram, cx + K(18), cy + K(pengisian ? 128 : 142))
-    if (pengisian) {
-      ctx.fillStyle = ACL; ctx.font = `italic 400 ${K(18)}px Lato`
-      let pt = pengisian
-      while (ctx.measureText(pt).width > cardW - K(36) && pt.length > 10) pt = pt.slice(0, -4) + "…"
-      ctx.fillText(pt, cx + K(18), cy + K(154))
+    let yy = cy + 108
+    const tulis = (baris, font, warna, lh, dx = 0) => {
+      ctx.font = font; ctx.fillStyle = warna; ctx.textAlign = "left"
+      baris.forEach(b => { yy += lh; ctx.fillText(b, cx + 18 + dx, yy - 8) })
     }
-
-    const waktuLabel = getMasaSlot(sl) || sl.waktu || ""
-    if (waktuLabel) {
-      const maxMasa = cardW - 62
-      ctx.font = "600 16px Lato"
-      let barisMasa = [waktuLabel], wf = 16
-      if (ctx.measureText(waktuLabel).width > maxMasa) {
-        // Bungkus kepada dua baris seimbang (saiz fon kekal jelas, tidak dikecilkan)
-        wf = 15; ctx.font = `600 ${wf}px Lato`
-        const kata = waktuLabel.split(" ")
-        let terbaik = null
-        for (let k = 1; k < kata.length; k++) {
-          const l1 = kata.slice(0, k).join(" "), l2 = kata.slice(k).join(" ")
-          const m = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width)
-          if (!terbaik || m < terbaik.m) terbaik = { m, baris: [l1, l2] }
-        }
-        if (terbaik) barisMasa = terbaik.baris
-        while (wf > 13 && barisMasa.some(l => ctx.measureText(l).width > maxMasa)) { wf--; ctx.font = `600 ${wf}px Lato` }
-      }
-      const yAkhir = cy + cardH - 17
-      const y0 = yAkhir - (barisMasa.length - 1) * (wf + 3)
-      ikon(ctx, "jam", cx + 28, y0 - 5, 14)
-      ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.textAlign = "left"
-      barisMasa.forEach((l, k) => ctx.fillText(l, cx + 44, y0 + k * (wf + 3)))
+    tulis(r.prog, FON.prog, "#fff", LH.prog)
+    tulis(r.topik, FON.topik, ACL, LH.topik)
+    tulis(r.kitab, FON.kitab, "rgba(255,255,255,0.88)", LH.kitab)
+    if (r.masa.length) {
+      yy += (r.topik.length || r.kitab.length ? 8 : 0)
+      const y0 = yy + LH.masa
+      ikon(ctx, "jam", cx + 28, y0 - 14, 15)
+      tulis(r.masa, FON.masa, "rgba(255,255,255,0.92)", LH.masa, 26)
     }
   })
 
