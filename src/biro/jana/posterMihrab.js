@@ -91,7 +91,7 @@ export function adaLutsinarAtas(img) {
 }
 
 // Lengkung mihrab + gambar penceramah (dikongsi poster & kad penceramah)
-export function lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, ACC }) {
+export function lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, bgRect, ACC }) {
   const CX = ax + aw / 2
   const glow = ctx.createRadialGradient(CX, ay + ah * 0.5, 40, CX, ay + ah * 0.5, 460)
   glow.addColorStop(0, hexRgba(ACC, 0.5)); glow.addColorStop(1, hexRgba(ACC, 0))
@@ -103,10 +103,13 @@ export function lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, A
   if (fotoImg) {
     // Gambar PNG tanpa latar: biar gambar masjid kelihatan menerusi kawasan lutsinar (hanya tona nipis).
     if (bgImg) {
-      const a = bgImg.naturalWidth / bgImg.naturalHeight
-      let dw = W, dh = W / a
-      if (dh < H) { dh = H; dw = H * a }
-      ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh)
+      if (bgRect) ctx.drawImage(bgImg, bgRect.x, bgRect.y, bgRect.w, bgRect.h)
+      else {
+        const a = bgImg.naturalWidth / bgImg.naturalHeight
+        let dw = W, dh = W / a
+        if (dh < H) { dh = H; dw = H * a }
+        ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh)
+      }
     }
     fill.addColorStop(0, hexRgba(ACC, 0.18)); fill.addColorStop(1, hexRgba(ACC, 0.32))
   } else {
