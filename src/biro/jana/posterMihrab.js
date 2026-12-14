@@ -128,11 +128,16 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
     ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh)
   }
   const lap = ctx.createLinearGradient(0, 0, 0, H)
-  lap.addColorStop(0, `rgba(${TR},${TG},${TB},0.50)`)
-  lap.addColorStop(0.4, `rgba(${TR},${TG},${TB},0.38)`)
-  lap.addColorStop(0.62, `rgba(${TR},${TG},${TB},0.82)`)
-  lap.addColorStop(1, `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.94)`)
+  lap.addColorStop(0, `rgba(${TR},${TG},${TB},0.22)`)
+  lap.addColorStop(0.38, `rgba(${TR},${TG},${TB},0.14)`)
+  lap.addColorStop(0.55, `rgba(${TR},${TG},${TB},0.5)`)
+  lap.addColorStop(0.7, `rgba(${TR},${TG},${TB},0.8)`)
+  lap.addColorStop(1, `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.92)`)
   ctx.fillStyle = lap; ctx.fillRect(0, 0, W, H)
+  // Lapisan gelap lembut di pengepala supaya tajuk emas jelas di atas langit cerah
+  const atas = ctx.createLinearGradient(0, 0, 0, 230)
+  atas.addColorStop(0, "rgba(0,0,0,0.6)"); atas.addColorStop(1, "rgba(0,0,0,0)")
+  ctx.fillStyle = atas; ctx.fillRect(0, 0, W, 230)
 
   // Bingkai emas berganda
   ctx.strokeStyle = goldRgba(0.55); ctx.lineWidth = 2; ctx.strokeRect(26, 26, W - 52, H - 52)
@@ -153,10 +158,12 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   if (logoImg) ctx.drawImage(logoImg, gx, hY - 42, 84, 84)
   ctx.restore()
   ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gx + 42, hY, 42, 0, Math.PI * 2); ctx.stroke()
-  ctx.textAlign = "left"; ctx.fillStyle = GOLD; ctx.font = "700 21px Lato"
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2
+  ctx.textAlign = "left"; ctx.fillStyle = "#e0b93a"; ctx.font = "700 21px Lato"
   teksSpasi(ctx, tajuk1, gx + 110, hY - 6, 4)
   ctx.fillStyle = "#fff"; ctx.font = "700 36px 'Playfair Display'"
   ctx.fillText(lokasiStr, gx + 110, hY + 34)
+  ctx.restore()
 
   // ── Mihrab + gambar penceramah ──
   const aw = isZikir ? 420 : 460, ah = ahArg
