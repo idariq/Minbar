@@ -119,17 +119,20 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   const lukis = ahArg => {
   ctx.clearRect(0, 0, W, H)
   // ── Latar ──
-  const bg = ctx.createLinearGradient(0, 0, 0, H)
-  bg.addColorStop(0, `rgb(${Math.round(TR * 1.25)},${Math.round(TG * 1.25)},${Math.round(TB * 1.25)})`)
-  bg.addColorStop(0.55, `rgb(${TR},${TG},${TB})`)
-  bg.addColorStop(1, `rgb(${Math.round(TR * 0.5)},${Math.round(TG * 0.5)},${Math.round(TB * 0.5)})`)
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H)
+  // Gambar masjid dalam warna asal; lapisan tema nipis di atas, lebih pekat di bawah (kebolehbacaan teks).
+  ctx.fillStyle = `rgb(${TR},${TG},${TB})`; ctx.fillRect(0, 0, W, H)
   if (bgImg) {
     const a = bgImg.naturalWidth / bgImg.naturalHeight
     let dw = W, dh = W / a
     if (dh < H) { dh = H; dw = H * a }
-    ctx.save(); ctx.globalAlpha = 0.14; ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh); ctx.restore()
+    ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh)
   }
+  const lap = ctx.createLinearGradient(0, 0, 0, H)
+  lap.addColorStop(0, `rgba(${TR},${TG},${TB},0.50)`)
+  lap.addColorStop(0.4, `rgba(${TR},${TG},${TB},0.38)`)
+  lap.addColorStop(0.62, `rgba(${TR},${TG},${TB},0.82)`)
+  lap.addColorStop(1, `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.94)`)
+  ctx.fillStyle = lap; ctx.fillRect(0, 0, W, H)
 
   // Bingkai emas berganda
   ctx.strokeStyle = goldRgba(0.55); ctx.lineWidth = 2; ctx.strokeRect(26, 26, W - 52, H - 52)
