@@ -107,7 +107,7 @@ export async function janaJadualCetak(ctx) {
     // Bina HTML satu halaman. F = faktor skala (kandungan sel sahaja; pengepala & kaki tetap)
     const binaHalaman = (weeksSub, F, nomorHalaman, jumlahHalaman) => {
       const u = v => `${(v * F).toFixed(2)}px`
-      const th = DAYS.map((x, i) => `<div style="background:linear-gradient(180deg,${i === 5 ? "#22875a,#14583a" : "#14305a,#0c1e3b"});color:#fff;font-weight:900;font-size:24px;letter-spacing:6px;text-align:center;padding:9px 0;border-radius:6px 6px 0 0;border-bottom:3px solid ${GOLD}">${x}</div>`).join("")
+      const th = DAYS.map((x, i) => `<div style="background:linear-gradient(180deg,${i === 5 ? "#22875a,#14583a" : "#14305a,#0c1e3b"});color:#fff;font-weight:900;font-size:20px;letter-spacing:6px;text-align:center;padding:5px 0;border-radius:6px 6px 0 0;border-bottom:3px solid ${GOLD}">${x}</div>`).join("")
 
       const cellsHtml = weeksSub.flat().map((d, idx) => {
         const dow = idx % 7
@@ -118,7 +118,7 @@ export async function janaJadualCetak(ctx) {
           const c = WAKTU_C[sl.waktu] || "#475569"
           const isTangguh = !!sl.ditangguhJadual
           const isRasmi = !!sl.programRasmi || (sl.jenisProgram || "").startsWith("Program ")
-          const pad = si === 0 ? `padding-right:${u(54)};` : ""
+          const pad = si === 0 ? `padding-right:${u(64)};` : ""
           if (isRasmi) {
             return `<div style="margin-top:${u(6)};border:2px solid ${GOLD};border-radius:8px;background:linear-gradient(135deg,#fff8dc,#fff);padding:${u(6)} ${u(10)};${pad}">
               <div style="font-weight:900;font-size:${u(17)};letter-spacing:2px;color:#8a6a0a;line-height:1.25">★ ${esc(getNamaProgram(sl).toUpperCase())}</div>
@@ -135,16 +135,16 @@ export async function janaJadualCetak(ctx) {
           const cc = isTangguh ? "#b91c1c" : c
           const av = `<div style="flex:0 0 ${u(54)};width:${u(54)};height:${u(54)};border-radius:50%;border:${u(3)} solid ${GOLD};overflow:hidden;box-sizing:border-box;background:${cc}">${foto ? `<img src="${foto}" style="width:100%;height:100%;object-fit:cover;display:block">` : avatarKosong(cc)}</div>`
           const bd = isTangguh ? `<span style="background:#fee2e2;color:#b91c1c;font-weight:900;font-size:${u(13)};padding:${u(2)} ${u(7)};border-radius:8px;letter-spacing:1px">DITANGGUHKAN</span>` : ""
-          return `<div style="display:flex;gap:${u(9)};align-items:center;padding:${u(5)} 0;${pad}border-bottom:1.5px dotted #d9ceb0">
+          return `<div style="display:flex;gap:${u(9)};align-items:center;padding:${u(3)} 0;${pad}border-bottom:1.5px dotted #d9ceb0">
             ${av}
             <div style="min-width:0;flex:1">
               ${nm ? `<div style="font-weight:900;font-size:${u(21)};line-height:1.15;color:${isTangguh ? "#b91c1c" : "#10213f"};${isTangguh ? "text-decoration:line-through;" : ""}overflow-wrap:anywhere">${esc(nm)}</div>` : ""}
-              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:${u(3)} ${u(7)};margin-top:${u(3)}">
-                <span style="background:${cc};color:#fff;font-weight:900;font-size:${u(15)};letter-spacing:1.2px;padding:${u(2)} ${u(8)};border-radius:${u(9)};white-space:nowrap">${esc(pil)}</span>
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:${u(2)} ${u(7)};margin-top:${u(2)}">
+                <span style="background:${cc};color:#fff;font-weight:900;font-size:${u(15)};letter-spacing:1.2px;padding:${u(1)} ${u(8)};border-radius:${u(9)};white-space:nowrap">${esc(pil)}</span>
                 ${masa ? `<span style="font-size:${u(16)};color:#4b5563;font-weight:700;white-space:nowrap">${esc(masa)}</span>` : ""}
                 ${bd}
+                ${sl.pengisian ? `<span style="font-size:${u(16)};color:#3f4a5e;font-style:italic;line-height:1.2;overflow-wrap:anywhere">${esc(sl.pengisian)}</span>` : ""}
               </div>
-              ${sl.pengisian ? `<div style="font-size:${u(16)};color:#3f4a5e;font-style:italic;line-height:1.25;margin-top:${u(2)};overflow-wrap:anywhere">${esc(sl.pengisian)}</div>` : ""}
               ${isTangguh && sl.ganti ? `<div style="font-size:${u(15)};color:#b91c1c;font-style:italic;margin-top:2px;overflow-wrap:anywhere">${esc(sl.ganti)}</div>` : ""}
             </div>
           </div>`
@@ -158,31 +158,31 @@ export async function janaJadualCetak(ctx) {
       const progAda = [...new Set(Object.values(dayMap).flat().map(sl => sl.waktu))].filter(w => WAKTU_C[w])
       const legenda = WAKTU_ORD.filter(w => progAda.includes(w)).map(w => {
         const nama = { Subuh: "Kuliah Subuh", Duha: "Kuliah Duha", Asar: "Kuliah Asar", Jumaat: "Tazkirah Jumaat", Maghrib: "Kuliah Maghrib", Isyak: "Kuliah Isyak" }[w]
-        return `<div style="display:flex;align-items:center;gap:9px;font-size:16px;color:#4b5563"><i style="width:14px;height:14px;border-radius:50%;background:${WAKTU_C[w]};display:block;flex:0 0 14px"></i><b style="color:#10213f">${nama}</b>${PANDUAN[w] ? `<span>${esc(PANDUAN[w])}</span>` : ""}</div>`
+        return `<div style="display:flex;align-items:center;gap:9px;font-size:15px;color:#4b5563"><i style="width:14px;height:14px;border-radius:50%;background:${WAKTU_C[w]};display:block;flex:0 0 14px"></i><b style="color:#10213f">${nama}</b>${PANDUAN[w] ? `<span>${esc(PANDUAN[w])}</span>` : ""}</div>`
       }).join("")
 
       const logoEl = logoDataUrl
-        ? `<img src="${logoDataUrl}" style="position:absolute;left:44px;top:23px;width:150px;height:150px;border-radius:50%;border:5px solid ${GOLD};background:#fff;object-fit:cover;box-sizing:border-box">`
+        ? `<img src="${logoDataUrl}" style="position:absolute;left:44px;top:16px;width:100px;height:100px;border-radius:50%;border:4px solid ${GOLD};background:#fff;object-fit:cover;box-sizing:border-box">`
         : ""
       const labelBulan = bulanAktif.label.toUpperCase() + (jumlahHalaman > 1 ? `  ·  ${nomorHalaman}/${jumlahHalaman}` : "")
-      return `<div class="_jkcetak" style="position:relative;width:2245px;height:1587px;overflow:hidden;background:#fbf8f1;font-family:'Lato',Arial,sans-serif;color:#10213f;box-sizing:border-box;display:flex;flex-direction:column;padding:236px 44px 38px">
+      return `<div class="_jkcetak" style="position:relative;width:2245px;height:1587px;overflow:hidden;background:#fbf8f1;font-family:'Lato',Arial,sans-serif;color:#10213f;box-sizing:border-box;display:flex;flex-direction:column;padding:176px 44px 30px">
         <div style="position:absolute;inset:14px;border:3px solid ${GOLD};border-radius:4px;pointer-events:none"></div>
         <div style="position:absolute;inset:26px;border:1px solid rgba(201,162,39,.5);border-radius:3px;pointer-events:none"></div>
-        <div style="position:absolute;left:26px;right:26px;top:26px;height:196px;background:linear-gradient(120deg,#0a1830 0%,#13294f 55%,#1d3d70 100%);display:flex;align-items:center;justify-content:center;border-bottom:4px solid ${GOLD}">
+        <div style="position:absolute;left:26px;right:26px;top:26px;height:132px;background:linear-gradient(120deg,#0a1830 0%,#13294f 55%,#1d3d70 100%);display:flex;align-items:center;justify-content:center;border-bottom:4px solid ${GOLD}">
           <div style="position:absolute;inset:0;background-image:radial-gradient(circle at 20px 20px,rgba(201,162,39,.18) 1.5px,transparent 2px);background-size:40px 40px;opacity:.7"></div>
           ${logoEl}
           <div style="text-align:center;position:relative">
-            <div style="font-size:21px;letter-spacing:12px;color:#e6c04f;font-weight:700">JADUAL KULIAH BULANAN</div>
-            <div style="font-family:'Playfair Display',serif;font-size:${jumlahHalaman > 1 ? 82 : 92}px;font-weight:900;line-height:1.05;margin:2px 0 4px;color:#e6c04f;letter-spacing:4px">${esc(labelBulan)}</div>
-            <div style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;font-style:italic;font-weight:700">${esc(data.masjid)} <span style="color:${GOLD};margin:0 8px">·</span> Biro Pendidikan dan Dakwah</div>
+            <div style="font-size:17px;letter-spacing:10px;color:#e6c04f;font-weight:700">JADUAL KULIAH BULANAN</div>
+            <div style="font-family:'Playfair Display',serif;font-size:64px;font-weight:900;line-height:1.05;margin:0 0 2px;color:#e6c04f;letter-spacing:4px">${esc(labelBulan)}</div>
+            <div style="font-family:'Playfair Display',serif;font-size:21px;color:#fff;font-style:italic;font-weight:700">${esc(data.masjid)} <span style="color:${GOLD};margin:0 8px">·</span> Biro Pendidikan dan Dakwah</div>
           </div>
-          <div style="position:absolute;right:44px;top:23px;width:150px;height:150px"><div style="width:112px;height:150px;margin-left:19px;border:4px solid ${GOLD};border-radius:56px 56px 4px 4px/80px 80px 4px 4px;background:radial-gradient(circle at 50% 40%,rgba(201,162,39,.35),transparent 70%);box-sizing:border-box"></div></div>
+          <div style="position:absolute;right:44px;top:16px;width:100px;height:100px"><div style="width:76px;height:100px;margin-left:12px;border:4px solid ${GOLD};border-radius:38px 38px 4px 4px/54px 54px 4px 4px;background:radial-gradient(circle at 50% 40%,rgba(201,162,39,.35),transparent 70%);box-sizing:border-box"></div></div>
         </div>
         <div style="display:grid;grid-template-columns:${gridCols};gap:6px;margin-bottom:6px">${th}</div>
         <div class="_jkgrid" style="flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:${gridCols};grid-auto-rows:auto;gap:6px;align-content:stretch">${cellsHtml}</div>
-        <div style="height:96px;flex:0 0 96px;margin-top:10px;border-top:3px solid ${GOLD};display:flex;align-items:center;justify-content:space-between;padding-top:8px">
-          <div style="display:flex;gap:6px 36px;flex-wrap:wrap;max-width:1500px">${legenda}</div>
-          <div style="text-align:right;font-size:17px;color:#4b5563"><div>Disediakan oleh Biro Pendidikan dan Dakwah MPS</div><div style="font-size:15px;color:#6b7280;font-style:italic;margin-top:3px">*Jadual ini tertakluk kepada perubahan tanpa notis awal.</div></div>
+        <div style="height:64px;flex:0 0 64px;margin-top:8px;border-top:3px solid ${GOLD};display:flex;align-items:center;justify-content:space-between;padding-top:4px">
+          <div style="display:flex;gap:2px 36px;flex-wrap:wrap;max-width:1500px">${legenda}</div>
+          <div style="text-align:right;font-size:15px;color:#4b5563"><div>Disediakan oleh Biro Pendidikan dan Dakwah MPS</div><div style="font-size:15px;color:#6b7280;font-style:italic;margin-top:3px">*Jadual ini tertakluk kepada perubahan tanpa notis awal.</div></div>
         </div>
       </div>`
     }
@@ -198,15 +198,15 @@ export async function janaJadualCetak(ctx) {
       const g = container.querySelector("._jkgrid")
       return { perlu: g.scrollHeight, ada: g.clientHeight }
     }
-    // Cari skala terbesar (<=1) supaya semua baris muat dalam satu halaman — kandungan tidak dipotong/terherot
+    // Cari skala TERBESAR yang masih muat (bisection) — jadual lengang dibesarkan, jadual padat dikecilkan
     const cariSkala = async (weeksSub, no, jum) => {
-      let F = 1
-      for (let i = 0; i < 10; i++) {
-        const r = await lukis(weeksSub, F, no, jum)
-        if (r.perlu <= r.ada + 2) return F
-        F = Math.max(0.2, F * (r.ada / r.perlu) * 0.97)
+      let lo = 0.2, hi = 1.8, terbaik = lo
+      for (let i = 0; i < 9; i++) {
+        const mid = (lo + hi) / 2
+        const r = await lukis(weeksSub, mid, no, jum)
+        if (r.perlu <= r.ada + 1) { terbaik = mid; lo = mid } else hi = mid
       }
-      return F
+      return terbaik * 0.99
     }
     // Sentiasa 1 halaman A2: skala dicari supaya semua baris muat
     const halaman = [weeks]
