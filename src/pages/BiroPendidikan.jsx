@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from "react"
-import { supabase, EMEL_AKAUN } from "../supabase.js"
+import { supabase } from "../supabase.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
-import { ArrowLeft } from "lucide-react"
 import { janaPosterId as janaPosterIdImpl } from "../biro/jana/poster.js"
 import { janaKadPenceramah as janaKadPenceramahImpl } from "../biro/jana/kadPenceramah.js"
 import { janaLaporanPDF as janaLaporanPDFImpl } from "../biro/jana/laporanPdf.js"
@@ -21,7 +20,7 @@ import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { migrasiTemplat, janaJadualDariTemplate } from "../biro/templat.js"
 
-export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTukarModul }) {
+export default function BiroPendidikan({ onDalam, bukaBulanId, onBukaDiguna }) {
   const { C } = useTheme()
   const statusWarna = { "Hadir": C.green, "Ganti": C.primary, "Tangguh": C.warning, "": C.txtMuted }
   const waktuWarna = { Subuh: C.blueLt, Duha: C.warningLt, Asar: C.orangeLt, Jumaat: C.greenLt, Maghrib: C.dangerLt, Isyak: C.purpleLt }
@@ -52,11 +51,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   const [konfirmasiPadam, setKonfirmasiPadam] = useState(null)
   const [menuBulan, setMenuBulan] = useState(null)
   const [tab, setTab] = useState("jadual")
-  const [modalLogKeluar, setModalLogKeluar] = useState(false)
-  const [passwordLogKeluar, setPasswordLogKeluar] = useState("")
-  const [tunjukPasswordLogKeluar, setTunjukPasswordLogKeluar] = useState(false)
-  const [ralatLogKeluar, setRalatLogKeluar] = useState("")
-  const [loadingLogKeluar, setLoadingLogKeluar] = useState(false)
   const [notisAutoJana, setNotisAutoJana] = useState(null)
   const [senaraiPengisian, setSenaraiPengisian] = useState([])
   const [senaraiKitab, setSenaraiKitab] = useState([])
@@ -99,13 +93,20 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { muatSemua() }, [])
 
+  // Beritahu shell (App) bila berada dalam paparan dalam supaya bar navigasi bawah disembunyikan
+  useEffect(() => { onDalam?.(view !== "senarai") }, [view, onDalam])
+  useEffect(() => () => onDalam?.(false), [onDalam])
+
+  // Dibuka daripada halaman Utama: terus buka bulan yang diminta selepas senarai dimuat
+  const bukaRef = useRef(null)
   useEffect(() => {
-    if (!onSetBack) return
-    onSetBack(() => {
-      if (view !== "senarai") { setView("senarai"); return true }
-      return false
-    })
-  }, [view, onSetBack])
+    if (!bukaBulanId || loading || bukaRef.current === bukaBulanId) return
+    bukaRef.current = bukaBulanId
+    const rekod = bulanList.find(b => b.id === bukaBulanId)
+    if (rekod) bukaBulan(rekod)
+    onBukaDiguna?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bukaBulanId, loading, bulanList])
 
   // Auto-simpan ke localStorage bila senarai berubah (mod tempatan sahaja)
   useEffect(() => {
@@ -454,17 +455,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
     await muatSemua()
   }
 
-  async function handleLogKeluar(e) {
-    e.preventDefault()
-    if (!passwordLogKeluar) return setRalatLogKeluar("Sila masuk kata laluan.")
-    setLoadingLogKeluar(true)
-    setRalatLogKeluar("")
-    const { error } = await supabase.auth.signInWithPassword({ email: EMEL_AKAUN, password: passwordLogKeluar })
-    setLoadingLogKeluar(false)
-    if (error) setRalatLogKeluar("Kata laluan salah.")
-    else onKembali()
-  }
-
   async function tambahPenceramah() {
     if (!penceramahBaru.trim()) return
     const { data: p, error } = await supabase.from("biro_penceramah").insert({ nama: penceramahBaru.trim(), aktif: true }).select().single()
@@ -758,9 +748,6 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
       <div style={navbarStyle}>
-        <button onClick={onTukarModul || onKembali} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
-          <ArrowLeft size={20} />
-        </button>
         <div style={{ flex: 1, fontWeight: "700", fontSize: 16, color: "white" }}>Biro Pendidikan</div>
       </div>
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -771,7 +758,7 @@ export default function BiroPendidikan({ onKembali = () => {}, onSetBack, onTuka
   )
 
   // ── SENARAI / DASHBOARD ────────────────────────────────────────────────────
-  if (view === "senarai") return <SenaraiView {...{ buatBulanBaru, bukaBulan, bulanList, formBulan, handleLogKeluar, inp, konfirmasiPadam, loadingLogKeluar, menuBulan, modalBulanBaru, modalLogKeluar, navbarStyle, notisAutoJana, onTukarModul, padamBulan, passwordLogKeluar, ralatLogKeluar, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setModalLogKeluar, setNotisAutoJana, setPasswordLogKeluar, setRalatLogKeluar, setTabRujukan, setTunjukPasswordLogKeluar, setView, simpanLoading, tunjukPasswordLogKeluar }} />
+  if (view === "senarai") return <SenaraiView {...{ buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, navbarStyle, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading }} />
 
   // ── RUJUKAN ────────────────────────────────────────────────────────────────
   if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, editSenarai, gambarUploadLoading, handleGambarUpload, inp, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, navbarStyle, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setEditSenarai, setInputSenarai, setPenceramahBaru, setTabRujukan, setView, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />

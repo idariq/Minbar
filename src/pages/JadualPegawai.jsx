@@ -6,7 +6,7 @@ import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import {
   ArrowLeft, Calendar, Plus, MoreVertical, Trash2,
-  ChevronDown, ChevronRight, LogOut, Check
+  ChevronDown, ChevronRight, Check
 } from "lucide-react"
 
 const WAKTU_LIST = ["Subuh", "Zohor", "Asar", "Maghrib", "Isyak"]
@@ -55,7 +55,7 @@ function formatTarikhPenuh(iso, hari) {
   return `${hari}, ${hariNum} ${NAMA_BULAN[bulan]} ${tahun}`
 }
 
-export default function JadualPegawai({ onKembali, onLogKeluar }) {
+export default function JadualPegawai({ onDalam }) {
   const { C } = useTheme()
   const [view, setView] = useState("senarai") // senarai | bulan
   const [bulanList, setBulanList] = useState([])
@@ -77,6 +77,10 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   const { notis, sahkan } = useUi()
 
   useEffect(() => { muatSemua() }, [])
+
+  // Sembunyikan bar navigasi bawah semasa menyunting satu bulan (bar Simpan melekat di bawah)
+  useEffect(() => { onDalam?.(view !== "senarai") }, [view, onDalam])
+  useEffect(() => () => onDalam?.(false), [onDalam])
 
   async function muatSemua() {
     setLoading(true)
@@ -194,9 +198,6 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
       <div style={navbarStyle}>
-        <button onClick={onKembali} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
-          <ArrowLeft size={20} />
-        </button>
         <div style={{ flex: 1, fontWeight: "700", fontSize: 16, color: "white" }}>Jadual Pegawai</div>
       </div>
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -210,18 +211,10 @@ export default function JadualPegawai({ onKembali, onLogKeluar }) {
   if (view === "senarai") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <div style={navbarStyle}>
-        <button onClick={onKembali} aria-label="Kembali" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
-          <ArrowLeft size={20} />
-        </button>
         <div style={{ flex: 1, padding: "0 6px" }}>
           <div style={{ fontWeight: "700", fontSize: 16, color: "white" }}>Jadual Pegawai</div>
           <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>Masjid Parit Setongkat</div>
         </div>
-        {onLogKeluar && (
-          <button onClick={async () => { if (await sahkan({ tajuk: "Log keluar?", mesej: "Log keluar daripada Minbar?", labelYa: "Log keluar" })) onLogKeluar() }} aria-label="Log keluar" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
-            <LogOut size={20} />
-          </button>
-        )}
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "16px" }}>
