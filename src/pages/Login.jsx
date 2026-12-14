@@ -1,12 +1,13 @@
 import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
-import { supabase, EMEL_AKAUN } from "../supabase.js"
+import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import Medan from "../components/ui/Medan.jsx"
 import Butang from "../components/ui/Butang.jsx"
 
 function Login() {
   const { C } = useTheme()
+  const [emel, setEmel] = useState("")
   const [password, setPassword] = useState("")
   const [tunjukPassword, setTunjukPassword] = useState(false)
   const [ralat, setRalat] = useState("")
@@ -14,13 +15,13 @@ function Login() {
 
   async function handleLogin(e) {
     e.preventDefault()
-    if (!password) return setRalat("Sila masuk kata laluan.")
+    if (!emel.trim() || !password) return setRalat("Sila masuk emel dan kata laluan.")
     setLoading(true)
     setRalat("")
-    const { error } = await supabase.auth.signInWithPassword({ email: EMEL_AKAUN, password })
+    const { error } = await supabase.auth.signInWithPassword({ email: emel.trim(), password })
     setLoading(false)
     if (error) {
-      if (error.message === "Invalid login credentials") setRalat("Kata laluan salah.")
+      if (error.message === "Invalid login credentials") setRalat("Emel atau kata laluan salah.")
       else if (error.status === 429 || /rate limit/i.test(error.message)) setRalat("Terlalu banyak percubaan — sila tunggu sebentar dan cuba lagi.")
       else setRalat(error.message || "Gagal log masuk.")
     }
@@ -41,8 +42,19 @@ function Login() {
           <p style={{ color: C.txtMuted, fontSize: 13, marginTop: 2 }}>Pentadbiran Biro Pendidikan</p>
         </div>
 
-        {/* Medan nama pengguna tersembunyi — supaya pengurus kata laluan peranti mengenali akaun */}
-        <input type="text" name="username" value={EMEL_AKAUN} autoComplete="username" readOnly hidden />
+        <Medan
+          label="Emel"
+          name="username"
+          type="email"
+          inputMode="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={emel}
+          autoFocus
+          jarak={14}
+          onChange={e => { setEmel(e.target.value); setRalat("") }}
+        />
         <div style={{ position: "relative" }}>
           <Medan
             label="Kata laluan"
@@ -50,7 +62,6 @@ function Login() {
             type={tunjukPassword ? "text" : "password"}
             autoComplete="current-password"
             value={password}
-            autoFocus
             ralat={ralat}
             jarak={14}
             onChange={e => { setPassword(e.target.value); setRalat("") }}
