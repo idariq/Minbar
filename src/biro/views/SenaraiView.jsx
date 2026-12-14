@@ -1,10 +1,10 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { Calendar, Check, Eye, EyeOff, FileText, LayoutGrid, LayoutList, LogOut, MoreVertical, Plus, Trash2, Users, X, Zap } from "lucide-react"
+import { Calendar, Check, FileText, LayoutList, MoreVertical, Plus, Trash2, Users, X, Zap } from "lucide-react"
 import { labelDariBulan } from "../kosong.js"
 
 export default function SenaraiView(p) {
   const { C } = useTheme()
-  const { buatBulanBaru, bukaBulan, bulanList, formBulan, handleLogKeluar, inp, konfirmasiPadam, loadingLogKeluar, menuBulan, modalBulanBaru, modalLogKeluar, navbarStyle, notisAutoJana, onTukarModul, padamBulan, passwordLogKeluar, ralatLogKeluar, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setModalLogKeluar, setNotisAutoJana, setPasswordLogKeluar, setRalatLogKeluar, setTabRujukan, setTunjukPasswordLogKeluar, setView, simpanLoading, tunjukPasswordLogKeluar } = p
+  const { buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, navbarStyle, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading } = p
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
     {/* Navbar */}
@@ -13,14 +13,6 @@ export default function SenaraiView(p) {
         <div style={{ fontWeight: "700", fontSize: 16, color: "white" }}>Biro Pendidikan</div>
         <div style={{ fontSize: 10, color: C.gold, letterSpacing: 0.5 }}>Masjid Parit Setongkat</div>
       </div>
-      {onTukarModul && (
-        <button onClick={onTukarModul} aria-label="Tukar modul" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
-          <LayoutGrid size={19} />
-        </button>
-      )}
-      <button onClick={() => setModalLogKeluar(true)} aria-label="Log keluar" style={{ background: "none", border: "none", cursor: "pointer", padding: "8px 10px", display: "flex", alignItems: "center", color: "white" }}>
-        <LogOut size={20} />
-      </button>
     </div>
 
     <div style={{ flex: 1, overflowY: "auto", background: C.bg }}>
@@ -166,37 +158,6 @@ export default function SenaraiView(p) {
             <button onClick={() => padamBulan(konfirmasiPadam.id)} style={{ flex: 1, padding: "10px", borderRadius: 10, border: "none", background: C.danger, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700" }}>Padam</button>
           </div>
         </div>
-      </div>
-    )}
-
-    {/* Modal Log Keluar */}
-    {modalLogKeluar && (
-      <div style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 20px" }}>
-        <form onSubmit={handleLogKeluar} style={{ background: C.card, borderRadius: 16, padding: 24, width: "100%", maxWidth: 320, textAlign: "center" }}>
-          <LogOut size={32} color={C.navyTxt} style={{ margin: "0 auto 12px", display: "block" }} />
-          <div style={{ fontWeight: "700", fontSize: 15, marginBottom: 8 }}>Log Keluar?</div>
-          <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 16 }}>Sahkan kata laluan untuk log keluar.</div>
-          <div style={{ position: "relative", marginBottom: 8 }}>
-            <input
-              type={tunjukPasswordLogKeluar ? "text" : "password"}
-              placeholder="Kata Laluan"
-              value={passwordLogKeluar}
-              autoFocus
-              onChange={e => { setPasswordLogKeluar(e.target.value); setRalatLogKeluar("") }}
-              style={{ ...inp, padding: "10px 40px 10px 12px", fontSize: 13 }}
-            />
-            <button type="button" onClick={() => setTunjukPasswordLogKeluar(v => !v)} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: 4, color: C.txtMuted, display: "flex" }}>
-              {tunjukPasswordLogKeluar ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {ralatLogKeluar && <div style={{ fontSize: 12, color: C.danger, marginBottom: 8 }}>{ralatLogKeluar}</div>}
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <button type="button" onClick={() => { setModalLogKeluar(false); setPasswordLogKeluar(""); setRalatLogKeluar("") }} style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 13 }}>Batal</button>
-            <button type="submit" disabled={loadingLogKeluar} style={{ flex: 1, padding: "10px", borderRadius: 10, border: "none", background: C.navy, color: "white", cursor: loadingLogKeluar ? "default" : "pointer", fontSize: 13, fontWeight: "700", opacity: loadingLogKeluar ? 0.7 : 1 }}>
-              {loadingLogKeluar ? "Menyemak…" : "Log Keluar"}
-            </button>
-          </div>
-        </form>
       </div>
     )}
 
