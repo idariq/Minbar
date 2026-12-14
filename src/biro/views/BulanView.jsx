@@ -14,11 +14,12 @@ import { kitabTeks } from "../program.js"
 
 // Paparan halaman PDF dengan butang zoom (halaman A2 lebar — di telefon perlu dibesarkan untuk baca)
 function PaparanHalamanPdf({ pages }) {
+  const { C } = useTheme()
   const [zum, setZum] = useState(1)
   const btn = { width: 40, height: 40, borderRadius: 20, border: "none", background: "rgba(10,24,48,0.85)", color: "white", fontSize: 22, fontWeight: 700, cursor: "pointer", lineHeight: 1 }
   return (
     <div style={{ flex: 1, position: "relative", minHeight: 0, display: "flex" }}>
-      <div style={{ flex: 1, overflow: "auto", background: "#94a3b8", padding: 8, WebkitOverflowScrolling: "touch" }}>
+      <div style={{ flex: 1, overflow: "auto", background: C.netral, padding: 8, WebkitOverflowScrolling: "touch" }}>
         <div style={{ width: `${zum * 100}%`, display: "flex", flexDirection: "column", gap: 10 }}>
           {pages.map((src, i) => (
             <img key={i} src={src} alt={`Halaman ${i + 1}`}
@@ -60,7 +61,7 @@ export default function BulanView(p) {
           <button
             onClick={() => setPratontonPoster(null)}
             style={{ padding: "10px 28px", borderRadius: 8, border: "1.5px solid #6b7280",
-                     background: "#374151", color: "#fff", cursor: "pointer",
+                     background: C.slate, color: "#fff", cursor: "pointer",
                      fontSize: 14, fontWeight: 600 }}
           >
             Tutup
@@ -70,7 +71,7 @@ export default function BulanView(p) {
             download={pratontonPoster.filename}
             onClick={() => setPratontonPoster(null)}
             style={{ padding: "10px 28px", borderRadius: 8, border: "none",
-                     background: "#7c3aed", color: "#fff", cursor: "pointer",
+                     background: C.purpleDk, color: "#fff", cursor: "pointer",
                      fontSize: 14, fontWeight: 700, textDecoration: "none",
                      display: "flex", alignItems: "center", gap: 6 }}
           >
@@ -92,7 +93,7 @@ export default function BulanView(p) {
                 document.body.appendChild(a); a.click(); document.body.removeChild(a)
               }}
               style={{ padding: "10px 20px", borderRadius: 8, border: "none",
-                       background: "#25D366", color: "#fff", cursor: "pointer",
+                       background: C.wa, color: "#fff", cursor: "pointer",
                        fontSize: 14, fontWeight: 700 }}
             >
               📲 Kongsi
@@ -103,7 +104,7 @@ export default function BulanView(p) {
     )}
     {pratontonBendahari && bendahariLink && (
       <div style={{ position: "fixed", inset: 0, zIndex: 600, display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", background: "#1e3a5f", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", background: C.navy, flexShrink: 0 }}>
           <button onClick={() => setPratontonBendahari(false)} style={{ minHeight: 44, background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 7, color: "white", cursor: "pointer", padding: "5px 10px", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", gap: 5 }}>
             <ArrowLeft size={14} /> Tutup Pratonton
           </button>
@@ -310,11 +311,11 @@ export default function BulanView(p) {
                           </div>
 
                           <div style={{ borderTop: `1px dashed ${C.border}`, paddingTop: 8 }}>
-                            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: slot.kewanganSahaja ? "#854d0e" : C.txtMuted, cursor: "pointer", userSelect: "none", fontWeight: slot.kewanganSahaja ? "600" : "normal" }}>
-                              <input type="checkbox" checked={!!slot.kewanganSahaja} onChange={e => kemasSlot(mIdx, slot.id, "kewanganSahaja", e.target.checked)} style={{ width: 20, height: 20, accentColor: "#854d0e" }} />
+                            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: slot.kewanganSahaja ? C.warningTxt : C.txtMuted, cursor: "pointer", userSelect: "none", fontWeight: slot.kewanganSahaja ? "600" : "normal" }}>
+                              <input type="checkbox" checked={!!slot.kewanganSahaja} onChange={e => kemasSlot(mIdx, slot.id, "kewanganSahaja", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.warningTxt }} />
                               Laporan Kewangan Sahaja
                             </label>
-                            {slot.kewanganSahaja && <div style={{ marginTop: 4, fontSize: 12, color: "#854d0e", paddingLeft: 8 }}>Slot ini tidak akan muncul dalam Jadual PDF</div>}
+                            {slot.kewanganSahaja && <div style={{ marginTop: 4, fontSize: 12, color: C.warningTxt, paddingLeft: 8 }}>Slot ini tidak akan muncul dalam Jadual PDF</div>}
                           </div>
 
                           {!slot.programRasmi && !slot.ditangguhJadual && !slot.kewanganSahaja && (
@@ -324,8 +325,8 @@ export default function BulanView(p) {
                                   onClick={() => janaPosterId(slot, mIdx + 1)}
                                   style={{
                                     width: "100%", padding: "8px", borderRadius: 8,
-                                    border: "1.5px solid #7c3aed",
-                                    background: "#f5f3ff", color: "#6d28d9",
+                                    border: `1.5px solid ${C.purpleDk}`,
+                                    background: C.purpleLt, color: C.purple,
                                     cursor: "pointer", fontSize: 12, fontWeight: "700",
                                     display: "flex", alignItems: "center", justifyContent: "center", gap: 7
                                   }}
@@ -352,7 +353,7 @@ export default function BulanView(p) {
       {tab === "kewangan" && (
         <>
           {bendahariLink && (
-            <div style={{ background: C.greenLt, border: "1.5px solid #86efac", borderRadius: 10, padding: "9px 12px", marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ background: C.greenLt, border: "1.5px solid ${C.greenBorder}", borderRadius: 10, padding: "9px 12px", marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 12, color: C.green, fontWeight: "700", marginBottom: 2 }}>Link Laporan Bendahari</div>
                 <div style={{ fontSize: 12, color: C.green, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{bendahariLink}</div>
@@ -388,7 +389,7 @@ export default function BulanView(p) {
               <label htmlFor="bakiSubuhChk" style={{ fontSize: 12, color: C.purple, fontWeight: "600", minWidth: 80, cursor: "pointer" }}>Subuh</label>
               <input aria-label="Bilangan slot Subuh dibawa dari bulan lalu" type="number" min={0} value={data.bakiLalu.subuhSet || 0} onChange={e => kemas(d => { d.bakiLalu.subuhSet = Math.max(0, Number(e.target.value) || 0) })} onFocus={e => e.target.select()} style={{ ...inp, width: 52, textAlign: "center" }} />
               <span style={{ fontSize: 12, color: C.purple }}>slot</span>
-              <span style={{ fontSize: 12, color: "#94a3b8", flex: 1 }}>× RM150</span>
+              <span style={{ fontSize: 12, color: C.txtMuted, flex: 1 }}>× RM150</span>
               <span style={{ fontSize: 12, fontWeight: "800", color: C.purple }}>RM {(data.bakiLalu.subuhSet || 0) * 150}</span>
             </div>
             {/* Baris Selain Subuh */}
@@ -397,7 +398,7 @@ export default function BulanView(p) {
               <label htmlFor="bakiSelainChk" style={{ fontSize: 12, color: C.purple, fontWeight: "600", minWidth: 80, cursor: "pointer" }}>Selain Subuh</label>
               <input aria-label="Bilangan slot selain Subuh dibawa dari bulan lalu" type="number" min={0} value={data.bakiLalu.selainSubuhSet || 0} onChange={e => kemas(d => { d.bakiLalu.selainSubuhSet = Math.max(0, Number(e.target.value) || 0) })} onFocus={e => e.target.select()} style={{ ...inp, width: 52, textAlign: "center" }} />
               <span style={{ fontSize: 12, color: C.purple }}>slot</span>
-              <span style={{ fontSize: 12, color: "#94a3b8", flex: 1 }}>× RM100</span>
+              <span style={{ fontSize: 12, color: C.txtMuted, flex: 1 }}>× RM100</span>
               <span style={{ fontSize: 12, fontWeight: "800", color: C.purple }}>RM {(data.bakiLalu.selainSubuhSet || 0) * 100}</span>
             </div>
             {/* Jumlah auto */}
@@ -457,13 +458,13 @@ export default function BulanView(p) {
                                 <div style={{ fontSize: 12, fontWeight: "700", color: C.navyTxt }}>{formatTarikh(slot.tarikh) || "—"}</div>
                                 <div style={{ fontSize: 12, color: C.txtMuted }}>{slot.hari}</div>
                               </div>
-                              {slot.kewanganSahaja && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: "#fef9c3", color: "#854d0e", whiteSpace: "nowrap", flexShrink: 0 }}>Kew.</span>}
+                              {slot.kewanganSahaja && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.warningLt, color: C.warningTxt, whiteSpace: "nowrap", flexShrink: 0 }}>Kew.</span>}
                               <span style={{ fontSize: 12, fontWeight: "600", padding: "1px 5px", borderRadius: 4, background: waktuWarna[slot.waktu] || C.bg, color: waktuText[slot.waktu] || C.txtMuted, whiteSpace: "nowrap" }}>{slot.waktu}</span>
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontSize: 12, fontWeight: "600", color: C.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.penceramah || <span style={{ color: C.txtMuted }}>Penceramah...</span>}</div>
                               </div>
                               {slot.status && <span style={{ fontSize: 12, fontWeight: "600", color: statusWarna[slot.status] || C.txtMuted, whiteSpace: "nowrap" }}>{slot.status}</span>}
-                              {(slot.anjakanKe || slot.anjakanDari) && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: "#fef3c7", color: "#92400e", whiteSpace: "nowrap", flexShrink: 0 }}>Anjakan</span>}
+                              {(slot.anjakanKe || slot.anjakanDari) && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.warningLt, color: C.warningTxt, whiteSpace: "nowrap", flexShrink: 0 }}>Anjakan</span>}
                               <div style={{ fontSize: 12, fontWeight: "700", color: dibayar > 0 ? C.green : C.txtMuted, minWidth: 36, textAlign: "right" }}>{dibayar > 0 ? `RM${dibayar}` : slot.kadar > 0 ? "—" : ""}</div>
                               {isExp ? <ChevronDown size={14} color={C.navyTxt} /> : <ChevronRight size={14} color={C.txtMuted} />}
                             </div>
@@ -526,9 +527,9 @@ export default function BulanView(p) {
                                 )}
                                 {slot.status === "Tangguh" && (
                                   <>
-                                    <div style={{ fontSize: 12, color: "#d97706", marginTop: 2, marginBottom: 6 }}>Saguhati akan dianjakkan ke slot seterusnya</div>
-                                    <div style={{ fontSize: 12, color: "#d97706", marginBottom: 3 }}>Anjakan ke slot (auto-kira atau isi manual)</div>
-                                    <input value={slot.anjakanKe || ""} onChange={e => kemasSlot(mIdx, slot.id, "anjakanKe", e.target.value)} placeholder="cth: 8 Jun Isnin Maghrib" style={{ ...inp, borderColor: slot.anjakanKe ? "#d97706" : undefined }} />
+                                    <div style={{ fontSize: 12, color: C.amber, marginTop: 2, marginBottom: 6 }}>Saguhati akan dianjakkan ke slot seterusnya</div>
+                                    <div style={{ fontSize: 12, color: C.amber, marginBottom: 3 }}>Anjakan ke slot (auto-kira atau isi manual)</div>
+                                    <input value={slot.anjakanKe || ""} onChange={e => kemasSlot(mIdx, slot.id, "anjakanKe", e.target.value)} placeholder="cth: 8 Jun Isnin Maghrib" style={{ ...inp, borderColor: slot.anjakanKe ? C.amber : undefined }} />
                                   </>
                                 )}
                                 {slot.status !== "Ganti" && slot.status !== "Tangguh" && (
@@ -541,13 +542,13 @@ export default function BulanView(p) {
                               <div style={{ display: "flex", gap: 16 }}>
                                 <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, cursor: "pointer" }}>
                                   <input type="checkbox" checked={slot.sebenar} onChange={e => kemasSlot(mIdx, slot.id, "sebenar", e.target.checked)} style={{ accentColor: C.green, width: 20, height: 20 }} />
-                                  <span style={{ color: slot.sebenar ? "#16a34a" : C.txt, fontWeight: slot.sebenar ? "700" : "400" }}>Sagu hati diberikan</span>
+                                  <span style={{ color: slot.sebenar ? C.greenTxt : C.txt, fontWeight: slot.sebenar ? "700" : "400" }}>Sagu hati diberikan</span>
                                 </label>
                               </div>
                               {slot.sebenar && (
                                 <div style={{ marginTop: 8 }}>
-                                  <div style={{ fontSize: 12, color: "#d97706", marginBottom: 3 }}>Anjakan dari slot tangguh (jika ada)</div>
-                                  <input value={slot.anjakanDari || ""} onChange={e => kemasSlot(mIdx, slot.id, "anjakanDari", e.target.value)} placeholder="cth: 1 Jun Isnin Maghrib" style={{ ...inp, borderColor: slot.anjakanDari ? "#d97706" : undefined }} />
+                                  <div style={{ fontSize: 12, color: C.amber, marginBottom: 3 }}>Anjakan dari slot tangguh (jika ada)</div>
+                                  <input value={slot.anjakanDari || ""} onChange={e => kemasSlot(mIdx, slot.id, "anjakanDari", e.target.value)} placeholder="cth: 1 Jun Isnin Maghrib" style={{ ...inp, borderColor: slot.anjakanDari ? C.amber : undefined }} />
                                 </div>
                               )}
                             </div>
@@ -578,7 +579,7 @@ export default function BulanView(p) {
             <X size={20} color="white" />
           </button>
         </div>
-        <div style={{ flex: 1, overflow: "auto", background: "#94a3b8", padding: 8, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+        <div style={{ flex: 1, overflow: "auto", background: C.netral, padding: 8, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
           {(praLaporanState.pages || []).map((src, i) => (
             <img
               key={i}
@@ -638,7 +639,7 @@ export default function BulanView(p) {
             <button
               onClick={() => { setShowFabMenu(false); janaJadualWA() }}
               disabled={waLoading}
-              style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 24, border: "none", background: waLoading ? C.txtMuted : "#0d9488", color: "white", cursor: waLoading ? "not-allowed" : "pointer", fontSize: 13, fontWeight: "700", boxShadow: "0 4px 14px rgba(0,0,0,0.25)", whiteSpace: "nowrap" }}
+              style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 24, border: "none", background: waLoading ? C.txtMuted : C.teal, color: "white", cursor: waLoading ? "not-allowed" : "pointer", fontSize: 13, fontWeight: "700", boxShadow: "0 4px 14px rgba(0,0,0,0.25)", whiteSpace: "nowrap" }}
             >
               <FileText size={15} />
               {waLoading ? "Menjana..." : "Jadual WA"}
@@ -647,14 +648,14 @@ export default function BulanView(p) {
           {showFabMenu && (
             <button
               onClick={() => { setShowFabMenu(false); setShowSenaraiKad(true) }}
-              style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 24, border: "none", background: "#0891b2", color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700", boxShadow: "0 4px 14px rgba(0,0,0,0.25)", whiteSpace: "nowrap" }}
+              style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 24, border: "none", background: C.cyan, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700", boxShadow: "0 4px 14px rgba(0,0,0,0.25)", whiteSpace: "nowrap" }}
             >
               🗓️ Jana Kad
             </button>
           )}
           <button
             onClick={() => setShowFabMenu(v => !v)}
-            style={{ width: 52, height: 52, borderRadius: "50%", border: "none", background: showFabMenu ? "#64748b" : C.navy, color: "white", cursor: "pointer", fontSize: 22, boxShadow: "0 4px 18px rgba(0,0,0,0.30)", display: "flex", alignItems: "center", justifyContent: "center" }}
+            style={{ width: 52, height: 52, borderRadius: "50%", border: "none", background: showFabMenu ? C.txtMuted : C.navy, color: "white", cursor: "pointer", fontSize: 22, boxShadow: "0 4px 18px rgba(0,0,0,0.30)", display: "flex", alignItems: "center", justifyContent: "center" }}
           >
             {showFabMenu ? "✕" : "+"}
           </button>

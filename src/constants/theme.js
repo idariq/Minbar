@@ -28,6 +28,17 @@ const lightTheme = {
   navyTxt: "#1e3a5f", // navy sebagai WARNA TEKS/aksen (guna ini, bukan navy, untuk teks)
   orange: "#c2410c",
   orangeLt: "#fff7ed",
+  // Token tambahan (ganti warna hex terus dalam UI)
+  wa: "#25D366",           // WhatsApp (jenama)
+  netral: "#94a3b8",       // kelabu neutral (latar pratonton, teks sekunder pada latar gelap)
+  slate: "#374151",        // butang sekunder pada overlay gelap
+  amber: "#b45309",        // teks amaran/anjakan (kontras lebih baik daripada #d97706)
+  warningTxt: "#854d0e",   // teks pada lencana kuning (warningLt)
+  greenTxt: "#15803d",     // teks/butang kejayaan (kontras cukup pada kad putih)
+  greenBorder: "#86efac",
+  purpleDk: "#7c3aed",     // butang ungu (poster)
+  teal: "#0d9488",
+  cyan: "#0891b2",
 }
 
 const darkTheme = {
@@ -60,6 +71,16 @@ const darkTheme = {
   navyTxt: "#93c5fd",
   orange: "#fb923c",
   orangeLt: "#431407",
+  wa: "#25D366",
+  netral: "#94a3b8",
+  slate: "#374151",
+  amber: "#fbbf24",
+  warningTxt: "#fcd34d",
+  greenTxt: "#34d399",
+  greenBorder: "#065f46",
+  purpleDk: "#7c3aed",
+  teal: "#14b8a6",
+  cyan: "#22d3ee",
 }
 
 // Skala tipografi rujukan — sama dengan Idariq (TIPO). Guna untuk kod BAHARU/ubahsuai,
