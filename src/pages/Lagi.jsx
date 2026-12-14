@@ -7,6 +7,7 @@ import { useUi } from "../context/UiContext.jsx"
 import Kad from "../components/ui/Kad.jsx"
 import Butang from "../components/ui/Butang.jsx"
 import Medan from "../components/ui/Medan.jsx"
+import AksesPortal from "../components/AksesPortal.jsx"
 
 /** Tab "Lagi": mod paparan, pautan Laporan Bendahari, log keluar (kekal sahkan kata laluan seperti sebelum ini). */
 export default function Lagi({ onLogKeluar }) {
@@ -60,9 +61,12 @@ export default function Lagi({ onLogKeluar }) {
           ))}
         </div>
 
+        <div style={label}>Akses portal (baca sahaja)</div>
+        <AksesPortal />
+
         {bendahariLink && (
           <>
-            <div style={label}>Portal Bendahari</div>
+            <div style={label}>Portal Bendahari (pautan lama)</div>
             <Kad>
               <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: C.txtMuted, marginBottom: 10 }}>
                 <Link2 size={14} aria-hidden="true" /> Pautan awam laporan bendahari (tanpa log masuk)
