@@ -263,6 +263,8 @@ export async function janaLaporanPDF(ctx) {
         dibayar > 0 ? `RM ${dibayar}` : "—",
       ]
     })
+    // Mod lejar: lajur "Peruntukan" → "Bayar Dahulu" (wang sendiri) & baris terimaan mengikut kronologi
+    if (lj) tableRows.forEach((row, i) => { const d = lj.perSlot[slotLaporan[i].id]?.dahulu || 0; row[6] = d > 0 ? `RM ${d}` : "—" })
     const totalPeruntukan = slotLaporan.reduce((a, s) => coveredIds.has(s.id) && s.kadar > 0 ? a + (s.kadar||0) + (s.sarapan||0) : a, 0)
     const bakiPeruntukan = totalPeruntukan - totalDibayar
     const statusColor = { "Hadir": [22, 163, 74], "Ganti": [37, 99, 235], "Tangguh": [217, 119, 6] }
@@ -304,12 +306,33 @@ export async function janaLaporanPDF(ctx) {
     })
     pushLebihan(curGroup)   // tutup agihan terakhir
 
+    if (lj) {
+      // Gantikan pemisah agihan: sisip baris "Terimaan" ikut tarikh (terimaan dahulu pada tarikh sama)
+      tableRowsWithSep.length = 0; rowSlotMap.clear(); tblR = 0
+      const terimaan = [...(data.terimaan || [])].sort((a, b) => (a.tarikh || "").localeCompare(b.tarikh || ""))
+      let ti = 0
+      const barisTerima = t => {
+        const pt = lj.perTerima[t.id] || {}
+        const teks = `Terimaan RM ${t.jumlah || 0}   |   ${formatTarikh(t.tarikh) || t.tarikh || "—"}${pt.ganti > 0 ? `   |   termasuk RM ${pt.ganti} ganti (wang sendiri)` : ""}${t.nota ? `   |   ${t.nota}` : ""}`
+        return [{ content: teks, colSpan: 13, styles: { fillColor: [220,252,231], textColor: [22,101,52], fontStyle: "bold", fontSize: 7, halign: "left", cellPadding: { top: 1, right: 4, bottom: 1, left: 6 } } }]
+      }
+      slotLaporan.forEach((s, sIdx) => {
+        const iso = tarikhKeISO(s.tarikh, bulanAktif?.bulan) || "9999"
+        while (ti < terimaan.length && (terimaan[ti].tarikh || "0000") <= iso) { tableRowsWithSep.push(barisTerima(terimaan[ti++])); tblR++ }
+        rowSlotMap.set(tblR, sIdx); tableRowsWithSep.push(tableRows[sIdx]); tblR++
+      })
+      while (ti < terimaan.length) { tableRowsWithSep.push(barisTerima(terimaan[ti++])); tblR++ }
+    }
+
     autoTable(doc, {
       startY: y,
       margin: { left: mg, right: mg },
-      head: [["Bil.", "Tarikh", "Hari", "Waktu", "Pengisian", "Penceramah", "Peruntukan", "Status", "Perincian Status", "Sagu Hati", "Sarapan", "Nota", "Jumlah"]],
+      head: [["Bil.", "Tarikh", "Hari", "Waktu", "Pengisian", "Penceramah", lj ? "Bayar Dahulu" : "Peruntukan", "Status", "Perincian Status", "Sagu Hati", "Sarapan", "Nota", "Jumlah"]],
       body: tableRowsWithSep,
-      foot: [
+      foot: lj ? [
+        ["", "", "", "", "", "JUMLAH KESELURUHAN", `RM ${lj.totalDahulu}`, "", "", `RM ${saguhatiTotal}`, `RM ${sarapanTotal}`, "", `RM ${totalDibayar}`],
+        ["", "", "", "", "", lj.tuntutanAkhir > 0 ? "TUNTUTAN KEPADA BENDAHARI" : "DUIT DI TANGAN", lj.tuntutanAkhir > 0 ? `RM ${lj.tuntutanAkhir}` : `RM ${lj.bakiAkhir}`, "", "", "", "", "", ""],
+      ] : [
         ["", "", "", "", "", "JUMLAH KESELURUHAN", `RM ${totalPeruntukan}`, "", "", `RM ${saguhatiTotal}`, `RM ${sarapanTotal}`, "", `RM ${totalDibayar}`],
         ["", "", "", "", "", "BAKI (Peruntukan - Sebenar)", `RM ${bakiPeruntukan}`, "", "", "", "", "", ""],
       ],
