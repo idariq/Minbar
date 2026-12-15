@@ -3,6 +3,7 @@
 // Majlis besar (MAJLIS_BESAR_DATA) kekal guna janaPosterId di poster.js.
 import { getNamaProgram, getPosterTheme, pastikanFontPoster } from "../program.js"
 import { tarikhKeISO } from "../tarikh.js"
+import { bolehTasbih } from "../templat.js"
 
 const W = 1080, H = 1440, CX = W / 2
 const GOLD = "#c9a227"
@@ -198,57 +199,57 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   lap.addColorStop(1, `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.92)`)
   ctx.fillStyle = lap; ctx.fillRect(0, 0, W, H)
   // Lapisan gelap lembut di pengepala supaya tajuk emas jelas di atas langit cerah
-  const atas = ctx.createLinearGradient(0, 0, 0, 230)
+  const atas = ctx.createLinearGradient(0, 0, 0, 180)
   atas.addColorStop(0, "rgba(0,0,0,0.6)"); atas.addColorStop(1, "rgba(0,0,0,0)")
-  ctx.fillStyle = atas; ctx.fillRect(0, 0, W, 230)
+  ctx.fillStyle = atas; ctx.fillRect(0, 0, W, 180)
 
   // Bingkai emas berganda
   ctx.strokeStyle = goldRgba(0.55); ctx.lineWidth = 2; ctx.strokeRect(26, 26, W - 52, H - 52)
   ctx.strokeStyle = goldRgba(0.25); ctx.lineWidth = 1; ctx.strokeRect(38, 38, W - 76, H - 76)
 
   // ── Pengepala ──
-  const hY = 112
+  const hY = 86
   const tajuk1 = "BIRO PENDIDIKAN DAN DAKWAH"
-  ctx.font = "700 21px Lato"
+  ctx.font = "700 22px Lato"
   const t1W = ctx.measureText(tajuk1).width + tajuk1.length * 4
-  ctx.font = "700 36px 'Playfair Display'"
+  ctx.font = "700 32px 'Playfair Display'"
   const t2W = ctx.measureText(lokasiStr).width
-  const grpW = 84 + 26 + Math.max(t1W, t2W)
+  const grpW = 72 + 24 + Math.max(t1W, t2W)
   const gx = CX - grpW / 2
   ctx.save()
-  ctx.beginPath(); ctx.arc(gx + 42, hY, 42, 0, Math.PI * 2); ctx.closePath()
+  ctx.beginPath(); ctx.arc(gx + 36, hY, 36, 0, Math.PI * 2); ctx.closePath()
   ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip()
-  if (logoImg) ctx.drawImage(logoImg, gx, hY - 42, 84, 84)
+  if (logoImg) ctx.drawImage(logoImg, gx, hY - 36, 72, 72)
   ctx.restore()
-  ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gx + 42, hY, 42, 0, Math.PI * 2); ctx.stroke()
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gx + 36, hY, 36, 0, Math.PI * 2); ctx.stroke()
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2
-  ctx.textAlign = "left"; ctx.fillStyle = "#e0b93a"; ctx.font = "700 21px Lato"
-  teksSpasi(ctx, tajuk1, gx + 110, hY - 6, 4)
-  ctx.fillStyle = "#fff"; ctx.font = "700 36px 'Playfair Display'"
-  ctx.fillText(lokasiStr, gx + 110, hY + 34)
+  ctx.textAlign = "left"; ctx.fillStyle = "#e0b93a"; ctx.font = "700 22px Lato"
+  teksSpasi(ctx, tajuk1, gx + 96, hY - 6, 4)
+  ctx.fillStyle = "#fff"; ctx.font = "700 32px 'Playfair Display'"
+  ctx.fillText(lokasiStr, gx + 96, hY + 30)
   ctx.restore()
 
   // ── Mihrab + gambar penceramah ──
-  const aw = 460, ah = ahArg
-  const ax = CX - aw / 2, ay = 190
+  const ah = ahArg, aw = ah >= 500 ? 460 : Math.max(400, Math.round(ah * 0.92))
+  const ax = CX - aw / 2, ay = 150
   lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, ACC })
 
   // ── Plat nama ──
   const namaPenuh = `${prefix} ${slot.penceramah || ""}`.trim()
   const plW = 720
-  const nm = muatkanBaris(ctx, namaPenuh, s => `italic 700 ${s}px 'Playfair Display'`, plW - 70, 46, 28)
+  const nm = muatkanBaris(ctx, namaPenuh, s => `italic 700 ${s}px 'Playfair Display'`, plW - 70, 54, 34)
   const nmH = nm.baris.length * (nm.saiz + 6)
-  const plH = 44 + nmH + 24
-  const plY = ay + ah - 36
+  const plH = 54 + nmH + 24
+  const plY = ay + ah - 12
   ctx.save()
   ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8
   ctx.fillStyle = `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.96)`
   ctx.beginPath(); ctx.roundRect(CX - plW / 2, plY, plW, plH, 6); ctx.fill(); ctx.restore()
   ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(CX - plW / 2, plY, plW, plH, 6); ctx.stroke()
-  ctx.textAlign = "center"; ctx.fillStyle = GOLD; ctx.font = "700 17px Lato"
-  teksSpasi(ctx, isZikir ? "PEMIMPIN MAJLIS" : "PENCERAMAH JEMPUTAN", CX, plY + 30, 5)
+  ctx.textAlign = "center"; ctx.fillStyle = GOLD; ctx.font = "700 22px Lato"
+  teksSpasi(ctx, isZikir ? "PEMIMPIN MAJLIS" : "PENCERAMAH JEMPUTAN", CX, plY + 36, 4)
   ctx.fillStyle = "#fff"; ctx.font = `italic 700 ${nm.saiz}px 'Playfair Display'`
-  nm.baris.forEach((b, i) => ctx.fillText(b, CX, plY + 44 + nm.saiz + i * (nm.saiz + 6) - 6))
+  nm.baris.forEach((b, i) => ctx.fillText(b, CX, plY + 54 + nm.saiz + i * (nm.saiz + 6) - 6))
 
   // ── Tajuk program ──
   let y = plY + plH + 30
@@ -264,49 +265,56 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
     ctx.fillStyle = g; ctx.textAlign = "center"; ctx.fillText(b, CX, y); ctx.restore()
   })
   if (topikStr) {
-    const tp = muatkanBaris(ctx, topikStr, s => `italic 700 ${s}px 'Playfair Display'`, W - 170, 44, 28)
+    const tp = muatkanBaris(ctx, topikStr, s => `italic 700 ${s}px 'Playfair Display'`, W - 170, 52, 34)
     ctx.fillStyle = ACL
     tp.baris.forEach(b => { y += tp.saiz + 12; ctx.font = `italic 700 ${tp.saiz}px 'Playfair Display'`; ctx.fillText(b, CX, y) })
   }
   if (kitabStr) {
-    const kt = muatkanBaris(ctx, kitabStr, s => `400 ${s}px Lato`, W - 190, 26, 18)
+    const kt = muatkanBaris(ctx, kitabStr, s => `400 ${s}px Lato`, W - 190, 34, 26)
     ctx.fillStyle = "rgba(255,255,255,0.78)"
     kt.baris.forEach(b => { y += kt.saiz + 10; ctx.font = `400 ${kt.saiz}px Lato`; ctx.fillText(b, CX, y) })
   }
 
   // ── Bar maklumat (tarikh / masa / lokasi) ──
-  y += (topikStr || kitabStr) ? (isZikir ? 30 : 40) : 50
+  y += (topikStr || kitabStr) ? (isZikir ? 24 : 32) : 44
+  // Tiga baris bertindan (ikon + label di kiri, nilai besar di kanan) supaya mudah dibaca warga emas di telefon
   const lajur = [
-    { ik: "kalendar", label: "TARIKH", nilai: tarikhStr, w: 330 },
-    { ik: "jam", label: "MASA", nilai: masaStr, w: 290 },
-    { ik: "pin", label: "LOKASI", nilai: lokasiStr, w: 280 },
+    { ik: "kalendar", label: "TARIKH", nilai: tarikhStr },
+    { ik: "jam", label: "MASA", nilai: masaStr },
+    { ik: "pin", label: "LOKASI", nilai: lokasiStr },
   ]
-  const totalW = lajur.reduce((a, l) => a + l.w, 0)
+  const totalW = 900, labW = 250
   const bx = CX - totalW / 2
-  const muat = lajur.map(l => muatkanBaris(ctx, l.nilai, s => `700 ${s}px Lato`, l.w - 56, 26, 20))
-  const barisMax = Math.max(...muat.map(m => m.baris.length))
-  const barH = 74 + barisMax * 30
+  const muat = lajur.map(l => muatkanBaris(ctx, l.nilai, s => `700 ${s}px Lato`, totalW - labW - 8, 42, 30))
+  const tinggiBaris = muat.map(m => (m.baris.length > 1 ? 24 + m.baris.length * (m.saiz + 8) : 74))
+  const barH = tinggiBaris.reduce((a, h) => a + h, 0)
   ctx.strokeStyle = goldRgba(0.7); ctx.lineWidth = 1.5
   ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + totalW, y); ctx.moveTo(bx, y + barH); ctx.lineTo(bx + totalW, y + barH); ctx.stroke()
-  let lx = bx
+  let ry = y
   lajur.forEach((l, i) => {
-    const mx = lx + l.w / 2
-    if (i > 0) { ctx.save(); ctx.globalAlpha = 0.35; ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lx, y + 16); ctx.lineTo(lx, y + barH - 16); ctx.stroke(); ctx.restore() }
-    ikon(ctx, l.ik, mx, y + 26, 24)
-    ctx.fillStyle = GOLD; ctx.textAlign = "center"; ctx.font = "700 15px Lato"; teksSpasi(ctx, l.label, mx, y + 58, 4)
+    const hb = tinggiBaris[i], cy = ry + hb / 2
+    if (i > 0) { ctx.save(); ctx.globalAlpha = 0.35; ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx + 20, ry); ctx.lineTo(bx + totalW - 20, ry); ctx.stroke(); ctx.restore() }
+    ikon(ctx, l.ik, bx + 28, cy, 30)
+    ctx.fillStyle = GOLD; ctx.textAlign = "left"; ctx.font = "700 22px Lato"; teksSpasi(ctx, l.label, bx + 66, cy + 8, 3)
     ctx.fillStyle = "#fff"; ctx.font = `700 ${muat[i].saiz}px Lato`
-    muat[i].baris.forEach((b, j) => ctx.fillText(b, mx, y + 90 + j * (muat[i].saiz + 4)))
-    lx += l.w
+    const n = muat[i].baris.length, lh = muat[i].saiz + 8
+    muat[i].baris.forEach((bs, j) => ctx.fillText(bs, bx + labW, cy - ((n - 1) * lh) / 2 + j * lh + muat[i].saiz * 0.35))
+    ry += hb
   })
+  ctx.textAlign = "center"
   y += barH
-  if (slot.solatTasbih) {
-    y += 40
-    ctx.fillStyle = goldRgba(0.96); ctx.font = "700 24px Lato"; ctx.textAlign = "center"
+  const garisEmas = yy => { ctx.save(); ctx.globalAlpha = 0.55; ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx + 20, yy); ctx.lineTo(bx + totalW - 20, yy); ctx.stroke(); ctx.restore() }
+  if (slot.solatTasbih && bolehTasbih(slot.waktu, slot.jenisProgram)) {
+    y += 44
+    ctx.fillStyle = goldRgba(0.96); ctx.font = "700 30px Lato"; ctx.textAlign = "center"
     ctx.fillText("✦ Didahului Solat Sunat Tasbih ✦", CX, y)
+    y += 24
+    garisEmas(y)
+    y += 0
   }
 
   // ── Hadis (kaki) ──
-  y += isZikir ? 62 : 74
+  y += isZikir ? 54 : 58
   ctx.save(); ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = "#f4e3a8"
   let ahf = isZikir ? 36 : 32
   const arab = isZikir
@@ -317,24 +325,22 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   arab.forEach((l, i) => ctx.fillText(l, CX, y + i * (ahf + 14)))
   ctx.restore()
   y += (arab.length - 1) * (ahf + 14)
+  const sumber = isZikir ? "(Ar-Ra'd: 28)" : "(HR Muslim)"
   const terj = isZikir
-    ? ["(Iaitu) orang-orang yang beriman dan tenang tenteram hati mereka dengan zikrullah.", "Ketahuilah, dengan zikrullah itu, tenang tenteramlah hati manusia."]
-    : ["\"Sesiapa yang menempuh jalan menuntut ilmu, Allah mudahkan baginya jalan ke syurga.\""]
-  let trf = 21
+    ? ["(Iaitu) orang-orang yang beriman dan tenang tenteram hati mereka dengan zikrullah.", `Ketahuilah, dengan zikrullah itu, tenang tenteramlah hati manusia. ${sumber}`]
+    : [`"Sesiapa yang menempuh jalan menuntut ilmu, Allah mudahkan baginya jalan ke syurga." ${sumber}`]
+  let trf = 22
   ctx.font = `italic 400 ${trf}px Lato`
-  while (trf > 15 && terj.some(l => ctx.measureText(l).width > W - 170)) { trf--; ctx.font = `italic 400 ${trf}px Lato` }
+  while (trf > 15 && terj.some(l => ctx.measureText(l).width > W - 130)) { trf--; ctx.font = `italic 400 ${trf}px Lato` }
   ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textAlign = "center"
   terj.forEach((l, i) => ctx.fillText(l, CX, y + 38 + i * (trf + 8)))
   y += 38 + (terj.length - 1) * (trf + 8)
-  ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "400 16px Lato"
-  ctx.fillText(isZikir ? "— Surah Ar-Ra'd: 28 —" : "— Hadis Riwayat Muslim —", CX, y + 30)
-  y += 30
 
   // ── Jemputan + nota ──
-  const iy = y + 50
-  ctx.fillStyle = GOLD; ctx.font = "700 italic 22px Lato"
+  const iy = y + 62
+  ctx.fillStyle = GOLD; ctx.font = "700 italic 32px Lato"
   ctx.fillText(inviteTxt, CX, iy)
-  ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.font = "italic 400 17px Lato"
+  ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.font = "italic 400 18px Lato"
   const notaY = Math.max(iy + 32, H - 64)
   ctx.fillText("*Tertakluk kepada perubahan tanpa notis awal", CX, notaY)
   return Math.max(0, iy + 32 - (H - 64))
