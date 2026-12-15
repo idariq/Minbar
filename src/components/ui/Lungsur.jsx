@@ -6,15 +6,20 @@ import { useTheme } from "../../context/ThemeContext.jsx"
  *  Pemicu = butang gaya medan; pilihan dibuka dalam modal tengah (bukan bottom-sheet) dengan baris
  *  besar (>=48px) & tanda semak pada nilai terpilih.
  *  `pilihan`: [{ nilai, label }] ATAU senarai string. `onUbah(nilai)` dipanggil bila pilihan BERUBAH.
- *  `kosong`: teks bila nilai tiada dalam senarai. `tajuk`: tajuk modal (lalai = `label`). */
-export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih…", label, tajuk, disabled = false, cari = false, style, ...sifat }) {
+ *  `kosong`: teks bila nilai tiada dalam senarai. `tajuk`: tajuk modal (lalai = `label`).
+ *  `bebas`: benarkan teks sendiri (gantikan <input list=…>/<datalist> asli) — kotak cari sentiasa ada & terus fokus,
+ *  baris "Guna “teks”" ditawarkan bila tiada padanan tepat, dan "Kosongkan" bila ada nilai. */
+export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih…", label, tajuk, disabled = false, cari = false, bebas = false, style, ...sifat }) {
   const { C } = useTheme()
   const [buka, setBuka] = useState(false)
   const [q, setQ] = useState("")
   const idTajuk = useId()
   const senarai = pilihan.map(p => (typeof p === "object" && p !== null ? p : { nilai: p, label: String(p) }))
-  const dilihat = cari && q.trim() ? senarai.filter(p => p.label.toLowerCase().includes(q.trim().toLowerCase())) : senarai
-  const terpilih = senarai.find(p => String(p.nilai) === String(nilai ?? ""))
+  const adaCari = cari || bebas
+  const qBersih = q.trim()
+  const adaPadananTepat = senarai.some(p => p.label.toLowerCase() === qBersih.toLowerCase())
+  const dilihat = adaCari && qBersih ? senarai.filter(p => p.label.toLowerCase().includes(q.trim().toLowerCase())) : senarai
+  const terpilih = senarai.find(p => String(p.nilai) === String(nilai ?? "")) || (bebas && String(nilai ?? "").trim() ? { nilai, label: String(nilai) } : null)
 
   useEffect(() => {
     if (!buka) return undefined
@@ -46,8 +51,14 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih�
           <div onClick={e => e.stopPropagation()}
             style={{ background: C.card, borderRadius: 20, width: "100%", maxWidth: 360, maxHeight: "72vh", display: "flex", flexDirection: "column", boxShadow: "0 8px 32px rgba(0,0,0,0.2)", overflow: "hidden" }}>
             <div id={idTajuk} style={{ fontSize: 16, fontWeight: "800", color: C.txt, padding: "18px 18px 10px" }}>{tajuk || label || "Pilih"}</div>
-            {cari && <div style={{ padding: "0 14px 8px" }}><input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari…" aria-label="Cari" style={{ width: "100%", boxSizing: "border-box", minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.bg, color: C.txt, fontSize: 14, fontFamily: "inherit" }} /></div>}
+            {adaCari && <div style={{ padding: "0 14px 8px" }}><input value={q} onChange={e => setQ(e.target.value)} autoFocus={bebas} onKeyDown={e => { if (bebas && e.key === "Enter" && qBersih) { e.preventDefault(); pilih(dilihat.find(p => p.label.toLowerCase() === qBersih.toLowerCase())?.nilai ?? qBersih) } }} placeholder={bebas ? "Cari atau taip sendiri…" : "Cari…"} aria-label="Cari" style={{ width: "100%", boxSizing: "border-box", minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.bg, color: C.txt, fontSize: 14, fontFamily: "inherit" }} /></div>}
             <div role="listbox" style={{ overflowY: "auto", padding: "0 8px 10px" }}>
+              {bebas && qBersih && !adaPadananTepat && (
+                <button type="button" role="option" aria-selected="false" onClick={() => pilih(qBersih)}
+                  style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", border: `1px dashed ${C.navyTxt}60`, borderRadius: 12, marginBottom: 4, background: "transparent", color: C.navyTxt, fontSize: 14, fontWeight: "700", fontFamily: "inherit", textAlign: "left", cursor: "pointer", lineHeight: 1.4 }}>
+                  Guna “{qBersih}”
+                </button>
+              )}
               {dilihat.map(p => {
                 const aktif = String(p.nilai) === String(nilai ?? "")
                 return (
@@ -59,7 +70,10 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih�
                   </button>
                 )
               })}
-              {dilihat.length === 0 && <div style={{ padding: "14px 12px", fontSize: 13, color: C.txtMuted }}>Tiada padanan.</div>}
+              {bebas && !qBersih && String(nilai ?? "").trim() && (
+                <button type="button" onClick={() => pilih("")} style={{ width: "100%", minHeight: 44, padding: "8px 12px", border: "none", borderRadius: 12, background: "transparent", color: C.danger, fontSize: 13, fontWeight: "600", fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>Kosongkan</button>
+              )}
+              {dilihat.length === 0 && !bebas && <div style={{ padding: "14px 12px", fontSize: 13, color: C.txtMuted }}>Tiada padanan.</div>}
             </div>
           </div>
         </div>

@@ -56,3 +56,13 @@ export function getPosterTheme(slot) {
   if (nama.startsWith("Program ")) return { bg:[24,6,4], acc:"#b91c1c", acl:"#f87171" }
   return POSTER_THEMES[nama] || DEFAULT_THEME
 }
+
+/** Pilihan lungsur daripada senarai Rujukan (Pengisian / Kitab): hanya nilai dalam Rujukan; nilai semasa yang tiada dalam Rujukan kekal kelihatan supaya tidak hilang. */
+export function pilihanRujukan(senarai, semasa) {
+  const nilai = (senarai || []).map(x => x.nilai).filter(Boolean)
+  return [
+    ...(semasa ? [{ nilai: "", label: "— Kosongkan —" }] : []),
+    ...(semasa && !nilai.includes(semasa) ? [{ nilai: semasa, label: `${semasa} (tiada dalam Rujukan)` }] : []),
+    ...nilai.map(n => ({ nilai: n, label: n })),
+  ]
+}
