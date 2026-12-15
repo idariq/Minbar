@@ -1,4 +1,3 @@
-import StatMini from "../components/ui/StatMini.jsx"
 import { useState, useEffect } from "react"
 import { supabase } from "../supabase.js"
 import { importSelamat } from "../importSelamat.js"
@@ -7,6 +6,7 @@ import { Ske } from "../components/ui/Ske.jsx"
 import { useUi } from "../context/UiContext.jsx"
 import { Download, X } from "lucide-react"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
+import RingkasanKewangan from "../components/kewangan/RingkasanKewangan.jsx"
 import { hitungAgihanInfo, pecahBaki } from "../biro/agihan.js"
 
 
@@ -230,7 +230,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
       doc.setFontSize(7.5); doc.setTextColor(124, 58, 237); doc.setFont("helvetica", "bold")
       doc.text("Baki Anjakan:", mg, y)
       doc.setTextColor(50, 50, 50); doc.setFont("helvetica", "normal")
-      doc.text(`${data.bakiLalu?.catatan||"—"}   Selain Subuh: ${data.bakiLalu?.selainSubuhSet||0} slot (RM ${(data.bakiLalu?.selainSubuhSet||0)*100})   Subuh: ${data.bakiLalu?.subuhSet||0} slot (RM ${(data.bakiLalu?.subuhSet||0)*150})   Jumlah: RM ${bakiLaluTotal}`, mg + 22, y); y += 3
+      doc.text(`${data.bakiLalu?.catatan||"—"}   Selain Subuh: ${data.bakiLalu?.selainSubuhSet||0} slot (RM ${pecahBaki(data.bakiLalu).selainTotal})   Subuh: ${data.bakiLalu?.subuhSet||0} slot (RM ${pecahBaki(data.bakiLalu).subuhTotal})   Jumlah: RM ${bakiLaluTotal}`, mg + 22, y); y += 3
       const agihanTeks = !(data.agihan||[]).length ? "Tiada rekod" : (data.agihan||[]).map((a,i) => `${getAgihanLabel(a,i)}: RM ${a.jumlah}`).join("   |   ")
       doc.setFontSize(7.5); doc.setTextColor(30, 58, 95); doc.setFont("helvetica", "bold")
       doc.text("Agihan Bendahari:", mg, y)
@@ -491,19 +491,8 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
 
         {!muatData && data && (
           <>
-            {/* Kad ringkasan */}
-            <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:7, marginBottom:14 }}>
-              {[
-                ["Baki Lalu",  `RM ${bakiLaluTotal}`,             C.purple],
-                ["Diagihkan",  `RM ${totalAgihan}`,                C.navyTxt],
-                ["Tersedia",   `RM ${bakiLaluTotal + totalAgihan}`,C.teal],
-                ["Dibayar",    `RM ${totalDibayar}`,               C.greenTxt],
-                ["Anjakan",    `RM ${totalGanjak}`,                C.amber],
-                ["Baki Akhir", `RM ${baki}`,                       baki >= 0 ? C.teal : C.danger],
-              ].map(([l, v, c]) => (
-                <StatMini key={l} label={l} nilai={v} warna={c} />
-              ))}
-            </div>
+            {/* Kad ringkasan (komponen dikongsi dgn tab Laporan admin) */}
+            <RingkasanKewangan {...{ baki, bakiLaluTotal, totalAgihan, totalDibayar, totalGanjak }} dilapor={semuaSlot.filter(s => s.status).length} jumlah={semuaSlot.length} pdf={null} />
 
             {/* Baki Anjakan Bulan Lalu */}
             <div style={{ background:C.purpleLt, border:`1.5px solid ${C.purple}`, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
@@ -512,11 +501,11 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                 <div style={{ fontSize:12, color:C.purple, marginBottom:8, fontStyle:"italic" }}>{data.bakiLalu.catatan}</div>
               )}
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-                <span style={{ fontSize:12, color:C.purple }}>Subuh ({_pb.subuhSlot} slot × RM150)</span>
+                <span style={{ fontSize:12, color:C.purple }}>Subuh ({_pb.subuhSlot} slot × RM{_pb.kadarSubuh})</span>
                 <span style={{ fontSize:12, fontWeight:"700", color:C.purple }}>RM {_pb.subuhTotal}</span>
               </div>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-                <span style={{ fontSize:12, color:C.purple }}>Selain Subuh ({data.bakiLalu?.selainSubuhSet || 0} slot × RM100)</span>
+                <span style={{ fontSize:12, color:C.purple }}>Selain Subuh ({data.bakiLalu?.selainSubuhSet || 0} slot × RM{_pb.kadarSelain})</span>
                 <span style={{ fontSize:12, fontWeight:"700", color:C.purple }}>RM {_pb.selainTotal}</span>
               </div>
               <div style={{ borderTop:`1px solid ${C.purple}40`, paddingTop:7, display:"flex", justifyContent:"space-between" }}>
