@@ -27,32 +27,44 @@ export function waktuSolatMuar(iso) {
   }
 }
 
-/** "9.00 pagi – 10.30 pagi" / "8:30 – 9:30 pagi" → minit tamat (10:30 → 630). null jika tak boleh dibaca. */
-export function akhirMasaMinit(teks) {
+/** Baca "9.00 pagi – 10.30 pagi" / "8:30 – 9:30 pagi" → { mula, akhir } dalam minit (null jika tak boleh dibaca). */
+export function bacaMasa(teks) {
   if (!teks) return null
   const re = /(\d{1,2})\s*[.:]\s*(\d{2})\s*(pagi|tengah\s*hari|petang|malam)?/gi
   const padan = [...String(teks).matchAll(re)]
   if (padan.length < 2) return null // perlukan mula & tamat
-  const akhir = padan[padan.length - 1]
-  let h = Number(akhir[1]); const min = Number(akhir[2])
-  if (h > 23 || min > 59) return null
-  const tempoh = (akhir[3] || padan.map(x => x[3]).filter(Boolean).pop() || "").toLowerCase().replace(/\s+/g, " ")
-  if (tempoh === "pagi") { if (h === 12) h = 0 }
-  else if (tempoh === "tengah hari") { if (h >= 1 && h <= 5) h += 12 }
-  else if (tempoh === "petang" || tempoh === "malam") { if (h < 12) h += 12 }
-  else if (h >= 1 && h <= 6) h += 12 // tiada penanda: anggap petang utk jam kecil
-  return h * 60 + min
+  const kongsi = (padan.map(x => x[3]).filter(Boolean).pop() || "").toLowerCase().replace(/\s+/g, " ")
+  const ubah = x => {
+    let h = Number(x[1]); const min = Number(x[2])
+    if (h > 23 || min > 59) return null
+    const tempoh = (x[3] || kongsi).toLowerCase().replace(/\s+/g, " ")
+    if (tempoh === "pagi") { if (h === 12) h = 0 }
+    else if (tempoh === "tengah hari") { if (h >= 1 && h <= 5) h += 12 }
+    else if (tempoh === "petang" || tempoh === "malam") { if (h < 12) h += 12 }
+    else if (h >= 1 && h <= 6) h += 12 // tiada penanda: anggap petang utk jam kecil
+    return h * 60 + min
+  }
+  let mula = ubah(padan[0]); const akhir = ubah(padan[padan.length - 1])
+  if (mula == null || akhir == null) return null
+  if (mula > akhir && !padan[0][3]) mula -= 12 * 60 // cth "11.00 – 1.00 petang"
+  return { mula, akhir }
 }
+export const akhirMasaMinit = teks => bacaMasa(teks)?.akhir ?? null
+export const mulaMasaMinit = teks => bacaMasa(teks)?.mula ?? null
 
 const MAS_AMBANG_JAM = 2
-const CUTOFF_JAM = { Duha: 11 }
+const MULA_DUHA_LALAI = 9 * 60 // jika masa Duha tak boleh dibaca: anggap bermula 9.00 pagi
 
-/** Minit (waktu Malaysia) selepas itu slot ditanda Hadir secara automatik. */
+/** Kelas Pegawai: tiada penceramah — dikira Hadir tepat 12.00 tengah malam hari itu (iaitu bila hari itu sudah berlalu). */
+export const kelasPegawai = slot => (slot.jenisProgram || "") === "Kelas Pegawai"
+
+/** Minit (waktu Malaysia) selepas itu slot ditanda Hadir secara automatik (kelas pegawai: lihat patutHadirAuto). */
 export function ambangHadirAuto(slot, iso, teksMasa) {
   if (slot.waktu === "Duha" || slot.muslimat) {
-    const akhir = akhirMasaMinit(teksMasa)
-    if (akhir != null) return akhir
-    if (slot.waktu === "Duha") return CUTOFF_JAM.Duha * 60
+    // Duha & kelas HELWA: 2 jam dari masa MULA slot
+    const mula = mulaMasaMinit(teksMasa)
+    if (mula != null) return mula + MAS_AMBANG_JAM * 60
+    if (slot.waktu === "Duha") return MULA_DUHA_LALAI + MAS_AMBANG_JAM * 60
   }
   const w = waktuSolatMuar(iso)
   const asas = { Subuh: w.Subuh, Asar: w.Asar, Maghrib: w.Maghrib, Isyak: w.Isyak, Jumaat: w.Zohor, Duha: w.Syuruk + 28 }[slot.waktu]
@@ -65,11 +77,12 @@ export function sekarangMalaysia(now = new Date()) {
   return { iso: `${p.year}-${p.month}-${p.day}`, minit: Number(p.hour) * 60 + Number(p.minute) }
 }
 
-/** Patutkah slot ini ditanda Hadir auto sekarang? (status kosong, ada penceramah, tarikh/ambang telah lepas) */
+/** Patutkah slot ini ditanda Hadir auto sekarang? (status kosong; ada penceramah — kecuali kelas pegawai; tarikh/ambang telah lepas) */
 export function patutHadirAuto(slot, iso, teksMasa, sekarang) {
-  if (slot.status || slot.ditangguhJadual || slot.autoTutup) return false
-  if (!(slot.penceramah || "").trim() || !iso) return false
-  if (iso < sekarang.iso) return true
+  if (slot.status || slot.ditangguhJadual || slot.autoTutup || !iso) return false
+  if (iso < sekarang.iso) return (slot.penceramah || "").trim() !== "" || kelasPegawai(slot)
   if (iso > sekarang.iso) return false
+  if (kelasPegawai(slot)) return false // tepat 12.00 tengah malam = apabila hari itu berlalu
+  if (!(slot.penceramah || "").trim()) return false
   return sekarang.minit >= ambangHadirAuto(slot, iso, teksMasa)
 }
