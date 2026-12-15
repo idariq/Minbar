@@ -3,6 +3,9 @@ import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT
 import { mingguKosong } from "./kosong.js"
 
 /** Susun slot tetap ikut hari (Ahad→Sabtu) kemudian waktu (Subuh→Isyak); slot tak dikenali ke hujung. */
+/** Sarapan hanya untuk kuliah Subuh — waktu lain & program khas (cth. Program Semarak Subuh) tiada peruntukan sarapan. */
+export const bolehSarapan = (waktu, jenisProgram) => waktu === "Subuh" && (!jenisProgram || jenisProgram === "Kuliah Subuh")
+
 export function susunTemplat(arr) {
   const h = g => { const i = DOW_HARI.indexOf(g.hari); return i < 0 ? 99 : i }
   const w = g => WAKTU_SORT[g.waktu] ?? 99
@@ -58,7 +61,7 @@ export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
       hari: DOW_HARI[d.getDay()], waktu: s.waktu,
       minggu: [{
         ke: Math.ceil(d.getDate() / 7), penceramah: s.penceramah || "", idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "",
-        pengisian: s.pengisian || "", kadar: s.kadar ?? 0, sarapan: s.sarapan ?? 0,
+        pengisian: s.pengisian || "", kadar: s.kadar ?? 0, sarapan: bolehSarapan(s.waktu, s.jenisProgram) ? (s.sarapan ?? 0) : 0,
         muslimat: !!s.muslimat, solatTasbih: s.waktu === "Duha" && !!s.solatTasbih, masaKustom: s.masaKustom || ""
       }]
     })
@@ -90,7 +93,7 @@ function binaDariTemplat(yyyymm, tmplSource) {
         jenisProgram: m.jenisProgram || "",
         penceramah: m.penceramah, idPenceramah: m.idPenceramah || "",
         kadar: m.kadar,
-        sarapan: m.sarapan,
+        sarapan: bolehSarapan(tmpl.waktu, m.jenisProgram) ? (Number(m.sarapan) || 0) : 0,
         muslimat: !!m.muslimat, solatTasbih: tmpl.waktu === "Duha" && !!m.solatTasbih, masaKustom: m.masaKustom || "",
         status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", kewanganSahaja: !!m.kewanganSahaja, anjakanKe: "", anjakanDari: "",
         _h: hariNum

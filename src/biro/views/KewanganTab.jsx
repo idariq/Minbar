@@ -7,6 +7,7 @@ import RingkasanKewangan from "../../components/kewangan/RingkasanKewangan.jsx"
 import RingkasanLejar from "../../components/kewangan/RingkasanLejar.jsx"
 import TerimaanKad from "./TerimaanKad.jsx"
 import { ramalLejar } from "../lejar.js"
+import { bolehSarapan } from "../templat.js"
 import { agihKosong } from "../kosong.js"
 import { pecahBaki } from "../agihan.js"
 import { janaAgihanDariJadual } from "../templat.js"
@@ -239,7 +240,7 @@ export default function KewanganTab(p) {
                                 <span style={{ fontWeight: "600", color: C.txt }}>{formatTarikh(slot.tarikh) || "—"} {slot.hari} · {slot.waktu}</span>
                                 {slot.pengisian && <span style={{ color: C.txtMuted, marginLeft: 6 }}>{slot.pengisian.split(" – ")[0]}</span>}
                               </div>
-                              <div style={{ display: "grid", gridTemplateColumns: slot.waktu === "Subuh" ? "1fr 1fr 1fr" : "1fr 1fr", gap: 8 }}>
+                              <div style={{ display: "grid", gridTemplateColumns: bolehSarapan(slot.waktu, slot.jenisProgram) ? "1fr 1fr 1fr" : "1fr 1fr", gap: 8 }}>
                                 <div>
                                   <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Status</div>
                                   <Lungsur label="Status" nilai={slot.status} onUbah={val => {
@@ -256,7 +257,7 @@ export default function KewanganTab(p) {
                                   <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Sagu Hati (RM)</div>
                                   <input aria-label="Kadar (RM)" type="number" value={slot.kadar} onChange={e => kemasSlot(mIdx, slot.id, "kadar", Number(e.target.value) || 0)} onFocus={e => e.target.select()} style={inp} />
                                 </div>
-                                {slot.waktu === "Subuh" && (
+                                {bolehSarapan(slot.waktu, slot.jenisProgram) && (
                                   <div>
                                     <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Sarapan (RM)</div>
                                     <input aria-label="Sarapan (RM)" type="number" value={slot.sarapan} onChange={e => kemasSlot(mIdx, slot.id, "sarapan", Number(e.target.value) || 0)} onFocus={e => e.target.select()} style={inp} />
