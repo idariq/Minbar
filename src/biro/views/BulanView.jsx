@@ -1,5 +1,6 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
+import { RUANG_NAV } from "../../constants/layout.js"
 import StatMini from "../../components/ui/StatMini.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -292,6 +293,16 @@ export default function BulanView(p) {
                             <input type="checkbox" checked={!!slot.solatTasbih} onChange={e => kemasSlot(mIdx, slot.id, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20 }} />
                             Ada Solat Tasbih Sebelum Kuliah
                           </label>
+                          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
+                            <input type="checkbox" checked={!!slot.programRasmi} onChange={e => kemasSlot(mIdx, slot.id, "programRasmi", e.target.checked)} style={{ width: 20, height: 20 }} />
+                            Program rasmi (ditanda khas dalam jadual; tidak dikira dalam bajet agihan)
+                          </label>
+                          {(slot.programRasmi || (slot.jenisProgram || "").startsWith("Program ")) && (
+                            <div>
+                              <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Nota program (dipaparkan di jadual & portal)</div>
+                              <input value={slot.notaProgram || ""} onChange={e => kemasSlot(mIdx, slot.id, "notaProgram", e.target.value)} placeholder="cth: Bersama jemaah, jamuan selepas Maghrib" style={inp} />
+                            </div>
+                          )}
 
                           <div style={{ borderTop: `1px dashed ${C.border}`, paddingTop: 8 }}>
                             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: slot.ditangguhJadual ? C.danger : C.txtMuted, cursor: "pointer", userSelect: "none", fontWeight: slot.ditangguhJadual ? "600" : "normal" }}>
@@ -617,7 +628,7 @@ export default function BulanView(p) {
     {/* Speed-dial FAB — tab jadual */}
     {data && bulanAktif && tab === "jadual" && (
       <>
-        <div style={{ position: "fixed", bottom: 24, right: 16, zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
+        <div style={{ position: "fixed", bottom: `calc(24px + ${RUANG_NAV})`, right: 16, zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
           {showFabMenu && (
             <button
               onClick={() => { setShowFabMenu(false); janaJadualCetak() }}
@@ -661,7 +672,7 @@ export default function BulanView(p) {
       <button
         onClick={janaLaporanPDF}
         disabled={laporanLoading}
-        style={{ position: "fixed", bottom: 24, right: 16, minHeight: 48, display: "flex", alignItems: "center", gap: 8, padding: "12px 18px", borderRadius: 28, border: "none", background: laporanLoading ? C.txtMuted : C.navy, color: "white", cursor: laporanLoading ? "not-allowed" : "pointer", fontSize: 13, fontWeight: "700", boxShadow: "0 4px 18px rgba(0,0,0,0.28)", whiteSpace: "nowrap", zIndex: 9000 }}
+        style={{ position: "fixed", bottom: `calc(24px + ${RUANG_NAV})`, right: 16, minHeight: 48, display: "flex", alignItems: "center", gap: 8, padding: "12px 18px", borderRadius: 28, border: "none", background: laporanLoading ? C.txtMuted : C.navy, color: "white", cursor: laporanLoading ? "not-allowed" : "pointer", fontSize: 13, fontWeight: "700", boxShadow: "0 4px 18px rgba(0,0,0,0.28)", whiteSpace: "nowrap", zIndex: 9000 }}
       >
         <FileText size={16} />
         {laporanLoading ? "Menjana..." : "Laporan PDF"}

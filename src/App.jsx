@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { supabase } from "./supabase.js"
 import { ThemeProvider, useTheme } from "./context/ThemeContext.jsx"
 import { UiProvider } from "./context/UiContext.jsx"
@@ -22,14 +22,15 @@ function Termuat() {
 }
 
 // Ketinggian bar navigasi bawah (58px + kawasan selamat) — ruang bawah kandungan supaya tak tertutup
-const RUANG_NAV = "calc(58px + env(safe-area-inset-bottom))"
+import { RUANG_NAV } from "./constants/layout.js"
 
 function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
   const [bendahariToken] = useState(() => new URLSearchParams(window.location.search).get("bendahari"))
   const [portalToken] = useState(() => new URLSearchParams(window.location.search).get("portal"))
   const [tab, setTab] = useState("utama") // utama | kuliah | pegawai | lagi
-  const [dalam, setDalam] = useState(false) // sedang dalam paparan dalam (suntingan bulan dll.) → sembunyi bar bawah
+  const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
+  const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
   const [bukaBulanId, setBukaBulanId] = useState(null) // bulan yang diminta dibuka oleh halaman Utama
 
   useEffect(() => {
@@ -40,6 +41,15 @@ function AppDalaman() {
 
   // Butang kembali sistem pada tab selain Utama → pulang ke Utama (bukan keluar apl)
   useKembaliSistem(!!session && !bendahariToken && !portalToken && tab !== "utama", () => setTab("utama"))
+
+  // Tukar tab melalui bar bawah: minta halaman semasa sahkan perubahan belum simpan dahulu.
+  // Tekan tab yang sudah aktif = pulang ke skrin utamanya (kembali dari dalam bulan/templat dll.).
+  async function tukarTab(t) {
+    const ok = await penjagaRef.current?.()
+    if (ok === false) return
+    penjagaRef.current = null
+    if (t !== tab) setTab(t)
+  }
 
   if (portalToken) return (
     <Portal token={portalToken} onKeLogMasuk={() => {
@@ -57,7 +67,8 @@ function AppDalaman() {
   if (!session) return <Login />
 
   return (
-    <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", paddingBottom: dalam ? 0 : RUANG_NAV }}>
+    <div style={{ height: "100dvh", display: "flex", flexDirection: "column", boxSizing: "border-box", paddingBottom: RUANG_NAV }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>
       {tab === "utama" && (
         <Utama
           onBukaBulan={(id) => { setBukaBulanId(id); setTab("kuliah") }}
@@ -65,10 +76,11 @@ function AppDalaman() {
           onKePegawai={() => setTab("pegawai")}
         />
       )}
-      {tab === "kuliah" && <BiroPendidikan onDalam={setDalam} bukaBulanId={bukaBulanId} onBukaDiguna={() => setBukaBulanId(null)} />}
-      {tab === "pegawai" && <JadualPegawai onDalam={setDalam} />}
+      {tab === "kuliah" && <BiroPendidikan daftarPenjaga={daftarPenjaga} bukaBulanId={bukaBulanId} onBukaDiguna={() => setBukaBulanId(null)} />}
+      {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} />}
       {tab === "lagi" && <Lagi onLogKeluar={() => supabase.auth.signOut()} />}
-      {!dalam && <BottomNav aktif={tab} onTukar={setTab} />}
+      </div>
+      <BottomNav aktif={tab} onTukar={tukarTab} />
     </div>
   )
 }

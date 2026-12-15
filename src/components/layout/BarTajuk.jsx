@@ -10,6 +10,7 @@ export default function BarTajuk({ tajuk, sub, onKembali, kanan, tarasKembali = 
     <header style={{
       background: `linear-gradient(135deg, ${C.navy} 0%, ${C.navyDk} 100%)`, borderBottom: `2.5px solid ${C.gold}`,
       minHeight: 60, padding: "6px 8px 6px 6px", display: "flex", alignItems: "center", gap: 4, flexShrink: 0,
+      position: "sticky", top: 0, zIndex: 40,
     }}>
       {onKembali && (
         <button type="button" onClick={onKembali} aria-label={tarasKembali} style={{
