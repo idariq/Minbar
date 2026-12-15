@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react"
+import { RUANG_NAV } from "../constants/layout.js"
 import { supabase } from "../supabase.js"
 import KeadaanKosong from "../components/ui/KeadaanKosong.jsx"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
@@ -59,7 +60,7 @@ function formatTarikhPenuh(iso, hari) {
   return `${hari}, ${hariNum} ${NAMA_BULAN[bulan]} ${tahun}`
 }
 
-export default function JadualPegawai({ onDalam }) {
+export default function JadualPegawai({ daftarPenjaga }) {
   const { C } = useTheme()
   const [view, setView] = useState("senarai") // senarai | bulan
   const [bulanList, setBulanList] = useState([])
@@ -82,9 +83,9 @@ export default function JadualPegawai({ onDalam }) {
 
   useEffect(() => { muatSemua() }, [])
 
-  // Sembunyikan bar navigasi bawah semasa menyunting satu bulan (bar Simpan melekat di bawah)
-  useEffect(() => { onDalam?.(view !== "senarai") }, [view, onDalam])
-  useEffect(() => () => onDalam?.(false), [onDalam])
+  // Daftar penjaga kepada shell (App): tekan tab bar bawah → sahkan perubahan belum simpan dahulu
+  useEffect(() => { daftarPenjaga?.(view === "senarai" ? null : kembaliDariBulan) })
+  useEffect(() => () => daftarPenjaga?.(null), [daftarPenjaga])
 
   async function kembaliDariBulan() {
     if (adaUbah && !(await sahkan({ tajuk: "Tutup tanpa simpan?", mesej: "Ada perubahan belum disimpan. Tutup tanpa simpan?", labelYa: "Tutup", bahaya: true }))) return false
@@ -350,7 +351,7 @@ export default function JadualPegawai({ onDalam }) {
         })}
       </div>
 
-      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, padding: "10px 12px", background: C.card, borderTop: `1px solid ${C.border}`, display: "flex", gap: 8 }}>
+      <div style={{ position: "fixed", bottom: RUANG_NAV, left: 0, right: 0, padding: "10px 12px", background: C.card, borderTop: `1px solid ${C.border}`, display: "flex", gap: 8 }}>
         <button onClick={() => simpan()} disabled={!adaUbah || simpanLoading} style={{ flex: 1, minHeight: 48, padding: "12px", borderRadius: 10, border: "none", background: adaUbah ? C.navyTxt : C.border, color: "white", cursor: adaUbah ? "pointer" : "not-allowed", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
           <Check size={16} /> {simpanLoading ? "Menyimpan..." : "Simpan"}
         </button>

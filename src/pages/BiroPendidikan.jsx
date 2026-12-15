@@ -23,7 +23,7 @@ import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { migrasiTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas } from "../biro/templat.js"
 
-export default function BiroPendidikan({ onDalam, bukaBulanId, onBukaDiguna }) {
+export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDiguna }) {
   const { C } = useTheme()
   const statusWarna = { "Hadir": C.green, "Ganti": C.primary, "Tangguh": C.warning, "": C.txtMuted }
   const waktuWarna = { Subuh: C.blueLt, Duha: C.warningLt, Asar: C.orangeLt, Jumaat: C.greenLt, Maghrib: C.dangerLt, Isyak: C.purpleLt }
@@ -96,9 +96,9 @@ export default function BiroPendidikan({ onDalam, bukaBulanId, onBukaDiguna }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { muatSemua() }, [])
 
-  // Beritahu shell (App) bila berada dalam paparan dalam supaya bar navigasi bawah disembunyikan
-  useEffect(() => { onDalam?.(view !== "senarai") }, [view, onDalam])
-  useEffect(() => () => onDalam?.(false), [onDalam])
+  // Daftar penjaga kepada shell (App): tekan tab bar bawah → sahkan perubahan belum simpan / pulang ke senarai dahulu
+  useEffect(() => { daftarPenjaga?.(kembaliDalam) })
+  useEffect(() => () => daftarPenjaga?.(null), [daftarPenjaga])
 
   // Dibuka daripada halaman Utama: terus buka bulan yang diminta selepas senarai dimuat
   const bukaRef = useRef(null)
@@ -220,9 +220,9 @@ export default function BiroPendidikan({ onDalam, bukaBulanId, onBukaDiguna }) {
     const close = () => setShowFabMenu(false)
     const t = setTimeout(() => {
       document.addEventListener("click", close, { once: true })
-      window.addEventListener("scroll", close, { once: true, passive: true })
+      window.addEventListener("scroll", close, { once: true, passive: true, capture: true })
     }, 0)
-    return () => { clearTimeout(t); document.removeEventListener("click", close); window.removeEventListener("scroll", close) }
+    return () => { clearTimeout(t); document.removeEventListener("click", close); window.removeEventListener("scroll", close, true) }
   }, [showFabMenu])
 
   // ── Tetapan Biro dikongsi (templat, masa waktu, masa program) dalam jadual `tetapan` ──
