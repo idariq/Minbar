@@ -8,12 +8,13 @@ import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import { useState } from "react"
 import { ArrowLeft, Users, Calendar, ChevronDown, ChevronRight, Download, FileText, MoreVertical, Plus, RotateCcw, Settings, Trash2, Upload, Wallet, X } from "lucide-react"
 import BannerSimpan from "../../components/BannerSimpan.jsx"
-import { DEFAULT_PROGRAM, DOW_HARI, PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, PROGRAM_MASA_DEFAULT, PROGRAM_OPTS, WAKTU_CUTOFF_HOUR, WAKTU_MASA_DEFAULT, WAKTU_OPTS } from "../konstanta.js"
+import { DEFAULT_PROGRAM, DOW_HARI, PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, PROGRAM_BUKAN_HELWA, PROGRAM_MASA_DEFAULT, PROGRAM_OPTS, WAKTU_CUTOFF_HOUR, WAKTU_MASA_DEFAULT, WAKTU_OPTS } from "../konstanta.js"
 import KewanganTab from "./KewanganTab.jsx"
 import LaporanBendahari from "../../pages/LaporanBendahari.jsx"
 import { slotKosong } from "../kosong.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { kitabTeks } from "../program.js"
+import { tanpaHelwa } from "../templat.js"
 
 // Paparan halaman PDF dengan butang zoom (halaman A2 lebar — di telefon perlu dibesarkan untuk baca)
 function PaparanHalamanPdf({ pages }) {
@@ -230,7 +231,7 @@ export default function BulanView(p) {
                             </div>
                             <div>
                               <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Jenis Program</div>
-                              <Lungsur label="Jenis Program" nilai={slot.jenisProgram || ""} onUbah={v => kemasSlot(mIdx, slot.id, "jenisProgram", v)}
+                              <Lungsur label="Jenis Program" nilai={slot.jenisProgram || ""} onUbah={v => { kemasSlot(mIdx, slot.id, "jenisProgram", v); if (PROGRAM_BUKAN_HELWA.includes(v)) Object.entries(tanpaHelwa(v)).forEach(([k, n]) => kemasSlot(mIdx, slot.id, k, n)) }}
                                 pilihan={[{ nilai: "", label: `— ${DEFAULT_PROGRAM[slot.waktu] || "Pilih Program"} —` }, ...PROGRAM_OPTS]} />
                             </div>
                           </div>

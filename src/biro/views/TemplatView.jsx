@@ -4,9 +4,9 @@ import BarisTindakan from "../../components/ui/BarisTindakan.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { useState } from "react"
 import { AlertTriangle, ChevronDown, ChevronRight, Copy, MoreVertical, Plus, Repeat, Trash2 } from "lucide-react"
-import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "../konstanta.js"
+import { DEFAULT_PROGRAM, PROGRAM_OPTS, PROGRAM_BUKAN_HELWA } from "../konstanta.js"
 import { kitabTeks } from "../program.js"
-import { bolehSarapan } from "../templat.js"
+import { bolehSarapan, tanpaHelwa } from "../templat.js"
 
 // "Ustaz Hj. Mohamad bin Abdullah" → "Ustaz Hj. Mohamad" (ringkas untuk lencana)
 const namaPendek = n => n.replace(/\s+bin(ti)?\s+.+$/i, "").trim().split(/\s+/).slice(0, 3).join(" ")
@@ -96,7 +96,7 @@ export default function TemplatView(p) {
                       if (pgl.length === 1) kemasTemplatSlot(gIdx, mIdx, "pengisian", [pgl[0].pengisian, kitabTeks(pgl[0])].filter(Boolean).join(" – "))
                       else if (pgl.length > 1) kemasTemplatSlot(gIdx, mIdx, "pengisian", "")
                     }} /></div>
-                    <div style={{ marginBottom: 5 }}><Lungsur label="Jenis Program" nilai={m.jenisProgram || ""} onUbah={v => kemasTemplatSlot(gIdx, mIdx, "jenisProgram", v)}
+                    <div style={{ marginBottom: 5 }}><Lungsur label="Jenis Program" nilai={m.jenisProgram || ""} onUbah={v => { kemasTemplatSlot(gIdx, mIdx, "jenisProgram", v); if (PROGRAM_BUKAN_HELWA.includes(v)) Object.entries(tanpaHelwa(v)).forEach(([k, n]) => kemasTemplatSlot(gIdx, mIdx, k, n)) }}
                       pilihan={[{ nilai: "", label: `— ${DEFAULT_PROGRAM[grup.waktu] || "Pilih Program"} —` }, ...PROGRAM_OPTS]} /></div>
                     {(() => {
                       const profil = cariPenceramah(m.penceramah)

@@ -336,6 +336,8 @@ export default function KewanganTab(p) {
                       {slot.hadirAuto && <span style={{ fontSize: 12, color: C.primary, whiteSpace: "nowrap" }}>auto</span>}
                       <div style={{ fontSize: 12, fontWeight: "700", color: helwaBerlangsung(slot) ? C.purple : C.txtMuted }}>{helwaBerlangsung(slot) ? `RM${KADAR_HELWA}` : `(RM${KADAR_HELWA})`}</div>
                     </div>
+                    <button onClick={async () => { if (await sahkan({ tajuk: "Bukan kuliah muslimat?", mesej: `${formatTarikh(slot.tarikh)} ${slot.waktu} · ${slot.penceramah || "—"} akan dikeluarkan daripada bahagian HELWA dan dikira sebagai slot biasa tanpa saguhati (RM0).`, labelYa: "Ya, bukan HELWA" })) kemas(d => { const s = d.minggu[mIdx].slots.find(x => x.id === slot.id); if (s) { s.muslimat = false; s.kadar = 0; s.sarapan = 0 } }) }}
+                      style={{ minHeight: 40, marginTop: 6, padding: "0 4px", background: "none", border: "none", color: C.purple, cursor: "pointer", fontSize: 12, fontWeight: "600", textDecoration: "underline", fontFamily: "inherit" }}>Bukan kuliah muslimat (tiada saguhati)</button>
                     <div role="group" aria-label="Status kehadiran" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginTop: 8 }}>
                       {BUTANG_STATUS.map(([val, label, Ikon, warna]) => {
                         const pilih = slot.status === val

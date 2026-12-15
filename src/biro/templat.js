@@ -1,5 +1,5 @@
 import { tarikhKeISO } from "./tarikh.js"
-import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL } from "./konstanta.js"
+import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL, PROGRAM_BUKAN_HELWA } from "./konstanta.js"
 import { mingguKosong } from "./kosong.js"
 
 /** Susun slot tetap ikut hari (Ahad→Sabtu) kemudian waktu (Subuh→Isyak); slot tak dikenali ke hujung. */
@@ -12,13 +12,17 @@ export function susunTemplat(arr) {
   return [...arr].sort((a, b) => h(a) - h(b) || w(a) - w(b))
 }
 
+/** Program bukan kuliah muslimat: buang tanda HELWA; Majlis Yasin juga tiada saguhati/sarapan. */
+export const tanpaHelwa = jenis => ({ muslimat: false, ...(jenis === "Majlis Yasin" ? { kadar: 0, sarapan: 0 } : {}) })
+
 export function migrasiTemplat(data) {
   let result = data.map(grup => ({
     ...grup,
     minggu: grup.minggu.map(m => ({
       ...m,
       jenisProgram: m.jenisProgram || DEFAULT_PROGRAM[grup.waktu] || "",
-      ...(grup.waktu !== "Duha" && m.solatTasbih ? { solatTasbih: false } : {})
+      ...(grup.waktu !== "Duha" && m.solatTasbih ? { solatTasbih: false } : {}),
+      ...(PROGRAM_BUKAN_HELWA.includes(m.jenisProgram) ? tanpaHelwa(m.jenisProgram) : {})
     }))
   }))
   // Templat tersimpan ialah sumber kebenaran: slot lalai yang telah dipadam TIDAK ditambah semula.
@@ -62,7 +66,8 @@ export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
       minggu: [{
         ke: Math.ceil(d.getDate() / 7), penceramah: s.penceramah || "", idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "",
         pengisian: s.pengisian || "", kadar: s.kadar ?? 0, sarapan: bolehSarapan(s.waktu, s.jenisProgram) ? (s.sarapan ?? 0) : 0,
-        muslimat: !!s.muslimat, solatTasbih: s.waktu === "Duha" && !!s.solatTasbih, masaKustom: s.masaKustom || ""
+        muslimat: !!s.muslimat, solatTasbih: s.waktu === "Duha" && !!s.solatTasbih, masaKustom: s.masaKustom || "",
+        ...(PROGRAM_BUKAN_HELWA.includes(s.jenisProgram) ? tanpaHelwa(s.jenisProgram) : {})
       }]
     })
   }
