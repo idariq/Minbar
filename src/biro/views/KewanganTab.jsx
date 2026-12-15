@@ -27,16 +27,21 @@ export default function KewanganTab(p) {
   const semua = data.minggu.flatMap(m => m.slots).filter(layak)
   const dilapor = semua.filter(s => s.status).length
   const belum = semua.length - dilapor
+  const nAuto = semua.filter(s => s.hadirAuto).length
   let idxSemasa = data.minggu.findIndex(m => m.slots.some(s => layak(s) && !s.status && (isoSlot(s) || "z") <= hariIni))
   if (idxSemasa < 0) idxSemasa = data.minggu.findIndex(m => m.slots.some(s => layak(s) && (isoSlot(s) || "") >= hariIni))
   if (idxSemasa < 0) idxSemasa = 0
 
   // Satu ketukan: Hadir/Ganti/Tangguh. Ketuk semula status yang sama = kosongkan.
   function tetapStatus(mIdx, slot, val) {
-    const baru = slot.status === val ? "" : val
+    // Hadir (auto) yang diketuk Hadir semula = disahkan (kekal Hadir, tanda auto dibuang)
+    const sahkanAuto = slot.hadirAuto && val === "Hadir"
+    const baru = sahkanAuto ? "Hadir" : slot.status === val ? "" : val
     kemas(d => {
       const s = d.minggu[mIdx].slots.find(x => x.id === slot.id)
       if (!s) return
+      s.hadirAuto = false
+      s.autoTutup = baru === "" // dikosongkan sendiri oleh pengguna → jangan ditanda auto semula
       s.status = baru
       s.sebenar = baru === "Hadir" || baru === "Ganti"
       if (baru === "Tangguh") s.ganti = "Tiada Pengganti"
@@ -122,7 +127,7 @@ export default function KewanganTab(p) {
 
           {/* Penapis */}
           <div role="group" aria-label="Penapis slot" style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-            {[["semua", `Semua (${semua.length})`], ["belum", `Belum dilaporkan (${belum})`]].map(([k, l]) => (
+            {[["semua", `Semua (${semua.length})`], ["belum", `Belum dilaporkan (${belum})`], ...(nAuto > 0 ? [["auto", `Hadir auto (${nAuto})`]] : [])].map(([k, l]) => (
               <button key={k} aria-pressed={tapis === k} onClick={() => setTapis(k)} style={{ minHeight: 40, padding: "6px 14px", borderRadius: 20, border: `1.5px solid ${tapis === k ? C.navy : C.border}`, background: tapis === k ? C.navy : C.card, color: tapis === k ? "white" : C.txt, cursor: "pointer", fontSize: 13, fontWeight: "700", fontFamily: "inherit" }}>{l}</button>
             ))}
           </div>
@@ -130,12 +135,12 @@ export default function KewanganTab(p) {
 
           {data.minggu.map((minggu, mIdx) => {
             const slotLayak = minggu.slots.filter(layak)
-            const bukaAsal = tapis === "belum" ? true : (mingguBuka[mIdx] ?? mIdx === idxSemasa)
+            const bukaAsal = tapis !== "semua" ? true : (mingguBuka[mIdx] ?? mIdx === idxSemasa)
             const buka = bukaAsal
             const dibayarMinggu = slotLayak.reduce((a, s) => s.sebenar ? a + (s.kadar || 0) + (s.sarapan || 0) : a, 0)
             const dilaporMinggu = slotLayak.filter(s => s.status).length
-            const slotPapar = tapis === "belum" ? slotLayak.filter(s => !s.status) : slotLayak
-            if (tapis === "belum" && !slotPapar.length) return null
+            const slotPapar = tapis === "belum" ? slotLayak.filter(s => !s.status) : tapis === "auto" ? slotLayak.filter(s => s.hadirAuto) : slotLayak
+            if (tapis !== "semua" && !slotPapar.length) return null
             const layakHadir = slotLayak.filter(s => !s.status && (isoSlot(s) || "z") <= hariIni)
             return (
               <div key={minggu.id || mIdx} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, marginBottom: 12, overflow: "hidden" }}>
@@ -175,6 +180,7 @@ export default function KewanganTab(p) {
                                   <div style={{ fontSize: 13, fontWeight: "600", color: C.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.penceramah || <span style={{ color: C.txtMuted }}>Penceramah...</span>}</div>
                                   {slot.status === "Ganti" && <div style={{ fontSize: 12, color: slot.ganti ? C.primary : C.danger, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.ganti ? `Diganti: ${slot.ganti}` : "Pilih pengganti ›"}</div>}
                                   {slot.status === "Tangguh" && <div style={{ fontSize: 12, color: C.amber }}>Sagu hati dianjak</div>}
+                                  {slot.hadirAuto && <div style={{ fontSize: 12, color: C.primary }}>Hadir (auto)</div>}
                                 </div>
                                 {(slot.anjakanKe || slot.anjakanDari) && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.warningLt, color: C.warningTxt, whiteSpace: "nowrap", flexShrink: 0 }}>Anjakan</span>}
                                 <div style={{ fontSize: 12, fontWeight: "700", color: dibayar > 0 ? C.greenTxt : C.txtMuted, minWidth: 36, textAlign: "right" }}>{dibayar > 0 ? `RM${dibayar}` : slot.kadar > 0 ? `(RM${slot.kadar})` : ""}</div>
@@ -224,6 +230,8 @@ export default function KewanganTab(p) {
                                   <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Status</div>
                                   <Lungsur label="Status" nilai={slot.status} onUbah={val => {
                                     kemasSlot(mIdx, slot.id, "status", val)
+                                    kemasSlot(mIdx, slot.id, "hadirAuto", false)
+                                    kemasSlot(mIdx, slot.id, "autoTutup", val === "")
                                     if (val === "Hadir" || val === "Ganti") kemasSlot(mIdx, slot.id, "sebenar", true)
                                     if (val !== "Hadir" && val !== "Ganti") kemasSlot(mIdx, slot.id, "sebenar", false)
                                     if (val === "Tangguh") kemasSlot(mIdx, slot.id, "ganti", "Tiada Pengganti")
@@ -293,7 +301,7 @@ export default function KewanganTab(p) {
           {/* Kuliah Muslimat — saguhati diuruskan HELWA (maklumat sahaja kepada Bendahari) */}
           {(() => {
             const h = ringkasHelwa(data)
-            const papar = tapis === "belum" ? h.senarai.filter(x => !x.slot.status) : h.senarai
+            const papar = tapis === "belum" ? h.senarai.filter(x => !x.slot.status) : tapis === "auto" ? h.senarai.filter(x => x.slot.hadirAuto) : h.senarai
             if (!h.senarai.length || !papar.length) return null
             return (
               <div style={{ background: C.purpleLt, border: `1.5px solid ${C.purple}`, borderRadius: 10, padding: "10px 10px 6px", marginBottom: 12 }}>
@@ -307,6 +315,7 @@ export default function KewanganTab(p) {
                         <div style={{ fontSize: 12, color: C.txtMuted }}>{slot.hari}</div>
                       </div>
                       <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: "600", color: C.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.waktu} · {slot.penceramah || "—"}</div>
+                      {slot.hadirAuto && <span style={{ fontSize: 12, color: C.primary, whiteSpace: "nowrap" }}>auto</span>}
                       <div style={{ fontSize: 12, fontWeight: "700", color: helwaBerlangsung(slot) ? C.purple : C.txtMuted }}>{helwaBerlangsung(slot) ? `RM${KADAR_HELWA}` : `(RM${KADAR_HELWA})`}</div>
                     </div>
                     <div role="group" aria-label="Status kehadiran" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginTop: 8 }}>

@@ -3,6 +3,7 @@ import { SkeSenarai } from "../components/ui/Ske.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { supabase } from "../supabase.js"
 import { tukarNamaDalamBulan, tukarNamaDalamTemplat } from "../biro/namaPenceramah.js"
+import { patutHadirAuto, sekarangMalaysia } from "../biro/waktuSolat.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -445,6 +446,27 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     if (topik && masaProgram[topik]) return masaProgram[topik]
     return masaWaktu[slot.waktu] || ""
   }
+
+  // Hadir automatik: slot yang masanya sudah lepas (2 jam selepas masuk waktu solat Muar; Duha & kelas HELWA = masa tamat slot)
+  // dan masih tiada status (bukan Ganti/Tangguh) ditanda Hadir (auto). Dijalankan bila bulan dibuka & setiap 5 minit.
+  const hadirAutoRef = useRef(null)
+  hadirAutoRef.current = () => {
+    if (!data || !bulanAktif) return
+    const sekarang = sekarangMalaysia()
+    const ids = new Set()
+    data.minggu.forEach(m => m.slots.forEach(sl => {
+      if (patutHadirAuto(sl, tarikhKeISO(sl.tarikh, bulanAktif.bulan), getMasaSlot(sl), sekarang)) ids.add(sl.id)
+    }))
+    if (!ids.size) return
+    kemas(d => d.minggu.forEach(m => m.slots.forEach(sl => { if (ids.has(sl.id)) { sl.status = "Hadir"; sl.sebenar = true; sl.hadirAuto = true } })))
+    notis(`${ids.size} slot ditanda Hadir secara automatik (masa sudah lepas). Semak jika ada yang Ganti atau Tangguh.`)
+  }
+  useEffect(() => {
+    if (view !== "bulan" || !bulanAktif?.id) return undefined
+    hadirAutoRef.current?.()
+    const t = setInterval(() => hadirAutoRef.current?.(), 5 * 60 * 1000)
+    return () => clearInterval(t)
+  }, [view, bulanAktif?.id])
 
   function autoAnjakan() {
     kemas(d => {
