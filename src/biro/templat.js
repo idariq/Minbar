@@ -113,3 +113,21 @@ function binaDariTemplat(yyyymm, tmplSource) {
     minggu: minggu.length > 0 ? minggu : [mingguKosong(1)]
   }
 }
+
+/** Maklumat kewangan yang biasanya sama setiap bulan: jumlah agihan bendahari & kadar baki lalu. */
+export function warisanKewangan(dataLepas) {
+  if (!dataLepas) return null
+  const agihan = (dataLepas.agihan || []).filter(a => Number(a.jumlah) > 0).map(a => ({ id: crypto.randomUUID(), jumlah: Number(a.jumlah) }))
+  const bl = dataLepas.bakiLalu || {}
+  return { agihan, kadarSubuh: Number(bl.kadarSubuh) > 0 ? Number(bl.kadarSubuh) : null, kadarSelain: Number(bl.kadarSelain) > 0 ? Number(bl.kadarSelain) : null }
+}
+
+/** Terap warisan ke data bulan baharu (agihan hanya jika belum diisi; kadar baki lalu jika bulan lepas menetapkannya). */
+export function terapkanWarisan(dataBaru, w) {
+  if (!w || !dataBaru) return dataBaru
+  const ada = (dataBaru.agihan || []).some(a => Number(a.jumlah) > 0)
+  const bakiLalu = { ...(dataBaru.bakiLalu || { subuhSet: 0, selainSubuhSet: 0, catatan: "" }) }
+  if (w.kadarSubuh) bakiLalu.kadarSubuh = w.kadarSubuh
+  if (w.kadarSelain) bakiLalu.kadarSelain = w.kadarSelain
+  return { ...dataBaru, agihan: ada || !w.agihan.length ? dataBaru.agihan : w.agihan, bakiLalu }
+}

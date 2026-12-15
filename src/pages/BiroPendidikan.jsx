@@ -22,7 +22,7 @@ import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
-import { migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas } from "../biro/templat.js"
+import { migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
 
 export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDiguna }) {
   const { C } = useTheme()
@@ -302,7 +302,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
         const nextYYYYMM = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`
         const sudahAda = senaraiBulan.some(x => x.bulan === nextYYYYMM)
         if (!sudahAda) {
-          const newData = janaJadualDariTemplate(nextYYYYMM, templatSemasa)
+          const newData = terapkanWarisan(janaJadualDariTemplate(nextYYYYMM, templatSemasa), await muatWarisanKewangan(nextYYYYMM, senaraiBulan))
           const lbl = labelDariBulan(nextYYYYMM)
           const { error: ralatJana } = await supabase.from("biro_bulan").insert({ bulan: nextYYYYMM, label: lbl, data: newData })
           // 23505 = bulan itu sudah dijana serentak oleh pengguna lain — bukan ralat sebenar
@@ -526,6 +526,14 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     })
   }
 
+  // Agihan & kadar baki lalu bulan lepas diwarisi bulan baharu (tak perlu ditaip semula setiap bulan)
+  async function muatWarisanKewangan(yyyymm, senarai) {
+    const lepas = (senarai || []).filter(x => x.bulan < yyyymm).sort((a, b) => b.bulan.localeCompare(a.bulan))[0]
+    if (!lepas) return null
+    const { data: rek, error } = await supabase.from("biro_bulan").select("data").eq("id", lepas.id).single()
+    return error || !rek?.data ? null : warisanKewangan(rek.data)
+  }
+
   async function buatBulanBaru() {
     if (!formBulan.bulan) return
     setSimpanLoading(true)
@@ -539,6 +547,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     } else {
       newData = formBulan.kaedah === "template" ? janaJadualDariTemplate(formBulan.bulan, templatData) : dataKosong(formBulan.bulan)
     }
+    newData = terapkanWarisan(newData, await muatWarisanKewangan(formBulan.bulan, bulanList))
     const { data: baru, error } = await supabase.from("biro_bulan")
       .insert({ bulan: formBulan.bulan, label: labelDariBulan(formBulan.bulan), data: newData })
       .select().single()
@@ -874,7 +883,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     setTemplatData(d => d.map((g, i) => {
       if (i !== gIdx) return g
       const s = g.minggu[mIdx]
-      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan, kewanganSahaja: !!s.kewanganSahaja })) }
+      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan, kewanganSahaja: !!s.kewanganSahaja, muslimat: !!s.muslimat, solatTasbih: !!s.solatTasbih, masaKustom: s.masaKustom || "" })) }
     }))
     setTemplatUbah(true)
   }

@@ -28,7 +28,7 @@ export default function TemplatView(p) {
         grup.minggu.forEach(m => { const n = m.penceramah || ""; kira.set(n, (kira.get(n) || 0) + 1) })
         const ringkas = [...kira].map(([n, k]) => `${n || "belum diisi"}${kira.size > 1 || k > 1 ? ` ×${k}` : ""}`).join(" · ")
         const nKew = grup.minggu.filter(m => m.kewanganSahaja).length
-        const nTiada = grup.minggu.filter(m => Number(m.kadar) === 0 && Number(m.sarapan) === 0).length
+        const nTiada = grup.minggu.filter(m => m.muslimat).length
         const bermasalah = grup.minggu.filter(m => m.penceramah && !namaAktif.has(m.penceramah)).length
         const hariBaru = gIdx === 0 || templatData[gIdx - 1].hari !== grup.hari
         return (<div key={gKey} id={`tmpl-${gKey}`} style={{ scrollMarginTop: 8 }}>
@@ -89,13 +89,21 @@ export default function TemplatView(p) {
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 6 }}>
                       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: C.txt, cursor: "pointer" }}>
-                        <input type="checkbox" checked={Number(m.kadar) === 0 && Number(m.sarapan) === 0} onChange={e => { kemasTemplatSlot(gIdx, mIdx, "kadar", e.target.checked ? 0 : 100); kemasTemplatSlot(gIdx, mIdx, "sarapan", 0) }} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
-                        Tiada saguhati (RM0)
+                        <input type="checkbox" checked={!!m.muslimat} onChange={e => kemasTemplatSlot(gIdx, mIdx, "muslimat", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
+                        <span>Tiada saguhati<span style={{ display: "block", fontSize: 12, color: C.txtMuted }}>Tidak dikira dalam laporan kewangan</span></span>
                       </label>
                       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: m.kewanganSahaja ? C.warningTxt : C.txt, cursor: "pointer" }}>
                         <input type="checkbox" checked={!!m.kewanganSahaja} onChange={e => kemasTemplatSlot(gIdx, mIdx, "kewanganSahaja", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
                         <span>Laporan kewangan sahaja<span style={{ display: "block", fontSize: 12, color: C.txtMuted }}>Tidak dipaparkan dalam jadual, poster & kad</span></span>
                       </label>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: C.txt, cursor: "pointer" }}>
+                        <input type="checkbox" checked={!!m.solatTasbih} onChange={e => kemasTemplatSlot(gIdx, mIdx, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
+                        Ada Solat Tasbih sebelum kuliah
+                      </label>
+                    </div>
+                    <div style={{ marginTop: 6 }}>
+                      <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Masa khas (pilihan — kosong = masa lalai waktu)</div>
+                      <input value={m.masaKustom || ""} onChange={e => kemasTemplatSlot(gIdx, mIdx, "masaKustom", e.target.value)} placeholder="cth: 8:30 – 9:30 pagi" style={{ ...inp, fontSize: 12 }} />
                     </div>
                   </div>
                 ))}
