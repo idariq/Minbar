@@ -3,6 +3,7 @@ import { SkeSenarai } from "../components/ui/Ske.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { supabase } from "../supabase.js"
 import { tukarNamaDalamBulan, tukarNamaDalamTemplat } from "../biro/namaPenceramah.js"
+import { patutHadirAuto, sekarangMalaysia } from "../biro/waktuSolat.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -22,7 +23,7 @@ import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
-import { migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas } from "../biro/templat.js"
+import { migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan, terapkanAgihanAuto } from "../biro/templat.js"
 
 export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDiguna }) {
   const { C } = useTheme()
@@ -302,7 +303,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
         const nextYYYYMM = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`
         const sudahAda = senaraiBulan.some(x => x.bulan === nextYYYYMM)
         if (!sudahAda) {
-          const newData = janaJadualDariTemplate(nextYYYYMM, templatSemasa)
+          const newData = terapkanAgihanAuto(terapkanWarisan(janaJadualDariTemplate(nextYYYYMM, templatSemasa), await muatWarisanKewangan(nextYYYYMM, senaraiBulan)))
           const lbl = labelDariBulan(nextYYYYMM)
           const { error: ralatJana } = await supabase.from("biro_bulan").insert({ bulan: nextYYYYMM, label: lbl, data: newData })
           // 23505 = bulan itu sudah dijana serentak oleh pengguna lain — bukan ralat sebenar
@@ -446,6 +447,27 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     return masaWaktu[slot.waktu] || ""
   }
 
+  // Hadir automatik: slot yang masanya sudah lepas (2 jam selepas masuk waktu solat Muar; Duha & kelas HELWA = masa tamat slot)
+  // dan masih tiada status (bukan Ganti/Tangguh) ditanda Hadir (auto). Dijalankan bila bulan dibuka & setiap 5 minit.
+  const hadirAutoRef = useRef(null)
+  hadirAutoRef.current = () => {
+    if (!data || !bulanAktif) return
+    const sekarang = sekarangMalaysia()
+    const ids = new Set()
+    data.minggu.forEach(m => m.slots.forEach(sl => {
+      if (patutHadirAuto(sl, tarikhKeISO(sl.tarikh, bulanAktif.bulan), getMasaSlot(sl), sekarang)) ids.add(sl.id)
+    }))
+    if (!ids.size) return
+    kemas(d => d.minggu.forEach(m => m.slots.forEach(sl => { if (ids.has(sl.id)) { sl.status = "Hadir"; sl.sebenar = true; sl.hadirAuto = true } })))
+    notis(`${ids.size} slot ditanda Hadir secara automatik (masa sudah lepas). Semak jika ada yang Ganti atau Tangguh.`)
+  }
+  useEffect(() => {
+    if (view !== "bulan" || !bulanAktif?.id) return undefined
+    hadirAutoRef.current?.()
+    const t = setInterval(() => hadirAutoRef.current?.(), 5 * 60 * 1000)
+    return () => clearInterval(t)
+  }, [view, bulanAktif?.id])
+
   function autoAnjakan() {
     kemas(d => {
       const _pbA = pecahBaki(d.bakiLalu)
@@ -526,6 +548,14 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     })
   }
 
+  // Agihan & kadar baki lalu bulan lepas diwarisi bulan baharu (tak perlu ditaip semula setiap bulan)
+  async function muatWarisanKewangan(yyyymm, senarai) {
+    const lepas = (senarai || []).filter(x => x.bulan < yyyymm).sort((a, b) => b.bulan.localeCompare(a.bulan))[0]
+    if (!lepas) return null
+    const { data: rek, error } = await supabase.from("biro_bulan").select("data").eq("id", lepas.id).single()
+    return error || !rek?.data ? null : warisanKewangan(rek.data)
+  }
+
   async function buatBulanBaru() {
     if (!formBulan.bulan) return
     setSimpanLoading(true)
@@ -539,6 +569,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     } else {
       newData = formBulan.kaedah === "template" ? janaJadualDariTemplate(formBulan.bulan, templatData) : dataKosong(formBulan.bulan)
     }
+    newData = terapkanAgihanAuto(terapkanWarisan(newData, await muatWarisanKewangan(formBulan.bulan, bulanList)))
     const { data: baru, error } = await supabase.from("biro_bulan")
       .insert({ bulan: formBulan.bulan, label: labelDariBulan(formBulan.bulan), data: newData })
       .select().single()
@@ -874,7 +905,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     setTemplatData(d => d.map((g, i) => {
       if (i !== gIdx) return g
       const s = g.minggu[mIdx]
-      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan })) }
+      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan, kewanganSahaja: !!s.kewanganSahaja, muslimat: !!s.muslimat, solatTasbih: !!s.solatTasbih, masaKustom: s.masaKustom || "" })) }
     }))
     setTemplatUbah(true)
   }

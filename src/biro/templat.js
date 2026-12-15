@@ -14,7 +14,8 @@ export function migrasiTemplat(data) {
     ...grup,
     minggu: grup.minggu.map(m => ({
       ...m,
-      jenisProgram: m.jenisProgram || DEFAULT_PROGRAM[grup.waktu] || ""
+      jenisProgram: m.jenisProgram || DEFAULT_PROGRAM[grup.waktu] || "",
+      ...(grup.waktu !== "Duha" && m.solatTasbih ? { solatTasbih: false } : {})
     }))
   }))
   // Templat tersimpan ialah sumber kebenaran: slot lalai yang telah dipadam TIDAK ditambah semula.
@@ -58,7 +59,7 @@ export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
       minggu: [{
         ke: Math.ceil(d.getDate() / 7), penceramah: s.penceramah || "", idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "",
         pengisian: s.pengisian || "", kadar: s.kadar ?? 0, sarapan: s.sarapan ?? 0,
-        muslimat: !!s.muslimat, solatTasbih: !!s.solatTasbih, masaKustom: s.masaKustom || ""
+        muslimat: !!s.muslimat, solatTasbih: s.waktu === "Duha" && !!s.solatTasbih, masaKustom: s.masaKustom || ""
       }]
     })
   }
@@ -90,8 +91,8 @@ function binaDariTemplat(yyyymm, tmplSource) {
         penceramah: m.penceramah, idPenceramah: m.idPenceramah || "",
         kadar: m.kadar,
         sarapan: m.sarapan,
-        muslimat: !!m.muslimat, solatTasbih: !!m.solatTasbih, masaKustom: m.masaKustom || "",
-        status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", kewanganSahaja: false, anjakanKe: "", anjakanDari: "",
+        muslimat: !!m.muslimat, solatTasbih: tmpl.waktu === "Duha" && !!m.solatTasbih, masaKustom: m.masaKustom || "",
+        status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", kewanganSahaja: !!m.kewanganSahaja, anjakanKe: "", anjakanDari: "",
         _h: hariNum
       })
     }
@@ -112,4 +113,36 @@ function binaDariTemplat(yyyymm, tmplSource) {
     agihan: [],
     minggu: minggu.length > 0 ? minggu : [mingguKosong(1)]
   }
+}
+
+/** Kadar baki lalu bulan lepas diwarisi bulan baharu (jika ditetapkan). */
+export function warisanKewangan(dataLepas) {
+  if (!dataLepas) return null
+  const bl = dataLepas.bakiLalu || {}
+  return { kadarSubuh: Number(bl.kadarSubuh) > 0 ? Number(bl.kadarSubuh) : null, kadarSelain: Number(bl.kadarSelain) > 0 ? Number(bl.kadarSelain) : null }
+}
+
+export function terapkanWarisan(dataBaru, w) {
+  if (!w || !dataBaru) return dataBaru
+  const bakiLalu = { ...(dataBaru.bakiLalu || { subuhSet: 0, selainSubuhSet: 0, catatan: "" }) }
+  if (w.kadarSubuh) bakiLalu.kadarSubuh = w.kadarSubuh
+  if (w.kadarSelain) bakiLalu.kadarSelain = w.kadarSelain
+  return { ...dataBaru, bakiLalu }
+}
+
+/**
+ * Agihan bendahari diberi perminggu mengikut jadual: satu entri setiap minggu = jumlah saguhati + sarapan
+ * slot minggu itu. Slot HELWA (muslimat) & yang ditangguhkan dari jadual tidak dikira.
+ */
+export function janaAgihanDariJadual(data) {
+  return (data?.minggu || [])
+    .map(m => (m.slots || []).filter(s => !s.muslimat && !s.ditangguhJadual).reduce((a, s) => a + (Number(s.kadar) || 0) + (Number(s.sarapan) || 0), 0))
+    .filter(j => j > 0)
+    .map(jumlah => ({ id: crypto.randomUUID(), jumlah }))
+}
+
+/** Isi agihan bulan baharu secara automatik daripada jadualnya (tiada kesan jika tiada slot berbayar). */
+export function terapkanAgihanAuto(data) {
+  const agihan = janaAgihanDariJadual(data)
+  return agihan.length ? { ...data, agihan } : data
 }

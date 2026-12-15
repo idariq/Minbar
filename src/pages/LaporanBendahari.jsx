@@ -8,6 +8,7 @@ import { Download, X } from "lucide-react"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
 import RingkasanKewangan from "../components/kewangan/RingkasanKewangan.jsx"
 import { hitungAgihanInfo, pecahBaki } from "../biro/agihan.js"
+import { ringkasHelwa, tambahBahagianHelwaPdf, KADAR_HELWA, helwaBerlangsung } from "../biro/helwa.js"
 
 
 // Mod portal (pautan berasingan + PIN pilihan) → portal_bendahari; mod lama (token kongsi) → get_laporan_bendahari
@@ -402,6 +403,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
           }
         },
       })
+      tambahBahagianHelwaPdf(doc, autoTable, data, { mg, formatTarikh, namaPendek })
       const namaFail = `Laporan_Sagu_Hati_${(bulanLabel||"Kewangan").replace(/\s+/g,"_")}.pdf`
       const blobUrl = URL.createObjectURL(doc.output("blob"))
       try {
@@ -571,6 +573,33 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                 </div>
               )
             })}
+
+            {/* Kuliah Muslimat — saguhati diuruskan HELWA (maklumat sahaja) */}
+            {(() => {
+              const h = ringkasHelwa(data)
+              if (!h.senarai.length) return null
+              return (
+                <div style={{ background:C.purpleLt, border:`1.5px solid ${C.purple}`, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
+                  <div style={{ fontWeight:"700", color:C.purple, fontSize:13 }}>Kuliah Muslimat</div>
+                  <div style={{ fontSize:12, color:C.purple, marginBottom:8 }}>Saguhati diuruskan HELWA — maklumat sahaja, tidak termasuk dalam laporan kewangan Biro Pendidikan</div>
+                  {h.senarai.map(({ slot }) => (
+                    <div key={slot.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 0", borderTop:`1px solid ${C.purple}30` }}>
+                      <div style={{ minWidth:38 }}>
+                        <div style={{ fontSize:12, fontWeight:"700", color:C.purple }}>{formatTarikh(slot.tarikh) || "—"}</div>
+                        <div style={{ fontSize:12, color:C.txtMuted }}>{slot.hari}</div>
+                      </div>
+                      <span style={{ fontSize:12, color:C.txt, flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{slot.waktu} · {slot.penceramah || "—"}</span>
+                      {slot.status && <span style={{ fontSize:12, fontWeight:"600", color:STATUS_WARNA[slot.status]||C.txtMuted }}>{slot.status}</span>}
+                      <span style={{ fontSize:12, fontWeight:"700", color: helwaBerlangsung(slot) ? C.purple : C.txtMuted, minWidth:46, textAlign:"right" }}>{helwaBerlangsung(slot) ? `RM${KADAR_HELWA}` : "—"}</span>
+                    </div>
+                  ))}
+                  <div style={{ display:"flex", justifyContent:"space-between", borderTop:`1px solid ${C.purple}60`, paddingTop:7, marginTop:2 }}>
+                    <span style={{ fontSize:12, color:C.purple, fontWeight:"600" }}>Diuruskan HELWA ({h.hadir} kuliah)</span>
+                    <span style={{ fontSize:14, fontWeight:"800", color:C.purple }}>RM {h.total}</span>
+                  </div>
+                </div>
+              )
+            })()}
 
             {/* Footer jumlah */}
             <div style={{ background:C.navy, borderRadius:10, padding:"14px", textAlign:"center", marginTop:4 }}>

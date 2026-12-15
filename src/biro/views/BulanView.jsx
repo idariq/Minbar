@@ -186,6 +186,7 @@ export default function BulanView(p) {
                               {isLepas && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.greenLt, color: C.green, whiteSpace: "nowrap", flexShrink: 0 }}>✓ Lepas</span>}
                               {slot.ditangguhJadual && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.dangerLt, color: C.danger, whiteSpace: "nowrap", flexShrink: 0 }}>Tangguh</span>}
                               {slot.kewanganSahaja && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.warningLt, color: C.warning, whiteSpace: "nowrap", flexShrink: 0 }}>Kew.</span>}
+                              {slot.muslimat && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.purpleLt, color: C.purple, whiteSpace: "nowrap", flexShrink: 0 }}>HELWA</span>}
                             </div>
                             <div style={{ fontSize: 12, color: C.txtMuted, wordBreak: "break-word" }}>{getPengisian(slot) || "—"}</div>
                           </div>
@@ -288,12 +289,14 @@ export default function BulanView(p) {
                           })()}
                           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
                             <input type="checkbox" checked={!!slot.muslimat} onChange={e => kemasSlot(mIdx, slot.id, "muslimat", e.target.checked)} style={{ width: 20, height: 20 }} />
-                            Tiada Saguhati
+                            Saguhati diuruskan HELWA (kuliah muslimat)
                           </label>
+                          {slot.waktu === "Duha" && (
                           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
                             <input type="checkbox" checked={!!slot.solatTasbih} onChange={e => kemasSlot(mIdx, slot.id, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20 }} />
                             Ada Solat Tasbih Sebelum Kuliah
                           </label>
+                          )}
                           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
                             <input type="checkbox" checked={!!slot.programRasmi} onChange={e => kemasSlot(mIdx, slot.id, "programRasmi", e.target.checked)} style={{ width: 20, height: 20 }} />
                             Program rasmi (ditanda khas dalam jadual; tidak dikira dalam bajet agihan)
