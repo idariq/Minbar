@@ -1,5 +1,5 @@
 import { tarikhKeISO } from "./tarikh.js"
-import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL, PROGRAM_BUKAN_HELWA } from "./konstanta.js"
+import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL, PROGRAM_BUKAN_HELWA, PROGRAM_TIADA_SAGUHATI } from "./konstanta.js"
 import { mingguKosong } from "./kosong.js"
 
 /** Susun slot tetap ikut hari (Ahad→Sabtu) kemudian waktu (Subuh→Isyak); slot tak dikenali ke hujung. */
@@ -12,8 +12,14 @@ export function susunTemplat(arr) {
   return [...arr].sort((a, b) => h(a) - h(b) || w(a) - w(b))
 }
 
-/** Program bukan kuliah muslimat: buang tanda HELWA; Majlis Yasin juga tiada saguhati/sarapan. */
-export const tanpaHelwa = jenis => ({ muslimat: false, ...(jenis === "Majlis Yasin" ? { kadar: 0, sarapan: 0 } : {}) })
+/** Buang tanda HELWA (dipakai semasa muat/jana data bagi program yang bukan kuliah muslimat). */
+export const tanpaHelwa = () => ({ muslimat: false })
+
+/** Medan yang ditetapkan bila program dipilih: bukan-HELWA buang tanda HELWA; Majlis Yasin dan Tahlil lalai tiada saguhati/sarapan. */
+export const ubahanProgram = jenis => ({
+  ...(PROGRAM_BUKAN_HELWA.includes(jenis) ? tanpaHelwa() : {}),
+  ...(PROGRAM_TIADA_SAGUHATI.includes(jenis) ? { kadar: 0, sarapan: 0 } : {})
+})
 
 export function migrasiTemplat(data) {
   let result = data.map(grup => ({
@@ -22,7 +28,7 @@ export function migrasiTemplat(data) {
       ...m,
       jenisProgram: m.jenisProgram || DEFAULT_PROGRAM[grup.waktu] || "",
       ...(grup.waktu !== "Duha" && m.solatTasbih ? { solatTasbih: false } : {}),
-      ...(PROGRAM_BUKAN_HELWA.includes(m.jenisProgram) ? tanpaHelwa(m.jenisProgram) : {})
+      ...(PROGRAM_BUKAN_HELWA.includes(m.jenisProgram) ? tanpaHelwa() : {})
     }))
   }))
   // Templat tersimpan ialah sumber kebenaran: slot lalai yang telah dipadam TIDAK ditambah semula.
@@ -52,12 +58,12 @@ export function janaJadualDariTemplate(yyyymm, sumberTemplat) {
 /**
  * Salin susunan bulan lepas ke bulan baharu: setiap slot dipadankan ke hari yang sama dalam minggu
  * ke-n bulan baharu (cth. Rabu minggu ke-2 → Rabu ke-2). Hanya slot kuliah biasa disalin; program
- * rasmi, slot kewangan sahaja, status/tangguh/ganti dan kewangan (agihan/baki) TIDAK disalin.
+ * rasmi, status/tangguh/ganti dan kewangan (agihan/baki) TIDAK disalin.
  */
 export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
   const kumpulan = []
   for (const m of dataLepas?.minggu || []) for (const s of m.slots || []) {
-    if (s.kewanganSahaja || s.programRasmi || (s.jenisProgram || "").startsWith("Program ")) continue
+    if (s.programRasmi || (s.jenisProgram || "").startsWith("Program ")) continue
     const iso = tarikhKeISO(s.tarikh, bulanLepas)
     if (!iso) continue
     const d = new Date(iso + "T00:00:00")
@@ -67,7 +73,7 @@ export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
         ke: Math.ceil(d.getDate() / 7), penceramah: s.penceramah || "", idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "",
         pengisian: s.pengisian || "", kadar: s.kadar ?? 0, sarapan: bolehSarapan(s.waktu, s.jenisProgram) ? (s.sarapan ?? 0) : 0,
         muslimat: !!s.muslimat, solatTasbih: s.waktu === "Duha" && !!s.solatTasbih, masaKustom: s.masaKustom || "",
-        ...(PROGRAM_BUKAN_HELWA.includes(s.jenisProgram) ? tanpaHelwa(s.jenisProgram) : {})
+        ...(PROGRAM_BUKAN_HELWA.includes(s.jenisProgram) ? tanpaHelwa() : {})
       }]
     })
   }
@@ -100,7 +106,7 @@ function binaDariTemplat(yyyymm, tmplSource) {
         kadar: m.kadar,
         sarapan: bolehSarapan(tmpl.waktu, m.jenisProgram) ? (Number(m.sarapan) || 0) : 0,
         muslimat: !!m.muslimat, solatTasbih: tmpl.waktu === "Duha" && !!m.solatTasbih, masaKustom: m.masaKustom || "",
-        status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", kewanganSahaja: !!m.kewanganSahaja, anjakanKe: "", anjakanDari: "",
+        status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", anjakanKe: "", anjakanDari: "",
         _h: hariNum
       })
     }

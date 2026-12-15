@@ -61,7 +61,7 @@ export const PROGRAM_MASA_DEFAULT = {
 
 export const PROGRAM_OPTS = [
   "Kuliah Subuh","Kuliah Duha","Kuliah Asar","Kuliah Maghrib","Kuliah Isyak",
-  "Tazkirah Jumaat","Kelas Muslimat","Majlis Zikir","Kelas Pegawai","Majlis Yasin",
+  "Tazkirah Jumaat","Kelas Muslimat","Majlis Zikir","Kelas Pegawai","Majlis Yasin dan Tahlil",
   "Ceramah Perdana Maal Hijrah 1448 H","Majlis Khatam Al-Quran",
   "Sambutan Maulidurasul","Program Tahlil Perdana","Ceramah Israk Mikraj",
   "Program Semarak Subuh","Sambutan Malam Nisfu Syaaban"
@@ -79,11 +79,13 @@ export const POSTER_THEMES = {
   "Kelas Muslimat":  { bg:[28,4,14],  acc:"#db2777", acl:"#f472b6" },
   "Majlis Zikir":    { bg:[2,20,18],  acc:"#0d9488", acl:"#2dd4bf" },
   "Kelas Pegawai":   { bg:[8,12,20],  acc:"#475569", acl:"#94a3b8" },
-  "Majlis Yasin":    { bg:[6,16,18],  acc:"#0f766e", acl:"#5eead4" },
+  "Majlis Yasin dan Tahlil":    { bg:[6,16,18],  acc:"#0f766e", acl:"#5eead4" },
 }
 
-/** Program yang BUKAN kuliah muslimat (tiada saguhati diuruskan HELWA). Majlis Yasin juga tiada saguhati sama sekali. */
-export const PROGRAM_BUKAN_HELWA = ["Kelas Pegawai", "Majlis Yasin"]
+/** Program yang BUKAN kuliah muslimat (tiada saguhati diuruskan HELWA). */
+export const PROGRAM_BUKAN_HELWA = ["Kelas Pegawai", "Majlis Yasin dan Tahlil"]
+/** Program yang tiada saguhati/sarapan secara lalai. */
+export const PROGRAM_TIADA_SAGUHATI = ["Majlis Yasin dan Tahlil"]
 
 export const DEFAULT_THEME = { bg:[4,12,28], acc:"#c9a227", acl:"#fcd34d" }
 
@@ -172,12 +174,12 @@ export const TEMPLATE_JADUAL = [
     { ke: 1, penceramah: "Ustazah Zabediah binti Othman", pengisian: "Pengurusan Jenazah", kadar: 0, sarapan: 0 },
     { ke: 2, penceramah: "Ustazah Zabediah binti Othman", pengisian: "Pengurusan Jenazah", kadar: 0, sarapan: 0 },
   ]},
-  // KHAMIS Maghrib — Majlis Yasin mingguan oleh pegawai masjid (tiada saguhati)
+  // KHAMIS Maghrib (malam Jumaat) — Majlis Yasin dan Tahlil mingguan oleh pegawai masjid (tiada saguhati)
   { hari: "Khamis", waktu: "Maghrib", minggu: [
-    { ke: 1, penceramah: "Pegawai Bertugas", jenisProgram: "Majlis Yasin", pengisian: "Majlis Yasin Mingguan", kadar: 0, sarapan: 0 },
-    { ke: 2, penceramah: "Pegawai Bertugas", jenisProgram: "Majlis Yasin", pengisian: "Majlis Yasin Mingguan", kadar: 0, sarapan: 0 },
-    { ke: 3, penceramah: "Pegawai Bertugas", jenisProgram: "Majlis Yasin", pengisian: "Majlis Yasin Mingguan", kadar: 0, sarapan: 0 },
-    { ke: 4, penceramah: "Pegawai Bertugas", jenisProgram: "Majlis Yasin", pengisian: "Majlis Yasin Mingguan", kadar: 0, sarapan: 0 },
+    { ke: 1, penceramah: "Pegawai Bertugas", jenisProgram: "Majlis Yasin dan Tahlil", pengisian: "Bacaan Yasin dan Tahlil", kadar: 0, sarapan: 0 },
+    { ke: 2, penceramah: "Pegawai Bertugas", jenisProgram: "Majlis Yasin dan Tahlil", pengisian: "Bacaan Yasin dan Tahlil", kadar: 0, sarapan: 0 },
+    { ke: 3, penceramah: "Pegawai Bertugas", jenisProgram: "Majlis Yasin dan Tahlil", pengisian: "Bacaan Yasin dan Tahlil", kadar: 0, sarapan: 0 },
+    { ke: 4, penceramah: "Pegawai Bertugas", jenisProgram: "Majlis Yasin dan Tahlil", pengisian: "Bacaan Yasin dan Tahlil", kadar: 0, sarapan: 0 },
   ]},
   // JUMAAT Tazkirah
   { hari: "Jumaat", waktu: "Jumaat", minggu: [

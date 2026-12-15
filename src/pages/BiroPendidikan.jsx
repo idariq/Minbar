@@ -348,7 +348,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     // Majlis Yasin / Kelas Pegawai bukan kuliah muslimat: buang tanda HELWA yang tersalah (data lama) & simpan
     const _ubahHelwa = (dataFinal.minggu || []).some(m => (m.slots || []).some(s => s.muslimat && PROGRAM_BUKAN_HELWA.includes(s.jenisProgram)))
     if (_ubahHelwa) {
-      dataFinal = { ...dataFinal, minggu: dataFinal.minggu.map(m => ({ ...m, slots: m.slots.map(s => s.muslimat && PROGRAM_BUKAN_HELWA.includes(s.jenisProgram) ? { ...s, ...tanpaHelwa(s.jenisProgram) } : s) })) }
+      dataFinal = { ...dataFinal, minggu: dataFinal.minggu.map(m => ({ ...m, slots: m.slots.map(s => s.muslimat && PROGRAM_BUKAN_HELWA.includes(s.jenisProgram) ? { ...s, ...tanpaHelwa() } : s) })) }
       const r = await simpanBulan("biro_bulan", d, dataFinal)
       if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
       else anjakGagal = true
@@ -933,7 +933,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     setTemplatData(d => d.map((g, i) => {
       if (i !== gIdx) return g
       const s = g.minggu[mIdx]
-      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan, kewanganSahaja: !!s.kewanganSahaja, muslimat: !!s.muslimat, solatTasbih: !!s.solatTasbih, masaKustom: s.masaKustom || "" })) }
+      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan, muslimat: !!s.muslimat, solatTasbih: !!s.solatTasbih, masaKustom: s.masaKustom || "" })) }
     }))
     setTemplatUbah(true)
   }

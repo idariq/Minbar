@@ -7,7 +7,7 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster } = ruj
   const semSlot = (data?.minggu || [])
     .flatMap(mg => mg.slots || [])
-    .filter(s => s.penceramah === namaPenceramah && !s.ditangguhJadual && !s.kewanganSahaja)
+    .filter(s => s.penceramah === namaPenceramah && !s.ditangguhJadual)
     .sort((a, b) => tarikhKeISO(a.tarikh, bulanAktif?.bulan).localeCompare(tarikhKeISO(b.tarikh, bulanAktif?.bulan)))
   if (!semSlot.length) return
 
