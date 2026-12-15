@@ -38,7 +38,7 @@ export default function TemplatView(p) {
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: "700", fontSize: 13, color: terbuka ? "white" : C.txt }}>{grup.waktu} <span style={{ fontWeight: "400", opacity: 0.7 }}>· {grup.minggu.length} minggu</span></div>
                 {!terbuka && <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2, lineHeight: 1.35, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{ringkas}</div>}
-                {!terbuka && (nKew > 0 || nTiada > 0) && <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>{[nKew > 0 && `${nKew} laporan kewangan sahaja`, nTiada > 0 && `${nTiada} tiada saguhati`].filter(Boolean).join(" · ")}</div>}
+                {!terbuka && (nKew > 0 || nTiada > 0) && <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>{[nKew > 0 && `${nKew} laporan kewangan sahaja`, nTiada > 0 && `${nTiada} diuruskan HELWA`].filter(Boolean).join(" · ")}</div>}
                 {!terbuka && bermasalah > 0 && <div style={{ fontSize: 12, color: C.warningTxt, marginTop: 3, display: "flex", alignItems: "center", gap: 4 }}><AlertTriangle size={12} />{bermasalah} slot: penceramah tiada dalam Rujukan</div>}
               </div>
               {terbuka ? <ChevronDown size={16} color="white" /> : <ChevronRight size={16} color={C.txtMuted} />}
@@ -90,16 +90,18 @@ export default function TemplatView(p) {
                     <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 6 }}>
                       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: C.txt, cursor: "pointer" }}>
                         <input type="checkbox" checked={!!m.muslimat} onChange={e => kemasTemplatSlot(gIdx, mIdx, "muslimat", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
-                        <span>Tiada saguhati<span style={{ display: "block", fontSize: 12, color: C.txtMuted }}>Tidak dikira dalam laporan kewangan</span></span>
+                        <span>Saguhati diuruskan HELWA<span style={{ display: "block", fontSize: 12, color: C.txtMuted }}>Kuliah muslimat — RM100, maklumat sahaja kepada Bendahari</span></span>
                       </label>
                       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: m.kewanganSahaja ? C.warningTxt : C.txt, cursor: "pointer" }}>
                         <input type="checkbox" checked={!!m.kewanganSahaja} onChange={e => kemasTemplatSlot(gIdx, mIdx, "kewanganSahaja", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
                         <span>Laporan kewangan sahaja<span style={{ display: "block", fontSize: 12, color: C.txtMuted }}>Tidak dipaparkan dalam jadual, poster & kad</span></span>
                       </label>
+                      {grup.waktu === "Duha" && (
                       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: C.txt, cursor: "pointer" }}>
                         <input type="checkbox" checked={!!m.solatTasbih} onChange={e => kemasTemplatSlot(gIdx, mIdx, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
                         Ada Solat Tasbih sebelum kuliah
                       </label>
+                      )}
                     </div>
                     <div style={{ marginTop: 6 }}>
                       <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Masa khas (pilihan — kosong = masa lalai waktu)</div>

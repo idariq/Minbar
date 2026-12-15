@@ -1,5 +1,6 @@
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { hitungAgihanInfo, pecahBaki } from "../agihan.js"
+import { tambahBahagianHelwaPdf } from "../helwa.js"
 import { importSelamat } from "../../importSelamat.js"
 import { renderPdfKeImej } from "./pdfImej.js"
 
@@ -378,6 +379,8 @@ export async function janaLaporanPDF(ctx) {
         }
       },
     })
+
+    tambahBahagianHelwaPdf(doc, autoTable, data, { mg, formatTarikh, namaPendek })
 
     const namaFail = `Laporan_Sagu_Hati_${bulanAktif.label.replace(/\s/g, "_")}.pdf`
     const blobUrl = doc.output("bloburl")

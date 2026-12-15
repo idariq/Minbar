@@ -6,6 +6,8 @@ import { STATUS_OPTS } from "../konstanta.js"
 import RingkasanKewangan from "../../components/kewangan/RingkasanKewangan.jsx"
 import { agihKosong } from "../kosong.js"
 import { pecahBaki } from "../agihan.js"
+import { janaAgihanDariJadual } from "../templat.js"
+import { KADAR_HELWA, helwaBerlangsung, ringkasHelwa } from "../helwa.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 
 /** Tab Laporan (kewangan) bulan aktif: ringkasan, persediaan bulan, dan senarai slot dengan butang status pantas. */
@@ -110,6 +112,10 @@ export default function KewanganTab(p) {
             })}
             <button onClick={() => kemas(d => { d.agihan.push(agihKosong()) })} style={{ minHeight: 44, width: "100%", padding: "7px", borderRadius: 8, border: `1px dashed ${C.navyTxt}50`, background: "transparent", cursor: "pointer", fontSize: 12, color: C.navyTxt, display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}><Plus size={13} /> Tambah Agihan</button>
           </div>
+                <button onClick={async () => { if (await sahkan({ tajuk: "Kira semula agihan?", mesej: "Agihan akan diganti dengan jumlah saguhati + sarapan setiap minggu mengikut jadual semasa. Jumlah yang anda sunting akan hilang.", labelYa: "Kira semula" })) kemas(d => { d.agihan = janaAgihanDariJadual(d) }) }}
+                  style={{ minHeight: 44, width: "100%", marginBottom: 10, borderRadius: 8, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, cursor: "pointer", fontSize: 13, fontWeight: "700", fontFamily: "inherit" }}>
+                  Kira semula agihan daripada jadual
+                </button>
               </div>
             )}
           </div>
@@ -283,6 +289,46 @@ export default function KewanganTab(p) {
               </div>
             )
           })}
+
+          {/* Kuliah Muslimat — saguhati diuruskan HELWA (maklumat sahaja kepada Bendahari) */}
+          {(() => {
+            const h = ringkasHelwa(data)
+            const papar = tapis === "belum" ? h.senarai.filter(x => !x.slot.status) : h.senarai
+            if (!h.senarai.length || !papar.length) return null
+            return (
+              <div style={{ background: C.purpleLt, border: `1.5px solid ${C.purple}`, borderRadius: 10, padding: "10px 10px 6px", marginBottom: 12 }}>
+                <div style={{ fontWeight: "700", color: C.purple, fontSize: 13 }}>Kuliah Muslimat · {h.dilapor}/{h.senarai.length} dilaporkan</div>
+                <div style={{ fontSize: 12, color: C.purple, marginBottom: 8 }}>Saguhati diuruskan HELWA (RM{KADAR_HELWA} jika kuliah berlangsung). Maklumat sahaja — tidak dikira dalam laporan kewangan biro.</div>
+                {papar.map(({ mIdx, slot }) => (
+                  <div key={slot.id} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: "8px 10px 10px", marginBottom: 8 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div style={{ minWidth: 38 }}>
+                        <div style={{ fontSize: 12, fontWeight: "700", color: C.navyTxt }}>{formatTarikh(slot.tarikh) || "—"}</div>
+                        <div style={{ fontSize: 12, color: C.txtMuted }}>{slot.hari}</div>
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: "600", color: C.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.waktu} · {slot.penceramah || "—"}</div>
+                      <div style={{ fontSize: 12, fontWeight: "700", color: helwaBerlangsung(slot) ? C.purple : C.txtMuted }}>{helwaBerlangsung(slot) ? `RM${KADAR_HELWA}` : `(RM${KADAR_HELWA})`}</div>
+                    </div>
+                    <div role="group" aria-label="Status kehadiran" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginTop: 8 }}>
+                      {BUTANG_STATUS.map(([val, label, Ikon, warna]) => {
+                        const pilih = slot.status === val
+                        return (
+                          <button key={val} aria-pressed={pilih} onClick={() => tetapStatus(mIdx, slot, val)}
+                            style={{ minHeight: 40, borderRadius: 8, border: `1.5px solid ${pilih ? warna : C.border}`, background: pilih ? warna : C.card, color: pilih ? "white" : C.txt, cursor: "pointer", fontSize: 13, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 5, fontFamily: "inherit" }}>
+                            <Ikon size={15} aria-hidden="true" /> {label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 2px 8px" }}>
+                  <span style={{ fontSize: 12, color: C.purple, fontWeight: "600" }}>Diuruskan HELWA ({h.hadir} kuliah)</span>
+                  <span style={{ fontSize: 14, fontWeight: "800", color: C.purple }}>RM {h.total}</span>
+                </div>
+              </div>
+            )
+          })()}
 
           {bendahariLink && (
             <div style={{ background: C.greenLt, border: "1.5px solid ${C.greenBorder}", borderRadius: 10, padding: "9px 12px", marginBottom: 12, marginTop: 4, display: "flex", alignItems: "center", gap: 8 }}>

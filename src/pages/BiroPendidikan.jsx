@@ -22,7 +22,7 @@ import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
-import { migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
+import { migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan, terapkanAgihanAuto } from "../biro/templat.js"
 
 export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDiguna }) {
   const { C } = useTheme()
@@ -302,7 +302,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
         const nextYYYYMM = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`
         const sudahAda = senaraiBulan.some(x => x.bulan === nextYYYYMM)
         if (!sudahAda) {
-          const newData = terapkanWarisan(janaJadualDariTemplate(nextYYYYMM, templatSemasa), await muatWarisanKewangan(nextYYYYMM, senaraiBulan))
+          const newData = terapkanAgihanAuto(terapkanWarisan(janaJadualDariTemplate(nextYYYYMM, templatSemasa), await muatWarisanKewangan(nextYYYYMM, senaraiBulan)))
           const lbl = labelDariBulan(nextYYYYMM)
           const { error: ralatJana } = await supabase.from("biro_bulan").insert({ bulan: nextYYYYMM, label: lbl, data: newData })
           // 23505 = bulan itu sudah dijana serentak oleh pengguna lain — bukan ralat sebenar
@@ -547,7 +547,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     } else {
       newData = formBulan.kaedah === "template" ? janaJadualDariTemplate(formBulan.bulan, templatData) : dataKosong(formBulan.bulan)
     }
-    newData = terapkanWarisan(newData, await muatWarisanKewangan(formBulan.bulan, bulanList))
+    newData = terapkanAgihanAuto(terapkanWarisan(newData, await muatWarisanKewangan(formBulan.bulan, bulanList)))
     const { data: baru, error } = await supabase.from("biro_bulan")
       .insert({ bulan: formBulan.bulan, label: labelDariBulan(formBulan.bulan), data: newData })
       .select().single()
