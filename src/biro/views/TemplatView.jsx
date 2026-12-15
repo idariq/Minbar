@@ -3,7 +3,7 @@ import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BarisTindakan from "../../components/ui/BarisTindakan.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { useState } from "react"
-import { AlertTriangle, ChevronDown, ChevronRight, Copy, Plus, Repeat, RotateCcw, Trash2 } from "lucide-react"
+import { AlertTriangle, ChevronDown, ChevronRight, Copy, Plus, Repeat, Trash2 } from "lucide-react"
 import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "../konstanta.js"
 import { kitabTeks } from "../program.js"
 
@@ -12,7 +12,7 @@ export default function TemplatView(p) {
   const [gantiLama, setGantiLama] = useState("")
   const [gantiBaru, setGantiBaru] = useState("")
   const [tunjukGanti, setTunjukGanti] = useState(false)
-  const { samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
+  const { samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
   const aktifNama = semPenceramah.filter(x => x.aktif).map(x => x.nama).sort((a, b) => a.localeCompare(b))
   const namaAktif = new Set(aktifNama)
   const pilihanPenceramah = semasa => [{ nilai: "", label: "— Pilih penceramah —" }, ...(semasa && !namaAktif.has(semasa) ? [{ nilai: semasa, label: `${semasa} (tidak aktif / tiada dalam Rujukan)` }] : []), ...aktifNama]
@@ -29,7 +29,7 @@ export default function TemplatView(p) {
         const ringkas = [...kira].map(([n, k]) => `${n || "belum diisi"}${kira.size > 1 || k > 1 ? ` ×${k}` : ""}`).join(" · ")
         const bermasalah = grup.minggu.filter(m => m.penceramah && !namaAktif.has(m.penceramah)).length
         const hariBaru = gIdx === 0 || templatData[gIdx - 1].hari !== grup.hari
-        return (<div key={gKey}>
+        return (<div key={gKey} id={`tmpl-${gKey}`} style={{ scrollMarginTop: 8 }}>
           {hariBaru && <div style={{ fontSize: 12, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 0.4, margin: "14px 2px 6px" }}>{grup.hari}</div>}
           <div style={{ marginBottom: 10, borderRadius: 10, overflow: "hidden", border: `1px solid ${terbuka ? `${C.navy}40` : C.border}` }}>
             <div style={{ background: terbuka ? C.navyTxt : C.card, padding: "12px 14px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={() => setTemplatExpandGrup(p => ({ ...p, [gKey]: !terbuka }))}>
@@ -146,9 +146,6 @@ export default function TemplatView(p) {
       })() : (
         <button onClick={() => setTunjukGanti(true)} style={{ minHeight: 44, width: "100%", marginTop: 10, borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Repeat size={13} /> Ganti penceramah di semua slot</button>
       )}
-      <button onClick={async () => { if (await sahkan({ tajuk: "Reset templat?", mesej: "Reset semua templat ke asal? Perubahan yang dibuat akan hilang.", labelYa: "Reset", bahaya: true })) resetTemplat() }} style={{ minHeight: 44, width: "100%", padding: "10px", marginTop: 10, borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-        <RotateCcw size={13} /> Reset ke Templat Asal
-      </button>
     </div>
     {templatUbah && <BarisTindakan onBatal={kembaliTemplat} batalLabel="Tutup" onSimpan={simpanTemplat} simpanLabel="Simpan templat" />}
   </div>

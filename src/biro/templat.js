@@ -2,6 +2,13 @@ import { tarikhKeISO } from "./tarikh.js"
 import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL } from "./konstanta.js"
 import { mingguKosong } from "./kosong.js"
 
+/** Susun slot tetap ikut hari (Ahad→Sabtu) kemudian waktu (Subuh→Isyak); slot tak dikenali ke hujung. */
+export function susunTemplat(arr) {
+  const h = g => { const i = DOW_HARI.indexOf(g.hari); return i < 0 ? 99 : i }
+  const w = g => WAKTU_SORT[g.waktu] ?? 99
+  return [...arr].sort((a, b) => h(a) - h(b) || w(a) - w(b))
+}
+
 export function migrasiTemplat(data) {
   let result = data.map(grup => ({
     ...grup,
@@ -10,17 +17,8 @@ export function migrasiTemplat(data) {
       jenisProgram: m.jenisProgram || DEFAULT_PROGRAM[grup.waktu] || ""
     }))
   }))
-  for (const tmpl of TEMPLATE_JADUAL) {
-    if (!result.some(g => g.hari === tmpl.hari && g.waktu === tmpl.waktu)) {
-      result.push({ ...tmpl, minggu: tmpl.minggu.map(m => ({ ...m, jenisProgram: m.jenisProgram || DEFAULT_PROGRAM[tmpl.waktu] || "" })) })
-    }
-  }
-  const order = TEMPLATE_JADUAL.map(t => `${t.hari}|${t.waktu}`)
-  result.sort((a, b) => {
-    const ai = order.indexOf(`${a.hari}|${a.waktu}`)
-    const bi = order.indexOf(`${b.hari}|${b.waktu}`)
-    return (ai < 0 ? Infinity : ai) - (bi < 0 ? Infinity : bi)
-  })
+  // Templat tersimpan ialah sumber kebenaran: slot lalai yang telah dipadam TIDAK ditambah semula.
+  result = susunTemplat(result)
   return result
 }
 
