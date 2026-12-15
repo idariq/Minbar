@@ -141,3 +141,27 @@ export function terapkanLejar(data, w) {
   if (!data) return data
   return { ...data, agihan: [], terimaan: [], bakiLalu: { ...(data.bakiLalu || {}), subuhSet: 0, selainSubuhSet: 0, catatan: "" }, lejar: lejarBaharu(w?.bukaan) }
 }
+
+/**
+ * Tukar bulan SEDIA ADA (enjin agihan lama) kepada lejar tunai.
+ *  - Setiap agihan → satu terimaan pada tarikh slot permulaannya (atau 1hb bulan jika tiada); jumlah sama.
+ *  - Baki anjakan bulan lalu (RM) → bukaan lejar.
+ *  - Tanda anjakan slot dibuang (dalam lejar, wang tangguh kekal dalam baki secara semula jadi).
+ *  - Salinan agihan/bakiLalu asal disimpan di data.sebelumLejar untuk rujukan/pemulihan.
+ */
+export function tukarKeLejar(data, bulanYYYYMM, slotPermulaan = []) {
+  if (!data || adaLejar(data)) return data
+  const bukaan = pecahBaki(data.bakiLalu).total
+  const terimaan = (data.agihan || []).map((a, i) => {
+    const sp = slotPermulaan[i]
+    return { id: a.id || crypto.randomUUID(), tarikh: (sp && tarikhKeISO(sp.tarikh, bulanYYYYMM)) || `${bulanYYYYMM}-01`, jumlah: Math.max(0, Number(a.jumlah) || 0), nota: a.label || a.nota || "" }
+  }).filter(t => t.jumlah > 0)
+  return {
+    ...data,
+    sebelumLejar: { agihan: data.agihan || [], bakiLalu: data.bakiLalu || {} },
+    agihan: [], terimaan,
+    bakiLalu: { ...(data.bakiLalu || {}), subuhSet: 0, selainSubuhSet: 0, catatan: "" },
+    lejar: lejarBaharu(bukaan),
+    minggu: (data.minggu || []).map(m => ({ ...m, slots: (m.slots || []).map(sl => ({ ...sl, anjakanKe: "", anjakanDari: "", dariGanjak: false })) })),
+  }
+}

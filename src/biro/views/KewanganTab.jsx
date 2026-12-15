@@ -6,7 +6,7 @@ import { STATUS_OPTS } from "../konstanta.js"
 import RingkasanKewangan from "../../components/kewangan/RingkasanKewangan.jsx"
 import RingkasanLejar from "../../components/kewangan/RingkasanLejar.jsx"
 import TerimaanKad from "./TerimaanKad.jsx"
-import { ramalLejar } from "../lejar.js"
+import { ramalLejar, tukarKeLejar } from "../lejar.js"
 import { bolehSarapan } from "../templat.js"
 import { agihKosong } from "../kosong.js"
 import { pecahBaki } from "../agihan.js"
@@ -131,6 +131,13 @@ export default function KewanganTab(p) {
                 <button onClick={async () => { if (await sahkan({ tajuk: "Kira semula agihan?", mesej: "Agihan akan diganti dengan jumlah saguhati + sarapan setiap minggu mengikut jadual semasa. Jumlah yang anda sunting akan hilang.", labelYa: "Kira semula" })) kemas(d => { d.agihan = janaAgihanDariJadual(d) }) }}
                   style={{ minHeight: 44, width: "100%", marginBottom: 10, borderRadius: 8, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, cursor: "pointer", fontSize: 13, fontWeight: "700", fontFamily: "inherit" }}>
                   Kira semula agihan daripada jadual
+                </button>
+                <button onClick={async () => {
+                  if (!(await sahkan({ tajuk: "Tukar bulan ini ke lejar tunai?", mesej: "Setiap agihan jadi satu terimaan (tarikh = slot permulaannya) dan baki lalu jadi baki bukaan. Slot yang dibayar dahulu dengan wang sendiri akan dikira sebagai tuntutan. Tanda anjakan dibuang. Salinan agihan asal disimpan. Teruskan?", labelYa: "Tukar ke lejar" }))) return
+                  kemas(d => { Object.assign(d, tukarKeLejar(d, bulanAktif?.bulan, slotPermulaan)) })
+                }}
+                  style={{ minHeight: 44, width: "100%", marginBottom: 10, borderRadius: 8, border: `1px solid ${C.navyTxt}50`, background: "transparent", color: C.navyTxt, cursor: "pointer", fontSize: 12, fontWeight: "700" }}>
+                  Tukar bulan ini ke lejar tunai
                 </button>
               </div>
             )}
