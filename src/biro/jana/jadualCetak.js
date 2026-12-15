@@ -23,7 +23,7 @@ export async function janaJadualCetak(ctx) {
     const [yr, mo] = bulanAktif.bulan.split("-").map(Number)
     const dayMap = {}
     data.minggu.forEach(m => m.slots.forEach(s => {
-      if (!s.tarikh || s.kewanganSahaja) return
+      if (!s.tarikh) return
       const iso = tarikhKeISO(s.tarikh, bulanAktif.bulan)
       if (!iso) return
       const d = new Date(iso + "T00:00:00").getDate()
@@ -41,7 +41,7 @@ export async function janaJadualCetak(ctx) {
 
     await pastikanFontPoster()
     const NAVY = "#14305a", GOLD = "#c9a227"
-    const PIL_PENDEK = { "Kuliah Subuh": "Subuh", "Kuliah Duha": "Duha", "Kuliah Asar": "Asar", "Kuliah Maghrib": "Maghrib", "Kuliah Isyak": "Isyak", "Tazkirah Jumaat": "Tazkirah" }
+    const PIL_PENDEK = { "Kuliah Subuh": "Subuh", "Kuliah Duha": "Duha", "Kuliah Asar": "Asar", "Kuliah Maghrib": "Maghrib", "Kuliah Isyak": "Isyak", "Tazkirah Jumaat": "Tazkirah", "Majlis Yasin dan Tahlil": "Yasin & Tahlil", "Kelas Muslimat": "Muslimat" }
     const esc = t => String(t ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]))
     // Preload logo sebagai dataURL supaya html2canvas boleh render tanpa CORS
     const logoDataUrl = await new Promise(resolve => {

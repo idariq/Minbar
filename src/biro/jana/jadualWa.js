@@ -39,21 +39,21 @@ export async function janaJadualWA(ctx) {
     // Collect all slots for the month, group by program type
     const allSlots = (data.minggu || [])
       .flatMap(mg => mg.slots || [])
-      .filter(s => s.penceramah && !s.kewanganSahaja && !s.ditangguhJadual && tarikhKeISO(s.tarikh, bulanAktif.bulan))
+      .filter(s => s.penceramah && !s.ditangguhJadual && tarikhKeISO(s.tarikh, bulanAktif.bulan))
       .map(s => ({ ...s, _iso: tarikhKeISO(s.tarikh, bulanAktif.bulan) }))
       .sort((a, b) => a._iso !== b._iso ? a._iso.localeCompare(b._iso) : WAKTU_ORD.indexOf(a.waktu) - WAKTU_ORD.indexOf(b.waktu))
 
     const programMap = {}
     allSlots.forEach(s => { const p = getNamaProgram(s); if (!programMap[p]) programMap[p] = []; programMap[p].push(s) })
 
-    const PROG_ORDER = ["Kuliah Subuh","Kuliah Duha","Kuliah Asar","Tazkirah Jumaat","Kuliah Maghrib","Kuliah Isyak","Kelas Muslimat","Majlis Zikir","Kelas Pegawai"]
+    const PROG_ORDER = ["Kuliah Subuh","Kuliah Duha","Kuliah Asar","Tazkirah Jumaat","Kuliah Maghrib","Kuliah Isyak","Kelas Muslimat","Majlis Zikir","Kelas Pegawai","Majlis Yasin dan Tahlil"]
     const programs = [...PROG_ORDER.filter(p => programMap[p]), ...Object.keys(programMap).filter(p => !PROG_ORDER.includes(p))]
     if (!programs.length) return
 
     const PROG_C = {
       "Kuliah Subuh":"#4f46e5","Kuliah Duha":"#d97706","Kuliah Asar":"#ea580c",
       "Tazkirah Jumaat":"#16a34a","Kuliah Maghrib":"#b91c1c","Kuliah Isyak":"#7c3aed",
-      "Kelas Muslimat":"#db2777","Majlis Zikir":"#0891b2","Kelas Pegawai":"#475569"
+      "Kelas Muslimat":"#db2777","Majlis Zikir":"#0891b2","Kelas Pegawai":"#475569","Majlis Yasin dan Tahlil":"#0f766e"
     }
 
     // ── Layout constants — Landscape A4, 5-col program grid ──

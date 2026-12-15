@@ -27,7 +27,7 @@ export function ringkasKuliah(data, bulan, sekarang = new Date()) {
   const dengan = aktif.map(s => ({ s, iso: tarikhKeISO(s.tarikh, bulan) })).filter(x => x.iso)
   dengan.sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.s.waktu] ?? 9) - (WAKTU_SORT[b.s.waktu] ?? 9))
   const akanDatang = dengan.filter(({ s, iso }) => iso > hari || (iso === hari && jam < (WAKTU_CUTOFF_HOUR[s.waktu] ?? 24)))
-  const perluPenceramah = aktif.filter(s => !s.kewanganSahaja && !s.programRasmi && !(s.penceramah || "").trim()).length
+  const perluPenceramah = aktif.filter(s => !s.programRasmi && !(s.penceramah || "").trim()).length
   const totalAgihan = (data?.agihan || []).reduce((a, e) => a + (e.jumlah || 0), 0)
   const bakiLalu = pecahBaki(data?.bakiLalu).total
   const dibayar = aktif.reduce((a, s) => s.sebenar ? a + (s.kadar || 0) + (s.sarapan || 0) : a, 0)

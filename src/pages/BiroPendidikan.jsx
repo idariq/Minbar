@@ -13,7 +13,7 @@ import { janaLaporanPDF as janaLaporanPDFImpl } from "../biro/jana/laporanPdf.js
 import { janaJadualCetak as janaJadualCetakImpl } from "../biro/jana/jadualCetak.js"
 import { janaJadualWA as janaJadualWAImpl } from "../biro/jana/jadualWa.js"
 
-import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL } from "../biro/konstanta.js"
+import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_BUKAN_HELWA } from "../biro/konstanta.js"
 import { kitabTeks, programTopikDariPengisian } from "../biro/program.js"
 import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
@@ -23,7 +23,7 @@ import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
-import { migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
+import { tanpaHelwa, migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
 import { adaLejar, kiraLejar, terapkanLejar, bakiBawaHadapan } from "../biro/lejar.js"
 
 export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDiguna }) {
@@ -345,6 +345,14 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
         agihan: jumlahLama > 0 ? [{ id: crypto.randomUUID(), tarikh: "", jumlah: jumlahLama }] : []
       }
     }
+    // Majlis Yasin / Kelas Pegawai bukan kuliah muslimat: buang tanda HELWA yang tersalah (data lama) & simpan
+    const _ubahHelwa = (dataFinal.minggu || []).some(m => (m.slots || []).some(s => s.muslimat && PROGRAM_BUKAN_HELWA.includes(s.jenisProgram)))
+    if (_ubahHelwa) {
+      dataFinal = { ...dataFinal, minggu: dataFinal.minggu.map(m => ({ ...m, slots: m.slots.map(s => s.muslimat && PROGRAM_BUKAN_HELWA.includes(s.jenisProgram) ? { ...s, ...tanpaHelwa() } : s) })) }
+      const r = await simpanBulan("biro_bulan", d, dataFinal)
+      if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
+      else anjakGagal = true
+    }
     // Auto-anjak baki ke bulan ini: kira dari bulan sebelum (Subuh tangguh hujung bulan + lebihan agihan).
     // "Baki Subuh" jadi sumber utama automatik supaya Subuh tangguh akhir bulan lalu masuk Subuh Ahad pertama.
     try {
@@ -359,7 +367,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
             const bukaanBaru = bakiBawaHadapan(prev.data, prev.bulan, kiraBakiHadapan)
             if (bukaanBaru !== (Number(dataFinal.lejar.bukaan) || 0)) {
               dataFinal = { ...dataFinal, lejar: { ...dataFinal.lejar, bukaan: bukaanBaru } }
-              const r = await simpanBulan("biro_bulan", d, dataFinal)
+              const r = await simpanBulan("biro_bulan", bulanSemasa, dataFinal)
               if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
               else anjakGagal = true
             }
@@ -370,7 +378,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
           const bl = dataFinal.bakiLalu || { subuhSet: 0, selainSubuhSet: 0, catatan: "" }
           if ((bl.subuhSet || 0) !== carry.subuhSet || (bl.selainSubuhSet || 0) !== carry.selainSubuhSet) {
             dataFinal = { ...dataFinal, bakiLalu: { ...bl, subuhSet: carry.subuhSet, selainSubuhSet: carry.selainSubuhSet } }
-            const r = await simpanBulan("biro_bulan", d, dataFinal)
+            const r = await simpanBulan("biro_bulan", bulanSemasa, dataFinal)
             if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
             else anjakGagal = true
           }
@@ -925,7 +933,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     setTemplatData(d => d.map((g, i) => {
       if (i !== gIdx) return g
       const s = g.minggu[mIdx]
-      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan, kewanganSahaja: !!s.kewanganSahaja, muslimat: !!s.muslimat, solatTasbih: !!s.solatTasbih, masaKustom: s.masaKustom || "" })) }
+      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan, muslimat: !!s.muslimat, solatTasbih: !!s.solatTasbih, masaKustom: s.masaKustom || "" })) }
     }))
     setTemplatUbah(true)
   }

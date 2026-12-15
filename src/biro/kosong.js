@@ -3,7 +3,7 @@ export function slotKosong() {
     id: crypto.randomUUID(), tarikh: "", hari: "Isnin", waktu: "Maghrib", jenisProgram: "", masaKustom: "",
     pengisian: "", penceramah: "", kadar: 100, sarapan: 0,
     status: "", ganti: "", sebenar: false, dariGanjak: false, muslimat: false, ditangguhJadual: false,
-    programRasmi: false, notaProgram: "", kewanganSahaja: false, anjakanKe: "", anjakanDari: "", solatTasbih: false
+    programRasmi: false, notaProgram: "", anjakanKe: "", anjakanDari: "", solatTasbih: false
   }
 }
 

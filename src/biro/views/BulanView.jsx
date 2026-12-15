@@ -14,6 +14,7 @@ import LaporanBendahari from "../../pages/LaporanBendahari.jsx"
 import { slotKosong } from "../kosong.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { kitabTeks } from "../program.js"
+import { ubahanProgram } from "../templat.js"
 
 // Paparan halaman PDF dengan butang zoom (halaman A2 lebar — di telefon perlu dibesarkan untuk baca)
 function PaparanHalamanPdf({ pages }) {
@@ -149,7 +150,7 @@ export default function BulanView(p) {
             <div style={{ background: C.navy, display: "flex", alignItems: "center", padding: "8px 12px", gap: 8 }}>
               <div style={{ flex: 1, cursor: "pointer" }} onClick={() => setMingguBuka(p => ({ ...p, [mIdx]: !buka }))}>
                 <div style={{ color: "white", fontWeight: "700", fontSize: 13 }}>Minggu {mIdx + 1}</div>
-                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", marginTop: 1 }}>{minggu.slots.filter(s => !s.kewanganSahaja).length} slot kuliah</div>
+                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", marginTop: 1 }}>{minggu.slots.length} slot kuliah</div>
               </div>
               <div style={{ display: "flex", alignItems: "center" }}>
                 {buka ? <ChevronDown size={16} color="white" style={{ cursor: "pointer" }} onClick={() => setMingguBuka(p => ({ ...p, [mIdx]: false }))} />
@@ -172,7 +173,7 @@ export default function BulanView(p) {
                     return now.getHours() >= (WAKTU_CUTOFF_HOUR[slot.waktu] || 23)
                   })()
                   return (
-                    <div key={slot.id} style={{ border: isExp ? `1.5px solid ${C.navyTxt}` : isLepas ? `1px solid ${C.green}80` : `1px solid ${C.border}`, borderRadius: 8, marginBottom: 8, overflow: "hidden", background: slot.kewanganSahaja ? C.warningLt : isLepas ? C.greenLt : C.bg }}>
+                    <div key={slot.id} style={{ border: isExp ? `1.5px solid ${C.navyTxt}` : isLepas ? `1px solid ${C.green}80` : `1px solid ${C.border}`, borderRadius: 8, marginBottom: 8, overflow: "hidden", background: isLepas ? C.greenLt : C.bg }}>
                       <div style={{ display: "flex", alignItems: "center", padding: "8px 10px", gap: 8, background: isExp ? C.primaryLt : isLepas ? C.greenLt : "transparent", borderBottom: isExp ? `1px solid ${C.border}` : "none" }}>
                         <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, cursor: "pointer", minWidth: 0 }} onClick={() => { setExpandSlot(isExp ? null : slot.id); setMenuSlot(null) }}>
                           <div style={{ minWidth: 38 }}>
@@ -185,7 +186,6 @@ export default function BulanView(p) {
                               <div style={{ fontSize: 12, fontWeight: "600", color: slot.ditangguhJadual ? C.danger : C.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.penceramah || <span style={{ color: C.txtMuted }}>Penceramah...</span>}</div>
                               {isLepas && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.greenLt, color: C.green, whiteSpace: "nowrap", flexShrink: 0 }}>✓ Lepas</span>}
                               {slot.ditangguhJadual && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.dangerLt, color: C.danger, whiteSpace: "nowrap", flexShrink: 0 }}>Tangguh</span>}
-                              {slot.kewanganSahaja && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.warningLt, color: C.warning, whiteSpace: "nowrap", flexShrink: 0 }}>Kew.</span>}
                               {slot.muslimat && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.purpleLt, color: C.purple, whiteSpace: "nowrap", flexShrink: 0 }}>HELWA</span>}
                             </div>
                             <div style={{ fontSize: 12, color: C.txtMuted, wordBreak: "break-word" }}>{getPengisian(slot) || "—"}</div>
@@ -230,7 +230,7 @@ export default function BulanView(p) {
                             </div>
                             <div>
                               <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Jenis Program</div>
-                              <Lungsur label="Jenis Program" nilai={slot.jenisProgram || ""} onUbah={v => kemasSlot(mIdx, slot.id, "jenisProgram", v)}
+                              <Lungsur label="Jenis Program" nilai={slot.jenisProgram || ""} onUbah={v => { kemasSlot(mIdx, slot.id, "jenisProgram", v); Object.entries(ubahanProgram(v)).forEach(([k, n]) => kemasSlot(mIdx, slot.id, k, n)) }}
                                 pilihan={[{ nilai: "", label: `— ${DEFAULT_PROGRAM[slot.waktu] || "Pilih Program"} —` }, ...PROGRAM_OPTS]} />
                             </div>
                           </div>
@@ -287,10 +287,10 @@ export default function BulanView(p) {
                               </div>
                             )
                           })()}
-                          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
+                          {(slot.jenisProgram === "Kelas Muslimat" || slot.muslimat) && <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
                             <input type="checkbox" checked={!!slot.muslimat} onChange={e => kemasSlot(mIdx, slot.id, "muslimat", e.target.checked)} style={{ width: 20, height: 20 }} />
                             Saguhati diuruskan HELWA (kuliah muslimat)
-                          </label>
+                          </label>}
                           {slot.waktu === "Duha" && (
                           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
                             <input type="checkbox" checked={!!slot.solatTasbih} onChange={e => kemasSlot(mIdx, slot.id, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20 }} />
@@ -321,15 +321,8 @@ export default function BulanView(p) {
                             )}
                           </div>
 
-                          <div style={{ borderTop: `1px dashed ${C.border}`, paddingTop: 8 }}>
-                            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: slot.kewanganSahaja ? C.warningTxt : C.txtMuted, cursor: "pointer", userSelect: "none", fontWeight: slot.kewanganSahaja ? "600" : "normal" }}>
-                              <input type="checkbox" checked={!!slot.kewanganSahaja} onChange={e => kemasSlot(mIdx, slot.id, "kewanganSahaja", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.warningTxt }} />
-                              Laporan Kewangan Sahaja
-                            </label>
-                            {slot.kewanganSahaja && <div style={{ marginTop: 4, fontSize: 12, color: C.warningTxt, paddingLeft: 8 }}>Slot ini tidak akan muncul dalam Jadual PDF</div>}
-                          </div>
 
-                          {!slot.programRasmi && !slot.ditangguhJadual && !slot.kewanganSahaja && (
+                          {!slot.programRasmi && !slot.ditangguhJadual && (
                             <div style={{ borderTop: `1px dashed ${C.border}`, paddingTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
                               {semPenceramah.find(p => p.nama === slot.penceramah)?.gambar_url && (
                                 <button
@@ -469,7 +462,7 @@ export default function BulanView(p) {
             {(() => {
               const unikPenceramah = Object.entries(
                 (data.minggu || []).flatMap(mg => mg.slots || [])
-                  .filter(s => s.penceramah && !s.ditangguhJadual && !s.kewanganSahaja)
+                  .filter(s => s.penceramah && !s.ditangguhJadual)
                   .reduce((acc, s) => { acc[s.penceramah] = (acc[s.penceramah] || 0) + 1; return acc }, {})
               ).sort(([a], [b]) => a.localeCompare(b))
               if (!unikPenceramah.length) return <KeadaanKosong ikon={Users} mesej="Tiada penceramah dalam bulan ini" petunjuk="Isi penceramah pada slot kuliah dahulu." style={{ border: "none", padding: "24px 0" }} />

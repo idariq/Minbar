@@ -6,7 +6,7 @@ import { useState } from "react"
 import { AlertTriangle, ChevronDown, ChevronRight, Copy, MoreVertical, Plus, Repeat, Trash2 } from "lucide-react"
 import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "../konstanta.js"
 import { kitabTeks } from "../program.js"
-import { bolehSarapan } from "../templat.js"
+import { bolehSarapan, ubahanProgram } from "../templat.js"
 
 // "Ustaz Hj. Mohamad bin Abdullah" → "Ustaz Hj. Mohamad" (ringkas untuk lencana)
 const namaPendek = n => n.replace(/\s+bin(ti)?\s+.+$/i, "").trim().split(/\s+/).slice(0, 3).join(" ")
@@ -32,7 +32,6 @@ export default function TemplatView(p) {
         const terbuka = !!templatExpandGrup[gKey]
         const kira = new Map()
         grup.minggu.forEach(m => { const n = m.penceramah || ""; kira.set(n, (kira.get(n) || 0) + 1) })
-        const nKew = grup.minggu.filter(m => m.kewanganSahaja).length
         const nTiada = grup.minggu.filter(m => m.muslimat).length
         const bermasalah = grup.minggu.filter(m => m.penceramah && !namaAktif.has(m.penceramah)).length
         const hariBaru = gIdx === 0 || templatData[gIdx - 1].hari !== grup.hari
@@ -58,7 +57,7 @@ export default function TemplatView(p) {
                     })}
                   </div>
                 )}
-                {!terbuka && (nKew > 0 || nTiada > 0) && <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 6 }}>{[nKew > 0 && `${nKew} laporan kewangan sahaja`, nTiada > 0 && `${nTiada} diuruskan HELWA`].filter(Boolean).join(" · ")}</div>}
+                {!terbuka && nTiada > 0 && <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 6 }}>{nTiada} diuruskan HELWA</div>}
                 {!terbuka && bermasalah > 0 && <div style={{ fontSize: 12, color: C.warningTxt, marginTop: 4 }}>{bermasalah} slot: penceramah tiada dalam Rujukan</div>}
               </div>
               {terbuka ? <ChevronDown size={16} color="white" /> : <ChevronRight size={16} color={C.txtMuted} />}
@@ -96,7 +95,7 @@ export default function TemplatView(p) {
                       if (pgl.length === 1) kemasTemplatSlot(gIdx, mIdx, "pengisian", [pgl[0].pengisian, kitabTeks(pgl[0])].filter(Boolean).join(" – "))
                       else if (pgl.length > 1) kemasTemplatSlot(gIdx, mIdx, "pengisian", "")
                     }} /></div>
-                    <div style={{ marginBottom: 5 }}><Lungsur label="Jenis Program" nilai={m.jenisProgram || ""} onUbah={v => kemasTemplatSlot(gIdx, mIdx, "jenisProgram", v)}
+                    <div style={{ marginBottom: 5 }}><Lungsur label="Jenis Program" nilai={m.jenisProgram || ""} onUbah={v => { kemasTemplatSlot(gIdx, mIdx, "jenisProgram", v); Object.entries(ubahanProgram(v)).forEach(([k, n]) => kemasTemplatSlot(gIdx, mIdx, k, n)) }}
                       pilihan={[{ nilai: "", label: `— ${DEFAULT_PROGRAM[grup.waktu] || "Pilih Program"} —` }, ...PROGRAM_OPTS]} /></div>
                     {(() => {
                       const profil = cariPenceramah(m.penceramah)
@@ -119,14 +118,10 @@ export default function TemplatView(p) {
                       </div>}
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 6 }}>
-                      <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: C.txt, cursor: "pointer" }}>
+                      {(m.jenisProgram === "Kelas Muslimat" || m.muslimat) && <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: C.txt, cursor: "pointer" }}>
                         <input type="checkbox" checked={!!m.muslimat} onChange={e => kemasTemplatSlot(gIdx, mIdx, "muslimat", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
                         <span>Saguhati diuruskan HELWA<span style={{ display: "block", fontSize: 12, color: C.txtMuted }}>Kuliah muslimat — RM100, maklumat sahaja kepada Bendahari</span></span>
-                      </label>
-                      <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: m.kewanganSahaja ? C.warningTxt : C.txt, cursor: "pointer" }}>
-                        <input type="checkbox" checked={!!m.kewanganSahaja} onChange={e => kemasTemplatSlot(gIdx, mIdx, "kewanganSahaja", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
-                        <span>Laporan kewangan sahaja<span style={{ display: "block", fontSize: 12, color: C.txtMuted }}>Tidak dipaparkan dalam jadual, poster & kad</span></span>
-                      </label>
+                      </label>}
                       {grup.waktu === "Duha" && (
                       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: C.txt, cursor: "pointer" }}>
                         <input type="checkbox" checked={!!m.solatTasbih} onChange={e => kemasTemplatSlot(gIdx, mIdx, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
