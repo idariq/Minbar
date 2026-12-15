@@ -516,9 +516,8 @@ export default function BulanView(p) {
                 <input value={masaProgram[nama] ?? ""} onChange={e => kemasMasaProgram(nama, e.target.value)} placeholder={PROGRAM_MASA_DEFAULT[nama] || ""} style={inp} />
               </div>
             ))}
-            <datalist id="biro-masa-program-cadangan">{PENGISIAN_JENIS.map(p => <option key={p} value={p} />)}</datalist>
             <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-              <input value={programBaruNama} onChange={e => setProgramBaruNama(e.target.value)} placeholder="Nama topik pengisian (cth: Tajwid & Tafsir)" list="biro-masa-program-cadangan" onKeyDown={e => e.key === "Enter" && tambahMasaProgram()} style={{ ...inp, flex: 1 }} />
+              <div style={{ flex: 1, minWidth: 0 }}><Lungsur bebas label="Topik pengisian" tajuk="Nama topik pengisian" nilai={programBaruNama} onUbah={setProgramBaruNama} kosong="Nama topik pengisian (cth: Tajwid & Tafsir)" pilihan={PENGISIAN_JENIS} /></div>
               <button onClick={tambahMasaProgram} style={{ minHeight: 44, padding: "6px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontWeight: "700", fontSize: 13, whiteSpace: "nowrap" }}>+ Tambah</button>
             </div>
             <button onClick={() => { kemasSemulaMasaProgram() }} style={{ minHeight: 44, width: "100%", padding: "9px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", color: C.txtMuted, cursor: "pointer", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
@@ -594,21 +593,19 @@ export default function BulanView(p) {
                       <input value={editPenceramah.no_tel || ""} onChange={e => setEditPenceramah(p => ({ ...p, no_tel: e.target.value }))} placeholder="cth: 0123456789" style={inp} />
                     </div>
                     <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 5 }}>Pengisian &amp; Kitab</div>
-                    <datalist id="biro-pengisian-jenis-modal">{senaraiPengisian.map(x => <option key={x.id} value={x.nilai} />)}</datalist>
-                    <datalist id="biro-kitab-list-modal">{senaraiKitab.map(x => <option key={x.id} value={x.nilai} />)}</datalist>
                     {editPenceramah.pengisian_list.map((item, idx) => (
                       <div key={idx} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: "8px", marginBottom: 6 }}>
                         <div style={{ display: "flex", gap: 6, marginBottom: 5 }}>
                           <div style={{ flex: 1 }}>
                             <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Pengisian</div>
-                            <input value={item.pengisian} onChange={e => editPgList(idx, "pengisian", e.target.value)} placeholder="cth: Tasauf" list="biro-pengisian-jenis-modal" style={{ ...inp, fontSize: 12 }} />
+                            <Lungsur bebas label="Pengisian" tajuk="Pengisian" nilai={item.pengisian} onUbah={v => editPgList(idx, "pengisian", v)} kosong="cth: Tasauf" pilihan={senaraiPengisian.map(x => x.nilai)} style={{ fontSize: 12 }} />
                           </div>
                           <button aria-label="Buang pengisian" onClick={() => removePgList(idx)} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.danger, flexShrink: 0, alignSelf: "flex-end", marginBottom: 2 }}><X size={14} /></button>
                         </div>
                         <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Kitab / Nota</div>
                         {(Array.isArray(item.kitab) ? item.kitab : [item.kitab || ""]).map((k, kIdx, arr) => (
                           <div key={kIdx} style={{ display: "flex", gap: 6, marginBottom: 4 }}>
-                            <input value={k} onChange={e => editPgKitab(idx, kIdx, e.target.value)} placeholder="cth: Kitab Mukashafah Al-Qulub" list="biro-kitab-list-modal" style={{ ...inp, fontSize: 12, flex: 1 }} />
+                            <div style={{ flex: 1, minWidth: 0 }}><Lungsur bebas label="Kitab / Nota" tajuk="Kitab / Nota" nilai={k} onUbah={v => editPgKitab(idx, kIdx, v)} kosong="cth: Kitab Mukashafah Al-Qulub" pilihan={senaraiKitab.map(x => x.nilai)} style={{ fontSize: 12 }} /></div>
                             {arr.length > 1 && <button aria-label="Buang kitab" onClick={() => removePgKitab(idx, kIdx)} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.danger, flexShrink: 0 }}><X size={14} /></button>}
                           </div>
                         ))}

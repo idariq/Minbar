@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { RUANG_NAV } from "../constants/layout.js"
 import { supabase } from "../supabase.js"
 import KeadaanKosong from "../components/ui/KeadaanKosong.jsx"
+import Lungsur from "../components/ui/Lungsur.jsx"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
@@ -294,7 +295,6 @@ export default function JadualPegawai({ daftarPenjaga }) {
         } />
 
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
-      <datalist id="pegawai-nama-cadangan">{namaCadangan.map(n => <option key={n} value={n} />)}</datalist>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "12px 12px 88px" }}>
         {data.minggu.map((minggu, mIdx) => {
@@ -331,11 +331,11 @@ export default function JadualPegawai({ daftarPenjaga }) {
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                           <div>
                             <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Imam</div>
-                            <input value={slot.imam} onChange={e => kemasSlot(mIdx, slot.id, "imam", e.target.value)} list="pegawai-nama-cadangan" style={inp} />
+                            <Lungsur bebas label="Imam" tajuk="Imam" nilai={slot.imam} onUbah={v => kemasSlot(mIdx, slot.id, "imam", v)} kosong="Pilih / taip nama" pilihan={namaCadangan} />
                           </div>
                           <div>
                             <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Bilal</div>
-                            <input value={slot.bilal} onChange={e => kemasSlot(mIdx, slot.id, "bilal", e.target.value)} list="pegawai-nama-cadangan" style={inp} />
+                            <Lungsur bebas label="Bilal" tajuk="Bilal" nilai={slot.bilal} onUbah={v => kemasSlot(mIdx, slot.id, "bilal", v)} kosong="Pilih / taip nama" pilihan={namaCadangan} />
                           </div>
                         </div>
                       </div>

@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
+import Lungsur from "../../components/ui/Lungsur.jsx"
 import { BookOpen, ChevronDown, ChevronRight, Plus, Search, Trash2, Upload, Users, X } from "lucide-react"
 import { PENCERAMAH_SEDIA_ADA } from "../konstanta.js"
 import { kitabTeks } from "../program.js"
@@ -92,21 +93,19 @@ export default function RujukanView(p) {
                     <input value={editPenceramah.no_tel || ""} onChange={e => setEditPenceramah(p => ({ ...p, no_tel: e.target.value }))} placeholder="cth: 0123456789" style={inp} />
                   </div>
                   <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 5 }}>Pengisian &amp; Kitab</div>
-                  <datalist id="biro-pengisian-jenis-ruj">{senaraiPengisian.map(x => <option key={x.id} value={x.nilai} />)}</datalist>
-                  <datalist id="biro-kitab-list-ruj">{senaraiKitab.map(x => <option key={x.id} value={x.nilai} />)}</datalist>
                   {editPenceramah.pengisian_list.map((item, idx) => (
                     <div key={idx} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: "8px", marginBottom: 6 }}>
                       <div style={{ display: "flex", gap: 6, marginBottom: 5 }}>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Pengisian</div>
-                          <input value={item.pengisian} onChange={e => editPgList(idx, "pengisian", e.target.value)} placeholder="cth: Tasauf" list="biro-pengisian-jenis-ruj" style={{ ...inp, fontSize: 12 }} />
+                          <Lungsur bebas label="Pengisian" tajuk="Pengisian" nilai={item.pengisian} onUbah={v => editPgList(idx, "pengisian", v)} kosong="cth: Tasauf" pilihan={senaraiPengisian.map(x => x.nilai)} style={{ fontSize: 12 }} />
                         </div>
                         <button aria-label="Buang pengisian" onClick={() => removePgList(idx)} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.danger, flexShrink: 0, alignSelf: "flex-end", marginBottom: 2 }}><X size={14} /></button>
                       </div>
                       <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Kitab / Nota</div>
                       {(Array.isArray(item.kitab) ? item.kitab : [item.kitab || ""]).map((k, kIdx, arr) => (
                         <div key={kIdx} style={{ display: "flex", gap: 6, marginBottom: 4 }}>
-                          <input value={k} onChange={e => editPgKitab(idx, kIdx, e.target.value)} placeholder="cth: Kitab Mukashafah Al-Qulub" list="biro-kitab-list-ruj" style={{ ...inp, fontSize: 12, flex: 1 }} />
+                          <div style={{ flex: 1, minWidth: 0 }}><Lungsur bebas label="Kitab / Nota" tajuk="Kitab / Nota" nilai={k} onUbah={v => editPgKitab(idx, kIdx, v)} kosong="cth: Kitab Mukashafah Al-Qulub" pilihan={senaraiKitab.map(x => x.nilai)} style={{ fontSize: 12 }} /></div>
                           {arr.length > 1 && <button aria-label="Buang kitab" onClick={() => removePgKitab(idx, kIdx)} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.danger, flexShrink: 0 }}><X size={14} /></button>}
                         </div>
                       ))}
