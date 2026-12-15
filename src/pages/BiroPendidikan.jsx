@@ -465,6 +465,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
 
   function getMasaSlot(slot) {
     if (slot.masaKustom) return slot.masaKustom
+    if (data?.masaTemplat) return ""
     const topik = programTopikDariPengisian(getPengisian(slot))
     if (topik && masaProgram[topik]) return masaProgram[topik]
     return masaWaktu[slot.waktu] || ""
