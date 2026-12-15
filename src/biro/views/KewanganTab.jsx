@@ -188,15 +188,15 @@ export default function KewanganTab(p) {
                                 </div>
                                 <span style={{ fontSize: 12, fontWeight: "600", padding: "1px 5px", borderRadius: 4, background: waktuWarna[slot.waktu] || C.bg, color: waktuText[slot.waktu] || C.txtMuted, whiteSpace: "nowrap" }}>{slot.waktu}</span>
                                 <div style={{ flex: 1, minWidth: 0 }}>
-                                  <div style={{ fontSize: 13, fontWeight: "600", color: C.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.penceramah || <span style={{ color: C.txtMuted }}>Penceramah...</span>}</div>
+                                  <div style={{ fontSize: 13, fontWeight: "600", color: C.txt, overflowWrap: "anywhere", lineHeight: 1.3 }}>{slot.penceramah || <span style={{ color: C.txtMuted }}>Penceramah...</span>}</div>
                                   {slot.status === "Ganti" && <div style={{ fontSize: 12, color: slot.ganti ? C.primary : C.danger, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.ganti ? `Diganti: ${slot.ganti}` : "Pilih pengganti ›"}</div>}
                                   {slot.status === "Tangguh" && <div style={{ fontSize: 12, color: C.amber }}>{modLejar ? `Tidak dibayar · RM${(slot.kadar || 0) + (slot.sarapan || 0)} kekal dalam baki` : "Sagu hati dianjak"}</div>}
                                   {modLejar && lejar.perSlot[slot.id] && (lejar.perSlot[slot.id].dahulu > 0
                                     ? <div style={{ fontSize: 12, fontWeight: "700", color: C.warningTxt }}>Bayar dahulu RM{lejar.perSlot[slot.id].dahulu} (wang sendiri)</div>
                                     : <div style={{ fontSize: 12, color: C.txtMuted }}>Baki RM{lejar.perSlot[slot.id].bakiSelepas}</div>)}
                                   {slot.hadirAuto && <div style={{ fontSize: 12, color: C.primary }}>Hadir (auto)</div>}
+                                  {!modLejar && (slot.anjakanKe || slot.anjakanDari) && <div><span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.warningLt, color: C.warningTxt }}>Anjakan</span></div>}
                                 </div>
-                                {!modLejar && (slot.anjakanKe || slot.anjakanDari) && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.warningLt, color: C.warningTxt, whiteSpace: "nowrap", flexShrink: 0 }}>Anjakan</span>}
                                 <div style={{ fontSize: 12, fontWeight: "700", color: dibayar > 0 ? C.greenTxt : C.txtMuted, minWidth: 36, textAlign: "right" }}>{dibayar > 0 ? `RM${dibayar}` : slot.kadar > 0 ? `(RM${slot.kadar})` : ""}</div>
                                 {isExp ? <ChevronDown size={14} color={C.navyTxt} /> : <ChevronRight size={14} color={C.txtMuted} />}
                               </div>
