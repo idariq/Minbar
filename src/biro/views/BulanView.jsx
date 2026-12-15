@@ -182,8 +182,8 @@ export default function BulanView(p) {
                           </div>
                           <span style={{ fontSize: 12, fontWeight: "600", padding: "1px 5px", borderRadius: 4, background: waktuWarna[slot.waktu] || C.bg, color: waktuText[slot.waktu] || C.txtMuted, whiteSpace: "nowrap" }}>{slot.waktu}</span>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                              <div style={{ fontSize: 12, fontWeight: "600", color: slot.ditangguhJadual ? C.danger : C.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.penceramah || <span style={{ color: C.txtMuted }}>Penceramah...</span>}</div>
+                            <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                              <div style={{ fontSize: 12, fontWeight: "600", color: slot.ditangguhJadual ? C.danger : C.txt, overflowWrap: "anywhere", lineHeight: 1.3 }}>{slot.penceramah || <span style={{ color: C.txtMuted }}>Penceramah...</span>}</div>
                               {isLepas && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.greenLt, color: C.green, whiteSpace: "nowrap", flexShrink: 0 }}>✓ Lepas</span>}
                               {slot.ditangguhJadual && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.dangerLt, color: C.danger, whiteSpace: "nowrap", flexShrink: 0 }}>Tangguh</span>}
                               {slot.muslimat && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.purpleLt, color: C.purple, whiteSpace: "nowrap", flexShrink: 0 }}>HELWA</span>}

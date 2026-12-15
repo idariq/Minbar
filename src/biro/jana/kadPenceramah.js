@@ -83,7 +83,7 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
       prog: bungkus(getNamaProgram(sl), FON.prog, dalamW, 3),
       topik: bungkus(topik, FON.topik, dalamW),
       kitab: bungkus(kitab, FON.kitab, dalamW),
-      masa: bungkus(getMasaSlot(sl) || sl.waktu || "", FON.masa, dalamW - 26),
+      masa: bungkus(getMasaSlot(sl) || "", FON.masa, dalamW - 26),
     }
   }
   const rincianSemua = semSlot.map(rincian)

@@ -130,8 +130,8 @@ export default function TemplatView(p) {
                       )}
                     </div>
                     <div style={{ marginTop: 6 }}>
-                      <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Masa khas (pilihan — kosong = masa lalai waktu)</div>
-                      <input value={m.masaKustom || ""} onChange={e => kemasTemplatSlot(gIdx, mIdx, "masaKustom", e.target.value)} placeholder="cth: 8:30 – 9:30 pagi" style={{ ...inp, fontSize: 12 }} />
+                      <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Masa (kosong = tiada masa dipaparkan)</div>
+                      <input value={m.masaKustom || ""} onChange={e => kemasTemplatSlot(gIdx, mIdx, "masaKustom", e.target.value)} placeholder="cth: 8.30 – 9.30 pagi" style={{ ...inp, fontSize: 12 }} />
                     </div>
                   </div>
                 ))}

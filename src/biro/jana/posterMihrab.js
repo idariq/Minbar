@@ -326,7 +326,7 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
     { ik: "kalendar", label: "TARIKH", nilai: tarikhStr },
     { ik: "jam", label: "MASA", nilai: masaStr },
     { ik: "pin", label: "LOKASI", nilai: lokasiStr },
-  ]
+  ].filter(l => l.label !== "MASA" || l.nilai)   // masa kosong = baris MASA tidak dipaparkan
   const totalW = 900, labW = 250
   const bx = CX - totalW / 2
   const muat = lajur.map(l => muatkanBaris(ctx, l.nilai, s => `700 ${s}px Lato`, totalW - labW - 8, 42, 30))

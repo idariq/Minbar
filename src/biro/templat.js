@@ -129,7 +129,9 @@ function binaDariTemplat(yyyymm, tmplSource) {
     masjid: "Masjid Parit Setongkat",
     bakiLalu: { subuhSet: 0, selainSubuhSet: 0, catatan: "" },
     agihan: [],
-    minggu: minggu.length > 0 ? minggu : [mingguKosong(1)]
+    minggu: minggu.length > 0 ? minggu : [mingguKosong(1)],
+    // Masa hanya daripada templat (slot.masaKustom); kosong = tiada masa. Tiada masa lalai ikut waktu/program.
+    masaTemplat: true
   }
 }
 
