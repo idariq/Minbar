@@ -590,6 +590,11 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     const semua = semPenceramah.map(p => p.id === id ? { ...p, aktif: !aktif } : p)
     setSemPenceramah(semua)
     setPenceramahList(semua.filter(x => x.aktif))
+    if (aktif) {
+      const nama = semPenceramah.find(p => p.id === id)?.nama
+      const n = templatData.reduce((a, g) => a + g.minggu.filter(m => m.penceramah === nama).length, 0)
+      if (n) notis(`${nama} dinyahaktifkan, tetapi masih ada ${n} slot dalam Templat. Buka Templat untuk tukar penceramah slot itu.`)
+    }
   }
 
   async function padamPenceramah(id) {
