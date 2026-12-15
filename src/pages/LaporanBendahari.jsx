@@ -233,21 +233,24 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
       doc.text("LAPORAN KEWANGAN", pageW - mg - 16, mg + 3.5, { align: "center" })
 
       doc.setFontSize(7.5); doc.setTextColor(124, 58, 237); doc.setFont("helvetica", "bold")
-      doc.text("Baki Anjakan:", mg, y)
+      const lj = modLejar ? lejar : null
+      doc.text(lj ? "Baki Dibawa:" : "Baki Anjakan:", mg, y)
       doc.setTextColor(50, 50, 50); doc.setFont("helvetica", "normal")
+      if (lj) doc.text(lj.bukaan < 0 ? `Tuntutan bulan lalu: RM ${-lj.bukaan}` : `Duit di tangan bulan lalu: RM ${lj.bukaan}`, mg + 22, y); else
       doc.text(`${data.bakiLalu?.catatan||"—"}   Selain Subuh: ${data.bakiLalu?.selainSubuhSet||0} slot (RM ${pecahBaki(data.bakiLalu).selainTotal})   Subuh: ${data.bakiLalu?.subuhSet||0} slot (RM ${pecahBaki(data.bakiLalu).subuhTotal})   Jumlah: RM ${bakiLaluTotal}`, mg + 22, y); y += 3
-      const agihanTeks = !(data.agihan||[]).length ? "Tiada rekod" : (data.agihan||[]).map((a,i) => `${getAgihanLabel(a,i)}: RM ${a.jumlah}`).join("   |   ")
+      const agihanTeks = lj ? (!(data.terimaan||[]).length ? "Tiada rekod" : [...data.terimaan].sort((a, b) => (a.tarikh||"").localeCompare(b.tarikh||"")).map(t => `${formatTarikh(t.tarikh)}: RM ${t.jumlah}${lj.perTerima[t.id]?.ganti > 0 ? ` (ganti RM ${lj.perTerima[t.id].ganti})` : ""}`).join("   |   "))
+        : !(data.agihan||[]).length ? "Tiada rekod" : (data.agihan||[]).map((a,i) => `${getAgihanLabel(a,i)}: RM ${a.jumlah}`).join("   |   ")
       doc.setFontSize(7.5); doc.setTextColor(30, 58, 95); doc.setFont("helvetica", "bold")
-      doc.text("Agihan Bendahari:", mg, y)
+      doc.text(lj ? "Terimaan:" : "Agihan Bendahari:", mg, y)
       doc.setTextColor(50, 50, 50); doc.setFont("helvetica", "normal")
       doc.text(agihanTeks, mg + 28, y); y += 3
 
       const cards = [
         ["Baki Lalu", `RM ${bakiLaluTotal}`, [124,58,237]],
-        ["Diagihkan", `RM ${totalAgihan}`, [30,58,95]],
+        [lj ? "Diterima" : "Diagihkan", `RM ${totalAgihan}`, [30,58,95]],
         ["Tersedia", `RM ${bakiLaluTotal+totalAgihan}`, [15,118,110]],
         ["Dibayar", `RM ${totalDibayar}`, [22,163,74]],
-        ["Anjakan", `RM ${totalGanjak}`, [217,119,6]],
+        lj ? ["Tuntutan", `RM ${lj.tuntutanAkhir}`, [217,119,6]] : ["Anjakan", `RM ${totalGanjak}`, [217,119,6]],
         ["Baki Akhir", `RM ${baki}`, baki >= 0 ? [15,118,110] : [220,38,38]],
       ]
       const cardW = cW / 6
@@ -300,6 +303,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
           dibayar > 0 ? `RM ${dibayar}` : "—",
         ]
       })
+      if (lj) tableRows.forEach((row, i) => { const d = lj.perSlot[slotLaporan[i].id]?.dahulu || 0; row[6] = d > 0 ? `RM ${d}` : "—" })
       const totalPeruntukan = slotLaporan.reduce((a, s) => coveredIds.has(s.id) && s.kadar > 0 ? a + (s.kadar||0) + (s.sarapan||0) : a, 0)
       const bakiPeruntukan = totalPeruntukan - totalDibayar
 
@@ -340,11 +344,31 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
       })
       pushLebihan(curGroup)
 
+      if (lj) {
+        tableRowsWithSep.length = 0; rowSlotMap.clear(); tblR = 0
+        const terimaan = [...(data.terimaan || [])].sort((a, b) => (a.tarikh || "").localeCompare(b.tarikh || ""))
+        let ti = 0
+        const barisTerima = t => {
+          const pt = lj.perTerima[t.id] || {}
+          const teks = `Terimaan RM ${t.jumlah || 0}   |   ${formatTarikh(t.tarikh) || t.tarikh || "—"}${pt.ganti > 0 ? `   |   termasuk RM ${pt.ganti} ganti (wang sendiri)` : ""}${t.nota ? `   |   ${t.nota}` : ""}`
+          return [{ content: teks, colSpan: 13, styles: { fillColor: [220,252,231], textColor: [22,101,52], fontStyle: "bold", fontSize: 7, halign: "left", cellPadding: { top: 1, right: 4, bottom: 1, left: 6 } } }]
+        }
+        slotLaporan.forEach((s, sIdx) => {
+          const iso = tarikhKeISO(s.tarikh, bulanYYYYMM) || "9999"
+          while (ti < terimaan.length && (terimaan[ti].tarikh || "0000") <= iso) { tableRowsWithSep.push(barisTerima(terimaan[ti++])); tblR++ }
+          rowSlotMap.set(tblR, sIdx); tableRowsWithSep.push(tableRows[sIdx]); tblR++
+        })
+        while (ti < terimaan.length) { tableRowsWithSep.push(barisTerima(terimaan[ti++])); tblR++ }
+      }
+
       autoTable(doc, {
         startY: y, margin: { left: mg, right: mg },
-        head: [["Bil.", "Tarikh", "Hari", "Waktu", "Pengisian", "Penceramah", "Peruntukan", "Status", "Perincian Status", "Sagu Hati", "Sarapan", "Nota", "Jumlah"]],
+        head: [["Bil.", "Tarikh", "Hari", "Waktu", "Pengisian", "Penceramah", lj ? "Bayar Dahulu" : "Peruntukan", "Status", "Perincian Status", "Sagu Hati", "Sarapan", "Nota", "Jumlah"]],
         body: tableRowsWithSep,
-        foot: [
+        foot: lj ? [
+          ["","","","","","JUMLAH KESELURUHAN", `RM ${lj.totalDahulu}`,"","",`RM ${saguhatiTotal}`,`RM ${sarapanTotal}`,"",`RM ${totalDibayar}`],
+          ["","","","","", lj.tuntutanAkhir > 0 ? "TUNTUTAN KEPADA BENDAHARI" : "DUIT DI TANGAN", lj.tuntutanAkhir > 0 ? `RM ${lj.tuntutanAkhir}` : `RM ${lj.bakiAkhir}`,"","","","","",""],
+        ] : [
           ["","","","","","JUMLAH KESELURUHAN", `RM ${totalPeruntukan}`,"","",`RM ${saguhatiTotal}`,`RM ${sarapanTotal}`,"",`RM ${totalDibayar}`],
           ["","","","","","BAKI (Peruntukan - Sebenar)", `RM ${bakiPeruntukan}`,"","","","","",""],
         ],
