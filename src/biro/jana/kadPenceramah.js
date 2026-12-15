@@ -92,10 +92,9 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const ROWS = Math.ceil(BIL / COLS)
   const gridH = ROWS * cardH + Math.max(0, ROWS - 1) * GAP
 
-  const prefix = namaPenceramah.includes("Ustazah") ? "Al-Fadhilah" : "Al-Fadhil"
   const ukur = document.createElement("canvas").getContext("2d")
   const plW = 720
-  const nm = muatkanBaris(ukur, `${prefix} ${namaPenceramah}`, sz => `italic 700 ${sz}px 'Playfair Display'`, plW - 70, 44, 28)
+  const nm = muatkanBaris(ukur, namaPenceramah, sz => `italic 700 ${sz}px 'Playfair Display'`, plW - 70, 44, 44)
   const plH = 44 + nm.baris.length * (nm.saiz + 6) + 24
 
   const hY = 100
