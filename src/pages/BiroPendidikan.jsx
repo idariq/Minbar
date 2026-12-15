@@ -874,7 +874,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     setTemplatData(d => d.map((g, i) => {
       if (i !== gIdx) return g
       const s = g.minggu[mIdx]
-      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan })) }
+      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan, kewanganSahaja: !!s.kewanganSahaja })) }
     }))
     setTemplatUbah(true)
   }

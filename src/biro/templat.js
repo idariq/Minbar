@@ -91,7 +91,7 @@ function binaDariTemplat(yyyymm, tmplSource) {
         kadar: m.kadar,
         sarapan: m.sarapan,
         muslimat: !!m.muslimat, solatTasbih: !!m.solatTasbih, masaKustom: m.masaKustom || "",
-        status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", kewanganSahaja: false, anjakanKe: "", anjakanDari: "",
+        status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", kewanganSahaja: !!m.kewanganSahaja, anjakanKe: "", anjakanDari: "",
         _h: hariNum
       })
     }
