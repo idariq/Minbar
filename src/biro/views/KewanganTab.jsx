@@ -4,6 +4,9 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { STATUS_OPTS } from "../konstanta.js"
 import RingkasanKewangan from "../../components/kewangan/RingkasanKewangan.jsx"
+import RingkasanLejar from "../../components/kewangan/RingkasanLejar.jsx"
+import TerimaanKad from "./TerimaanKad.jsx"
+import { ramalLejar } from "../lejar.js"
 import { agihKosong } from "../kosong.js"
 import { pecahBaki } from "../agihan.js"
 import { janaAgihanDariJadual } from "../templat.js"
@@ -13,7 +16,7 @@ import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 /** Tab Laporan (kewangan) bulan aktif: ringkasan, persediaan bulan, dan senarai slot dengan butang status pantas. */
 export default function KewanganTab(p) {
   const { C } = useTheme()
-  const { baki, bakiLaluTotal, janaLaporanPDF, laporanLoading, bendahariLink, bulanAktif, cariPenceramah, data, expandSlot, inp, kemas, kemasSlot, menuSlot, mingguBuka, padamKonfirmSlot, penceramahList, sahkan, salinLink, setExpandSlot, setMenuSlot, setMingguBuka, setPadamKonfirmSlot, setPratontonBendahari, setSalinLink, slotPermulaan, totalAgihan, totalDibayar, totalGanjak, waktuText, waktuWarna } = p
+  const { lejar, baki, bakiLaluTotal, janaLaporanPDF, laporanLoading, bendahariLink, bulanAktif, cariPenceramah, data, expandSlot, inp, kemas, kemasSlot, menuSlot, mingguBuka, padamKonfirmSlot, penceramahList, sahkan, salinLink, setExpandSlot, setMenuSlot, setMingguBuka, setPadamKonfirmSlot, setPratontonBendahari, setSalinLink, slotPermulaan, totalAgihan, totalDibayar, totalGanjak, waktuText, waktuWarna } = p
   const [tapis, setTapis] = useState("semua") // semua | belum
   // Terbuka pada mulanya hanya jika belum diisi; kemudian ikut pilihan pengguna (tak tertutup sendiri ketika menaip)
   const [persediaanTerbuka, setPersediaanBuka] = useState(() => (bakiLaluTotal === 0 && totalAgihan === 0))
@@ -24,6 +27,8 @@ export default function KewanganTab(p) {
   const d0 = new Date()
   const hariIni = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}-${String(d0.getDate()).padStart(2, "0")}`
 
+  const modLejar = !!lejar
+  const ramalan = modLejar ? ramalLejar(data, bulanAktif?.bulan, hariIni) : null
   const semua = data.minggu.flatMap(m => m.slots).filter(layak)
   const dilapor = semua.filter(s => s.status).length
   const belum = semua.length - dilapor
@@ -57,9 +62,14 @@ export default function KewanganTab(p) {
   const kad = { background: C.card, border: `1.5px solid ${C.navyTxt}30`, borderRadius: 10, marginBottom: 12 }
   return (
         <>
-          <RingkasanKewangan {...{ baki, bakiLaluTotal, totalAgihan, totalDibayar, totalGanjak, dilapor, jumlah: semua.length }} pdf={{ onClick: janaLaporanPDF, loading: laporanLoading }} />
+          {modLejar
+            ? <RingkasanLejar {...{ lejar, ramalan, dilapor, jumlah: semua.length }} pdf={{ onClick: janaLaporanPDF, loading: laporanLoading }} />
+            : <RingkasanKewangan {...{ baki, bakiLaluTotal, totalAgihan, totalDibayar, totalGanjak, dilapor, jumlah: semua.length }} pdf={{ onClick: janaLaporanPDF, loading: laporanLoading }} />}
 
-          {/* Persediaan bulan (diisi sekali sebulan) */}
+          {modLejar && <TerimaanKad {...{ data, bulan: bulanAktif?.bulan, lejar, kemas, inp, hariIni, sahkan }} />}
+
+          {/* Persediaan bulan (diisi sekali sebulan) — enjin agihan lama sahaja */}
+          {!modLejar && (
           <div style={{ ...kad, overflow: "hidden" }}>
             <button onClick={() => setPersediaanBuka(!persediaanTerbuka)} aria-expanded={persediaanTerbuka} style={{ width: "100%", minHeight: 52, display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", background: "none", border: "none", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -124,6 +134,7 @@ export default function KewanganTab(p) {
               </div>
             )}
           </div>
+          )}
 
           {/* Penapis */}
           <div role="group" aria-label="Penapis slot" style={{ display: "flex", gap: 8, marginBottom: 10 }}>
@@ -179,10 +190,13 @@ export default function KewanganTab(p) {
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                   <div style={{ fontSize: 13, fontWeight: "600", color: C.txt, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.penceramah || <span style={{ color: C.txtMuted }}>Penceramah...</span>}</div>
                                   {slot.status === "Ganti" && <div style={{ fontSize: 12, color: slot.ganti ? C.primary : C.danger, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{slot.ganti ? `Diganti: ${slot.ganti}` : "Pilih pengganti ›"}</div>}
-                                  {slot.status === "Tangguh" && <div style={{ fontSize: 12, color: C.amber }}>Sagu hati dianjak</div>}
+                                  {slot.status === "Tangguh" && <div style={{ fontSize: 12, color: C.amber }}>{modLejar ? `Tidak dibayar · RM${(slot.kadar || 0) + (slot.sarapan || 0)} kekal dalam baki` : "Sagu hati dianjak"}</div>}
+                                  {modLejar && lejar.perSlot[slot.id] && (lejar.perSlot[slot.id].dahulu > 0
+                                    ? <div style={{ fontSize: 12, fontWeight: "700", color: C.warningTxt }}>Bayar dahulu RM{lejar.perSlot[slot.id].dahulu} (wang sendiri)</div>
+                                    : <div style={{ fontSize: 12, color: C.txtMuted }}>Baki RM{lejar.perSlot[slot.id].bakiSelepas}</div>)}
                                   {slot.hadirAuto && <div style={{ fontSize: 12, color: C.primary }}>Hadir (auto)</div>}
                                 </div>
-                                {(slot.anjakanKe || slot.anjakanDari) && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.warningLt, color: C.warningTxt, whiteSpace: "nowrap", flexShrink: 0 }}>Anjakan</span>}
+                                {!modLejar && (slot.anjakanKe || slot.anjakanDari) && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.warningLt, color: C.warningTxt, whiteSpace: "nowrap", flexShrink: 0 }}>Anjakan</span>}
                                 <div style={{ fontSize: 12, fontWeight: "700", color: dibayar > 0 ? C.greenTxt : C.txtMuted, minWidth: 36, textAlign: "right" }}>{dibayar > 0 ? `RM${dibayar}` : slot.kadar > 0 ? `(RM${slot.kadar})` : ""}</div>
                                 {isExp ? <ChevronDown size={14} color={C.navyTxt} /> : <ChevronRight size={14} color={C.txtMuted} />}
                               </div>
@@ -257,7 +271,10 @@ export default function KewanganTab(p) {
                                       pilihan={[{ nilai: "", label: "— Pilih pengganti —" }, ...(slot.ganti && !cariPenceramah(slot.ganti) ? [{ nilai: slot.ganti, label: slot.ganti }] : []), ...penceramahList.map(p => ({ nilai: p.nama, label: p.nama }))]} />
                                   </>
                                 )}
-                                {slot.status === "Tangguh" && (
+                                {slot.status === "Tangguh" && modLejar && (
+                                  <div style={{ fontSize: 12, color: C.amber, marginTop: 2 }}>Tidak dibayar. Wang kekal dalam baki dan dipakai slot seterusnya.</div>
+                                )}
+                                {slot.status === "Tangguh" && !modLejar && (
                                   <>
                                     <div style={{ fontSize: 12, color: C.amber, marginTop: 2, marginBottom: 6 }}>Saguhati akan dianjakkan ke slot seterusnya</div>
                                     <div style={{ fontSize: 12, color: C.amber, marginBottom: 3 }}>Anjakan ke slot (auto-kira atau isi manual)</div>
@@ -277,7 +294,7 @@ export default function KewanganTab(p) {
                                   <span style={{ color: slot.sebenar ? C.greenTxt : C.txt, fontWeight: slot.sebenar ? "700" : "400" }}>Sagu hati diberikan</span>
                                 </label>
                               </div>
-                              {slot.sebenar && (
+                              {slot.sebenar && !modLejar && (
                                 <div style={{ marginTop: 8 }}>
                                   <div style={{ fontSize: 12, color: C.amber, marginBottom: 3 }}>Anjakan dari slot tangguh (jika ada)</div>
                                   <input value={slot.anjakanDari || ""} onChange={e => kemasSlot(mIdx, slot.id, "anjakanDari", e.target.value)} placeholder="cth: 1 Jun Isnin Maghrib" style={{ ...inp, borderColor: slot.anjakanDari ? C.amber : undefined }} />
