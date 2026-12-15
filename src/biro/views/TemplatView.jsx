@@ -3,7 +3,7 @@ import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BarisTindakan from "../../components/ui/BarisTindakan.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { useState } from "react"
-import { ChevronDown, ChevronRight, Copy, Plus, Repeat, RotateCcw, Trash2 } from "lucide-react"
+import { AlertTriangle, ChevronDown, ChevronRight, Copy, Plus, Repeat, RotateCcw, Trash2 } from "lucide-react"
 import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "../konstanta.js"
 import { kitabTeks } from "../program.js"
 
@@ -11,42 +11,32 @@ export default function TemplatView(p) {
   const { C } = useTheme()
   const [gantiLama, setGantiLama] = useState("")
   const [gantiBaru, setGantiBaru] = useState("")
+  const [tunjukGanti, setTunjukGanti] = useState(false)
   const { samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, resetTemplat, sahkan, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
+  const aktifNama = semPenceramah.filter(x => x.aktif).map(x => x.nama).sort((a, b) => a.localeCompare(b))
+  const namaAktif = new Set(aktifNama)
+  const pilihanPenceramah = semasa => [{ nilai: "", label: "— Pilih penceramah —" }, ...(semasa && !namaAktif.has(semasa) ? [{ nilai: semasa, label: `${semasa} (tidak aktif / tiada dalam Rujukan)` }] : []), ...aktifNama]
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
     <BarTajuk tajuk="Templat Jadual" sub={templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"} onKembali={kembaliTemplat}
       />
     <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px 88px" }}>
-      <datalist id="biro-penceramah-tmpl">{semPenceramah.map(p => <option key={p.id} value={p.nama} />)}</datalist>
-      {(() => {
-        const dalamTemplat = [...new Set(templatData.flatMap(g => g.minggu.map(m => m.penceramah)).filter(Boolean))].sort((a, b) => a.localeCompare(b))
-        return (
-          <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: "12px 14px", marginBottom: 12 }}>
-            <div style={{ fontWeight: "700", fontSize: 13, color: C.txt, marginBottom: 2, display: "flex", alignItems: "center", gap: 6 }}><Repeat size={14} /> Ganti Penceramah (semua slot)</div>
-            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 8 }}>Tukar satu penceramah kepada orang lain di seluruh templat sekali gus.</div>
-            <div style={{ marginBottom: 6 }}><Lungsur label="Penceramah dalam templat" nilai={gantiLama} onUbah={setGantiLama} pilihan={[{ nilai: "", label: "— Penceramah dalam templat —" }, ...dalamTemplat]} /></div>
-            <input value={gantiBaru} onChange={e => setGantiBaru(e.target.value)} placeholder="Diganti dengan..." list="biro-penceramah-tmpl" style={{ ...inp, marginBottom: 6 }} />
-            <button disabled={!gantiLama || !gantiBaru.trim() || gantiLama === gantiBaru.trim()}
-              onClick={async () => {
-                const n = templatData.reduce((a, g) => a + g.minggu.filter(m => m.penceramah === gantiLama).length, 0)
-                if (!(await sahkan({ tajuk: "Ganti penceramah?", mesej: `Ganti "${gantiLama}" dengan "${gantiBaru.trim()}" pada ${n} slot templat? (Belum disimpan sehingga tekan Simpan.)`, labelYa: "Ganti" }))) return
-                gantiPenceramahTemplat(gantiLama, gantiBaru.trim()); setGantiLama(""); setGantiBaru("")
-              }}
-              style={{ minHeight: 44, width: "100%", borderRadius: 9, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700", opacity: (!gantiLama || !gantiBaru.trim() || gantiLama === gantiBaru.trim()) ? 0.5 : 1 }}>
-              Ganti
-            </button>
-          </div>
-        )
-      })()}
       {templatData.map((grup, gIdx) => {
         const gKey = `${grup.hari}-${grup.waktu}`
         const terbuka = !!templatExpandGrup[gKey]
-        return (
-          <div key={gKey} style={{ marginBottom: 10, borderRadius: 10, overflow: "hidden", border: `1px solid ${terbuka ? `${C.navy}40` : C.border}` }}>
+        const kira = new Map()
+        grup.minggu.forEach(m => { const n = m.penceramah || ""; kira.set(n, (kira.get(n) || 0) + 1) })
+        const ringkas = [...kira].map(([n, k]) => `${n || "belum diisi"}${kira.size > 1 || k > 1 ? ` ×${k}` : ""}`).join(" · ")
+        const bermasalah = grup.minggu.filter(m => m.penceramah && !namaAktif.has(m.penceramah)).length
+        const hariBaru = gIdx === 0 || templatData[gIdx - 1].hari !== grup.hari
+        return (<div key={gKey}>
+          {hariBaru && <div style={{ fontSize: 12, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 0.4, margin: "14px 2px 6px" }}>{grup.hari}</div>}
+          <div style={{ marginBottom: 10, borderRadius: 10, overflow: "hidden", border: `1px solid ${terbuka ? `${C.navy}40` : C.border}` }}>
             <div style={{ background: terbuka ? C.navyTxt : C.card, padding: "12px 14px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={() => setTemplatExpandGrup(p => ({ ...p, [gKey]: !terbuka }))}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: "700", fontSize: 13, color: terbuka ? "white" : C.txt }}>{grup.hari} — {grup.waktu}</div>
-                <div style={{ fontSize: 12, color: terbuka ? "rgba(255,255,255,0.6)" : C.txtMuted, marginTop: 1 }}>{grup.minggu.length} slot minggu</div>
+                <div style={{ fontWeight: "700", fontSize: 13, color: terbuka ? "white" : C.txt }}>{grup.waktu} <span style={{ fontWeight: "400", opacity: 0.7 }}>· {grup.minggu.length} minggu</span></div>
+                {!terbuka && <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2, lineHeight: 1.35, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{ringkas}</div>}
+                {!terbuka && bermasalah > 0 && <div style={{ fontSize: 12, color: C.warningTxt, marginTop: 3, display: "flex", alignItems: "center", gap: 4 }}><AlertTriangle size={12} />{bermasalah} slot: penceramah tiada dalam Rujukan</div>}
               </div>
               {terbuka ? <ChevronDown size={16} color="white" /> : <ChevronRight size={16} color={C.txtMuted} />}
             </div>
@@ -64,14 +54,13 @@ export default function TemplatView(p) {
                       )}
                       <button onClick={() => padamTemplatMinggu(gIdx, mIdx)} style={{ marginLeft: "auto", padding: "3px 6px", borderRadius: 6, border: "none", background: "none", cursor: "pointer", color: C.danger, display: "flex", alignItems: "center" }}><Trash2 size={13} /></button>
                     </div>
-                    <input value={m.penceramah} onChange={e => {
-                      const nama = e.target.value
+                    <div style={{ marginBottom: 5 }}><Lungsur cari label="Penceramah" nilai={m.penceramah || ""} pilihan={pilihanPenceramah(m.penceramah)} onUbah={nama => {
                       kemasTemplatSlot(gIdx, mIdx, "penceramah", nama)
                       const profil = cariPenceramah(nama)
                       const pgl = (profil?.pengisian_list || []).filter(x => x.pengisian || kitabTeks(x))
                       if (pgl.length === 1) kemasTemplatSlot(gIdx, mIdx, "pengisian", [pgl[0].pengisian, kitabTeks(pgl[0])].filter(Boolean).join(" – "))
                       else if (pgl.length > 1) kemasTemplatSlot(gIdx, mIdx, "pengisian", "")
-                    }} placeholder="Penceramah..." list="biro-penceramah-tmpl" style={{ ...inp, marginBottom: 5 }} />
+                    }} /></div>
                     <div style={{ marginBottom: 5 }}><Lungsur label="Jenis Program" nilai={m.jenisProgram || ""} onUbah={v => kemasTemplatSlot(gIdx, mIdx, "jenisProgram", v)}
                       pilihan={[{ nilai: "", label: `— ${DEFAULT_PROGRAM[grup.waktu] || "Pilih Program"} —` }, ...PROGRAM_OPTS]} /></div>
                     {(() => {
@@ -105,7 +94,7 @@ export default function TemplatView(p) {
               </div>
             )}
           </div>
-        )
+        </div>)
       })}
 
       <div style={{ marginTop: 16 }}>
@@ -134,6 +123,28 @@ export default function TemplatView(p) {
         )}
       </div>
 
+      {tunjukGanti ? (() => {
+        const dalamTemplat = [...new Set(templatData.flatMap(g => g.minggu.map(m => m.penceramah)).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+        return (
+          <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: "12px 14px", marginTop: 10 }}>
+            <div style={{ fontWeight: "700", fontSize: 13, color: C.txt, marginBottom: 2, display: "flex", alignItems: "center", gap: 6 }}><Repeat size={14} /> Ganti Penceramah (semua slot)</div>
+            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 8 }}>Tukar satu penceramah kepada orang lain di seluruh templat sekali gus.</div>
+            <div style={{ marginBottom: 6 }}><Lungsur label="Penceramah dalam templat" nilai={gantiLama} onUbah={setGantiLama} pilihan={[{ nilai: "", label: "— Penceramah dalam templat —" }, ...dalamTemplat]} /></div>
+            <div style={{ marginBottom: 6 }}><Lungsur cari label="Diganti dengan" nilai={gantiBaru} onUbah={setGantiBaru} pilihan={[{ nilai: "", label: "— Diganti dengan —" }, ...aktifNama]} /></div>
+            <button disabled={!gantiLama || !gantiBaru.trim() || gantiLama === gantiBaru.trim()}
+              onClick={async () => {
+                const n = templatData.reduce((a, g) => a + g.minggu.filter(m => m.penceramah === gantiLama).length, 0)
+                if (!(await sahkan({ tajuk: "Ganti penceramah?", mesej: `Ganti "${gantiLama}" dengan "${gantiBaru.trim()}" pada ${n} slot templat? (Belum disimpan sehingga tekan Simpan.)`, labelYa: "Ganti" }))) return
+                gantiPenceramahTemplat(gantiLama, gantiBaru.trim()); setGantiLama(""); setGantiBaru("")
+              }}
+              style={{ minHeight: 44, width: "100%", borderRadius: 9, border: "none", background: C.navy, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700", opacity: (!gantiLama || !gantiBaru.trim() || gantiLama === gantiBaru.trim()) ? 0.5 : 1 }}>
+              Ganti
+            </button>
+          </div>
+        )
+      })() : (
+        <button onClick={() => setTunjukGanti(true)} style={{ minHeight: 44, width: "100%", marginTop: 10, borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Repeat size={13} /> Ganti penceramah di semua slot</button>
+      )}
       <button onClick={async () => { if (await sahkan({ tajuk: "Reset templat?", mesej: "Reset semua templat ke asal? Perubahan yang dibuat akan hilang.", labelYa: "Reset", bahaya: true })) resetTemplat() }} style={{ minHeight: 44, width: "100%", padding: "10px", marginTop: 10, borderRadius: 10, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
         <RotateCcw size={13} /> Reset ke Templat Asal
       </button>

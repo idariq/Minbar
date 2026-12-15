@@ -7,11 +7,13 @@ import { useTheme } from "../../context/ThemeContext.jsx"
  *  besar (>=48px) & tanda semak pada nilai terpilih.
  *  `pilihan`: [{ nilai, label }] ATAU senarai string. `onUbah(nilai)` dipanggil bila pilihan BERUBAH.
  *  `kosong`: teks bila nilai tiada dalam senarai. `tajuk`: tajuk modal (lalai = `label`). */
-export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilihâ€¦", label, tajuk, disabled = false, style, ...sifat }) {
+export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilihâ€¦", label, tajuk, disabled = false, cari = false, style, ...sifat }) {
   const { C } = useTheme()
   const [buka, setBuka] = useState(false)
+  const [q, setQ] = useState("")
   const idTajuk = useId()
   const senarai = pilihan.map(p => (typeof p === "object" && p !== null ? p : { nilai: p, label: String(p) }))
+  const dilihat = cari && q.trim() ? senarai.filter(p => p.label.toLowerCase().includes(q.trim().toLowerCase())) : senarai
   const terpilih = senarai.find(p => String(p.nilai) === String(nilai ?? ""))
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilihâ€
 
   return (
     <>
-      <button type="button" disabled={disabled} onClick={() => setBuka(true)} aria-haspopup="dialog" aria-expanded={buka} aria-label={label}
+      <button type="button" disabled={disabled} onClick={() => { setQ(""); setBuka(true) }} aria-haspopup="dialog" aria-expanded={buka} aria-label={label}
         {...sifat}
         style={{
           width: "100%", minHeight: 40, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "left",
@@ -44,8 +46,9 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilihâ€
           <div onClick={e => e.stopPropagation()}
             style={{ background: C.card, borderRadius: 20, width: "100%", maxWidth: 360, maxHeight: "72vh", display: "flex", flexDirection: "column", boxShadow: "0 8px 32px rgba(0,0,0,0.2)", overflow: "hidden" }}>
             <div id={idTajuk} style={{ fontSize: 16, fontWeight: "800", color: C.txt, padding: "18px 18px 10px" }}>{tajuk || label || "Pilih"}</div>
+            {cari && <div style={{ padding: "0 14px 8px" }}><input value={q} onChange={e => setQ(e.target.value)} placeholder="Cariâ€¦" aria-label="Cari" style={{ width: "100%", boxSizing: "border-box", minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.bg, color: C.txt, fontSize: 14, fontFamily: "inherit" }} /></div>}
             <div role="listbox" style={{ overflowY: "auto", padding: "0 8px 10px" }}>
-              {senarai.map(p => {
+              {dilihat.map(p => {
                 const aktif = String(p.nilai) === String(nilai ?? "")
                 return (
                   <button key={String(p.nilai)} type="button" role="option" aria-selected={aktif} onClick={() => pilih(p.nilai)}
@@ -56,6 +59,7 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilihâ€
                   </button>
                 )
               })}
+              {dilihat.length === 0 && <div style={{ padding: "14px 12px", fontSize: 13, color: C.txtMuted }}>Tiada padanan.</div>}
             </div>
           </div>
         </div>
