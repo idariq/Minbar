@@ -91,6 +91,39 @@ export function adaLutsinarAtas(img) {
   } catch { return false }
 }
 
+// Anggar kotak subjek (orang) dalam gambar tanpa PNG lutsinar: piksel yang jauh daripada warna latar
+// (purata tepi kiri/kanan/atas). Pecahan 0..1 {x,y,w,h}; null jika tak yakin. Dicache pada objek gambar.
+export function kotakSubjek(img) {
+  if (img._kotak !== undefined) return img._kotak
+  img._kotak = null
+  try {
+    const N = 64, M = Math.max(16, Math.round(N * img.naturalHeight / img.naturalWidth))
+    const c = document.createElement("canvas"); c.width = N; c.height = M
+    const x = c.getContext("2d", { willReadFrequently: true })
+    x.drawImage(img, 0, 0, N, M)
+    const d = x.getImageData(0, 0, N, M).data
+    const px = (i, j) => { const k = (j * N + i) * 4; return [d[k], d[k + 1], d[k + 2]] }
+    // latar: tepi atas + dua lajur tepi pada separuh atas
+    const sampel = []
+    for (let i = 0; i < N; i++) sampel.push(px(i, 0), px(i, 1))
+    for (let j = 0; j < M / 2; j++) sampel.push(px(0, j), px(1, j), px(N - 1, j), px(N - 2, j))
+    const bg = [0, 1, 2].map(k => sampel.reduce((t, v) => t + v[k], 0) / sampel.length)
+    const baris = new Array(M).fill(0), lajur = new Array(N).fill(0)
+    for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) {
+      const v = px(i, j)
+      if (Math.abs(v[0] - bg[0]) + Math.abs(v[1] - bg[1]) + Math.abs(v[2] - bg[2]) > 90) { baris[j]++; lajur[i]++ }
+    }
+    const cari = (arr, min) => [arr.findIndex(v => v >= min), arr.length - 1 - [...arr].reverse().findIndex(v => v >= min)]
+    const [y0, y1] = cari(baris, Math.max(3, N * 0.07)), [x0, x1] = cari(lajur, Math.max(3, M * 0.07))
+    if (y0 < 0 || x0 < 0 || y1 <= y0 || x1 <= x0) return null
+    const k = { x: x0 / N, y: y0 / M, w: (x1 - x0 + 1) / N, h: (y1 - y0 + 1) / M }
+    // sudah dibingkai rapat (subjek memenuhi gambar) atau terlalu kecil → tak yakin, guna lalai
+    if (k.h > 0.75 || k.w > 0.9 || k.w < 0.15 || k.h < 0.15) return null
+    img._kotak = k
+  } catch { /* gambar tercemar/tak boleh dibaca */ }
+  return img._kotak
+}
+
 // Lengkung mihrab + gambar penceramah (dikongsi poster & kad penceramah)
 export function lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, bgRect, ACC }) {
   const CX = ax + aw / 2
@@ -126,7 +159,19 @@ export function lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, b
     } else {
       let dw = aw, dh = aw / a
       if (dh < ah) { dh = ah; dw = ah * a }
-      ctx.drawImage(fotoImg, ax + (aw - dw) / 2, ay + (ah - dh) * 0.15, dw, dh)
+      let dx = ax + (aw - dw) / 2, dy = ay + (ah - dh) * 0.15
+      const kk = kotakSubjek(fotoImg)
+      if (kk) {
+        // Besarkan supaya subjek memenuhi lengkung (kepala hampir ke puncak), tanpa mengecil bawah lalai & maks 2.4x
+        const sLalai = dw / fotoImg.naturalWidth
+        const sSasar = Math.min((ah * 0.86) / (kk.h * fotoImg.naturalHeight), (aw * 1.0) / (kk.w * fotoImg.naturalWidth))
+        const sk = Math.min(Math.max(sLalai, sSasar), sLalai * 2.4)
+        dw = fotoImg.naturalWidth * sk; dh = fotoImg.naturalHeight * sk
+        dx = CX - (kk.x + kk.w / 2) * dw
+        dy = ay + ah * 0.12 - kk.y * dh
+        dx = Math.min(ax, Math.max(ax + aw - dw, dx)); dy = Math.min(ay, Math.max(ay + ah - dh, dy))
+      }
+      ctx.drawImage(fotoImg, dx, dy, dw, dh)
     }
   } else {
     ctx.fillStyle = "rgba(255,255,255,0.22)"
