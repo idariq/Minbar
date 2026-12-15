@@ -1,9 +1,11 @@
 import { useState } from "react"
-import { Check, CheckCheck, ChevronDown, ChevronRight, Clock, FileText, MoreVertical, Plus, Repeat, Trash2 } from "lucide-react"
+import { Check, CheckCheck, ChevronDown, ChevronRight, Clock, MoreVertical, Plus, Repeat, Trash2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { STATUS_OPTS } from "../konstanta.js"
+import RingkasanKewangan from "../../components/kewangan/RingkasanKewangan.jsx"
 import { agihKosong } from "../kosong.js"
+import { pecahBaki } from "../agihan.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 
 /** Tab Laporan (kewangan) bulan aktif: ringkasan, persediaan bulan, dan senarai slot dengan butang status pantas. */
@@ -11,8 +13,8 @@ export default function KewanganTab(p) {
   const { C } = useTheme()
   const { baki, bakiLaluTotal, janaLaporanPDF, laporanLoading, bendahariLink, bulanAktif, cariPenceramah, data, expandSlot, inp, kemas, kemasSlot, menuSlot, mingguBuka, padamKonfirmSlot, penceramahList, sahkan, salinLink, setExpandSlot, setMenuSlot, setMingguBuka, setPadamKonfirmSlot, setPratontonBendahari, setSalinLink, slotPermulaan, totalAgihan, totalDibayar, totalGanjak, waktuText, waktuWarna } = p
   const [tapis, setTapis] = useState("semua") // semua | belum
-  const [persediaanBuka, setPersediaanBuka] = useState(undefined)
-  const [kiraBuka, setKiraBuka] = useState(false)
+  // Terbuka pada mulanya hanya jika belum diisi; kemudian ikut pilihan pengguna (tak tertutup sendiri ketika menaip)
+  const [persediaanTerbuka, setPersediaanBuka] = useState(() => (bakiLaluTotal === 0 && totalAgihan === 0))
 
   const BUTANG_STATUS = [["Hadir", "Hadir", Check, C.green], ["Ganti", "Ganti", Repeat, C.primary], ["Tangguh", "Tangguh", Clock, C.amber]]
   const layak = s => !s.muslimat && !s.ditangguhJadual
@@ -23,12 +25,9 @@ export default function KewanganTab(p) {
   const semua = data.minggu.flatMap(m => m.slots).filter(layak)
   const dilapor = semua.filter(s => s.status).length
   const belum = semua.length - dilapor
-  const tersedia = bakiLaluTotal + totalAgihan
-  const peratus = tersedia > 0 ? Math.max(0, Math.min(100, Math.round(totalDibayar / tersedia * 100))) : 0
   let idxSemasa = data.minggu.findIndex(m => m.slots.some(s => layak(s) && !s.status && (isoSlot(s) || "z") <= hariIni))
   if (idxSemasa < 0) idxSemasa = data.minggu.findIndex(m => m.slots.some(s => layak(s) && (isoSlot(s) || "") >= hariIni))
   if (idxSemasa < 0) idxSemasa = 0
-  const persediaanTerbuka = persediaanBuka ?? (bakiLaluTotal === 0 && totalAgihan === 0)
 
   // Satu ketukan: Hadir/Ganti/Tangguh. Ketuk semula status yang sama = kosongkan.
   function tetapStatus(mIdx, slot, val) {
@@ -47,35 +46,11 @@ export default function KewanganTab(p) {
     kemas(d => d.minggu[mIdx].slots.forEach(s => { if (ids.includes(s.id)) { s.status = "Hadir"; s.sebenar = true } }))
   }
 
+  const pb = pecahBaki(data.bakiLalu)
   const kad = { background: C.card, border: `1.5px solid ${C.navyTxt}30`, borderRadius: 10, marginBottom: 12 }
   return (
         <>
-          {/* Ringkasan */}
-          <div style={{ background: `linear-gradient(135deg, ${C.navyDk}, ${C.navy})`, borderRadius: 12, padding: "14px 16px", marginBottom: 12, color: "white" }}>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)" }}>Baki akhir</div>
-            <div style={{ fontSize: 28, fontWeight: "800", lineHeight: 1.2, color: baki >= 0 ? "white" : C.dangerLt }}>RM {baki}</div>
-            <div role="progressbar" aria-label="Dibayar berbanding tersedia" aria-valuenow={peratus} aria-valuemin={0} aria-valuemax={100} style={{ height: 8, borderRadius: 4, background: "rgba(255,255,255,0.2)", margin: "10px 0 6px", overflow: "hidden" }}>
-              <div style={{ width: `${peratus}%`, height: "100%", background: C.gold, borderRadius: 4 }} />
-            </div>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.85)" }}>Dibayar RM {totalDibayar} daripada RM {tersedia} tersedia</div>
-            <div style={{ fontSize: 13, fontWeight: "700", marginTop: 8 }}>{dilapor}/{semua.length} slot dilaporkan{belum > 0 ? ` · ${belum} belum` : " ✓"}</div>
-            <button onClick={janaLaporanPDF} disabled={laporanLoading} style={{ minHeight: 44, width: "100%", marginTop: 10, borderRadius: 10, border: "1px solid rgba(255,255,255,0.45)", background: "rgba(255,255,255,0.12)", color: "white", cursor: laporanLoading ? "wait" : "pointer", fontSize: 13, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: "inherit" }}>
-              <FileText size={16} /> {laporanLoading ? "Menjana..." : "Laporan PDF"}
-            </button>
-            <button onClick={() => setKiraBuka(v => !v)} aria-expanded={kiraBuka} style={{ minHeight: 40, marginTop: 6, padding: 0, background: "none", border: "none", color: C.gold, cursor: "pointer", fontSize: 12, fontWeight: "700", display: "flex", alignItems: "center", gap: 4 }}>
-              {kiraBuka ? <ChevronDown size={14} /> : <ChevronRight size={14} />} Lihat pengiraan
-            </button>
-            {kiraBuka && (
-              <div style={{ borderTop: "1px solid rgba(255,255,255,0.25)", paddingTop: 8, fontSize: 12, display: "grid", gridTemplateColumns: "1fr auto", rowGap: 4, columnGap: 12 }}>
-                <span>Baki anjakan bulan lalu</span><span style={{ textAlign: "right" }}>+ RM {bakiLaluTotal}</span>
-                <span>Agihan bendahari</span><span style={{ textAlign: "right" }}>+ RM {totalAgihan}</span>
-                <b>Tersedia</b><b style={{ textAlign: "right" }}>RM {tersedia}</b>
-                <span>Dibayar</span><span style={{ textAlign: "right" }}>− RM {totalDibayar}</span>
-                <b>Baki akhir</b><b style={{ textAlign: "right" }}>RM {baki}</b>
-                <span style={{ color: "rgba(255,255,255,0.7)" }}>Ditangguh (akan dianjak)</span><span style={{ textAlign: "right", color: "rgba(255,255,255,0.7)" }}>RM {totalGanjak}</span>
-              </div>
-            )}
-          </div>
+          <RingkasanKewangan {...{ baki, bakiLaluTotal, totalAgihan, totalDibayar, totalGanjak, dilapor, jumlah: semua.length }} pdf={{ onClick: janaLaporanPDF, loading: laporanLoading }} />
 
           {/* Persediaan bulan (diisi sekali sebulan) */}
           <div style={{ ...kad, overflow: "hidden" }}>
@@ -96,8 +71,8 @@ export default function KewanganTab(p) {
               <label htmlFor="bakiSubuhChk" style={{ fontSize: 12, color: C.purple, fontWeight: "600", minWidth: 80, cursor: "pointer" }}>Subuh</label>
               <input aria-label="Bilangan slot Subuh dibawa dari bulan lalu" type="number" min={0} value={data.bakiLalu.subuhSet || 0} onChange={e => kemas(d => { d.bakiLalu.subuhSet = Math.max(0, Number(e.target.value) || 0) })} onFocus={e => e.target.select()} style={{ ...inp, width: 52, textAlign: "center" }} />
               <span style={{ fontSize: 12, color: C.purple }}>slot</span>
-              <span style={{ fontSize: 12, color: C.txtMuted, flex: 1 }}>× RM150</span>
-              <span style={{ fontSize: 12, fontWeight: "800", color: C.purple }}>RM {(data.bakiLalu.subuhSet || 0) * 150}</span>
+              <span style={{ fontSize: 12, color: C.txtMuted, flex: 1, display: "flex", alignItems: "center", gap: 4 }}>× RM<input aria-label="Kadar baki Subuh (RM per slot)" type="number" min={1} value={pb.kadarSubuh} onChange={e => kemas(d => { d.bakiLalu.kadarSubuh = Math.max(1, Number(e.target.value) || 150) })} onFocus={e => e.target.select()} style={{ ...inp, width: 60, textAlign: "center", padding: "6px 4px" }} /></span>
+              <span style={{ fontSize: 12, fontWeight: "800", color: C.purple }}>RM {pb.subuhTotal}</span>
             </div>
             {/* Baris Selain Subuh */}
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
@@ -105,8 +80,8 @@ export default function KewanganTab(p) {
               <label htmlFor="bakiSelainChk" style={{ fontSize: 12, color: C.purple, fontWeight: "600", minWidth: 80, cursor: "pointer" }}>Selain Subuh</label>
               <input aria-label="Bilangan slot selain Subuh dibawa dari bulan lalu" type="number" min={0} value={data.bakiLalu.selainSubuhSet || 0} onChange={e => kemas(d => { d.bakiLalu.selainSubuhSet = Math.max(0, Number(e.target.value) || 0) })} onFocus={e => e.target.select()} style={{ ...inp, width: 52, textAlign: "center" }} />
               <span style={{ fontSize: 12, color: C.purple }}>slot</span>
-              <span style={{ fontSize: 12, color: C.txtMuted, flex: 1 }}>× RM100</span>
-              <span style={{ fontSize: 12, fontWeight: "800", color: C.purple }}>RM {(data.bakiLalu.selainSubuhSet || 0) * 100}</span>
+              <span style={{ fontSize: 12, color: C.txtMuted, flex: 1, display: "flex", alignItems: "center", gap: 4 }}>× RM<input aria-label="Kadar baki Selain (RM per slot)" type="number" min={1} value={pb.kadarSelain} onChange={e => kemas(d => { d.bakiLalu.kadarSelain = Math.max(1, Number(e.target.value) || 100) })} onFocus={e => e.target.select()} style={{ ...inp, width: 60, textAlign: "center", padding: "6px 4px" }} /></span>
+              <span style={{ fontSize: 12, fontWeight: "800", color: C.purple }}>RM {pb.selainTotal}</span>
             </div>
             {/* Jumlah auto */}
             <div style={{ borderTop: `1px solid ${C.purple}40`, paddingTop: 8, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>

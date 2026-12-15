@@ -46,13 +46,18 @@ export function hitungAgihanInfo(agihanArr, eligibleFlat, bakiLaluTotal) {
 //  - selainTotal: baki "Selain Subuh" (RM100/slot) — extend bajet agihan 1 secara berurutan
 //  - subuhSlot/subuhTotal: baki "Subuh" (RM150/slot) — earmark untuk slot Subuh terawal, bebas dari agihan
 // Sokong format lama (saguhati = selain subuh, sarapan = subuh) dan baru (selainSubuhSet/subuhSet).
+export const KADAR_BAKI_SUBUH = 150
+export const KADAR_BAKI_SELAIN = 100
 export function pecahBaki(bl) {
   bl = bl || {}
   const guna = (bl.subuhSet != null || bl.selainSubuhSet != null)
   const subuhSlot = guna ? (bl.subuhSet || 0) : ((bl.sarapan || 0) > 0 ? 1 : 0)
-  const selainTotal = guna ? (bl.selainSubuhSet || 0) * 100 : (bl.saguhati || 0)
-  const subuhTotal = guna ? (bl.subuhSet || 0) * 150 : (bl.sarapan || 0)
-  return { subuhSlot, selainTotal, subuhTotal, total: selainTotal + subuhTotal }
+  // Kadar per slot boleh diubah per bulan (bakiLalu.kadarSubuh/kadarSelain); lalai RM150 / RM100.
+  const kadarSubuh = Number(bl.kadarSubuh) > 0 ? Number(bl.kadarSubuh) : KADAR_BAKI_SUBUH
+  const kadarSelain = Number(bl.kadarSelain) > 0 ? Number(bl.kadarSelain) : KADAR_BAKI_SELAIN
+  const selainTotal = guna ? (bl.selainSubuhSet || 0) * kadarSelain : (bl.saguhati || 0)
+  const subuhTotal = guna ? (bl.subuhSet || 0) * kadarSubuh : (bl.sarapan || 0)
+  return { subuhSlot, selainTotal, subuhTotal, kadarSubuh, kadarSelain, total: selainTotal + subuhTotal }
 }
 
 // Kira baki yang patut dibawa ke bulan BERIKUTNYA daripada data satu bulan.

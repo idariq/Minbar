@@ -185,7 +185,7 @@ export async function janaLaporanPDF(ctx) {
     doc.setFont("helvetica", "bold")
     doc.text("Baki Anjakan:", mg, y)
     doc.setTextColor(50, 50, 50); doc.setFont("helvetica", "normal")
-    doc.text(`${data.bakiLalu.catatan||"—"}   Selain Subuh: ${data.bakiLalu.selainSubuhSet||0} slot (RM ${(data.bakiLalu.selainSubuhSet||0)*100})   Subuh: ${data.bakiLalu.subuhSet||0} slot (RM ${(data.bakiLalu.subuhSet||0)*150})   Jumlah: RM ${bakiLaluTotal}`, mg + 22, y); y += 3
+    doc.text(`${data.bakiLalu.catatan||"—"}   Selain Subuh: ${data.bakiLalu.selainSubuhSet||0} slot (RM ${pecahBaki(data.bakiLalu).selainTotal})   Subuh: ${data.bakiLalu.subuhSet||0} slot (RM ${pecahBaki(data.bakiLalu).subuhTotal})   Jumlah: RM ${bakiLaluTotal}`, mg + 22, y); y += 3
 
     // Agihan
     const agihanTeks = (data.agihan||[]).length === 0 ? "Tiada rekod" : (data.agihan||[]).map((a, i) => `${getAgihanLabel(a, i)}: RM ${a.jumlah}`).join("   |   ")
