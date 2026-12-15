@@ -174,7 +174,6 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   const rawTopik = pengisian ? (sepIdx >= 0 ? pengisian.slice(0, sepIdx) : pengisian) : ""
   const topikStr = LABEL_GENERIK.includes(rawTopik.trim().toLowerCase()) ? "" : rawTopik.trim()
   const kitabStr = pengisian && sepIdx >= 0 ? pengisian.slice(sepIdx + 3).trim() : ""
-  const prefix = (slot.penceramah || "").includes("Ustazah") ? "Al-Fadhilah" : "Al-Fadhil"
   const inviteTxt = namaProgram === "Kelas Muslimat" ? "Muslimat dijemput hadir"
     : namaProgram === "Tazkirah Jumaat" ? "Muslimin dijemput hadir"
     : "Muslimin dan Muslimat dijemput hadir"
@@ -235,9 +234,9 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
   lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, ACC })
 
   // ── Plat nama ──
-  const namaPenuh = `${prefix} ${slot.penceramah || ""}`.trim()
-  const plW = 720
-  const nm = muatkanBaris(ctx, namaPenuh, s => `italic 700 ${s}px 'Playfair Display'`, plW - 70, 54, 34)
+  const namaPenuh = (slot.penceramah || "").trim()
+  const plW = 800
+  const nm = muatkanBaris(ctx, namaPenuh, s => `italic 700 ${s}px 'Playfair Display'`, plW - 60, 46, 46)
   const nmH = nm.baris.length * (nm.saiz + 6)
   const plH = 54 + nmH + 24
   const plY = ay + ah - 12
