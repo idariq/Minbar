@@ -394,7 +394,6 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const hasKitab = kitabStr.length > 0
 
   // ── Speaker photo + name + event details ──
-  const prefix = (slot.penceramah || "").includes("Ustazah") ? "Al-Fadhilah" : "Al-Fadhil"
 
   {
     // ── Lajur 2: kiri=gambar+nama, kanan=tajuk+butiran acara — gaya Ceramah Perdana kini default ──
@@ -445,8 +444,8 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = GOLD; ctx.lineWidth = 1
     ctx.beginPath(); ctx.moveTo(LCX - 72, labelY + 12); ctx.lineTo(LCX + 72, labelY + 12); ctx.stroke(); ctx.restore()
 
-    // Gelaran "Al-Fadhil" in front of the name — wrap to at most 2 lines
-    const fullName = `${prefix} ${slot.penceramah || ""}`.trim()
+    // Nama penceramah — wrap to at most 2 lines
+    const fullName = (slot.penceramah || "").trim()
     let snf = 36
     const wrapName = () => {
       ctx.font = `700 ${snf}px 'Playfair Display'`
