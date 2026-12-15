@@ -56,6 +56,7 @@ export default function TemplatView(p) {
                     </div>
                     <div style={{ marginBottom: 5 }}><Lungsur cari label="Penceramah" nilai={m.penceramah || ""} pilihan={pilihanPenceramah(m.penceramah)} onUbah={nama => {
                       kemasTemplatSlot(gIdx, mIdx, "penceramah", nama)
+                      kemasTemplatSlot(gIdx, mIdx, "idPenceramah", cariPenceramah(nama)?.id || "")
                       const profil = cariPenceramah(nama)
                       const pgl = (profil?.pengisian_list || []).filter(x => x.pengisian || kitabTeks(x))
                       if (pgl.length === 1) kemasTemplatSlot(gIdx, mIdx, "pengisian", [pgl[0].pengisian, kitabTeks(pgl[0])].filter(Boolean).join(" – "))

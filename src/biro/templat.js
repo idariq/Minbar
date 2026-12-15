@@ -58,7 +58,7 @@ export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
     kumpulan.push({
       hari: DOW_HARI[d.getDay()], waktu: s.waktu,
       minggu: [{
-        ke: Math.ceil(d.getDate() / 7), penceramah: s.penceramah || "", jenisProgram: s.jenisProgram || "",
+        ke: Math.ceil(d.getDate() / 7), penceramah: s.penceramah || "", idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "",
         pengisian: s.pengisian || "", kadar: s.kadar ?? 0, sarapan: s.sarapan ?? 0,
         muslimat: !!s.muslimat, solatTasbih: !!s.solatTasbih, masaKustom: s.masaKustom || ""
       }]
@@ -89,7 +89,7 @@ function binaDariTemplat(yyyymm, tmplSource) {
         waktu: tmpl.waktu,
         pengisian: m.pengisian,
         jenisProgram: m.jenisProgram || "",
-        penceramah: m.penceramah,
+        penceramah: m.penceramah, idPenceramah: m.idPenceramah || "",
         kadar: m.kadar,
         sarapan: m.sarapan,
         muslimat: !!m.muslimat, solatTasbih: !!m.solatTasbih, masaKustom: m.masaKustom || "",
