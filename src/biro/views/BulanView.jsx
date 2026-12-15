@@ -242,6 +242,7 @@ export default function BulanView(p) {
                             <Lungsur label="Penceramah" tajuk="Pilih penceramah" nilai={cariPenceramah(slot.penceramah)?.nama ?? slot.penceramah} onUbah={nama => {
                               if (nama === "__baru__") { setModalPenceramah(true); return }
                               kemasSlot(mIdx, slot.id, "penceramah", nama)
+                              kemasSlot(mIdx, slot.id, "idPenceramah", cariPenceramah(nama)?.id || "")
                               const profil = cariPenceramah(nama)
                               const pgl = (profil?.pengisian_list || []).filter(x => x.pengisian || kitabTeks(x))
                               if (pgl.length === 1) {

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { supabase } from "../supabase.js"
+import { tukarNamaDalamBulan, tukarNamaDalamTemplat } from "../biro/namaPenceramah.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -607,12 +608,47 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   }
 
   async function kemasKiniPenceramah(id, changes) {
+    const lama = semPenceramah.find(p => p.id === id)?.nama
+    const baru = (changes.nama || "").trim()
     const { error } = await supabase.from("biro_penceramah").update(changes).eq("id", id)
     if (error) { notis("Gagal simpan: " + error.message); return }
     const semua = semPenceramah.map(p => p.id === id ? { ...p, ...changes } : p)
     setSemPenceramah(semua)
     setPenceramahList(semua.filter(x => x.aktif))
     setEditPenceramah(null)
+    if (lama && baru && baru !== lama) await rebakNamaPenceramah(id, lama, baru)
+  }
+
+  // Selepas nama penceramah ditukar di Rujukan: tawar kemas nama yang sama dalam Templat & semua bulan jadual.
+  async function rebakNamaPenceramah(id, lama, baru) {
+    const nTmpl = tukarNamaDalamTemplat(templatData, id, lama, baru).n
+    const { data: senaraiBulan, error: eb } = await supabase.from("biro_bulan").select("id,bulan,label,data,dikemas_pada")
+    if (eb) { notis("Nama ditukar di Rujukan, tetapi gagal menyemak jadual: " + eb.message); return }
+    const aktifId = bulanRef.current?.id
+    const bulanTerkesan = (senaraiBulan || []).filter(b => tukarNamaDalamBulan(b.data, id, lama, baru).n > 0)
+    if (!nTmpl && !bulanTerkesan.length) return
+    const ya = await sahkan({
+      tajuk: "Kemas nama di jadual juga?",
+      mesej: `"${lama}" ditukar kepada "${baru}". Ia masih tertera pada ${nTmpl} slot Templat dan ${bulanTerkesan.length} bulan jadual. Kemas semuanya?`,
+      labelYa: "Ya, kemas semua", labelBatal: "Biarkan nama lama",
+    })
+    if (!ya) return
+    let gagal = 0
+    if (nTmpl) {
+      const { data: tn } = tukarNamaDalamTemplat(templatData, id, lama, baru)
+      setTemplatData(tn)
+      try { localStorage.setItem("alc_biro_templat", JSON.stringify(tn)) } catch { /* abaikan */ }
+      if (!(await simpanTetapanBiro({ templat_jadual: tn }))) { gagal++; setTemplatUbah(true) }
+    }
+    for (const b of bulanTerkesan) {
+      if (b.id === aktifId) { // bulan yang sedang dibuka: kemas dalam memori, simpan automatik
+        kemas(d => { Object.assign(d, tukarNamaDalamBulan(d, id, lama, baru).data) })
+        continue
+      }
+      const r = await simpanBulan("biro_bulan", b, tukarNamaDalamBulan(b.data, id, lama, baru).data)
+      if (!r.ok) gagal++
+    }
+    notis(gagal ? `Sebahagian gagal dikemas (${gagal}). Buka bulan itu semula dan cuba tukar nama sekali lagi.` : `Nama dikemas pada Templat dan ${bulanTerkesan.length} bulan jadual.`)
   }
 
   async function handleGambarUpload(e, penceramahId) {
@@ -832,7 +868,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     setTemplatData(d => d.map((g, i) => {
       if (i !== gIdx) return g
       const s = g.minggu[mIdx]
-      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan })) }
+      return { ...g, minggu: g.minggu.map(m => ({ ...m, penceramah: s.penceramah, idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "", pengisian: s.pengisian, kadar: s.kadar, sarapan: s.sarapan })) }
     }))
     setTemplatUbah(true)
   }
@@ -840,7 +876,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   function gantiPenceramahTemplat(lama, baru) {
     const n = templatData.reduce((a, g) => a + g.minggu.filter(m => m.penceramah === lama).length, 0)
     if (!n) return 0
-    setTemplatData(d => d.map(g => ({ ...g, minggu: g.minggu.map(m => m.penceramah === lama ? { ...m, penceramah: baru } : m) })))
+    setTemplatData(d => d.map(g => ({ ...g, minggu: g.minggu.map(m => m.penceramah === lama ? { ...m, penceramah: baru, idPenceramah: cariPenceramah(baru)?.id || "" } : m) })))
     setTemplatUbah(true)
     return n
   }
