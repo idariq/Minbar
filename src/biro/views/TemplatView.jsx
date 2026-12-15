@@ -3,15 +3,20 @@ import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BarisTindakan from "../../components/ui/BarisTindakan.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { useState } from "react"
-import { AlertTriangle, ChevronDown, ChevronRight, Copy, Plus, Repeat, Trash2 } from "lucide-react"
+import { AlertTriangle, ChevronDown, ChevronRight, Copy, MoreVertical, Plus, Repeat, Trash2 } from "lucide-react"
 import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "../konstanta.js"
 import { kitabTeks } from "../program.js"
+import { bolehSarapan } from "../templat.js"
+
+// "Ustaz Hj. Mohamad bin Abdullah" → "Ustaz Hj. Mohamad" (ringkas untuk lencana)
+const namaPendek = n => n.replace(/\s+bin(ti)?\s+.+$/i, "").trim().split(/\s+/).slice(0, 3).join(" ")
 
 export default function TemplatView(p) {
   const { C } = useTheme()
   const [gantiLama, setGantiLama] = useState("")
   const [gantiBaru, setGantiBaru] = useState("")
   const [tunjukGanti, setTunjukGanti] = useState(false)
+  const [menuMinggu, setMenuMinggu] = useState(null) // "gKey-mIdx"
   const { samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah } = p
   const aktifNama = semPenceramah.filter(x => x.aktif).map(x => x.nama).sort((a, b) => a.localeCompare(b))
   const namaAktif = new Set(aktifNama)
@@ -21,12 +26,12 @@ export default function TemplatView(p) {
     <BarTajuk tajuk="Templat Jadual" sub={templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"} onKembali={kembaliTemplat}
       />
     <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px 88px" }}>
+      {menuMinggu && <div aria-hidden="true" onClick={() => setMenuMinggu(null)} style={{ position: "fixed", inset: 0, zIndex: 4 }} />}
       {templatData.map((grup, gIdx) => {
         const gKey = `${grup.hari}-${grup.waktu}`
         const terbuka = !!templatExpandGrup[gKey]
         const kira = new Map()
         grup.minggu.forEach(m => { const n = m.penceramah || ""; kira.set(n, (kira.get(n) || 0) + 1) })
-        const ringkas = [...kira].map(([n, k]) => `${n || "belum diisi"}${kira.size > 1 || k > 1 ? ` ×${k}` : ""}`).join(" · ")
         const nKew = grup.minggu.filter(m => m.kewanganSahaja).length
         const nTiada = grup.minggu.filter(m => m.muslimat).length
         const bermasalah = grup.minggu.filter(m => m.penceramah && !namaAktif.has(m.penceramah)).length
@@ -35,11 +40,26 @@ export default function TemplatView(p) {
           {hariBaru && <div style={{ fontSize: 12, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 0.4, margin: "14px 2px 6px" }}>{grup.hari}</div>}
           <div style={{ marginBottom: 10, borderRadius: 10, overflow: "hidden", border: `1px solid ${terbuka ? `${C.navy}40` : C.border}` }}>
             <div style={{ background: terbuka ? C.navyTxt : C.card, padding: "12px 14px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={() => setTemplatExpandGrup(p => ({ ...p, [gKey]: !terbuka }))}>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: "700", fontSize: 13, color: terbuka ? "white" : C.txt }}>{grup.waktu} <span style={{ fontWeight: "400", opacity: 0.7 }}>· {grup.minggu.length} minggu</span></div>
-                {!terbuka && <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2, lineHeight: 1.35, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{ringkas}</div>}
-                {!terbuka && (nKew > 0 || nTiada > 0) && <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>{[nKew > 0 && `${nKew} laporan kewangan sahaja`, nTiada > 0 && `${nTiada} diuruskan HELWA`].filter(Boolean).join(" · ")}</div>}
-                {!terbuka && bermasalah > 0 && <div style={{ fontSize: 12, color: C.warningTxt, marginTop: 3, display: "flex", alignItems: "center", gap: 4 }}><AlertTriangle size={12} />{bermasalah} slot: penceramah tiada dalam Rujukan</div>}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontWeight: "800", fontSize: 15, color: terbuka ? "white" : C.navyTxt }}>{grup.waktu}</span>
+                  <span style={{ fontSize: 12, fontWeight: "600", padding: "1px 8px", borderRadius: 10, background: terbuka ? "rgba(255,255,255,0.18)" : C.bg, color: terbuka ? "white" : C.txtMuted }}>{grup.minggu.length} minggu</span>
+                </div>
+                {!terbuka && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
+                    {[...kira].map(([n, k]) => {
+                      const masalah = n && !namaAktif.has(n)
+                      return (
+                        <span key={n || "_kosong"} style={{ fontSize: 12, padding: "3px 9px", borderRadius: 12, display: "inline-flex", alignItems: "center", gap: 4, background: !n || masalah ? C.warningLt : C.primaryLt, color: !n || masalah ? C.warningTxt : C.navyTxt, fontWeight: "600" }}>
+                          {masalah && <AlertTriangle size={11} aria-hidden="true" />}
+                          {n ? namaPendek(n) : "Belum diisi"}{(kira.size > 1 || k > 1) && <b style={{ fontWeight: "800" }}>×{k}</b>}
+                        </span>
+                      )
+                    })}
+                  </div>
+                )}
+                {!terbuka && (nKew > 0 || nTiada > 0) && <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 6 }}>{[nKew > 0 && `${nKew} laporan kewangan sahaja`, nTiada > 0 && `${nTiada} diuruskan HELWA`].filter(Boolean).join(" · ")}</div>}
+                {!terbuka && bermasalah > 0 && <div style={{ fontSize: 12, color: C.warningTxt, marginTop: 4 }}>{bermasalah} slot: penceramah tiada dalam Rujukan</div>}
               </div>
               {terbuka ? <ChevronDown size={16} color="white" /> : <ChevronRight size={16} color={C.txtMuted} />}
             </div>
@@ -49,13 +69,24 @@ export default function TemplatView(p) {
                   <div key={mIdx} style={{ padding: "10px 12px", borderTop: `1px solid ${C.border}`, background: C.card }}>
                     <div style={{ display: "flex", alignItems: "center", marginBottom: 6, gap: 6 }}>
                       <div style={{ fontSize: 12, color: C.navyTxt, fontWeight: "700", background: C.primaryLt, padding: "2px 7px", borderRadius: 4 }}>Minggu {m.ke}</div>
-                      {grup.minggu.length > 1 && (
-                        <button onClick={async () => { if (await sahkan({ tajuk: "Samakan semua minggu?", mesej: `Salin penceramah, program, pengisian & kadar Minggu ${m.ke} ke ${grup.minggu.length - 1} minggu lain dalam ${grup.hari} — ${grup.waktu}?`, labelYa: "Samakan" })) samakanSemuaMinggu(gIdx, mIdx) }}
-                          style={{ minHeight: 32, padding: "2px 8px", borderRadius: 6, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12, color: C.navyTxt, display: "flex", alignItems: "center", gap: 4 }}>
-                          <Copy size={11} /> Samakan semua minggu
-                        </button>
-                      )}
-                      <button onClick={() => padamTemplatMinggu(gIdx, mIdx)} style={{ marginLeft: "auto", padding: "3px 6px", borderRadius: 6, border: "none", background: "none", cursor: "pointer", color: C.danger, display: "flex", alignItems: "center" }}><Trash2 size={13} /></button>
+                      <div style={{ marginLeft: "auto", position: "relative" }}>
+                        <button aria-label={`Tindakan Minggu ${m.ke}`} aria-expanded={menuMinggu === `${gKey}-${mIdx}`} onClick={() => setMenuMinggu(menuMinggu === `${gKey}-${mIdx}` ? null : `${gKey}-${mIdx}`)}
+                          style={{ minWidth: 44, minHeight: 36, margin: "-6px -8px -6px 0", border: "none", background: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center" }}><MoreVertical size={16} /></button>
+                        {menuMinggu === `${gKey}-${mIdx}` && (
+                          <div role="menu" style={{ position: "absolute", right: 0, top: 34, zIndex: 5, minWidth: 240, whiteSpace: "nowrap", background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: "0 6px 20px rgba(0,0,0,0.18)", overflow: "hidden" }}>
+                            {grup.minggu.length > 1 && (
+                              <button role="menuitem" onClick={async () => { setMenuMinggu(null); if (await sahkan({ tajuk: "Samakan semua minggu?", mesej: `Salin penceramah, program, pengisian & kadar Minggu ${m.ke} ke ${grup.minggu.length - 1} minggu lain dalam ${grup.hari} — ${grup.waktu}?`, labelYa: "Samakan" })) samakanSemuaMinggu(gIdx, mIdx) }}
+                                style={{ width: "100%", minHeight: 44, padding: "8px 12px", border: "none", background: "none", cursor: "pointer", fontSize: 13, color: C.txt, display: "flex", alignItems: "center", gap: 8, textAlign: "left", fontFamily: "inherit" }}>
+                                <Copy size={14} /> Samakan ke semua minggu
+                              </button>
+                            )}
+                            <button role="menuitem" onClick={async () => { setMenuMinggu(null); if (await sahkan({ tajuk: "Padam minggu ini?", mesej: `Padam Minggu ${m.ke} daripada ${grup.hari} — ${grup.waktu}?`, labelYa: "Padam", bahaya: true })) padamTemplatMinggu(gIdx, mIdx) }}
+                              style={{ width: "100%", minHeight: 44, padding: "8px 12px", border: "none", borderTop: grup.minggu.length > 1 ? `1px solid ${C.border}` : "none", background: "none", cursor: "pointer", fontSize: 13, color: C.danger, display: "flex", alignItems: "center", gap: 8, textAlign: "left", fontFamily: "inherit" }}>
+                              <Trash2 size={14} /> Padam minggu ini
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                     <div style={{ marginBottom: 5 }}><Lungsur cari label="Penceramah" nilai={m.penceramah || ""} pilihan={pilihanPenceramah(m.penceramah)} onUbah={nama => {
                       kemasTemplatSlot(gIdx, mIdx, "penceramah", nama)
@@ -82,10 +113,10 @@ export default function TemplatView(p) {
                         <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Saguhati (RM)</div>
                         <input type="number" value={m.kadar} onChange={e => kemasTemplatSlot(gIdx, mIdx, "kadar", e.target.value)} onFocus={e => e.target.select()} style={{ ...inp, fontSize: 12 }} />
                       </div>
-                      <div style={{ flex: 1 }}>
+                      {bolehSarapan(grup.waktu, m.jenisProgram) && <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Sarapan (RM)</div>
                         <input type="number" value={m.sarapan} onChange={e => kemasTemplatSlot(gIdx, mIdx, "sarapan", e.target.value)} onFocus={e => e.target.select()} style={{ ...inp, fontSize: 12 }} />
-                      </div>
+                      </div>}
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 6 }}>
                       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: C.txt, cursor: "pointer" }}>
