@@ -7,6 +7,8 @@ import { useUi } from "../context/UiContext.jsx"
 import { Download, X } from "lucide-react"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
 import RingkasanKewangan from "../components/kewangan/RingkasanKewangan.jsx"
+import RingkasanLejar from "../components/kewangan/RingkasanLejar.jsx"
+import { adaLejar, kiraLejar } from "../biro/lejar.js"
 import { hitungAgihanInfo, pecahBaki } from "../biro/agihan.js"
 import { ringkasHelwa, tambahBahagianHelwaPdf, KADAR_HELWA, helwaBerlangsung } from "../biro/helwa.js"
 
@@ -66,8 +68,10 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
 
   const semuaSlot   = (data?.minggu?.flatMap(m => m.slots) || []).filter(s => !s.muslimat && !s.ditangguhJadual)
   const _pb         = pecahBaki(data?.bakiLalu)
-  const bakiLaluTotal = data ? _pb.total : 0
-  const totalAgihan   = (data?.agihan || []).reduce((a, e) => a + (e.jumlah || 0), 0)
+  const modLejar    = adaLejar(data)
+  const lejar       = modLejar ? kiraLejar(data, bulanList.find(b => b.id === bulanAktifId)?.bulan || "") : null
+  const bakiLaluTotal = !data ? 0 : modLejar ? lejar.bukaan : _pb.total
+  const totalAgihan   = modLejar ? lejar.totalTerima : (data?.agihan || []).reduce((a, e) => a + (e.jumlah || 0), 0)
   const totalDibayar  = semuaSlot.reduce((a, s) => s.sebenar ? a + (s.kadar || 0) + (s.sarapan || 0) : a, 0)
   const totalGanjak   = semuaSlot.filter(s => s.status === "Tangguh" && s.kadar > 0 && !s.ditangguhJadual)
                                   .reduce((a, s) => a + s.kadar + (s.sarapan || 0), 0)
@@ -494,10 +498,36 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
         {!muatData && data && (
           <>
             {/* Kad ringkasan (komponen dikongsi dgn tab Laporan admin) */}
-            <RingkasanKewangan {...{ baki, bakiLaluTotal, totalAgihan, totalDibayar, totalGanjak }} dilapor={semuaSlot.filter(s => s.status).length} jumlah={semuaSlot.length} pdf={null} />
+            {modLejar
+              ? <RingkasanLejar lejar={lejar} dilapor={semuaSlot.filter(s => s.status).length} jumlah={semuaSlot.length} pdf={null} />
+              : <RingkasanKewangan {...{ baki, bakiLaluTotal, totalAgihan, totalDibayar, totalGanjak }} dilapor={semuaSlot.filter(s => s.status).length} jumlah={semuaSlot.length} pdf={null} />}
+
+            {/* Terimaan daripada bendahari (lejar tunai) */}
+            {modLejar && (
+              <div style={{ background:C.card, border:`1.5px solid ${C.navy}30`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
+                  <div style={{ fontWeight:"700", color:C.navyTxt, fontSize:12 }}>Terimaan daripada bendahari</div>
+                  <div style={{ fontSize:13, fontWeight:"800", color:C.navyTxt }}>RM {lejar.totalTerima}</div>
+                </div>
+                {lejar.bukaan !== 0 && (
+                  <div style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom:`1px solid ${C.border}` }}>
+                    <span style={{ fontSize:12, color:C.txtMuted }}>{lejar.bukaan < 0 ? "Tuntutan dibawa dari bulan lalu" : "Baki dibawa dari bulan lalu"}</span>
+                    <span style={{ fontSize:12, fontWeight:"700", color:C.navyTxt }}>RM {Math.abs(lejar.bukaan)}</span>
+                  </div>
+                )}
+                {!(data.terimaan || []).length ? (
+                  <div style={{ fontSize:12, color:C.txtMuted, fontStyle:"italic" }}>Tiada terimaan direkodkan</div>
+                ) : [...data.terimaan].sort((a, b) => (a.tarikh || "").localeCompare(b.tarikh || "")).map((t, i, arr) => (
+                  <div key={t.id || i} style={{ display:"flex", justifyContent:"space-between", gap:8, padding:"5px 0", borderBottom: i < arr.length - 1 ? `1px solid ${C.border}` : "none" }}>
+                    <span style={{ fontSize:12, color:C.txtMuted }}>{formatTarikh(t.tarikh)}{lejar.perTerima[t.id]?.ganti > 0 ? ` · termasuk RM ${lejar.perTerima[t.id].ganti} ganti` : ""}{t.nota ? ` · ${t.nota}` : ""}</span>
+                    <span style={{ fontSize:12, fontWeight:"700", color:C.navyTxt, whiteSpace:"nowrap" }}>RM {t.jumlah}</span>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Baki Anjakan Bulan Lalu */}
-            <div style={{ background:C.purpleLt, border:`1.5px solid ${C.purple}`, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
+            {!modLejar && <div style={{ background:C.purpleLt, border:`1.5px solid ${C.purple}`, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
               <div style={{ fontWeight:"700", color:C.purple, fontSize:12, marginBottom:8 }}>Baki Anjakan Bulan Lalu</div>
               {data.bakiLalu?.catatan && (
                 <div style={{ fontSize:12, color:C.purple, marginBottom:8, fontStyle:"italic" }}>{data.bakiLalu.catatan}</div>
@@ -514,10 +544,10 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                 <span style={{ fontSize:12, color:C.purple, fontWeight:"600" }}>Jumlah Baki</span>
                 <span style={{ fontSize:14, fontWeight:"800", color:C.purple }}>RM {bakiLaluTotal}</span>
               </div>
-            </div>
+            </div>}
 
             {/* Agihan Bendahari */}
-            <div style={{ background:C.card, border:`1.5px solid ${C.navy}30`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
+            {!modLejar && <div style={{ background:C.card, border:`1.5px solid ${C.navy}30`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
                 <div style={{ fontWeight:"700", color:C.navyTxt, fontSize:12 }}>Agihan Bendahari</div>
                 <div style={{ fontSize:13, fontWeight:"800", color:C.navyTxt }}>RM {totalAgihan}</div>
@@ -530,7 +560,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                   <span style={{ fontSize:12, fontWeight:"700", color:C.navyTxt }}>RM {a.jumlah || 0}</span>
                 </div>
               ))}
-            </div>
+            </div>}
 
             {/* Senarai slot per minggu */}
             {data.minggu.map((minggu, mIdx) => {
@@ -555,6 +585,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
                           <span style={{ fontSize:12, fontWeight:"600", padding:"1px 5px", borderRadius:4, background:WAKTU_WARNA[slot.waktu]||C.bg, color:WAKTU_TEXT[slot.waktu]||C.txt, whiteSpace:"nowrap", flexShrink:0 }}>{slot.waktu}</span>
                           <div style={{ flex:1, minWidth:0 }}>
                             <div style={{ fontSize:12, color:C.txt, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{slot.penceramah || "—"}</div>
+                            {modLejar && lejar.perSlot[slot.id]?.dahulu > 0 && <div style={{ fontSize:12, fontWeight:"700", color:C.warningTxt }}>Bayar dahulu RM{lejar.perSlot[slot.id].dahulu} (wang sendiri)</div>}
                             {slot.anjakanDari && <div style={{ fontSize:12, color:C.amber }}>Anjakan dari: {slot.anjakanDari}</div>}
                             {slot.anjakanKe   && <div style={{ fontSize:12, color:C.amber }}>Anjakan ke: {slot.anjakanKe}</div>}
                           </div>

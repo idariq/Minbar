@@ -23,7 +23,8 @@ import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
-import { migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan, terapkanAgihanAuto } from "../biro/templat.js"
+import { migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
+import { adaLejar, kiraLejar, terapkanLejar, bakiBawaHadapan } from "../biro/lejar.js"
 
 export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDiguna }) {
   const { C } = useTheme()
@@ -303,7 +304,8 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
         const nextYYYYMM = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`
         const sudahAda = senaraiBulan.some(x => x.bulan === nextYYYYMM)
         if (!sudahAda) {
-          const newData = terapkanAgihanAuto(terapkanWarisan(janaJadualDariTemplate(nextYYYYMM, templatSemasa), await muatWarisanKewangan(nextYYYYMM, senaraiBulan)))
+          const warisan = await muatWarisanKewangan(nextYYYYMM, senaraiBulan)
+          const newData = terapkanLejar(terapkanWarisan(janaJadualDariTemplate(nextYYYYMM, templatSemasa), warisan), warisan)
           const lbl = labelDariBulan(nextYYYYMM)
           const { error: ralatJana } = await supabase.from("biro_bulan").insert({ bulan: nextYYYYMM, label: lbl, data: newData })
           // 23505 = bulan itu sudah dijana serentak oleh pengguna lain — bukan ralat sebenar
@@ -351,6 +353,18 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
         .sort((a, b) => b.bulan.localeCompare(a.bulan))[0]
       if (prevRekod) {
         const { data: prev } = await supabase.from("biro_bulan").select("data,bulan").eq("id", prevRekod.id).single()
+        if (adaLejar(dataFinal)) {
+          // Bulan lejar: bukaan (baki tunai/tuntutan dibawa) disegerakkan dengan bulan lalu, kecuali ditetapkan manual
+          if (prev?.data && !dataFinal.lejar.bukaanManual) {
+            const bukaanBaru = bakiBawaHadapan(prev.data, prev.bulan, kiraBakiHadapan)
+            if (bukaanBaru !== (Number(dataFinal.lejar.bukaan) || 0)) {
+              dataFinal = { ...dataFinal, lejar: { ...dataFinal.lejar, bukaan: bukaanBaru } }
+              const r = await simpanBulan("biro_bulan", d, dataFinal)
+              if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
+              else anjakGagal = true
+            }
+          }
+        } else {
         const carry = prev?.data ? kiraBakiHadapan(prev.data, prev.bulan) : null
         if (carry) {
           const bl = dataFinal.bakiLalu || { subuhSet: 0, selainSubuhSet: 0, catatan: "" }
@@ -360,6 +374,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
             if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
             else anjakGagal = true
           }
+        }
         }
       }
     } catch { /* abaikan ralat auto-anjak — jangan halang buka bulan */ }
@@ -552,8 +567,10 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   async function muatWarisanKewangan(yyyymm, senarai) {
     const lepas = (senarai || []).filter(x => x.bulan < yyyymm).sort((a, b) => b.bulan.localeCompare(a.bulan))[0]
     if (!lepas) return null
-    const { data: rek, error } = await supabase.from("biro_bulan").select("data").eq("id", lepas.id).single()
-    return error || !rek?.data ? null : warisanKewangan(rek.data)
+    const { data: rek, error } = await supabase.from("biro_bulan").select("data,bulan").eq("id", lepas.id).single()
+    if (error || !rek?.data) return null
+    // bukaan = baki (RM, boleh negatif = tuntutan) yang dibawa ke bulan baharu untuk lejar tunai
+    return { ...warisanKewangan(rek.data), bukaan: bakiBawaHadapan(rek.data, rek.bulan, kiraBakiHadapan) }
   }
 
   async function buatBulanBaru() {
@@ -569,7 +586,8 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     } else {
       newData = formBulan.kaedah === "template" ? janaJadualDariTemplate(formBulan.bulan, templatData) : dataKosong(formBulan.bulan)
     }
-    newData = terapkanAgihanAuto(terapkanWarisan(newData, await muatWarisanKewangan(formBulan.bulan, bulanList)))
+    const warisan = await muatWarisanKewangan(formBulan.bulan, bulanList)
+    newData = terapkanLejar(terapkanWarisan(newData, warisan), warisan)
     const { data: baru, error } = await supabase.from("biro_bulan")
       .insert({ bulan: formBulan.bulan, label: labelDariBulan(formBulan.bulan), data: newData })
       .select().single()
@@ -837,9 +855,11 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   // Financial calcs
   const semuaSlot = (data?.minggu.flatMap(m => m.slots) || []).filter(s => !s.muslimat && !s.ditangguhJadual)
   const _pb = pecahBaki(data?.bakiLalu)
-  const bakiLaluTotal = data ? _pb.total : 0       // jumlah penuh — untuk paparan kad & baki akhir
+  const modLejar = adaLejar(data)
+  const lejar = modLejar ? kiraLejar(data, bulanAktif?.bulan) : null
+  const bakiLaluTotal = !data ? 0 : modLejar ? lejar.bukaan : _pb.total       // jumlah penuh — untuk paparan kad & baki akhir
   const bakiBudgetLalu = data ? _pb.selainTotal : 0 // hanya Selain Subuh extend bajet agihan berurutan
-  const totalAgihan = (data?.agihan || []).reduce((a, e) => a + (e.jumlah || 0), 0)
+  const totalAgihan = modLejar ? lejar.totalTerima : (data?.agihan || []).reduce((a, e) => a + (e.jumlah || 0), 0)
   const eligibleFlat = semuaSlot
     .filter(s => s.kadar > 0 && !s.ditangguhJadual)
     .sort((a, b) => (tarikhKeISO(a.tarikh, bulanAktif?.bulan)||"").localeCompare(tarikhKeISO(b.tarikh, bulanAktif?.bulan)||""))
@@ -854,7 +874,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   const { permulaan: slotPermulaan } = data ? hitungAgihanInfo(data.agihan || [], eligibleFlatForSeq, bakiBudgetLalu) : { permulaan: [] }
   const totalDibayar = semuaSlot.reduce((a, s) => s.sebenar ? a + (s.kadar || 0) + (s.sarapan || 0) : a, 0)
   const totalGanjak = semuaSlot.filter(s => s.status === "Tangguh" && s.kadar > 0 && !s.ditangguhJadual).reduce((a, s) => a + s.kadar + s.sarapan, 0)
-  const baki = totalAgihan + bakiLaluTotal - totalDibayar
+  const baki = totalAgihan + bakiLaluTotal - totalDibayar // lejar: = baki tunai − tuntutan
 
   // PDF
   async function janaLaporanPDF() {
@@ -947,7 +967,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   if (view === "templat") return <TemplatView {...{ samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah }} />
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
-  if (view === "bulan" && data) return <BulanView {...{ kemasSemulaMasaWaktu, kemasSemulaMasaProgram, kembaliDariBulan, adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, laporanLoading, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, salinLink, sel, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setExpandSlot, setMasaProgram, setMasaWaktu, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setSalinLink, setShowFabMenu, setShowSenaraiKad, setStatusSimpan, setTab, showFabMenu, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak, waLoading, waktuText, waktuWarna }} />
+  if (view === "bulan" && data) return <BulanView {...{ lejar, kemasSemulaMasaWaktu, kemasSemulaMasaProgram, kembaliDariBulan, adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, laporanLoading, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, salinLink, sel, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setExpandSlot, setMasaProgram, setMasaWaktu, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setSalinLink, setShowFabMenu, setShowSenaraiKad, setStatusSimpan, setTab, showFabMenu, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak, waLoading, waktuText, waktuWarna }} />
 
 
   return null

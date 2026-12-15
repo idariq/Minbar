@@ -1,5 +1,6 @@
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { hitungAgihanInfo, pecahBaki } from "../agihan.js"
+import { adaLejar, kiraLejar } from "../lejar.js"
 import { tambahBahagianHelwaPdf } from "../helwa.js"
 import { importSelamat } from "../../importSelamat.js"
 import { renderPdfKeImej } from "./pdfImej.js"
@@ -184,24 +185,27 @@ export async function janaLaporanPDF(ctx) {
     // Baki lalu
     doc.setFontSize(7.5); doc.setTextColor(124, 58, 237)
     doc.setFont("helvetica", "bold")
-    doc.text("Baki Anjakan:", mg, y)
+    const lj = adaLejar(data) ? kiraLejar(data, bulanAktif?.bulan) : null
+    doc.text(lj ? "Baki Dibawa:" : "Baki Anjakan:", mg, y)
     doc.setTextColor(50, 50, 50); doc.setFont("helvetica", "normal")
+    if (lj) doc.text(lj.bukaan < 0 ? `Tuntutan bulan lalu: RM ${-lj.bukaan}` : `Duit di tangan bulan lalu: RM ${lj.bukaan}`, mg + 22, y); else
     doc.text(`${data.bakiLalu.catatan||"—"}   Selain Subuh: ${data.bakiLalu.selainSubuhSet||0} slot (RM ${pecahBaki(data.bakiLalu).selainTotal})   Subuh: ${data.bakiLalu.subuhSet||0} slot (RM ${pecahBaki(data.bakiLalu).subuhTotal})   Jumlah: RM ${bakiLaluTotal}`, mg + 22, y); y += 3
 
     // Agihan
-    const agihanTeks = (data.agihan||[]).length === 0 ? "Tiada rekod" : (data.agihan||[]).map((a, i) => `${getAgihanLabel(a, i)}: RM ${a.jumlah}`).join("   |   ")
+    const agihanTeks = lj ? ((data.terimaan||[]).length === 0 ? "Tiada rekod" : [...data.terimaan].sort((a, b) => (a.tarikh||"").localeCompare(b.tarikh||"")).map(t => `${formatTarikh(t.tarikh)}: RM ${t.jumlah}${lj.perTerima[t.id]?.ganti > 0 ? ` (ganti RM ${lj.perTerima[t.id].ganti})` : ""}`).join("   |   "))
+      : (data.agihan||[]).length === 0 ? "Tiada rekod" : (data.agihan||[]).map((a, i) => `${getAgihanLabel(a, i)}: RM ${a.jumlah}`).join("   |   ")
     doc.setFontSize(7.5); doc.setTextColor(30, 58, 95); doc.setFont("helvetica", "bold")
-    doc.text("Agihan Bendahari:", mg, y)
+    doc.text(lj ? "Terimaan:" : "Agihan Bendahari:", mg, y)
     doc.setTextColor(50, 50, 50); doc.setFont("helvetica", "normal")
     doc.text(agihanTeks, mg + 28, y); y += 3
 
     // Kad ringkasan
     const cards = [
       ["Baki Lalu", `RM ${bakiLaluTotal}`, [124, 58, 237]],
-      ["Diagihkan", `RM ${totalAgihan}`, [30, 58, 95]],
+      [lj ? "Diterima" : "Diagihkan", `RM ${totalAgihan}`, [30, 58, 95]],
       ["Tersedia", `RM ${bakiLaluTotal+totalAgihan}`, [15, 118, 110]],
       ["Dibayar", `RM ${totalDibayar}`, [22, 163, 74]],
-      ["Anjakan", `RM ${totalGanjak}`, [217, 119, 6]],
+      lj ? ["Tuntutan", `RM ${lj.tuntutanAkhir}`, [217, 119, 6]] : ["Anjakan", `RM ${totalGanjak}`, [217, 119, 6]],
       ["Baki Akhir", `RM ${baki}`, baki >= 0 ? [15, 118, 110] : [220, 38, 38]],
     ]
     const cardW = cW / 6
