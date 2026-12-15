@@ -1,6 +1,7 @@
 import { MAJLIS_BESAR_DATA } from "../konstanta.js"
 import { getNamaProgram, getPosterTheme, pastikanFontPoster } from "../program.js"
 import { tarikhKeISO } from "../tarikh.js"
+import { bolehTasbih } from "../templat.js"
 import { janaPosterMihrab } from "./posterMihrab.js"
 
 export async function janaPosterId(ruj, slot, mingguKe = 1) {
@@ -598,7 +599,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     const masaExtra = masaLines.length > 1 ? masaLineH : 0
 
     // Row baselines — bring the three details closer together
-    const adaTasbih = !!slot.solatTasbih
+    const adaTasbih = !!slot.solatTasbih && bolehTasbih(slot.waktu, slot.jenisProgram)
     const tarikhY = evStartY
     const masaY   = tarikhY + evGap
     const tasbihY = masaY + masaExtra + evGap

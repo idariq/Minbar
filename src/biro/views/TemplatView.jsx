@@ -6,7 +6,7 @@ import { useState } from "react"
 import { AlertTriangle, ChevronDown, ChevronRight, Copy, MoreVertical, Plus, Repeat, Trash2 } from "lucide-react"
 import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "../konstanta.js"
 import { kitabTeks } from "../program.js"
-import { bolehSarapan, ubahanProgram } from "../templat.js"
+import { bolehSarapan, bolehTasbih, ubahanProgram } from "../templat.js"
 
 // "Ustaz Hj. Mohamad bin Abdullah" → "Ustaz Hj. Mohamad" (ringkas untuk lencana)
 const namaPendek = n => n.replace(/\s+bin(ti)?\s+.+$/i, "").trim().split(/\s+/).slice(0, 3).join(" ")
@@ -122,7 +122,7 @@ export default function TemplatView(p) {
                         <input type="checkbox" checked={!!m.muslimat} onChange={e => kemasTemplatSlot(gIdx, mIdx, "muslimat", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
                         <span>Saguhati diuruskan HELWA<span style={{ display: "block", fontSize: 12, color: C.txtMuted }}>Kuliah muslimat — RM100, maklumat sahaja kepada Bendahari</span></span>
                       </label>}
-                      {grup.waktu === "Duha" && (
+                      {bolehTasbih(grup.waktu, m.jenisProgram) && (
                       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, color: C.txt, cursor: "pointer" }}>
                         <input type="checkbox" checked={!!m.solatTasbih} onChange={e => kemasTemplatSlot(gIdx, mIdx, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.navy, flexShrink: 0 }} />
                         Ada Solat Tasbih sebelum kuliah

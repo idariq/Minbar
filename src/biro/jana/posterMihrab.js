@@ -3,6 +3,7 @@
 // Majlis besar (MAJLIS_BESAR_DATA) kekal guna janaPosterId di poster.js.
 import { getNamaProgram, getPosterTheme, pastikanFontPoster } from "../program.js"
 import { tarikhKeISO } from "../tarikh.js"
+import { bolehTasbih } from "../templat.js"
 
 const W = 1080, H = 1440, CX = W / 2
 const GOLD = "#c9a227"
@@ -299,7 +300,7 @@ export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
     lx += l.w
   })
   y += barH
-  if (slot.solatTasbih) {
+  if (slot.solatTasbih && bolehTasbih(slot.waktu, slot.jenisProgram)) {
     y += 40
     ctx.fillStyle = goldRgba(0.96); ctx.font = "700 24px Lato"; ctx.textAlign = "center"
     ctx.fillText("✦ Didahului Solat Sunat Tasbih ✦", CX, y)

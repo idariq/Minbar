@@ -14,7 +14,7 @@ import LaporanBendahari from "../../pages/LaporanBendahari.jsx"
 import { slotKosong } from "../kosong.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { kitabTeks, pilihanRujukan } from "../program.js"
-import { ubahanProgram } from "../templat.js"
+import { bolehTasbih, ubahanProgram } from "../templat.js"
 
 // Paparan halaman PDF dengan butang zoom (halaman A2 lebar — di telefon perlu dibesarkan untuk baca)
 function PaparanHalamanPdf({ pages }) {
@@ -291,7 +291,7 @@ export default function BulanView(p) {
                             <input type="checkbox" checked={!!slot.muslimat} onChange={e => kemasSlot(mIdx, slot.id, "muslimat", e.target.checked)} style={{ width: 20, height: 20 }} />
                             Saguhati diuruskan HELWA (kuliah muslimat)
                           </label>}
-                          {slot.waktu === "Duha" && (
+                          {bolehTasbih(slot.waktu, slot.jenisProgram) && (
                           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
                             <input type="checkbox" checked={!!slot.solatTasbih} onChange={e => kemasSlot(mIdx, slot.id, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20 }} />
                             Ada Solat Tasbih Sebelum Kuliah

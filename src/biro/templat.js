@@ -3,6 +3,9 @@ import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT
 import { mingguKosong } from "./kosong.js"
 
 /** Susun slot tetap ikut hari (Ahad→Sabtu) kemudian waktu (Subuh→Isyak); slot tak dikenali ke hujung. */
+/** Solat Tasbih khas untuk Kuliah Duha sahaja (bukan program lain yang kebetulan pada waktu Duha). */
+export const bolehTasbih = (waktu, jenisProgram) => waktu === "Duha" && (jenisProgram || DEFAULT_PROGRAM.Duha) === "Kuliah Duha"
+
 /** Sarapan hanya untuk kuliah Subuh — waktu lain & program khas (cth. Program Semarak Subuh) tiada peruntukan sarapan. */
 export const bolehSarapan = (waktu, jenisProgram) => waktu === "Subuh" && (!jenisProgram || jenisProgram === "Kuliah Subuh")
 
@@ -18,7 +21,8 @@ export const tanpaHelwa = () => ({ muslimat: false })
 /** Medan yang ditetapkan bila program dipilih: bukan-HELWA buang tanda HELWA; Majlis Yasin dan Tahlil lalai tiada saguhati/sarapan. */
 export const ubahanProgram = jenis => ({
   ...(PROGRAM_BUKAN_HELWA.includes(jenis) ? tanpaHelwa() : {}),
-  ...(PROGRAM_TIADA_SAGUHATI.includes(jenis) ? { kadar: 0, sarapan: 0 } : {})
+  ...(PROGRAM_TIADA_SAGUHATI.includes(jenis) ? { kadar: 0, sarapan: 0 } : {}),
+  ...(jenis && jenis !== "Kuliah Duha" ? { solatTasbih: false } : {})
 })
 
 export function migrasiTemplat(data) {
@@ -27,7 +31,7 @@ export function migrasiTemplat(data) {
     minggu: grup.minggu.map(m => ({
       ...m,
       jenisProgram: m.jenisProgram || DEFAULT_PROGRAM[grup.waktu] || "",
-      ...(grup.waktu !== "Duha" && m.solatTasbih ? { solatTasbih: false } : {}),
+      ...(!bolehTasbih(grup.waktu, m.jenisProgram) && m.solatTasbih ? { solatTasbih: false } : {}),
       ...(PROGRAM_BUKAN_HELWA.includes(m.jenisProgram) ? tanpaHelwa() : {})
     }))
   }))
@@ -72,7 +76,7 @@ export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
       minggu: [{
         ke: Math.ceil(d.getDate() / 7), penceramah: s.penceramah || "", idPenceramah: s.idPenceramah || "", jenisProgram: s.jenisProgram || "",
         pengisian: s.pengisian || "", kadar: s.kadar ?? 0, sarapan: bolehSarapan(s.waktu, s.jenisProgram) ? (s.sarapan ?? 0) : 0,
-        muslimat: !!s.muslimat, solatTasbih: s.waktu === "Duha" && !!s.solatTasbih, masaKustom: s.masaKustom || "",
+        muslimat: !!s.muslimat, solatTasbih: bolehTasbih(s.waktu, s.jenisProgram) && !!s.solatTasbih, masaKustom: s.masaKustom || "",
         ...(PROGRAM_BUKAN_HELWA.includes(s.jenisProgram) ? tanpaHelwa() : {})
       }]
     })
@@ -105,7 +109,7 @@ function binaDariTemplat(yyyymm, tmplSource) {
         penceramah: m.penceramah, idPenceramah: m.idPenceramah || "",
         kadar: m.kadar,
         sarapan: bolehSarapan(tmpl.waktu, m.jenisProgram) ? (Number(m.sarapan) || 0) : 0,
-        muslimat: !!m.muslimat, solatTasbih: tmpl.waktu === "Duha" && !!m.solatTasbih, masaKustom: m.masaKustom || "",
+        muslimat: !!m.muslimat, solatTasbih: bolehTasbih(tmpl.waktu, m.jenisProgram) && !!m.solatTasbih, masaKustom: m.masaKustom || "",
         status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", anjakanKe: "", anjakanDari: "",
         _h: hariNum
       })
