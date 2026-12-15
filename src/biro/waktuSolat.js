@@ -55,7 +55,7 @@ export const mulaMasaMinit = teks => bacaMasa(teks)?.mula ?? null
 const MAS_AMBANG_JAM = 2
 const MULA_DUHA_LALAI = 9 * 60 // jika masa Duha tak boleh dibaca: anggap bermula 9.00 pagi
 
-/** Kelas Pegawai: tiada penceramah — dikira Hadir tepat 12.00 tengah malam hari itu (iaitu bila hari itu sudah berlalu). */
+/** Kelas Pegawai (ada penceramah/guru Al-Quran): dikira Hadir tepat 12.00 tengah malam hari itu (iaitu bila hari itu sudah berlalu). */
 export const kelasPegawai = slot => (slot.jenisProgram || "") === "Kelas Pegawai"
 
 /** Minit (waktu Malaysia) selepas itu slot ditanda Hadir secara automatik (kelas pegawai: lihat patutHadirAuto). */
@@ -77,12 +77,12 @@ export function sekarangMalaysia(now = new Date()) {
   return { iso: `${p.year}-${p.month}-${p.day}`, minit: Number(p.hour) * 60 + Number(p.minute) }
 }
 
-/** Patutkah slot ini ditanda Hadir auto sekarang? (status kosong; ada penceramah — kecuali kelas pegawai; tarikh/ambang telah lepas) */
+/** Patutkah slot ini ditanda Hadir auto sekarang? (status kosong, ada penceramah, tarikh/ambang telah lepas; Kelas Pegawai = bila hari itu berlalu) */
 export function patutHadirAuto(slot, iso, teksMasa, sekarang) {
   if (slot.status || slot.ditangguhJadual || slot.autoTutup || !iso) return false
-  if (iso < sekarang.iso) return (slot.penceramah || "").trim() !== "" || kelasPegawai(slot)
+  if (!(slot.penceramah || "").trim()) return false
+  if (iso < sekarang.iso) return true
   if (iso > sekarang.iso) return false
   if (kelasPegawai(slot)) return false // tepat 12.00 tengah malam = apabila hari itu berlalu
-  if (!(slot.penceramah || "").trim()) return false
   return sekarang.minit >= ambangHadirAuto(slot, iso, teksMasa)
 }
