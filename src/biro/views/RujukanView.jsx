@@ -5,7 +5,7 @@ import TabBaris from "../../components/ui/TabBaris.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { BookOpen, ChevronDown, ChevronRight, Plus, Search, Trash2, Upload, Users, X } from "lucide-react"
 import { PENCERAMAH_SEDIA_ADA } from "../konstanta.js"
-import { kitabTeks } from "../program.js"
+import { kitabTeks, pilihanRujukan } from "../program.js"
 
 export default function RujukanView(p) {
   const { C } = useTheme()
@@ -98,14 +98,14 @@ export default function RujukanView(p) {
                       <div style={{ display: "flex", gap: 6, marginBottom: 5 }}>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Pengisian</div>
-                          <Lungsur bebas label="Pengisian" tajuk="Pengisian" nilai={item.pengisian} onUbah={v => editPgList(idx, "pengisian", v)} kosong="cth: Tasauf" pilihan={senaraiPengisian.map(x => x.nilai)} style={{ fontSize: 12 }} />
+                          <Lungsur cari label="Pengisian" tajuk="Pengisian (daripada Rujukan)" nilai={item.pengisian} onUbah={v => editPgList(idx, "pengisian", v)} kosong="Pilih pengisian…" pilihan={pilihanRujukan(senaraiPengisian, item.pengisian)} style={{ fontSize: 12 }} />
                         </div>
                         <button aria-label="Buang pengisian" onClick={() => removePgList(idx)} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.danger, flexShrink: 0, alignSelf: "flex-end", marginBottom: 2 }}><X size={14} /></button>
                       </div>
                       <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 2 }}>Kitab / Nota</div>
                       {(Array.isArray(item.kitab) ? item.kitab : [item.kitab || ""]).map((k, kIdx, arr) => (
                         <div key={kIdx} style={{ display: "flex", gap: 6, marginBottom: 4 }}>
-                          <div style={{ flex: 1, minWidth: 0 }}><Lungsur bebas label="Kitab / Nota" tajuk="Kitab / Nota" nilai={k} onUbah={v => editPgKitab(idx, kIdx, v)} kosong="cth: Kitab Mukashafah Al-Qulub" pilihan={senaraiKitab.map(x => x.nilai)} style={{ fontSize: 12 }} /></div>
+                          <div style={{ flex: 1, minWidth: 0 }}><Lungsur cari label="Kitab / Nota" tajuk="Kitab / Nota (daripada Rujukan)" nilai={k} onUbah={v => editPgKitab(idx, kIdx, v)} kosong="Pilih kitab…" pilihan={pilihanRujukan(senaraiKitab, k)} style={{ fontSize: 12 }} /></div>
                           {arr.length > 1 && <button aria-label="Buang kitab" onClick={() => removePgKitab(idx, kIdx)} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.danger, flexShrink: 0 }}><X size={14} /></button>}
                         </div>
                       ))}
