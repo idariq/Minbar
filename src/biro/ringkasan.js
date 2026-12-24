@@ -1,4 +1,5 @@
 import { pecahBaki } from "./agihan.js"
+import { adaLejar, kiraLejar } from "./lejar.js"
 import { tarikhKeISO } from "./tarikh.js"
 import { WAKTU_SORT, WAKTU_CUTOFF_HOUR } from "./konstanta.js"
 
@@ -14,30 +15,51 @@ export function tarikhPanjang(iso) {
   return m ? `${+m[3]} ${BULAN[+m[2] - 1]} ${m[1]}` : (iso || "")
 }
 
-/**
- * Ringkasan satu bulan Biro Pendidikan untuk halaman Utama.
- * `data` = lajur `data` jsonb biro_bulan; `bulan` = "YYYY-MM"; `sekarang` = Date (boleh disuntik untuk ujian).
- * Formula baki sama dengan skrin bulan: agihan + baki lalu − jumlah yang sudah dibayar (slot `sebenar`).
- */
-export function ringkasKuliah(data, bulan, sekarang = new Date()) {
-  const semua = (data?.minggu || []).flatMap(m => m.slots || [])
-  const aktif = semua.filter(s => !s.muslimat && !s.ditangguhJadual)
-  const hari = isoHariIni(sekarang)
-  const jam = sekarang.getHours()
-  const dengan = aktif.map(s => ({ s, iso: tarikhKeISO(s.tarikh, bulan) })).filter(x => x.iso)
-  dengan.sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.s.waktu] ?? 9) - (WAKTU_SORT[b.s.waktu] ?? 9))
-  const akanDatang = dengan.filter(({ s, iso }) => iso > hari || (iso === hari && jam < (WAKTU_CUTOFF_HOUR[s.waktu] ?? 24)))
-  const perluPenceramah = aktif.filter(s => !s.programRasmi && !(s.penceramah || "").trim()).length
-  const totalAgihan = (data?.agihan || []).reduce((a, e) => a + (e.jumlah || 0), 0)
-  const bakiLalu = pecahBaki(data?.bakiLalu).total
-  const dibayar = aktif.reduce((a, s) => s.sebenar ? a + (s.kadar || 0) + (s.sarapan || 0) : a, 0)
-  return {
-    jumlahSlot: aktif.length,
-    tinggal: akanDatang.length,
-    perluPenceramah,
-    baki: totalAgihan + bakiLalu - dibayar,
-    seterusnya: akanDatang.slice(0, 4).map(({ s, iso }) => ({ ...s, iso })),
+const slotBiro = s => !s.muslimat && !s.ditangguhJadual
+
+/** Wang bulan ini. Bulan lejar: duit di tangan atau tuntutan (sama dengan tab Laporan); bulan lama: baki agihan
+ *  = agihan + baki lalu − jumlah yang sudah dibayar (slot `sebenar`). */
+export function ringkasWang(data, bulan) {
+  if (adaLejar(data)) {
+    const l = kiraLejar(data, bulan)
+    return l.tuntutanAkhir > 0
+      ? { jenis: "tuntutan", label: "Tuntutan kepada bendahari", jumlah: l.tuntutanAkhir }
+      : { jenis: "tunai", label: "Duit di tangan", jumlah: l.bakiAkhir }
   }
+  const slots = (data?.minggu || []).flatMap(m => m.slots || []).filter(slotBiro)
+  const agihan = (data?.agihan || []).reduce((a, e) => a + (e.jumlah || 0), 0)
+  const dibayar = slots.reduce((a, s) => s.sebenar ? a + (s.kadar || 0) + (s.sarapan || 0) : a, 0)
+  return { jenis: "agihan", label: "Baki agihan", jumlah: agihan + pecahBaki(data?.bakiLalu).total - dibayar }
+}
+
+/** Bilangan slot dari hari ini hingga hujung bulan yang belum ada penceramah. */
+export function perluPenceramah(data, bulan, hariISO) {
+  return (data?.minggu || []).flatMap(m => m.slots || [])
+    .filter(s => slotBiro(s) && !s.programRasmi && !(s.penceramah || "").trim() && tarikhKeISO(s.tarikh, bulan) >= hariISO).length
+}
+
+/** Tarikh ISO + n hari. */
+export function tambahHari(iso, n) {
+  const d = new Date(iso + "T00:00:00Z")
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * Susun kuliah untuk halaman Hari Ini daripada satu atau lebih bulan.
+ * `rekodBulan` = [{ id, bulan, data }]; `kini` = { iso, minit } (sekarangMalaysia).
+ * Hasil: { utama, hariIni, semalam, esok } — setiap item { slot, iso, mIdx, rekodId }.
+ * `utama` = kuliah seterusnya yang belum lepas dan tidak ditangguhkan (tidak diulang dalam senarai lain).
+ */
+export function susunHariIni(rekodBulan, kini) {
+  const semua = rekodBulan.flatMap(r => (r.data?.minggu || []).flatMap((m, mIdx) =>
+    (m.slots || []).filter(s => !s.ditangguhJadual).map(slot => ({ slot, mIdx, rekodId: r.id, iso: tarikhKeISO(slot.tarikh, r.bulan) }))
+  )).filter(x => x.iso)
+  semua.sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9))
+  const belumLepas = x => x.iso > kini.iso || (x.iso === kini.iso && kini.minit < (WAKTU_CUTOFF_HOUR[x.slot.waktu] ?? 24) * 60)
+  const utama = semua.find(x => belumLepas(x) && x.slot.status !== "Tangguh") || null
+  const pada = iso => semua.filter(x => x.iso === iso && x !== utama)
+  return { utama, hariIni: pada(kini.iso), semalam: pada(tambahHari(kini.iso, -1)), esok: pada(tambahHari(kini.iso, 1)) }
 }
 
 /** Slot Jadual Pegawai untuk tarikh ISO tertentu, ikut susunan waktu solat. */

@@ -3,7 +3,7 @@ import { supabase } from "./supabase.js"
 import { ThemeProvider, useTheme } from "./context/ThemeContext.jsx"
 import { UiProvider } from "./context/UiContext.jsx"
 import Login from "./pages/Login.jsx"
-import Utama from "./pages/Utama.jsx"
+import HariIni from "./pages/HariIni.jsx"
 import Lagi from "./pages/Lagi.jsx"
 import BiroPendidikan from "./pages/BiroPendidikan.jsx"
 import JadualPegawai from "./pages/JadualPegawai.jsx"
@@ -31,7 +31,7 @@ function AppDalaman() {
   const [tab, setTab] = useState("utama") // utama | kuliah | pegawai | lagi
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
   const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
-  const [bukaBulanId, setBukaBulanId] = useState(null) // bulan yang diminta dibuka oleh halaman Utama
+  const [buka, setBuka] = useState(null) // { id, tab?, slotId? } — bulan yang diminta dibuka oleh halaman Hari Ini
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -47,8 +47,9 @@ function AppDalaman() {
   async function tukarTab(t) {
     const ok = await penjagaRef.current?.()
     if (ok === false) return
+    if (t === tab) return
     penjagaRef.current = null
-    if (t !== tab) setTab(t)
+    setTab(t)
   }
 
   if (portalToken) return (
@@ -70,13 +71,14 @@ function AppDalaman() {
     <div style={{ height: "100dvh", display: "flex", flexDirection: "column", boxSizing: "border-box", paddingBottom: RUANG_NAV }}>
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>
       {tab === "utama" && (
-        <Utama
-          onBukaBulan={(id) => { setBukaBulanId(id); setTab("kuliah") }}
+        <HariIni
+          daftarPenjaga={daftarPenjaga}
+          onBukaBulan={(id, sasaran) => { setBuka({ id, ...sasaran }); setTab("kuliah") }}
           onKeKuliah={() => setTab("kuliah")}
           onKePegawai={() => setTab("pegawai")}
         />
       )}
-      {tab === "kuliah" && <BiroPendidikan daftarPenjaga={daftarPenjaga} bukaBulanId={bukaBulanId} onBukaDiguna={() => setBukaBulanId(null)} />}
+      {tab === "kuliah" && <BiroPendidikan daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
       {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} />}
       {tab === "lagi" && <Lagi onLogKeluar={() => supabase.auth.signOut()} />}
       </div>

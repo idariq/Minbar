@@ -1,0 +1,55 @@
+import { Image, MessageCircle, Pencil } from "lucide-react"
+import { useTheme } from "../../context/ThemeContext.jsx"
+import Helaian from "../../components/ui/Helaian.jsx"
+import Lungsur from "../../components/ui/Lungsur.jsx"
+import { adaLejar } from "../lejar.js"
+
+function teksWang(slot, data) {
+  if (slot.muslimat) return "Saguhati diuruskan HELWA."
+  const kos = (Number(slot.kadar) || 0) + (Number(slot.sarapan) || 0)
+  if (!kos) return "Tiada saguhati."
+  if (slot.status === "Tangguh") return adaLejar(data) ? `Tidak dibayar. RM ${kos} kekal dalam baki.` : "Tidak dibayar. Saguhati dianjak ke slot lain."
+  return slot.sebenar ? `Saguhati RM ${kos} dibayar.` : `Saguhati RM ${kos}.`
+}
+
+/** Semua tindakan satu kuliah: kehadiran, pengganti, poster, WhatsApp, ubah butiran. */
+export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahList, onStatus, onGanti, onPoster, posterSedia, onWhatsApp, onUbah, onTutup }) {
+  const { C } = useTheme()
+  const kedua = { minHeight: 52, borderRadius: 16, border: `1px solid ${C.border}`, background: C.bg, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
+  const pengganti = penceramahList.map(p => p.nama)
+  return (
+    <Helaian atas={atas} tajuk={tajuk} sub={sub} onTutup={onTutup}>
+      <div role="group" aria-label="Status kehadiran" style={{ display: "flex", gap: 5, padding: 5, borderRadius: 19, background: C.bg, border: `1px solid ${C.border}` }}>
+        {["Hadir", "Ganti", "Tangguh"].map(v => {
+          const pilih = slot.status === v
+          return (
+            <button key={v} type="button" aria-pressed={pilih} onClick={() => onStatus(v)}
+              style={{ flex: 1, minHeight: 52, borderRadius: 14, border: "none", cursor: "pointer", fontSize: 16, fontWeight: "700", fontFamily: "inherit",
+                background: pilih ? (v === "Hadir" ? C.hijauPadat : C.navy) : "transparent", color: pilih ? "white" : C.txt }}>
+              {v}
+            </button>
+          )
+        })}
+      </div>
+      {slot.status === "Ganti" && (
+        <div>
+          <div style={{ fontSize: 15, fontWeight: "700", marginBottom: 6 }}>Siapa yang ganti?</div>
+          <Lungsur label="Pengganti" tajuk="Pilih pengganti" cari kosong="Pilih pengganti" nilai={slot.ganti || ""} onUbah={onGanti}
+            pilihan={slot.ganti && !pengganti.includes(slot.ganti) ? [slot.ganti, ...pengganti] : pengganti}
+            style={{ minHeight: 52, borderRadius: 14, fontSize: 16 }} />
+        </div>
+      )}
+      <div style={{ fontSize: 15, fontWeight: "600", lineHeight: 1.45 }}>
+        {teksWang(slot, data)}
+        {slot.hadirAuto && <div style={{ fontWeight: "500", color: C.txtMuted }}>Ditanda Hadir secara automatik.</div>}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${onPoster ? 2 : 1}, minmax(0, 1fr))`, gap: 10 }}>
+        {onPoster && <button type="button" onClick={onPoster} disabled={!posterSedia} style={{ ...kedua, opacity: posterSedia ? 1 : 0.6 }}><Image size={20} aria-hidden="true" /> {posterSedia ? "Poster" : "Menjana…"}</button>}
+        <button type="button" onClick={onWhatsApp} style={kedua}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>
+      </div>
+      <button type="button" onClick={onUbah} style={{ minHeight: 46, border: "none", background: "none", color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        <Pencil size={18} aria-hidden="true" /> Ubah butiran
+      </button>
+    </Helaian>
+  )
+}

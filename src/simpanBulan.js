@@ -24,3 +24,21 @@ export async function versiTerkini(jadual, id) {
   if (error || !data) return null
   return data.dikemas_pada ?? null
 }
+
+/**
+ * Ubah satu bulan tanpa membukanya: baca versi terkini → `ubah(data)` (mengubah terus) → simpan.
+ * Jika orang lain menyimpan serentak, baca semula dan ulang, jadi perubahan mereka tidak ditimpa.
+ * `ubah` mengembalikan false jika tiada apa hendak disimpan / slot tidak ditemui.
+ * Pulangan: { ok: true, rekod } | { ok: false, jenis: "tiada" | "konflik" | "ralat", mesej? }
+ */
+export async function ubahBulan(jadual, id, ubah) {
+  for (let cuba = 0; cuba < 3; cuba++) {
+    const { data: rekod, error } = await supabase.from(jadual).select("id,bulan,label,data,dikemas_pada").eq("id", id).maybeSingle()
+    if (error) return { ok: false, jenis: "ralat", mesej: error.message }
+    if (!rekod || ubah(rekod.data) === false) return { ok: false, jenis: "tiada" }
+    const r = await simpanBulan(jadual, rekod, rekod.data)
+    if (r.ok) return { ok: true, rekod: { ...rekod, dikemas_pada: r.dikemas_pada } }
+    if (r.jenis !== "konflik") return r
+  }
+  return { ok: false, jenis: "konflik" }
+}

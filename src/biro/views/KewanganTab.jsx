@@ -13,6 +13,7 @@ import { pecahBaki } from "../agihan.js"
 import { janaAgihanDariJadual } from "../templat.js"
 import { KADAR_HELWA, helwaBerlangsung, ringkasHelwa } from "../helwa.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
+import { terapStatus } from "../slot.js"
 
 /** Tab Laporan (kewangan) bulan aktif: ringkasan, persediaan bulan, dan senarai slot dengan butang status pantas. */
 export default function KewanganTab(p) {
@@ -40,18 +41,10 @@ export default function KewanganTab(p) {
 
   // Satu ketukan: Hadir/Ganti/Tangguh. Ketuk semula status yang sama = kosongkan.
   function tetapStatus(mIdx, slot, val) {
-    // Hadir (auto) yang diketuk Hadir semula = disahkan (kekal Hadir, tanda auto dibuang)
-    const sahkanAuto = slot.hadirAuto && val === "Hadir"
-    const baru = sahkanAuto ? "Hadir" : slot.status === val ? "" : val
+    const baru = terapStatus({ ...slot }, val)
     kemas(d => {
       const s = d.minggu[mIdx].slots.find(x => x.id === slot.id)
-      if (!s) return
-      s.hadirAuto = false
-      s.autoTutup = baru === "" // dikosongkan sendiri oleh pengguna → jangan ditanda auto semula
-      s.status = baru
-      s.sebenar = baru === "Hadir" || baru === "Ganti"
-      if (baru === "Tangguh") s.ganti = "Tiada Pengganti"
-      else if (s.ganti === "Tiada Pengganti") s.ganti = ""
+      if (s) terapStatus(s, val)
     })
     if (baru === "Ganti") { setExpandSlot(slot.id); setMenuSlot(null) }
   }
