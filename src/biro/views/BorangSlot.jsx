@@ -35,7 +35,7 @@ function Tanda({ label, nilai, onUbah }) {
 
 /** Borang butiran satu kuliah. `onUbah(patch)` dipanggil setiap perubahan (kuliah sedia ada disimpan automatik).
  *  `baharu` = draf: hanya ditambah ke jadual bila `onSiap` ditekan. */
-export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat, penceramahList, cariPenceramah, onUbah, onTambahPenceramah, onSiap, onTutup, onPadam }) {
+export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat, modLejar, penceramahList, cariPenceramah, onUbah, onTambahPenceramah, onSiap, onTutup, onPadam }) {
   const { C } = useTheme()
   const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.bg, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
   const dua = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }
@@ -91,6 +91,7 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
         </div>
       )}
       <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 8 }}>
+        {!baharu && !slot.muslimat && (slot.sebenar || slot.status) && <Tanda label="Saguhati sudah diberikan" nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} />}
         {(slot.jenisProgram === "Kelas Muslimat" || slot.muslimat) && <Tanda label="Kuliah muslimat (saguhati diuruskan HELWA)" nilai={slot.muslimat} onUbah={v => onUbah({ muslimat: v })} />}
         {bolehTasbih(slot.waktu, slot.jenisProgram) && <Tanda label="Didahului solat tasbih" nilai={slot.solatTasbih} onUbah={v => onUbah({ solatTasbih: v })} />}
         <Tanda label="Program rasmi (ditanda khas dalam jadual)" nilai={slot.programRasmi} onUbah={v => onUbah({ programRasmi: v })} />
@@ -100,6 +101,15 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
         <Baris label="Nota program" petunjuk="Dipaparkan di jadual dan portal.">
           <input aria-label="Nota program" value={slot.notaProgram || ""} onChange={e => onUbah({ notaProgram: e.target.value })} placeholder="cth: Jamuan selepas Maghrib" style={medan} />
         </Baris>
+      )}
+      {!baharu && !slot.ditangguhJadual && slot.status !== "Ganti" && slot.status !== "Tangguh" && (
+        <Baris label="Nota"><input aria-label="Nota" value={slot.ganti || ""} onChange={e => onUbah({ ganti: e.target.value })} placeholder="Jika perlu" style={medan} /></Baris>
+      )}
+      {!baharu && !modLejar && slot.status === "Tangguh" && (
+        <Baris label="Saguhati dianjak ke" petunjuk="Dikira sendiri jika kosong."><input aria-label="Saguhati dianjak ke" value={slot.anjakanKe || ""} onChange={e => onUbah({ anjakanKe: e.target.value })} placeholder="cth: 8 Jun Isnin Maghrib" style={medan} /></Baris>
+      )}
+      {!baharu && !modLejar && slot.sebenar && (
+        <Baris label="Saguhati dianjak dari" petunjuk="Jika dibayar guna saguhati kuliah yang ditangguh."><input aria-label="Saguhati dianjak dari" value={slot.anjakanDari || ""} onChange={e => onUbah({ anjakanDari: e.target.value })} placeholder="cth: 1 Jun Isnin Maghrib" style={medan} /></Baris>
       )}
       {slot.ditangguhJadual && (
         <Baris label="Sebab ditangguhkan">

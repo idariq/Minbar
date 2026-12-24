@@ -1,13 +1,12 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
-import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import { useState } from "react"
 import { ArrowLeft, Users, ChevronDown, ChevronRight, Download, RotateCcw, Trash2, Upload, X } from "lucide-react"
 import BannerSimpan from "../../components/BannerSimpan.jsx"
 import { PENCERAMAH_SEDIA_ADA, PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT, WAKTU_OPTS } from "../konstanta.js"
 import JadualView from "./JadualView.jsx"
-import KewanganTab from "./KewanganTab.jsx"
+import WangView from "./WangView.jsx"
 import PratontonPoster from "./PratontonPoster.jsx"
 import LaporanBendahari from "../../pages/LaporanBendahari.jsx"
 import { kitabTeks, pilihanRujukan } from "../program.js"
@@ -37,7 +36,7 @@ function PaparanHalamanPdf({ pages }) {
 
 export default function BulanView(p) {
   const { C } = useTheme()
-  const { keAkar, kemasSemulaMasaWaktu, kemasSemulaMasaProgram, adaUbah, addPgKitab, addPgList, bendahariLink, buangMasaProgram, bulanAktif, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, inp, janaKadPenceramah, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, masaProgram, masaWaktu, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, padamPenceramah, penceramahBaru, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setModalPenceramah, setModalTetapanMasa, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah } = p
+  const { mod, kemasSemulaMasaWaktu, kemasSemulaMasaProgram, adaUbah, addPgKitab, addPgList, bendahariLink, buangMasaProgram, bulanAktif, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, inp, janaKadPenceramah, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, masaProgram, masaWaktu, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, padamPenceramah, penceramahBaru, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setModalPenceramah, setModalTetapanMasa, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah } = p
   const teksSimpan = statusSimpan ? "Gagal simpan" : simpanLoading || adaUbah ? "Menyimpan…" : "Tersimpan"
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -59,13 +58,9 @@ export default function BulanView(p) {
         </div>
       </div>
     )}
-    {tab === "kewangan" && <BarTajuk tajuk="Laporan wang" sub={bulanAktif?.label} onKembali={keAkar}
-      kanan={<div style={{ fontSize: 13, fontWeight: "600", padding: "0 10px", color: "white" }}>{teksSimpan}</div>} />}
     <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpanSekarang() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
-    {tab === "kewangan"
-      ? <div style={{ flex: 1, overflowY: "auto", padding: "12px 12px 88px" }}><KewanganTab {...p} /></div>
-      : <JadualView key={bulanAktif?.id} {...p} teksSimpan={teksSimpan} />}
+    {mod === "wang" ? <WangView key={bulanAktif?.id} {...p} teksSimpan={teksSimpan} /> : <JadualView key={bulanAktif?.id} {...p} teksSimpan={teksSimpan} />}
 
     {/* Modal pratonton Laporan PDF */}
     {praLaporanState && (

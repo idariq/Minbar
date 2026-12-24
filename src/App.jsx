@@ -28,10 +28,10 @@ function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
   const [bendahariToken] = useState(() => new URLSearchParams(window.location.search).get("bendahari"))
   const [portalToken] = useState(() => new URLSearchParams(window.location.search).get("portal"))
-  const [tab, setTab] = useState("utama") // utama | kuliah | pegawai | lagi
+  const [tab, setTab] = useState("utama") // utama | kuliah | wang | pegawai | lagi
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
   const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
-  const [buka, setBuka] = useState(null) // { id?, tab?, slotId?, view?, masa? } — apa yang diminta dibuka dalam tab Jadual
+  const [buka, setBuka] = useState(null) // { id?, tab?, slotId?, view?, masa? } — apa yang diminta dibuka dalam tab Jadual/Wang
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -73,12 +73,12 @@ function AppDalaman() {
       {tab === "utama" && (
         <HariIni
           daftarPenjaga={daftarPenjaga}
-          onBukaBulan={(id, sasaran) => { setBuka({ id, ...sasaran }); setTab("kuliah") }}
+          onBukaBulan={(id, sasaran) => { setBuka({ id, ...sasaran }); setTab(sasaran?.tab === "kewangan" ? "wang" : "kuliah") }}
           onKeKuliah={() => setTab("kuliah")}
           onKePegawai={() => setTab("pegawai")}
         />
       )}
-      {tab === "kuliah" && <BiroPendidikan daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
+      {(tab === "kuliah" || tab === "wang") && <BiroPendidikan mod={tab} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
       {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} />}
       {tab === "lagi" && <Lagi onBuka={sasaran => { setBuka(sasaran); setTab("kuliah") }} onLogKeluar={() => supabase.auth.signOut()} />}
       </div>

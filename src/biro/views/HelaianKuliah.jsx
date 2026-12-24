@@ -1,0 +1,46 @@
+import { useState } from "react"
+import BorangSlot from "./BorangSlot.jsx"
+import HelaianSlot from "./HelaianSlot.jsx"
+import { adaLejar } from "../lejar.js"
+import { adaPosterSlot, butiranSlot, hebahWhatsApp, terapStatus } from "../slot.js"
+import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
+
+/** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Jadual dan Wang. */
+export default function HelaianKuliah({ bulanAktif, cariPenceramah, data, getMasaSlot, getPengisian, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, setHelai, setModalPenceramah }) {
+  const [menjana, setMenjana] = useState(false)
+  const bulan = bulanAktif.bulan
+  const mIdx = helai?.slotId ? data.minggu.findIndex(m => m.slots.some(s => s.id === helai.slotId)) : -1
+  if (mIdx < 0) return null
+  const slot = data.minggu[mIdx].slots.find(s => s.id === helai.slotId)
+  const iso = tarikhKeISO(slot.tarikh, bulan)
+  const { tajuk, sub } = butiranSlot(slot, penceramahList)
+  const tutup = () => setHelai(null)
+  const ubah = fn => kemas(d => { const s = d.minggu.flatMap(m => m.slots).find(x => x.id === slot.id); if (s) fn(s) })
+
+  async function poster() {
+    setMenjana(true)
+    try { await janaPosterId(slot, mIdx + 1) } finally { setMenjana(false) }
+  }
+  async function padam() {
+    if (!(await sahkan({ tajuk: "Padam kuliah ini?", mesej: `${iso ? `${hariDari(iso)} ${formatTarikh(iso)}, ` : ""}${slot.waktu}: ${tajuk}`, labelYa: "Padam", bahaya: true }))) return
+    tutup()
+    kemas(d => { d.minggu.forEach(m => { m.slots = m.slots.filter(s => s.id !== slot.id) }) })
+  }
+
+  if (helai.jenis === "slot") return (
+    <HelaianSlot {...{ slot, data, tajuk, sub }}
+      atas={[...new Set([iso && hariDari(iso), formatTarikh(iso), slot.waktu].filter(Boolean))].join(", ")}
+      penceramahList={penceramahList.filter(x => x.nama !== slot.penceramah)} posterSedia={!menjana}
+      onStatus={v => ubah(s => { terapStatus(s, v) })}
+      onGanti={v => ubah(s => { s.ganti = v })}
+      onPoster={adaPosterSlot(slot, semPenceramah) ? poster : null}
+      onWhatsApp={() => hebahWhatsApp(slot, iso, { masa: getMasaSlot(slot), pengisian: getPengisian(slot), masjid: data.masjid })}
+      onUbah={() => setHelai({ jenis: "borang", slotId: slot.id })}
+      onTutup={tutup} />
+  )
+  return (
+    <BorangSlot {...{ slot, bulan, penceramahList, cariPenceramah }} modLejar={adaLejar(data)} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...slot, masaKustom: "" })}
+      onUbah={patch => ubah(s => { Object.assign(s, patch) })} onTambahPenceramah={() => setModalPenceramah(true)}
+      onSiap={tutup} onTutup={tutup} onPadam={padam} />
+  )
+}
