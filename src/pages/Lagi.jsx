@@ -1,6 +1,6 @@
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { useState, useEffect } from "react"
-import { Sun, Moon, Monitor, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
+import { ChevronRight, Clock, Repeat, Users, Sun, Moon, Monitor, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useUi } from "../context/UiContext.jsx"
@@ -10,7 +10,7 @@ import Medan from "../components/ui/Medan.jsx"
 import AksesPortal from "../components/AksesPortal.jsx"
 
 /** Tab "Lagi": mod paparan, pautan Laporan Bendahari, log keluar (kekal sahkan kata laluan seperti sebelum ini). */
-export default function Lagi({ onLogKeluar }) {
+export default function Lagi({ onBuka, onLogKeluar }) {
   const { C, mode, setMode } = useTheme()
   const { notis } = useUi()
   const [dialog, setDialog] = useState(false)
@@ -50,6 +50,17 @@ export default function Lagi({ onLogKeluar }) {
     <div>
       <BarTajuk tajuk="Lagi" sub="Tetapan & akaun" />
       <div style={{ padding: "0 16px 24px" }}>
+        <div style={label}>Jadual kuliah</div>
+        <Kad padding="0 16px" marginBottom={0}>
+          {[[Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", { view: "templat" }], [Users, "Penceramah dan kitab", "Nama, gambar, telefon, pengisian", { view: "rujukan" }], [Clock, "Masa kuliah", "Teks masa pada poster dan WhatsApp", { masa: true }]].map(([Ikon, nama, huraian, sasaran], i) => (
+            <button key={nama} type="button" onClick={() => onBuka(sasaran)} style={{ width: "100%", minHeight: 66, display: "flex", alignItems: "center", gap: 14, padding: "10px 0", border: "none", borderTop: i ? `1px solid ${C.border}` : "none", background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
+              <Ikon size={22} color={C.navyTxt} aria-hidden="true" />
+              <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, fontWeight: "700" }}>{nama}</span><span style={{ display: "block", fontSize: 14, color: C.txtMuted }}>{huraian}</span></span>
+              <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
+            </button>
+          ))}
+        </Kad>
+
         <div style={label}>Mod paparan</div>
         <div role="radiogroup" aria-label="Mod paparan" style={{ display: "flex", gap: 4, background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, padding: 4 }}>
           {[["light", "Terang", Sun], ["dark", "Gelap", Moon], ["system", "Ikut Sistem", Monitor]].map(([k, nama, Ikon]) => (

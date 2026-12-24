@@ -31,7 +31,7 @@ function AppDalaman() {
   const [tab, setTab] = useState("utama") // utama | kuliah | pegawai | lagi
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
   const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
-  const [buka, setBuka] = useState(null) // { id, tab?, slotId? } — bulan yang diminta dibuka oleh halaman Hari Ini
+  const [buka, setBuka] = useState(null) // { id?, tab?, slotId?, view?, masa? } — apa yang diminta dibuka dalam tab Jadual
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -45,7 +45,7 @@ function AppDalaman() {
   // Tukar tab melalui bar bawah: minta halaman semasa sahkan perubahan belum simpan dahulu.
   // Tekan tab yang sudah aktif = pulang ke skrin utamanya (kembali dari dalam bulan/templat dll.).
   async function tukarTab(t) {
-    const ok = await penjagaRef.current?.()
+    const ok = await penjagaRef.current?.(t === tab)
     if (ok === false) return
     if (t === tab) return
     penjagaRef.current = null
@@ -80,7 +80,7 @@ function AppDalaman() {
       )}
       {tab === "kuliah" && <BiroPendidikan daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
       {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} />}
-      {tab === "lagi" && <Lagi onLogKeluar={() => supabase.auth.signOut()} />}
+      {tab === "lagi" && <Lagi onBuka={sasaran => { setBuka(sasaran); setTab("kuliah") }} onLogKeluar={() => supabase.auth.signOut()} />}
       </div>
       <BottomNav aktif={tab} onTukar={tukarTab} />
     </div>

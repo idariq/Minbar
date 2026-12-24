@@ -17,7 +17,7 @@ import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFA
 import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
-import { cariPenceramahDalam, masaSlot, pengisianSlot, terapHadirAuto } from "../biro/slot.js"
+import { cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import SenaraiView from "../biro/views/SenaraiView.jsx"
 import RujukanView from "../biro/views/RujukanView.jsx"
@@ -25,14 +25,14 @@ import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { tanpaHelwa, migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
-import { adaLejar, kiraLejar, terapkanLejar, bakiBawaHadapan } from "../biro/lejar.js"
+import { adaLejar, isninAhad, kiraLejar, terapkanLejar, bakiBawaHadapan } from "../biro/lejar.js"
 
 export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
   const { C } = useTheme()
   const statusWarna = { "Hadir": C.green, "Ganti": C.primary, "Tangguh": C.warning, "": C.txtMuted }
   const waktuWarna = { Subuh: C.blueLt, Duha: C.warningLt, Asar: C.orangeLt, Jumaat: C.greenLt, Maghrib: C.dangerLt, Isyak: C.purpleLt }
   const waktuText = { Subuh: C.primaryDk, Duha: C.warning, Asar: C.orange, Jumaat: C.green, Maghrib: C.danger, Isyak: C.purple }
-  const [view, setView] = useState("senarai")
+  const [view, setView] = useState(buka?.view || "senarai")
   const [bulanList, setBulanList] = useState([])
   const [bulanAktif, setBulanAktif] = useState(null)
   const [data, setData] = useState(null)
@@ -85,7 +85,8 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
   const [pratontonBendahari, setPratontonBendahari] = useState(false)
   const [pratontonPoster, setPratontonPoster] = useState(null)
   const [showSenaraiKad, setShowSenaraiKad] = useState(false)
-  const [showFabMenu, setShowFabMenu] = useState(false)
+  const [hariPilih, setHariPilih] = useState("")  // ISO: hari (dan minggu) yang dipapar dalam Jadual
+  const [helai, setHelai] = useState(null)        // helaian terbuka dalam Jadual: { jenis: "slot" | "borang" | "kongsi", slotId? }
   const [templatExpandGrup, setTemplatExpandGrup] = useState({})
   const [templFormGrup, setTemplFormGrup] = useState({ hari: "Isnin", waktu: "Maghrib" })
   const [templTunjukFormGrup, setTemplTunjukFormGrup] = useState(false)
@@ -100,20 +101,23 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { muatSemua() }, [])
 
-  // Daftar penjaga kepada shell (App): tekan tab bar bawah → sahkan perubahan belum simpan / pulang ke senarai dahulu
-  useEffect(() => { daftarPenjaga?.(kembaliDalam) })
+  // Daftar penjaga kepada shell (App): tekan tab bar bawah → simpan / sahkan perubahan belum simpan dahulu
+  useEffect(() => { daftarPenjaga?.(sebelumTukarTab) })
   useEffect(() => () => daftarPenjaga?.(null), [daftarPenjaga])
 
-  // Dibuka daripada halaman Utama: terus buka bulan yang diminta selepas senarai dimuat
-  const bukaRef = useRef(null)
+  // Mula: terus buka jadual bulan ini, atau bulan/skrin yang diminta oleh halaman lain (`buka`)
+  const mulaRef = useRef(false)
+  const [mulaSiap, setMulaSiap] = useState(false)
   useEffect(() => {
-    if (!buka || loading || bukaRef.current === buka) return
-    bukaRef.current = buka
-    const rekod = bulanList.find(b => b.id === buka.id)
-    if (rekod) bukaBulan(rekod, buka)
+    if (loading || mulaRef.current) return
+    mulaRef.current = true
+    const ini = sekarangMalaysia().iso.slice(0, 7)
+    // bulanList disusun terbaharu dahulu: bulan ini, atau bulan lepas terdekat, atau yang terawal
+    const rekod = bulanList.find(b => b.id === buka?.id) || bulanList.find(b => b.bulan <= ini) || bulanList[bulanList.length - 1]
+    if (rekod) bukaBulan(rekod, buka).finally(() => setMulaSiap(true))
     onBukaDiguna?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [buka, loading, bulanList])
+  }, [loading])
 
   // Auto-simpan ke localStorage bila senarai berubah (mod tempatan sahaja)
   useEffect(() => {
@@ -175,39 +179,51 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
     return () => window.removeEventListener("beforeunload", h)
   }, [adaUbah])
 
-  // Kembali ke senarai dari paparan bulan: simpan dahulu perubahan tertunggak (auto-simpan 1.5s belum tentu sempat);
-  // jika gagal/konflik, tanya sebelum membuang — dahulu pengguna boleh kehilangan suntingan senyap-senyap.
-  async function kembaliDariBulan() {
-    if (adaUbah) {
-      for (let i = 0; simpanRef.current && i < 50; i++) await new Promise(r => setTimeout(r, 100)) // tunggu simpan yang sedang berjalan
-      const tersimpan = await simpanSekarang()
-      if (!tersimpan) {
-        const ya = await sahkan({ tajuk: "Perubahan belum disimpan", mesej: "Perubahan terakhir gagal disimpan. Keluar dan buang perubahan itu?", labelYa: "Buang & keluar", bahaya: true })
-        if (!ya) return false
-      }
-    }
-    setView("senarai"); setData(null); setBulanAktif(null); setStatusSimpan(null); setAdaUbah(false)
+  // Simpan perubahan tertunggak sebelum meninggalkan bulan (auto-simpan 1.5s belum tentu sempat);
+  // jika gagal/konflik, tanya sebelum membuang. Mengembalikan false jika pengguna mahu kekal.
+  async function simpanDahulu() {
+    if (!adaUbah) return true
+    for (let i = 0; simpanRef.current && i < 50; i++) await new Promise(r => setTimeout(r, 100)) // tunggu simpan yang sedang berjalan
+    if (await simpanSekarang()) return true
+    const ya = await sahkan({ tajuk: "Perubahan belum disimpan", mesej: "Perubahan terakhir gagal disimpan. Keluar dan buang perubahan itu?", labelYa: "Buang & keluar", bahaya: true })
+    if (ya) { setStatusSimpan(null); setAdaUbah(false) }
+    return ya
   }
+  async function tukarBulan(rekod, sasaran) {
+    if (await simpanDahulu()) await bukaBulan(rekod, sasaran)
+  }
+  /** Bulan bersebelahan dalam senarai (arah −1 / +1), atau undefined. */
+  function bulanSebelah(arah) {
+    const i = bulanList.findIndex(b => b.id === bulanAktif?.id)
+    return i < 0 ? undefined : bulanList[i - arah] // senarai: terbaharu dahulu
+  }
+  const keAkar = () => { setTab("jadual"); setView(dataRef.current ? "bulan" : "senarai") }
   async function kembaliTemplat() {
     if (templatUbah && !(await sahkan({ tajuk: "Tutup tanpa simpan?", mesej: "Templat ada perubahan belum disimpan. Tutup tanpa simpan?", labelYa: "Tutup", bahaya: true }))) return false
-    setView("senarai")
+    keAkar()
   }
   function kembaliDalam() {
-    if (view === "bulan") return kembaliDariBulan()
     if (view === "templat") return kembaliTemplat()
-    setView("senarai")
+    keAkar()
+  }
+  async function sebelumTukarTab(tabSama) {
+    if (view === "templat" && (await kembaliTemplat()) === false) return false
+    if (!tabSama) return simpanDahulu()
+    const kini = sekarangMalaysia().iso // tekan "Jadual" sekali lagi = pulang ke jadual, pada hari ini
+    if (bulanAktif && kini.startsWith(bulanAktif.bulan)) setHariPilih(kini)
+    keAkar()
   }
   useKembaliSistem(pratontonPoster, () => setPratontonPoster(null))
   useKembaliSistem(!!praState, () => setPraState(null))
   useKembaliSistem(!!praLaporanState, () => setPraLaporanState(null))
   useKembaliSistem(pratontonBendahari, () => setPratontonBendahari(false))
-  useKembaliSistem(view !== "senarai", kembaliDalam)
+  useKembaliSistem(view === "bulan" ? tab !== "jadual" : view !== "senarai" || !!data, kembaliDalam)
 
   async function muatSemulaBulanAktif() {
     const rekod = bulanRef.current
     setStatusSimpan(null)
     setAdaUbah(false)
-    if (rekod) await bukaBulan(rekod)
+    if (rekod) await bukaBulan(rekod, { hari: hariPilih, tab })
   }
 
   async function timpaDenganVersiSaya() {
@@ -218,16 +234,6 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
     setStatusSimpan(null)
     simpanSekarang()
   }
-
-  useEffect(() => {
-    if (!showFabMenu) return
-    const close = () => setShowFabMenu(false)
-    const t = setTimeout(() => {
-      document.addEventListener("click", close, { once: true })
-      window.addEventListener("scroll", close, { once: true, passive: true, capture: true })
-    }, 0)
-    return () => { clearTimeout(t); document.removeEventListener("click", close); window.removeEventListener("scroll", close, true) }
-  }, [showFabMenu])
 
   // ── Tetapan Biro dikongsi (templat, masa waktu, masa program) dalam jadual `tetapan` ──
   // Jika migration 00000012 belum dijalankan, lajur tiada → jatuh balik ke bendahari_token sahaja + localStorage.
@@ -327,7 +333,7 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
     setLoading(false)
   }
 
-  // `sasaran` (pilihan, dari halaman Hari Ini): { tab, slotId } — terus ke tab/slot itu
+  // `sasaran` (pilihan): { tab, slotId, view, masa, hari, posisi: "akhir" } — terus ke tab/slot/skrin/minggu itu
   async function bukaBulan(rekod, sasaran) {
     setLoading(true)
     const { data: d, error: ralatBuka } = await supabase.from("biro_bulan").select("*").eq("id", rekod.id).single()
@@ -387,14 +393,20 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
       _mingguIdx = _found >= 0 ? _found : dataFinal.minggu.length - 1
     }
     const slotId = sasaran?.slotId
-    if (slotId) _mingguIdx = Math.max(0, dataFinal.minggu.findIndex(m => m.slots.some(s => s.id === slotId)))
+    const _kini = sekarangMalaysia().iso
+    const _slotIso = slotId && tarikhKeISO(dataFinal.minggu.flatMap(m => m.slots).find(s => s.id === slotId)?.tarikh, _bulanYM)
+    const _akhir = `${_bulanYM}-${String(new Date(+_bulanYM.slice(0, 4), +_bulanYM.slice(5), 0).getDate()).padStart(2, "0")}`
+    const _mula = `${_bulanYM}-01`
+    setHariPilih((_slotIso && _slotIso.startsWith(_bulanYM) && _slotIso) || sasaran?.hari
+      || (sasaran?.posisi === "akhir" ? [isninAhad(_akhir).isnin, _mula].sort()[1] : _kini.startsWith(_bulanYM) ? _kini : _mula))
+    setHelai(slotId ? { jenis: "borang", slotId } : null)
+    if (sasaran?.masa) setModalTetapanMasa(true)
     setMingguBuka({ [_mingguIdx]: true })
     setAdaUbah(anjakGagal) // anjakan baki gagal disimpan → cuba semula melalui auto-simpan
-    setExpandSlot(slotId || null)
+    setExpandSlot(null)
     setTab(sasaran?.tab || "jadual")
-    setView("bulan")
+    setView(sasaran?.view || "bulan")
     setLoading(false)
-    if (slotId) setTimeout(() => document.getElementById(`slot-${slotId}`)?.scrollIntoView({ block: "center" }), 80)
   }
 
   function kemas(fn) {
@@ -465,7 +477,7 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
     const n = terapHadirAuto(structuredClone(data), bulanAktif.bulan, getMasaSlot, sekarang)
     if (!n) return
     kemas(d => { terapHadirAuto(d, bulanAktif.bulan, getMasaSlot, sekarang) })
-    notis(`${n} slot ditanda Hadir secara automatik (masa sudah lepas). Semak jika ada yang Ganti atau Tangguh.`)
+    notis(`${n} slot ditanda Hadir secara automatik (masa sudah lepas). Semak jika ada yang Ganti atau Tangguh.`, "ok")
   }
   useEffect(() => {
     if (view !== "bulan" || !bulanAktif?.id) return undefined
@@ -565,7 +577,7 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
   }
 
   async function buatBulanBaru() {
-    if (!formBulan.bulan) return
+    if (!formBulan.bulan || !(await simpanDahulu())) return
     setSimpanLoading(true)
     let newData
     if (formBulan.kaedah === "salin") {
@@ -597,6 +609,10 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
     const { error } = await supabase.from("biro_bulan").delete().eq("id", id)
     setKonfirmasiPadam(null)
     if (error) { notis("Gagal memadam bulan: " + error.message); return }
+    if (bulanRef.current?.id === id) { // bulan yang sedang dibuka dipadam
+      bulanRef.current = null; dataRef.current = null
+      setBulanAktif(null); setData(null); setAdaUbah(false); setStatusSimpan(null)
+    }
     await muatSemua()
   }
 
@@ -705,7 +721,8 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
   }
 
   async function janaPosterId(slot, mingguKe) {
-    return janaPosterIdImpl({ bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster }, slot, mingguKe)
+    const pengisian = getPengisian(slot) // tajuk asal kekal walaupun penceramah diganti
+    return janaPosterIdImpl({ bulanAktif, data, getMasaSlot, getPengisian: () => pengisian, semPenceramah, setPratontonPoster }, { ...slot, penceramah: namaSebenar(slot) }, mingguKe)
   }
 
   async function janaKadPenceramah(namaPenceramah) {
@@ -932,24 +949,24 @@ export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
   // ── NAVBAR SHARED ──────────────────────────────────────────────────────────
 
   // ── LOADING ────────────────────────────────────────────────────────────────
-  if (loading) return (
+  if (loading || (view === "senarai" && !data && bulanList.length > 0 && !mulaSiap)) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
-      <BarTajuk tajuk="Biro Pendidikan" sub="Masjid Parit Setongkat" />
+      <BarTajuk tajuk="Jadual" sub="Masjid Parit Setongkat" />
       <SkeSenarai />
     </div>
   )
 
   // ── SENARAI / DASHBOARD ────────────────────────────────────────────────────
-  if (view === "senarai") return <SenaraiView {...{ buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading }} />
+  if (view === "senarai") return <SenaraiView {...{ onKembali: data ? keAkar : undefined, buatBulanBaru, bukaBulan: tukarBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading }} />
 
   // ── RUJUKAN ────────────────────────────────────────────────────────────────
-  if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, editSenarai, gambarUploadLoading, handleGambarUpload, inp, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setEditSenarai, setInputSenarai, setPenceramahBaru, setTabRujukan, setView, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />
+  if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, editSenarai, gambarUploadLoading, handleGambarUpload, inp, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setEditSenarai, setInputSenarai, setPenceramahBaru, setTabRujukan, setView: keAkar, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />
 
   // ── TEMPLAT JADUAL ─────────────────────────────────────────────────────────
   if (view === "templat") return <TemplatView {...{ samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, inp, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, sel, semPenceramah, setTemplFormGrup, setTemplTunjukFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templTunjukFormGrup, templatData, templatExpandGrup, templatUbah }} />
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
-  if (view === "bulan" && data) return <BulanView {...{ lejar, kemasSemulaMasaWaktu, kemasSemulaMasaProgram, kembaliDariBulan, adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, laporanLoading, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, salinLink, sel, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setExpandSlot, setMasaProgram, setMasaWaktu, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setSalinLink, setShowFabMenu, setShowSenaraiKad, setStatusSimpan, setTab, showFabMenu, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak, waLoading, waktuText, waktuWarna }} />
+  if (view === "bulan" && data) return <BulanView {...{ bulanList, lejar, kemasSemulaMasaWaktu, kemasSemulaMasaProgram, keAkar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, laporanLoading, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, salinLink, sel, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setExpandSlot, setMasaProgram, setMasaWaktu, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setSalinLink, setShowSenaraiKad, setStatusSimpan, setTab, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak, waLoading, waktuText, waktuWarna }} />
 
 
   return null

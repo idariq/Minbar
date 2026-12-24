@@ -1,9 +1,9 @@
-import { Sun, BookOpen, Users2, Ellipsis } from "lucide-react"
+import { Sun, CalendarDays, Users2, Ellipsis } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 
 const TAB_UTAMA = [
   { kunci: "utama", label: "Hari ini", ikon: Sun },
-  { kunci: "kuliah", label: "Kuliah", ikon: BookOpen },
+  { kunci: "kuliah", label: "Jadual", ikon: CalendarDays },
   { kunci: "pegawai", label: "Pegawai", ikon: Users2 },
   { kunci: "lagi", label: "Lagi", ikon: Ellipsis },
 ]

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CalendarDays, Check, ChevronRight, Image, MessageCircle, Plus, UserX, Wallet } from "lucide-react"
+import { CalendarDays, ChevronRight, Image, MessageCircle, Plus, UserX, Wallet } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { ubahBulan } from "../simpanBulan.js"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -7,21 +7,16 @@ import { useUi } from "../context/UiContext.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Ske } from "../components/ui/Ske.jsx"
 import Butang from "../components/ui/Butang.jsx"
+import BarisKuliah from "../biro/views/BarisKuliah.jsx"
 import HelaianSlot from "../biro/views/HelaianSlot.jsx"
 import PratontonPoster from "../biro/views/PratontonPoster.jsx"
 import { janaPosterId } from "../biro/jana/poster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
-import { getNamaProgram } from "../biro/program.js"
-import { formatTarikh } from "../biro/tarikh.js"
-import { masaSlot, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
+import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
+import { adaPosterSlot, butiranSlot, hebahWhatsApp, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
-import { kelasPegawai, sekarangMalaysia } from "../biro/waktuSolat.js"
-import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tambahHari, tarikhPanjang } from "../biro/ringkasan.js"
-
-const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
-/** Penceramah sebenar: pengganti jika slot berstatus Ganti dan namanya sudah dipilih. */
-const namaSebenar = s => (s.status === "Ganti" && s.ganti ? s.ganti : s.penceramah)
-const hariDari = iso => HARI[new Date(iso + "T00:00:00Z").getUTCDay()]
+import { sekarangMalaysia } from "../biro/waktuSolat.js"
+import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
 
 /** Masa waktu/program: tetapan dikongsi (DB) → salinan peranti → lalai. */
 async function muatMasa() {
@@ -124,17 +119,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
     onBukaBulan(id, sasaran)
   }
 
-  const butiran = x => {
-    const { slot } = x
-    const pengisian = pengisianSlot(slot, aktif)
-    const nama = namaSebenar(slot)
-    const majlis = kelasPegawai(slot) || slot.programRasmi
-    return {
-      pengisian,
-      tajuk: majlis ? getNamaProgram(slot) : nama || "Belum ada penceramah",
-      sub: majlis ? nama : pengisian || getNamaProgram(slot),
-    }
-  }
+  const butiran = x => butiranSlot(x.slot, aktif)
 
   async function janaPoster(x) {
     if (menjana) return
@@ -153,17 +138,9 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   }
 
   function hantarWhatsApp(x) {
-    const { slot } = x
-    const rekod = bulanList.find(r => r.id === x.rekodId)
-    const b = butiran(x)
-    const nama = namaSebenar(slot)
-    const teks = [
-      `*${getNamaProgram(slot)}*${slot.status === "Tangguh" ? " (DITANGGUHKAN)" : ""}`,
-      `${hariDari(x.iso)}, ${tarikhPanjang(x.iso)}`,
-      masaSlot(slot, { data: rekod.data, pengisian: b.pengisian, ...masa }) || slot.waktu,
-      "", nama, b.pengisian, "", rekod.data.masjid || "Masjid Parit Setongkat",
-    ].filter((t, i, a) => t || (t === "" && a[i - 1])).join("\n")
-    window.open(`https://wa.me/?text=${encodeURIComponent(teks)}`, "_blank", "noopener")
+    const data = bulanList.find(r => r.id === x.rekodId).data
+    const pengisian = pengisianSlot(x.slot, aktif)
+    hebahWhatsApp(x.slot, x.iso, { masa: masaSlot(x.slot, { data, pengisian, ...masa }), pengisian, masjid: data.masjid })
   }
 
   const rekodIni = bulanList.find(r => r.bulan === bulan)
@@ -171,8 +148,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   const lepas = bulanList.find(r => r.bulan < bulan)
   const wang = rekodIni && ringkasWang(segerakBakiLalu(rekodIni.data, lepas), bulan)
   const kosong = rekodIni ? perluPenceramah(rekodIni.data, bulan, hariISO) : 0
-  // Poster hanya untuk penceramah bergambar (syarat sama dengan skrin bulan)
-  const adaPoster = x => !x.slot.programRasmi && x.slot.status !== "Tangguh" && !!penceramah.find(p => p.nama === namaSebenar(x.slot))?.gambar_url
+  const adaPoster = x => adaPosterSlot(x.slot, penceramah)
 
   const rekodPilih = pilih && bulanList.find(r => r.id === pilih.rekodId)
   const dipilih = rekodPilih && susunSatu(rekodPilih, pilih)
@@ -306,22 +282,4 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
 function susunSatu(rekod, pilih) {
   const slot = rekod.data.minggu?.[pilih.mIdx]?.slots?.find(s => s.id === pilih.slotId)
   return slot ? { slot, rekodId: rekod.id, mIdx: pilih.mIdx, iso: pilih.iso } : null
-}
-
-/** Satu baris kuliah: waktu, nama, pengisian dan status. */
-function BarisKuliah({ slot, tajuk, sub, onClick }) {
-  const { C } = useTheme()
-  return (
-    <button type="button" onClick={onClick} style={{ width: "100%", minHeight: 68, padding: "12px 0", display: "flex", alignItems: "center", gap: 12, border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
-      <span style={{ width: 66, flexShrink: 0, fontSize: 15, fontWeight: "700", color: C.navyTxt }}>{slot.waktu}</span>
-      <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
-        <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3 }}>{tajuk}</span>
-        {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
-        {slot.muslimat && <span style={{ display: "block", fontSize: 14, fontWeight: "600", color: C.purple, marginTop: 2 }}>Kuliah Muslimat</span>}
-      </span>
-      {slot.status === "Hadir" ? <Check size={22} strokeWidth={2.6} color={C.greenTxt} role="img" aria-label="Hadir" style={{ flexShrink: 0 }} />
-        : slot.status ? <span style={{ fontSize: 13, fontWeight: "700", padding: "4px 10px", borderRadius: 12, background: C.warningLt, color: C.warningTxt, flexShrink: 0 }}>{slot.status}</span>
-          : <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />}
-    </button>
-  )
 }
