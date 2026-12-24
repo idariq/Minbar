@@ -10,6 +10,7 @@ import { ArrowLeft, Users, Calendar, ChevronDown, ChevronRight, Download, FileTe
 import BannerSimpan from "../../components/BannerSimpan.jsx"
 import { DEFAULT_PROGRAM, DOW_HARI, PENCERAMAH_SEDIA_ADA, PROGRAM_MASA_DEFAULT, PROGRAM_OPTS, WAKTU_CUTOFF_HOUR, WAKTU_MASA_DEFAULT, WAKTU_OPTS } from "../konstanta.js"
 import KewanganTab from "./KewanganTab.jsx"
+import PratontonPoster from "./PratontonPoster.jsx"
 import LaporanBendahari from "../../pages/LaporanBendahari.jsx"
 import { slotKosong } from "../kosong.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
@@ -41,71 +42,10 @@ function PaparanHalamanPdf({ pages }) {
 
 export default function BulanView(p) {
   const { C } = useTheme()
-  const { kemasSemulaMasaWaktu, kemasSemulaMasaProgram, kembaliDariBulan, adaUbah, addPgKitab, addPgList, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setExpandSlot, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setShowFabMenu, setShowSenaraiKad, setStatusSimpan, setTab, showFabMenu, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, waLoading, waktuText, waktuWarna } = p
+  const { kemasSemulaMasaWaktu, kemasSemulaMasaProgram, kembaliDariBulan, adaUbah, addPgKitab, addPgList, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setExpandSlot, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setShowFabMenu, setShowSenaraiKad, setStatusSimpan, setTab, showFabMenu, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, waLoading, waktuText, waktuWarna } = p
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-    {pratontonPoster && (
-      <div
-        onClick={() => setPratontonPoster(null)}
-        style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.88)", zIndex: 10000,
-                 display: "flex", flexDirection: "column", alignItems: "center",
-                 justifyContent: "center", gap: 16 }}
-      >
-        <img
-          src={pratontonPoster.dataUrl}
-          alt="Preview Poster"
-          onClick={e => e.stopPropagation()}
-          style={{ maxWidth: "92vw", maxHeight: "78vh", borderRadius: 8,
-                   boxShadow: "0 8px 40px rgba(0,0,0,0.6)", display: "block" }}
-        />
-        <div onClick={e => e.stopPropagation()} style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", maxWidth: "92vw", textAlign: "center", wordBreak: "break-all" }}>
-          {pratontonPoster.filename}
-        </div>
-        <div onClick={e => e.stopPropagation()} style={{ display: "flex", gap: 12 }}>
-          <button
-            onClick={() => setPratontonPoster(null)}
-            style={{ padding: "10px 28px", borderRadius: 8, border: "1.5px solid #6b7280",
-                     background: C.slate, color: "#fff", cursor: "pointer",
-                     fontSize: 14, fontWeight: 600 }}
-          >
-            Tutup
-          </button>
-          <a
-            href={pratontonPoster.dataUrl}
-            download={pratontonPoster.filename}
-            onClick={() => setPratontonPoster(null)}
-            style={{ padding: "10px 28px", borderRadius: 8, border: "none",
-                     background: C.purpleDk, color: "#fff", cursor: "pointer",
-                     fontSize: 14, fontWeight: 700, textDecoration: "none",
-                     display: "flex", alignItems: "center", gap: 6 }}
-          >
-            ⬇ Muat Turun
-          </a>
-          {pratontonPoster.isKad && (
-            <button
-              onClick={() => {
-                const { namaPenceramah: np, noTel, bulanLabel, takwimLabel: tl, dataUrl, filename: fn } = pratontonPoster
-                const sapaanPrefix = np.includes("Ustazah") ? "Ustazah" : "Ustaz"
-                const jenisTakwim = (tl || "TAKWIM KULIAH").replace("TAKWIM ", "").toLowerCase()
-                const mesej = `Assalamualaikum ${sapaanPrefix}, berikut disertakan takwim ${jenisTakwim} bulan ${bulanLabel} sebagai rujukan. Jika terdapat sebarang perubahan, mohon maklumkan kepada saya lebih awal. Terima kasih ${sapaanPrefix}.`
-                const no = (noTel || "").replace(/[^0-9]/g, "").replace(/^0/, "60")
-                if (!no) { notis("Sila tambah no. telefon dalam profil penceramah."); return }
-                // Buka chat ustaz terus dengan teks pre-filled
-                window.open(`https://wa.me/${no}?text=${encodeURIComponent(mesej)}`, "_blank")
-                // Auto-download image supaya boleh dilampirkan dalam chat
-                const a = document.createElement("a"); a.href = dataUrl; a.download = fn
-                document.body.appendChild(a); a.click(); document.body.removeChild(a)
-              }}
-              style={{ padding: "10px 20px", borderRadius: 8, border: "none",
-                       background: C.wa, color: "#fff", cursor: "pointer",
-                       fontSize: 14, fontWeight: 700 }}
-            >
-              📲 Kongsi
-            </button>
-          )}
-        </div>
-      </div>
-    )}
+    <PratontonPoster poster={pratontonPoster} onTutup={() => setPratontonPoster(null)} />
     {pratontonBendahari && bendahariLink && (
       <div style={{ position: "fixed", inset: 0, zIndex: 600, display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", background: C.navy, flexShrink: 0 }}>
@@ -173,7 +113,7 @@ export default function BulanView(p) {
                     return now.getHours() >= (WAKTU_CUTOFF_HOUR[slot.waktu] || 23)
                   })()
                   return (
-                    <div key={slot.id} style={{ border: isExp ? `1.5px solid ${C.navyTxt}` : isLepas ? `1px solid ${C.green}80` : `1px solid ${C.border}`, borderRadius: 8, marginBottom: 8, overflow: "hidden", background: isLepas ? C.greenLt : C.bg }}>
+                    <div key={slot.id} id={`slot-${slot.id}`} style={{ border: isExp ? `1.5px solid ${C.navyTxt}` : isLepas ? `1px solid ${C.green}80` : `1px solid ${C.border}`, borderRadius: 8, marginBottom: 8, overflow: "hidden", background: isLepas ? C.greenLt : C.bg }}>
                       <div style={{ display: "flex", alignItems: "center", padding: "8px 10px", gap: 8, background: isExp ? C.primaryLt : isLepas ? C.greenLt : "transparent", borderBottom: isExp ? `1px solid ${C.border}` : "none" }}>
                         <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, cursor: "pointer", minWidth: 0 }} onClick={() => { setExpandSlot(isExp ? null : slot.id); setMenuSlot(null) }}>
                           <div style={{ minWidth: 38 }}>

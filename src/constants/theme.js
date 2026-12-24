@@ -39,6 +39,7 @@ const lightTheme = {
   purpleDk: "#7c3aed",     // butang ungu (poster)
   teal: "#0d9488",
   cyan: "#0891b2",
+  hijauPadat: "#15803d",   // latar hijau dengan teks putih (sama dalam kedua-dua mod)
 }
 
 const darkTheme = {
@@ -81,6 +82,7 @@ const darkTheme = {
   purpleDk: "#7c3aed",
   teal: "#14b8a6",
   cyan: "#22d3ee",
+  hijauPadat: "#15803d",
 }
 
 // Skala tipografi rujukan — sama dengan Idariq (TIPO). Guna untuk kod BAHARU/ubahsuai,

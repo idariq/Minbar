@@ -3,7 +3,7 @@ import { SkeSenarai } from "../components/ui/Ske.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { supabase } from "../supabase.js"
 import { tukarNamaDalamBulan, tukarNamaDalamTemplat } from "../biro/namaPenceramah.js"
-import { patutHadirAuto, sekarangMalaysia } from "../biro/waktuSolat.js"
+import { sekarangMalaysia } from "../biro/waktuSolat.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -14,10 +14,11 @@ import { janaJadualCetak as janaJadualCetakImpl } from "../biro/jana/jadualCetak
 import { janaJadualWA as janaJadualWAImpl } from "../biro/jana/jadualWa.js"
 
 import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_BUKAN_HELWA } from "../biro/konstanta.js"
-import { kitabTeks, programTopikDariPengisian } from "../biro/program.js"
 import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
+import { cariPenceramahDalam, masaSlot, pengisianSlot, terapHadirAuto } from "../biro/slot.js"
+import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import SenaraiView from "../biro/views/SenaraiView.jsx"
 import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
@@ -26,7 +27,7 @@ import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { tanpaHelwa, migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
 import { adaLejar, kiraLejar, terapkanLejar, bakiBawaHadapan } from "../biro/lejar.js"
 
-export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDiguna }) {
+export default function BiroPendidikan({ daftarPenjaga, buka, onBukaDiguna }) {
   const { C } = useTheme()
   const statusWarna = { "Hadir": C.green, "Ganti": C.primary, "Tangguh": C.warning, "": C.txtMuted }
   const waktuWarna = { Subuh: C.blueLt, Duha: C.warningLt, Asar: C.orangeLt, Jumaat: C.greenLt, Maghrib: C.dangerLt, Isyak: C.purpleLt }
@@ -106,13 +107,13 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   // Dibuka daripada halaman Utama: terus buka bulan yang diminta selepas senarai dimuat
   const bukaRef = useRef(null)
   useEffect(() => {
-    if (!bukaBulanId || loading || bukaRef.current === bukaBulanId) return
-    bukaRef.current = bukaBulanId
-    const rekod = bulanList.find(b => b.id === bukaBulanId)
-    if (rekod) bukaBulan(rekod)
+    if (!buka || loading || bukaRef.current === buka) return
+    bukaRef.current = buka
+    const rekod = bulanList.find(b => b.id === buka.id)
+    if (rekod) bukaBulan(rekod, buka)
     onBukaDiguna?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bukaBulanId, loading, bulanList])
+  }, [buka, loading, bulanList])
 
   // Auto-simpan ke localStorage bila senarai berubah (mod tempatan sahaja)
   useEffect(() => {
@@ -326,7 +327,8 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
     setLoading(false)
   }
 
-  async function bukaBulan(rekod) {
+  // `sasaran` (pilihan, dari halaman Hari Ini): { tab, slotId } — terus ke tab/slot itu
+  async function bukaBulan(rekod, sasaran) {
     setLoading(true)
     const { data: d, error: ralatBuka } = await supabase.from("biro_bulan").select("*").eq("id", rekod.id).single()
     if (ralatBuka || !d) {
@@ -361,28 +363,12 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
         .sort((a, b) => b.bulan.localeCompare(a.bulan))[0]
       if (prevRekod) {
         const { data: prev } = await supabase.from("biro_bulan").select("data,bulan").eq("id", prevRekod.id).single()
-        if (adaLejar(dataFinal)) {
-          // Bulan lejar: bukaan (baki tunai/tuntutan dibawa) disegerakkan dengan bulan lalu, kecuali ditetapkan manual
-          if (prev?.data && !dataFinal.lejar.bukaanManual) {
-            const bukaanBaru = bakiBawaHadapan(prev.data, prev.bulan, kiraBakiHadapan)
-            if (bukaanBaru !== (Number(dataFinal.lejar.bukaan) || 0)) {
-              dataFinal = { ...dataFinal, lejar: { ...dataFinal.lejar, bukaan: bukaanBaru } }
-              const r = await simpanBulan("biro_bulan", bulanSemasa, dataFinal)
-              if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
-              else anjakGagal = true
-            }
-          }
-        } else {
-        const carry = prev?.data ? kiraBakiHadapan(prev.data, prev.bulan) : null
-        if (carry) {
-          const bl = dataFinal.bakiLalu || { subuhSet: 0, selainSubuhSet: 0, catatan: "" }
-          if ((bl.subuhSet || 0) !== carry.subuhSet || (bl.selainSubuhSet || 0) !== carry.selainSubuhSet) {
-            dataFinal = { ...dataFinal, bakiLalu: { ...bl, subuhSet: carry.subuhSet, selainSubuhSet: carry.selainSubuhSet } }
-            const r = await simpanBulan("biro_bulan", bulanSemasa, dataFinal)
-            if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
-            else anjakGagal = true
-          }
-        }
+        const segerak = segerakBakiLalu(dataFinal, prev)
+        if (segerak !== dataFinal) {
+          dataFinal = segerak
+          const r = await simpanBulan("biro_bulan", bulanSemasa, dataFinal)
+          if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
+          else anjakGagal = true
         }
       }
     } catch { /* abaikan ralat auto-anjak — jangan halang buka bulan */ }
@@ -400,12 +386,15 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
       )
       _mingguIdx = _found >= 0 ? _found : dataFinal.minggu.length - 1
     }
+    const slotId = sasaran?.slotId
+    if (slotId) _mingguIdx = Math.max(0, dataFinal.minggu.findIndex(m => m.slots.some(s => s.id === slotId)))
     setMingguBuka({ [_mingguIdx]: true })
     setAdaUbah(anjakGagal) // anjakan baki gagal disimpan → cuba semula melalui auto-simpan
-    setExpandSlot(null)
-    setTab("jadual")
+    setExpandSlot(slotId || null)
+    setTab(sasaran?.tab || "jadual")
     setView("bulan")
     setLoading(false)
+    if (slotId) setTimeout(() => document.getElementById(`slot-${slotId}`)?.scrollIntoView({ block: "center" }), 80)
   }
 
   function kemas(fn) {
@@ -464,11 +453,7 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   }
 
   function getMasaSlot(slot) {
-    if (slot.masaKustom) return slot.masaKustom
-    if (data?.masaTemplat) return ""
-    const topik = programTopikDariPengisian(getPengisian(slot))
-    if (topik && masaProgram[topik]) return masaProgram[topik]
-    return masaWaktu[slot.waktu] || ""
+    return masaSlot(slot, { data, pengisian: getPengisian(slot), masaWaktu, masaProgram })
   }
 
   // Hadir automatik: slot yang masanya sudah lepas (2 jam selepas masuk waktu solat Muar; Duha & kelas HELWA = masa tamat slot)
@@ -477,13 +462,10 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   hadirAutoRef.current = () => {
     if (!data || !bulanAktif) return
     const sekarang = sekarangMalaysia()
-    const ids = new Set()
-    data.minggu.forEach(m => m.slots.forEach(sl => {
-      if (patutHadirAuto(sl, tarikhKeISO(sl.tarikh, bulanAktif.bulan), getMasaSlot(sl), sekarang)) ids.add(sl.id)
-    }))
-    if (!ids.size) return
-    kemas(d => d.minggu.forEach(m => m.slots.forEach(sl => { if (ids.has(sl.id)) { sl.status = "Hadir"; sl.sebenar = true; sl.hadirAuto = true } })))
-    notis(`${ids.size} slot ditanda Hadir secara automatik (masa sudah lepas). Semak jika ada yang Ganti atau Tangguh.`)
+    const n = terapHadirAuto(structuredClone(data), bulanAktif.bulan, getMasaSlot, sekarang)
+    if (!n) return
+    kemas(d => { terapHadirAuto(d, bulanAktif.bulan, getMasaSlot, sekarang) })
+    notis(`${n} slot ditanda Hadir secara automatik (masa sudah lepas). Semak jika ada yang Ganti atau Tangguh.`)
   }
   useEffect(() => {
     if (view !== "bulan" || !bulanAktif?.id) return undefined
@@ -772,17 +754,8 @@ export default function BiroPendidikan({ daftarPenjaga, bukaBulanId, onBukaDigun
   const isLocalId = id => id?.startsWith("_L_")
 
   // Cari penceramah dengan nama (sokong perbezaan kecil: titik, spasi berganda)
-  const normNama = s => (s || '').replace(/\./g, '').replace(/\s+/g, ' ').trim().toLowerCase()
-  const cariPenceramah = nama => penceramahList.find(p => p.nama === nama || normNama(p.nama) === normNama(nama))
-
-  const getPengisian = slot => {
-    const pp = cariPenceramah(slot.penceramah)
-    const gg = (pp?.pengisian_list || []).filter(x => x.pengisian || kitabTeks(x))
-    if (gg.length === 1 && !slot.programRasmi) {
-      return [gg[0].pengisian, kitabTeks(gg[0])].filter(Boolean).join(" – ")
-    }
-    return slot.pengisian || ""
-  }
+  const cariPenceramah = nama => cariPenceramahDalam(penceramahList, nama)
+  const getPengisian = slot => pengisianSlot(slot, penceramahList)
 
   async function muatSenarai(rows) {
     if (rows === null) {
