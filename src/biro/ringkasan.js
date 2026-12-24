@@ -38,6 +38,9 @@ export function perluPenceramah(data, bulan, hariISO) {
     .filter(s => slotBiro(s) && !s.programRasmi && !(s.penceramah || "").trim() && tarikhKeISO(s.tarikh, bulan) >= hariISO).length
 }
 
+/** Kuliah { iso, slot } belum berlangsung pada `kini` (sekarangMalaysia). */
+export const belumLepas = (x, kini) => x.iso > kini.iso || (x.iso === kini.iso && kini.minit < (WAKTU_CUTOFF_HOUR[x.slot.waktu] ?? 24) * 60)
+
 /**
  * Susun kuliah untuk halaman Hari Ini daripada satu atau lebih bulan.
  * `rekodBulan` = [{ id, bulan, data }]; `kini` = { iso, minit } (sekarangMalaysia).
@@ -49,8 +52,7 @@ export function susunHariIni(rekodBulan, kini) {
     (m.slots || []).filter(s => !s.ditangguhJadual).map(slot => ({ slot, mIdx, rekodId: r.id, iso: tarikhKeISO(slot.tarikh, r.bulan) }))
   )).filter(x => x.iso)
   semua.sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9))
-  const belumLepas = x => x.iso > kini.iso || (x.iso === kini.iso && kini.minit < (WAKTU_CUTOFF_HOUR[x.slot.waktu] ?? 24) * 60)
-  const utama = semua.find(x => belumLepas(x) && x.slot.status !== "Tangguh") || null
+  const utama = semua.find(x => belumLepas(x, kini) && x.slot.status !== "Tangguh") || null
   const pada = iso => semua.filter(x => x.iso === iso && x !== utama)
   return { utama, hariIni: pada(kini.iso), semalam: pada(tambahHari(kini.iso, -1)), esok: pada(tambahHari(kini.iso, 1)) }
 }

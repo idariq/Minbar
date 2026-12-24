@@ -1,14 +1,15 @@
-import { Sun, CalendarDays, Users2, Ellipsis } from "lucide-react"
+import { Sun, CalendarDays, Wallet, Users2, Ellipsis } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 
 const TAB_UTAMA = [
   { kunci: "utama", label: "Hari ini", ikon: Sun },
   { kunci: "kuliah", label: "Jadual", ikon: CalendarDays },
+  { kunci: "wang", label: "Wang", ikon: Wallet },
   { kunci: "pegawai", label: "Pegawai", ikon: Users2 },
   { kunci: "lagi", label: "Lagi", ikon: Ellipsis },
 ]
 
-/** Bar navigasi bawah (corak Idariq): 4 tab, tab aktif ditanda penunjuk emas + warna navyTxt. */
+/** Bar navigasi bawah (corak Idariq): 5 tab, tab aktif ditanda penunjuk emas + warna navyTxt. */
 export default function BottomNav({ aktif, onTukar, senarai = TAB_UTAMA, label: labelNav = "Navigasi utama" }) {
   const { C } = useTheme()
   return (

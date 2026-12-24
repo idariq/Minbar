@@ -23,7 +23,7 @@ export function terimaanKosong(tarikh) {
   return { id: crypto.randomUUID(), tarikh: tarikh || "", jumlah: 0, nota: "" }
 }
 
-/** Kira lejar penuh bulan. Hasil: baki/tuntutan akhir + butiran per slot & per terimaan. */
+/** Kira lejar penuh bulan. Hasil: baki/tuntutan akhir, butiran per slot & per terimaan, dan `acara` (susunan kronologi). */
 export function kiraLejar(data, bulanYYYYMM) {
   const bukaan = Number(data?.lejar?.bukaan) || 0
   let baki = Math.max(0, bukaan)
@@ -58,7 +58,7 @@ export function kiraLejar(data, bulanYYYYMM) {
       perSlot[a.slot.id] = { kos, tunai, dahulu, bakiSelepas: baki, tuntutanSelepas: tuntutan }
     }
   }
-  return { bukaan, bakiAkhir: baki, tuntutanAkhir: tuntutan, bersih: baki - tuntutan, totalTerima, totalDibayar, totalDahulu, totalGanti, perSlot, perTerima }
+  return { bukaan, bakiAkhir: baki, tuntutanAkhir: tuntutan, bersih: baki - tuntutan, totalTerima, totalDibayar, totalDahulu, totalGanti, perSlot, perTerima, acara }
 }
 
 /** Nilai serasi dengan kad ringkasan/PDF lama: agihan = terimaan, baki lalu = bukaan, baki = bersih. */

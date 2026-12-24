@@ -1,14 +1,14 @@
 import { useState } from "react"
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileText, Image, MessageCircle, Plus, Share2, Users, Wallet } from "lucide-react"
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileText, Image, MessageCircle, Plus, Share2, Users } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import BarisKuliah from "./BarisKuliah.jsx"
 import BorangSlot from "./BorangSlot.jsx"
-import HelaianSlot from "./HelaianSlot.jsx"
+import HelaianKuliah from "./HelaianKuliah.jsx"
 import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { isninAhad } from "../lejar.js"
-import { adaPosterSlot, butiranSlot, hebahWhatsApp, terapStatus } from "../slot.js"
+import { butiranSlot } from "../slot.js"
 import { formatTarikh, hariDari, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
@@ -17,7 +17,7 @@ const PENDEK = { Ahad: "Ahd", Isnin: "Isn", Selasa: "Sel", Rabu: "Rab", Khamis: 
 /** Jadual kuliah satu bulan: satu minggu pada satu masa, bermula hari ini. Tekan kuliah = semua tindakannya. */
 export default function JadualView(p) {
   const { C } = useTheme()
-  const { bukaSenarai, bulanAktif, bulanList, bulanSebelah, cariPenceramah, data, getMasaSlot, getPengisian, hariPilih, helai, janaJadualCetak, janaJadualWA, janaLaporanPDF, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, setHariPilih, setHelai, setModalPenceramah, setShowSenaraiKad, setTab, statusSimpan, teksSimpan, tukarBulan } = p
+  const { bukaSenarai, bulanAktif, bulanList, bulanSebelah, cariPenceramah, data, getMasaSlot, hariPilih, helai, janaJadualCetak, janaJadualWA, janaLaporanPDF, kemas, penceramahList, setHariPilih, setHelai, setModalPenceramah, setShowSenaraiKad, statusSimpan, teksSimpan, tukarBulan } = p
   const [draf, setDraf] = useState(null)       // kuliah baharu yang belum ditambah
   const [menjana, setMenjana] = useState(null) // kunci hasil yang sedang dijana
 
@@ -47,19 +47,10 @@ export default function JadualView(p) {
   const rekodIni = bulanList.find(b => b.bulan === hariIni.slice(0, 7))
   const keHariIni = () => (dalamBulan(hariIni) ? setHariPilih(hariIni) : tukarBulan(rekodIni))
 
-  const dipilih = helai?.slotId && semua.find(x => x.slot.id === helai.slotId)
-  const ubahSlot = fn => kemas(d => { const s = d.minggu.flatMap(m => m.slots).find(x => x.id === dipilih.slot.id); if (s) fn(s) })
-
   async function jana(kunci, fn) {
     if (menjana) return
     setMenjana(kunci)
     try { await fn() } finally { setMenjana(null); setHelai(h => (h?.jenis === "kongsi" ? null : h)) }
-  }
-  async function padam(x) {
-    const b = butiranSlot(x.slot, penceramahList)
-    if (!(await sahkan({ tajuk: "Padam kuliah ini?", mesej: `${x.iso ? `${hariDari(x.iso)} ${formatTarikh(x.iso)}, ` : ""}${x.slot.waktu}: ${b.tajuk}`, labelYa: "Padam", bahaya: true }))) return
-    setHelai(null)
-    kemas(d => { d.minggu.forEach(m => { m.slots = m.slots.filter(s => s.id !== x.slot.id) }) })
   }
   function tambah() {
     const iso = tarikhKeISO(draf.tarikh, bulan)
@@ -95,7 +86,6 @@ export default function JadualView(p) {
 
       <div style={{ display: "flex", gap: 10, margin: "14px 0 18px" }}>
         <button type="button" onClick={() => setHelai({ jenis: "kongsi" })} style={butangAtas}><Share2 size={20} aria-hidden="true" /> Kongsi</button>
-        <button type="button" onClick={() => setTab("kewangan")} style={butangAtas}><Wallet size={20} aria-hidden="true" /> Laporan wang</button>
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -145,22 +135,7 @@ export default function JadualView(p) {
 
       <button type="button" onClick={() => setDraf({ ...slotKosong(), tarikh: hariPilih, hari: hariDari(hariPilih) })} style={{ ...butangAtas, width: "100%", marginTop: 18, background: "transparent", borderStyle: "dashed" }}><Plus size={20} aria-hidden="true" /> Tambah kuliah</button>
 
-      {helai?.jenis === "slot" && dipilih && (
-        <HelaianSlot slot={dipilih.slot} data={data} {...(({ tajuk, sub }) => ({ tajuk, sub }))(butiranSlot(dipilih.slot, penceramahList))}
-          atas={[...new Set([dipilih.iso && hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu].filter(Boolean))].join(", ")}
-          penceramahList={penceramahList.filter(x => x.nama !== dipilih.slot.penceramah)} posterSedia={!menjana}
-          onStatus={v => ubahSlot(s => { terapStatus(s, v) })}
-          onGanti={v => ubahSlot(s => { s.ganti = v })}
-          onPoster={adaPosterSlot(dipilih.slot, semPenceramah) ? () => jana("poster", () => janaPosterId(dipilih.slot, dipilih.mIdx + 1)) : null}
-          onWhatsApp={() => hebahWhatsApp(dipilih.slot, dipilih.iso, { masa: getMasaSlot(dipilih.slot), pengisian: getPengisian(dipilih.slot), masjid: data.masjid })}
-          onUbah={() => setHelai({ jenis: "borang", slotId: dipilih.slot.id })}
-          onTutup={() => setHelai(null)} />
-      )}
-      {helai?.jenis === "borang" && dipilih && (
-        <BorangSlot slot={dipilih.slot} bulan={bulan} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...dipilih.slot, masaKustom: "" })} {...{ penceramahList, cariPenceramah }}
-          onUbah={patch => ubahSlot(s => { Object.assign(s, patch) })} onTambahPenceramah={() => setModalPenceramah(true)}
-          onSiap={() => setHelai(null)} onTutup={() => setHelai(null)} onPadam={() => padam(dipilih)} />
-      )}
+      <HelaianKuliah {...p} />
       {draf && (
         <BorangSlot baharu slot={draf} bulan={bulan} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...draf, masaKustom: "" })} {...{ penceramahList, cariPenceramah }}
           onUbah={patch => setDraf(s => ({ ...s, ...patch }))} onTambahPenceramah={() => setModalPenceramah(true)}
