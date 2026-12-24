@@ -38,9 +38,9 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih�
       <button type="button" disabled={disabled} onClick={() => { setQ(""); setBuka(true) }} aria-haspopup="dialog" aria-expanded={buka} aria-label={label}
         {...sifat}
         style={{
-          width: "100%", minHeight: 40, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "left",
-          padding: "8px 12px", borderRadius: 8, border: `1px solid ${C.border}`, background: C.card, color: terpilih ? C.txt : C.txtMuted,
-          fontSize: 13, fontFamily: "inherit", boxSizing: "border-box", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.6 : 1, ...style,
+          width: "100%", minHeight: 50, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "left",
+          padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.bg, color: terpilih ? C.txt : C.txtMuted,
+          fontSize: 16, fontFamily: "inherit", boxSizing: "border-box", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.6 : 1, ...style,
         }}>
         <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{terpilih ? terpilih.label : kosong}</span>
         <ChevronDown size={16} color={C.txtMuted} style={{ flexShrink: 0 }} aria-hidden="true" />
@@ -49,13 +49,13 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih�
         <div role="dialog" aria-modal="true" aria-labelledby={idTajuk} onClick={() => setBuka(false)}
           style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 20200, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 24px" }}>
           <div onClick={e => e.stopPropagation()}
-            style={{ background: C.card, borderRadius: 20, width: "100%", maxWidth: 360, maxHeight: "72vh", display: "flex", flexDirection: "column", boxShadow: "0 8px 32px rgba(0,0,0,0.2)", overflow: "hidden" }}>
-            <div id={idTajuk} style={{ fontSize: 16, fontWeight: "800", color: C.txt, padding: "18px 18px 10px" }}>{tajuk || label || "Pilih"}</div>
-            {adaCari && <div style={{ padding: "0 14px 8px" }}><input value={q} onChange={e => setQ(e.target.value)} autoFocus={bebas} onKeyDown={e => { if (bebas && e.key === "Enter" && qBersih) { e.preventDefault(); pilih(dilihat.find(p => p.label.toLowerCase() === qBersih.toLowerCase())?.nilai ?? qBersih) } }} placeholder={bebas ? "Cari atau taip sendiri…" : "Cari…"} aria-label="Cari" style={{ width: "100%", boxSizing: "border-box", minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.bg, color: C.txt, fontSize: 14, fontFamily: "inherit" }} /></div>}
+            style={{ background: C.card, borderRadius: 24, width: "100%", maxWidth: 360, maxHeight: "72vh", display: "flex", flexDirection: "column", boxShadow: "0 8px 32px rgba(0,0,0,0.2)", overflow: "hidden" }}>
+            <div id={idTajuk} style={{ fontSize: 19, lineHeight: 1.3, fontWeight: "800", color: C.txt, padding: "20px 20px 12px" }}>{tajuk || label || "Pilih"}</div>
+            {adaCari && <div style={{ padding: "0 14px 8px" }}><input value={q} onChange={e => setQ(e.target.value)} autoFocus={bebas} onKeyDown={e => { if (bebas && e.key === "Enter" && qBersih) { e.preventDefault(); pilih(dilihat.find(p => p.label.toLowerCase() === qBersih.toLowerCase())?.nilai ?? qBersih) } }} placeholder={bebas ? "Cari atau taip sendiri…" : "Cari…"} aria-label="Cari" style={{ width: "100%", boxSizing: "border-box", minHeight: 48, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.bg, color: C.txt, fontSize: 16, fontFamily: "inherit" }} /></div>}
             <div role="listbox" style={{ overflowY: "auto", padding: "0 8px 10px" }}>
               {bebas && qBersih && !adaPadananTepat && (
                 <button type="button" role="option" aria-selected="false" onClick={() => pilih(qBersih)}
-                  style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", border: `1px dashed ${C.navyTxt}60`, borderRadius: 12, marginBottom: 4, background: "transparent", color: C.navyTxt, fontSize: 14, fontWeight: "700", fontFamily: "inherit", textAlign: "left", cursor: "pointer", lineHeight: 1.4 }}>
+                  style={{ width: "100%", minHeight: 52, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", border: `1px dashed ${C.navyTxt}60`, borderRadius: 12, marginBottom: 4, background: "transparent", color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", textAlign: "left", cursor: "pointer", lineHeight: 1.4 }}>
                   Guna “{qBersih}”
                 </button>
               )}
@@ -63,17 +63,17 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih�
                 const aktif = String(p.nilai) === String(nilai ?? "")
                 return (
                   <button key={String(p.nilai)} type="button" role="option" aria-selected={aktif} onClick={() => pilih(p.nilai)}
-                    style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 12px", border: "none", borderRadius: 12,
-                      background: aktif ? C.primaryLt : "transparent", color: aktif ? C.navyTxt : C.txt, fontSize: 14, fontWeight: aktif ? "700" : "500", fontFamily: "inherit", textAlign: "left", cursor: "pointer", lineHeight: 1.4 }}>
+                    style={{ width: "100%", minHeight: 52, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 12px", border: "none", borderRadius: 12,
+                      background: aktif ? C.primaryLt : "transparent", color: aktif ? C.navyTxt : C.txt, fontSize: 16, fontWeight: aktif ? "700" : "500", fontFamily: "inherit", textAlign: "left", cursor: "pointer", lineHeight: 1.4 }}>
                     <span>{p.label}</span>
                     {aktif && <Check size={18} style={{ flexShrink: 0 }} aria-hidden="true" />}
                   </button>
                 )
               })}
               {bebas && !qBersih && String(nilai ?? "").trim() && (
-                <button type="button" onClick={() => pilih("")} style={{ width: "100%", minHeight: 44, padding: "8px 12px", border: "none", borderRadius: 12, background: "transparent", color: C.danger, fontSize: 13, fontWeight: "600", fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>Kosongkan</button>
+                <button type="button" onClick={() => pilih("")} style={{ width: "100%", minHeight: 44, padding: "8px 12px", border: "none", borderRadius: 12, background: "transparent", color: C.danger, fontSize: 15, fontWeight: "600", fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>Kosongkan</button>
               )}
-              {dilihat.length === 0 && !bebas && <div style={{ padding: "14px 12px", fontSize: 13, color: C.txtMuted }}>Tiada padanan.</div>}
+              {dilihat.length === 0 && !bebas && <div style={{ padding: "14px 12px", fontSize: 15, color: C.txtMuted }}>Tiada padanan.</div>}
             </div>
           </div>
         </div>

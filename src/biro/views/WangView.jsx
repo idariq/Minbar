@@ -9,7 +9,7 @@ import { HelaianBukaan, HelaianTerima } from "./HelaianTerima.jsx"
 import { KADAR_HELWA, ringkasHelwa } from "../helwa.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { ramalLejar } from "../lejar.js"
-import { belumLepas, ringkasWang } from "../ringkasan.js"
+import { belumLepas, ringkasWang, rm } from "../ringkasan.js"
 import { butiranSlot } from "../slot.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
@@ -95,7 +95,6 @@ export default function WangView(p) {
   const kira = lejar
     ? [[lejar.bukaan < 0 ? "Tuntutan dari bulan lalu" : "Baki dari bulan lalu", lejar.bukaan], ["Diterima daripada bendahari", lejar.totalTerima], ["Dibayar kepada penceramah", -lejar.totalDibayar], [lejar.bersih < 0 ? "Tuntutan sekarang" : "Duit di tangan sekarang", lejar.bersih, true]]
     : [["Baki dari bulan lalu", bakiLaluTotal], ["Agihan bendahari", totalAgihan], ["Dibayar kepada penceramah", -totalDibayar], ["Baki sekarang", baki, true], ...(totalGanjak > 0 ? [["Ditangguh, akan dianjak", totalGanjak]] : [])]
-  const rm = n => `${n < 0 ? "−" : ""}RM ${Math.abs(n)}`
 
   return (
     <div style={{ flex: 1, overflowY: "auto", padding: "18px 20px 28px" }}>

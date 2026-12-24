@@ -4,7 +4,15 @@ import { importSelamat } from "../importSelamat.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { Ske } from "../components/ui/Ske.jsx"
 import { useUi } from "../context/UiContext.jsx"
-import { Download, X } from "lucide-react"
+import { FileText, Lock } from "lucide-react"
+import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
+import PratontonPdf from "../components/PratontonPdf.jsx"
+import BarTajuk from "../components/layout/BarTajuk.jsx"
+import Butang from "../components/ui/Butang.jsx"
+import KeadaanKosong from "../components/ui/KeadaanKosong.jsx"
+import PilihBulan from "./portal/PilihBulan.jsx"
+import { bulanLalai } from "./portal/useBulanPortal.js"
+import { rm } from "../biro/ringkasan.js"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
 import RingkasanKewangan from "../components/kewangan/RingkasanKewangan.jsx"
 import RingkasanLejar from "../components/kewangan/RingkasanLejar.jsx"
@@ -19,12 +27,9 @@ function ambilLaporan(token, pin, portal, bulanId) {
   return supabase.rpc("get_laporan_bendahari", bulanId ? { p_token: token, p_bulan_id: bulanId } : { p_token: token })
 }
 
-export default function LaporanBendahari({ token, onAdminLogin, hideFab = false, portal = false, pin = null, ofsetFab = 24 }) {
+export default function LaporanBendahari({ token, onAdminLogin, pratonton = false, portal = false, pin = null }) {
   const { C } = useTheme()
   const { notis } = useUi()
-  const WAKTU_WARNA = { Subuh: C.blueLt, Duha: C.warningLt, Asar: C.orangeLt, Jumaat: C.greenLt, Maghrib: C.dangerLt, Isyak: C.purpleLt }
-  const WAKTU_TEXT = { Subuh: C.primaryDk, Duha: C.amber, Asar: C.orange, Jumaat: C.greenTxt, Maghrib: C.danger, Isyak: C.purple }
-  const STATUS_WARNA = { Hadir: C.greenTxt, Ganti: C.primary, Tangguh: C.amber, "": C.netral }
   const [status, setStatus] = useState("loading") // loading | valid | invalid
   const [bulanList, setBulanList] = useState([])
   const [bulanAktifId, setBulanAktifId] = useState(null)
@@ -48,7 +53,7 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
       if (error || !result || !Array.isArray(result)) { setStatus("invalid"); return }
       setBulanList(result)
       setStatus("valid")
-      if (result.length > 0) setBulanAktifId(result[0].id)
+      if (result.length > 0) setBulanAktifId(bulanLalai(result))
     }
     init()
   }, [token, pin, portal])
@@ -467,255 +472,102 @@ export default function LaporanBendahari({ token, onAdminLogin, hideFab = false,
     return imgs
   }
 
-  if (status === "loading") return (
-    <div style={{ minHeight:"100svh", background:C.bg, display:"flex", alignItems:"center", justifyContent:"center" }}>
-      <div style={{ fontSize:13, color:C.txtMuted }}>Mengesahkan akses...</div>
+  useKembaliSistem(!!praState, () => setPraState(null))
+
+  // Rangka: dalam pratonton admin dan portal, kepala skrin datang daripada luar atau BarTajuk di sini
+  const rangka = isi => (
+    <div style={{ background: C.bg, minHeight: pratonton ? 0 : "100svh" }}>
+      {!pratonton && <BarTajuk tajuk="Laporan kewangan" sub={data?.masjid || "Biro Pendidikan dan Dakwah"} />}
+      <div style={{ padding: "8px 20px 40px" }}>{isi}</div>
+    </div>
+  )
+  const memuat = <div role="status" aria-label="Memuatkan"><Ske tinggi={190} jejari={24} style={{ marginBottom: 20 }} /><Ske tinggi={64} jejari={16} style={{ marginBottom: 10 }} /><Ske tinggi={64} jejari={16} /></div>
+
+  if (status === "loading") return rangka(memuat)
+  if (status === "invalid") return rangka(
+    <div style={{ textAlign: "center", padding: "48px 8px" }}>
+      <Lock size={36} color={C.txtMuted} aria-hidden="true" />
+      <h2 style={{ fontSize: 21, fontWeight: "800", lineHeight: 1.3, color: C.txt, margin: "12px 0 6px" }}>Laporan tidak dapat dibuka</h2>
+      <p style={{ fontSize: 16, lineHeight: 1.5, color: C.txtMuted, marginBottom: 20 }}>Pautan ini tidak sah atau sudah tamat tempoh. Minta pautan baharu daripada pentadbir.</p>
+      <Butang varian="sekunder" onClick={onAdminLogin}>{pratonton ? "Tutup" : "Log masuk pentadbir"}</Butang>
     </div>
   )
 
-  if (status === "invalid") return (
-    <div style={{ minHeight:"100svh", background:C.bg, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ textAlign:"center" }}>
-        <div style={{ fontSize:40, marginBottom:12 }}>🔒</div>
-        <div style={{ fontSize:15, fontWeight:"700", color:C.txt, marginBottom:8 }}>Akses Tidak Sah</div>
-        <div style={{ fontSize:13, color:C.txtMuted, marginBottom:20 }}>Link laporan ini tidak sah atau telah tamat tempoh.</div>
-        <button onClick={onAdminLogin} style={{ minHeight: 44, padding:"9px 20px", borderRadius:8, border:"none", background:C.navy, color:"white", cursor:"pointer", fontSize:13, fontWeight:"600" }}>
-          Log Masuk Admin
-        </button>
-      </div>
+  const h2 = { fontSize: 19, fontWeight: "800", color: C.txt, lineHeight: 1.35 }
+  const nota = { margin: "2px 0 8px", fontSize: 14, lineHeight: 1.45, color: C.txtMuted }
+  const baris = (kunci, atas, tajuk, sub, amaran, jumlah, masuk) => (
+    <div key={kunci} style={{ minHeight: 60, padding: "11px 0", display: "flex", alignItems: "center", gap: 12, borderTop: `1px solid ${C.border}`, color: C.txt }}>
+      <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
+        {atas && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted }}>{atas}</span>}
+        <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3 }}>{tajuk}</span>
+        {[...sub.map(t => [t, false]), ...amaran.map(t => [t, true])].filter(([t]) => t).map(([t, a]) => <span key={t} style={{ display: "block", fontSize: 14, lineHeight: 1.4, fontWeight: a ? "600" : "400", color: a ? C.warningTxt : C.txtMuted, marginTop: 2 }}>{t}</span>)}
+      </span>
+      <span style={{ flexShrink: 0, fontSize: 16, fontWeight: "800", fontVariantNumeric: "tabular-nums", color: masuk ? C.greenTxt : C.txt }}>{jumlah}</span>
     </div>
   )
+  const bila = s => [s.hari, formatTarikh(s.tarikh), s.waktu].filter(Boolean).join(", ")
+  const kos = s => (s.kadar || 0) + (s.sarapan || 0)
+  const helwa = data ? ringkasHelwa(data) : null
+  const kiraan = data && { dilapor: semuaSlot.filter(s => s.status).length, jumlah: semuaSlot.length, pdf: pratonton ? null : { onClick: downloadPDF, loading: janaPDF } }
 
-  return (
-    <div style={{ background:C.bg, minHeight:"100svh", maxWidth:520, margin:"0 auto" }}>
-      {/* Header */}
-      <div style={{ background:`linear-gradient(135deg,${C.navyDk},${C.navy})`, padding:"14px 16px 12px", borderBottom:`3px solid ${C.gold}` }}>
-        <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
-          <img src="/logo-masjid.jpg" alt="" style={{ width:40, height:40, objectFit:"contain", borderRadius:"50%", border:`2px solid ${C.gold}`, background:"white", padding:2, boxSizing:"border-box" }} onError={e => e.target.style.display="none"} />
-          <div style={{ flex:1 }}>
-            <div style={{ fontSize:12, color:C.gold, fontWeight:"700", letterSpacing:0.5 }}>LAPORAN KEWANGAN</div>
-            <div style={{ fontSize:14, color:"white", fontWeight:"700" }}>{data?.masjid || "Biro Pendidikan"}</div>
-            <div style={{ fontSize:12, color:"rgba(201,162,39,0.8)" }}>Biro Pendidikan dan Dakwah</div>
-          </div>
-        </div>
-        <select
-          value={bulanAktifId || ""}
-          onChange={e => setBulanAktifId(e.target.value)}
-          style={{ width:"100%", padding:"8px 10px", borderRadius:8, border:`1.5px solid ${C.gold}`, background:"rgba(255,255,255,0.08)", color:"white", fontSize:13, fontWeight:"600", cursor:"pointer" }}
-        >
-          {bulanList.map(b => <option key={b.id} value={b.id} style={{ background:C.navy }}>{b.label}</option>)}
-        </select>
-      </div>
-
-      <div style={{ padding:"14px 14px 60px" }}>
-        {muatData && (
-          <div role="status" aria-label="Memuatkan"><Ske tinggi={84} jejari={12} style={{ marginBottom: 10 }} /><Ske tinggi={150} jejari={12} style={{ marginBottom: 10 }} /><Ske tinggi={110} jejari={12} /></div>
-        )}
-
-        {ralatMuat && (
-          <div role="alert" style={{ textAlign:"center", padding:24, color:C.danger, fontSize:13 }}>
-            Gagal memuatkan laporan bulan ini. {ralatMuat}
-            <div><button onClick={() => { setHasil(null); setCuba(c => c + 1) }} style={{ marginTop:10, padding:"8px 14px", borderRadius:8, border:`1px solid ${C.danger}`, background:"transparent", color:C.danger, fontWeight:"700", cursor:"pointer" }}>Cuba lagi</button></div>
-          </div>
-        )}
-
-        {!muatData && data && (
-          <>
-            {/* Kad ringkasan (komponen dikongsi dgn tab Laporan admin) */}
-            {modLejar
-              ? <RingkasanLejar lejar={lejar} dilapor={semuaSlot.filter(s => s.status).length} jumlah={semuaSlot.length} pdf={null} />
-              : <RingkasanKewangan {...{ baki, bakiLaluTotal, totalAgihan, totalDibayar, totalGanjak }} dilapor={semuaSlot.filter(s => s.status).length} jumlah={semuaSlot.length} pdf={null} />}
-
-            {/* Terimaan daripada bendahari (lejar tunai) */}
-            {modLejar && (
-              <div style={{ background:C.card, border:`1.5px solid ${C.navy}30`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
-                  <div style={{ fontWeight:"700", color:C.navyTxt, fontSize:12 }}>Terimaan daripada bendahari</div>
-                  <div style={{ fontSize:13, fontWeight:"800", color:C.navyTxt }}>RM {lejar.totalTerima}</div>
-                </div>
-                {lejar.bukaan !== 0 && (
-                  <div style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom:`1px solid ${C.border}` }}>
-                    <span style={{ fontSize:12, color:C.txtMuted }}>{lejar.bukaan < 0 ? "Tuntutan dibawa dari bulan lalu" : "Baki dibawa dari bulan lalu"}</span>
-                    <span style={{ fontSize:12, fontWeight:"700", color:C.navyTxt }}>RM {Math.abs(lejar.bukaan)}</span>
-                  </div>
-                )}
-                {!(data.terimaan || []).length ? (
-                  <div style={{ fontSize:12, color:C.txtMuted, fontStyle:"italic" }}>Tiada terimaan direkodkan</div>
-                ) : [...data.terimaan].sort((a, b) => (a.tarikh || "").localeCompare(b.tarikh || "")).map((t, i, arr) => (
-                  <div key={t.id || i} style={{ display:"flex", justifyContent:"space-between", gap:8, padding:"5px 0", borderBottom: i < arr.length - 1 ? `1px solid ${C.border}` : "none" }}>
-                    <span style={{ fontSize:12, color:C.txtMuted }}>{formatTarikh(t.tarikh)}{lejar.perTerima[t.id]?.ganti > 0 ? ` · termasuk RM ${lejar.perTerima[t.id].ganti} ganti` : ""}{t.nota ? ` · ${t.nota}` : ""}</span>
-                    <span style={{ fontSize:12, fontWeight:"700", color:C.navyTxt, whiteSpace:"nowrap" }}>RM {t.jumlah}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Baki Anjakan Bulan Lalu */}
-            {!modLejar && <div style={{ background:C.purpleLt, border:`1.5px solid ${C.purple}`, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
-              <div style={{ fontWeight:"700", color:C.purple, fontSize:12, marginBottom:8 }}>Baki Anjakan Bulan Lalu</div>
-              {data.bakiLalu?.catatan && (
-                <div style={{ fontSize:12, color:C.purple, marginBottom:8, fontStyle:"italic" }}>{data.bakiLalu.catatan}</div>
-              )}
-              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-                <span style={{ fontSize:12, color:C.purple }}>Subuh ({_pb.subuhSlot} slot × RM{_pb.kadarSubuh})</span>
-                <span style={{ fontSize:12, fontWeight:"700", color:C.purple }}>RM {_pb.subuhTotal}</span>
-              </div>
-              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-                <span style={{ fontSize:12, color:C.purple }}>Selain Subuh ({data.bakiLalu?.selainSubuhSet || 0} slot × RM{_pb.kadarSelain})</span>
-                <span style={{ fontSize:12, fontWeight:"700", color:C.purple }}>RM {_pb.selainTotal}</span>
-              </div>
-              <div style={{ borderTop:`1px solid ${C.purple}40`, paddingTop:7, display:"flex", justifyContent:"space-between" }}>
-                <span style={{ fontSize:12, color:C.purple, fontWeight:"600" }}>Jumlah Baki</span>
-                <span style={{ fontSize:14, fontWeight:"800", color:C.purple }}>RM {bakiLaluTotal}</span>
-              </div>
-            </div>}
-
-            {/* Agihan Bendahari */}
-            {!modLejar && <div style={{ background:C.card, border:`1.5px solid ${C.navy}30`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
-              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
-                <div style={{ fontWeight:"700", color:C.navyTxt, fontSize:12 }}>Agihan Bendahari</div>
-                <div style={{ fontSize:13, fontWeight:"800", color:C.navyTxt }}>RM {totalAgihan}</div>
-              </div>
-              {!(data.agihan || []).length ? (
-                <div style={{ fontSize:12, color:C.txtMuted, fontStyle:"italic" }}>Tiada agihan direkodkan</div>
-              ) : (data.agihan || []).map((a, i) => (
-                <div key={a.id || i} style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom: i < data.agihan.length - 1 ? `1px solid ${C.border}` : "none" }}>
-                  <span style={{ fontSize:12, color:C.txtMuted }}>Agihan {i + 1}</span>
-                  <span style={{ fontSize:12, fontWeight:"700", color:C.navyTxt }}>RM {a.jumlah || 0}</span>
-                </div>
-              ))}
-            </div>}
-
-            {/* Senarai slot per minggu */}
-            {data.minggu.map((minggu, mIdx) => {
-              const slotTersaring = minggu.slots.filter(s => !s.muslimat && !s.ditangguhJadual)
-              if (!slotTersaring.length) return null
-              const dibayarMinggu = slotTersaring.reduce((a, s) => s.sebenar ? a + (s.kadar || 0) + (s.sarapan || 0) : a, 0)
-              return (
-                <div key={minggu.id || mIdx} style={{ background:C.card, border:`1px solid ${C.border}`, borderRadius:10, marginBottom:12, overflow:"hidden" }}>
-                  <div style={{ background:C.navy, display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 12px" }}>
-                    <div style={{ color:"white", fontWeight:"700", fontSize:13 }}>Minggu {mIdx + 1}</div>
-                    <div style={{ fontSize:12, color:"rgba(255,255,255,0.75)" }}>Dibayar: RM {dibayarMinggu}</div>
-                  </div>
-                  <div style={{ padding:"8px 10px 4px" }}>
-                    {slotTersaring.map((slot, sIdx) => {
-                      const dibayar = slot.sebenar ? (slot.kadar || 0) + (slot.sarapan || 0) : 0
-                      return (
-                        <div key={slot.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"7px 0", borderBottom: sIdx < slotTersaring.length - 1 ? `1px solid ${C.border}` : "none" }}>
-                          <div style={{ minWidth:38, flexShrink:0 }}>
-                            <div style={{ fontSize:12, fontWeight:"700", color:C.navyTxt }}>{formatTarikh(slot.tarikh) || "—"}</div>
-                            <div style={{ fontSize:12, color:C.txtMuted }}>{slot.hari}</div>
-                          </div>
-                          <span style={{ fontSize:12, fontWeight:"600", padding:"1px 5px", borderRadius:4, background:WAKTU_WARNA[slot.waktu]||C.bg, color:WAKTU_TEXT[slot.waktu]||C.txt, whiteSpace:"nowrap", flexShrink:0 }}>{slot.waktu}</span>
-                          <div style={{ flex:1, minWidth:0 }}>
-                            <div style={{ fontSize:12, color:C.txt, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{slot.penceramah || "—"}</div>
-                            {modLejar && lejar.perSlot[slot.id]?.dahulu > 0 && <div style={{ fontSize:12, fontWeight:"700", color:C.warningTxt }}>Bayar dahulu RM{lejar.perSlot[slot.id].dahulu} (wang sendiri)</div>}
-                            {slot.anjakanDari && <div style={{ fontSize:12, color:C.amber }}>Anjakan dari: {slot.anjakanDari}</div>}
-                            {slot.anjakanKe   && <div style={{ fontSize:12, color:C.amber }}>Anjakan ke: {slot.anjakanKe}</div>}
-                          </div>
-                          {slot.status && <span style={{ fontSize:12, fontWeight:"600", color:STATUS_WARNA[slot.status]||C.txtMuted, whiteSpace:"nowrap", flexShrink:0 }}>{slot.status}</span>}
-                          <div style={{ fontSize:12, fontWeight:"700", color:dibayar > 0 ? C.greenTxt : C.txtMuted, minWidth:40, textAlign:"right", flexShrink:0 }}>
-                            {dibayar > 0 ? `RM${dibayar}` : "—"}
-                          </div>
-                        </div>
-                      )
-                    })}
-                    <div style={{ display:"flex", justifyContent:"space-between", padding:"6px 4px 2px", marginTop:4, borderTop:`1px solid ${C.border}` }}>
-                      <span style={{ fontSize:12, color:C.navyTxt }}>Jumlah minggu ini:</span>
-                      <span style={{ fontSize:12, fontWeight:"700", color:C.greenTxt }}>RM {dibayarMinggu}</span>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-
-            {/* Kuliah Muslimat — saguhati diuruskan HELWA (maklumat sahaja) */}
-            {(() => {
-              const h = ringkasHelwa(data)
-              if (!h.senarai.length) return null
-              return (
-                <div style={{ background:C.purpleLt, border:`1.5px solid ${C.purple}`, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
-                  <div style={{ fontWeight:"700", color:C.purple, fontSize:13 }}>Kuliah Muslimat</div>
-                  <div style={{ fontSize:12, color:C.purple, marginBottom:8 }}>Saguhati diuruskan HELWA — maklumat sahaja, tidak termasuk dalam laporan kewangan Biro Pendidikan</div>
-                  {h.senarai.map(({ slot }) => (
-                    <div key={slot.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 0", borderTop:`1px solid ${C.purple}30` }}>
-                      <div style={{ minWidth:38 }}>
-                        <div style={{ fontSize:12, fontWeight:"700", color:C.purple }}>{formatTarikh(slot.tarikh) || "—"}</div>
-                        <div style={{ fontSize:12, color:C.txtMuted }}>{slot.hari}</div>
-                      </div>
-                      <span style={{ fontSize:12, color:C.txt, flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{slot.waktu} · {slot.penceramah || "—"}</span>
-                      {slot.status && <span style={{ fontSize:12, fontWeight:"600", color:STATUS_WARNA[slot.status]||C.txtMuted }}>{slot.status}</span>}
-                      <span style={{ fontSize:12, fontWeight:"700", color: helwaBerlangsung(slot) ? C.purple : C.txtMuted, minWidth:46, textAlign:"right" }}>{helwaBerlangsung(slot) ? `RM${KADAR_HELWA}` : "—"}</span>
-                    </div>
-                  ))}
-                  <div style={{ display:"flex", justifyContent:"space-between", borderTop:`1px solid ${C.purple}60`, paddingTop:7, marginTop:2 }}>
-                    <span style={{ fontSize:12, color:C.purple, fontWeight:"600" }}>Diuruskan HELWA ({h.hadir} kuliah)</span>
-                    <span style={{ fontSize:14, fontWeight:"800", color:C.purple }}>RM {h.total}</span>
-                  </div>
-                </div>
-              )
-            })()}
-
-            {/* Footer jumlah */}
-            <div style={{ background:C.navy, borderRadius:10, padding:"14px", textAlign:"center", marginTop:4 }}>
-              <div style={{ fontSize:12, color:"rgba(255,255,255,0.65)", marginBottom:4 }}>Jumlah Dibayar — {bulanLabel}</div>
-              <div style={{ fontSize:24, fontWeight:"800", color:"white" }}>RM {totalDibayar}</div>
-              <div style={{ marginTop:8, fontSize:12, color: baki >= 0 ? "#86efac" : "#fca5a5", fontWeight:"600" }}>
-                Baki Akhir: RM {baki}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-
-      {data && !hideFab && (
-        <button
-          onClick={downloadPDF}
-          disabled={janaPDF}
-          style={{
-            position: "fixed", bottom: ofsetFab, right: 20, zIndex: 100,
-            background: janaPDF ? C.netral : C.navy,
-            color: "white", border: "none", borderRadius: 28,
-            padding: "13px 20px",
-            display: "flex", alignItems: "center", gap: 8,
-            boxShadow: "0 4px 20px rgba(30,58,95,0.4)",
-            cursor: janaPDF ? "wait" : "pointer",
-            fontSize: 13, fontWeight: "700", transition: "background 0.2s",
-          }}
-        >
-          <Download size={18} />
-          {janaPDF ? "Menjana..." : "Pratonton PDF"}
-        </button>
-      )}
-
-      {praState && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 20000, background: "rgba(0,0,0,0.92)", display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", background: C.navy, flexShrink: 0 }}>
-            <span style={{ fontSize: 14, fontWeight: "700", color: "white" }}>Pratonton Laporan PDF</span>
-            <button aria-label="Tutup pratonton" onClick={() => { URL.revokeObjectURL(praState.url); setPraState(null) }} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center", display: "flex" }}>
-              <X size={20} color="white" />
-            </button>
-          </div>
-          <div style={{ flex: 1, overflow: "auto", background: C.netral, padding: 8, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-            {praState.ralatPratonton ? (
-              <div style={{ textAlign: "center", padding: "48px 20px" }}>
-                <div style={{ fontSize: 13, color: "white", fontWeight: "600", marginBottom: 4 }}>Pratonton tak dapat dipaparkan.</div>
-                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)" }}>Dokumen dah sedia — guna butang "Muat Turun" di bawah.</div>
-              </div>
-            ) : (praState.pages || []).map((src, i) => (
-              <img key={i} src={src} alt={`Halaman ${i + 1}`} style={{ width: "100%", maxWidth: 900, borderRadius: 4, boxShadow: "0 2px 12px rgba(0,0,0,0.4)", display: "block" }} />
-            ))}
-          </div>
-          <div style={{ padding: "12px 16px", background: C.navy, display: "flex", gap: 10, flexShrink: 0 }}>
-            <button onClick={() => { URL.revokeObjectURL(praState.url); setPraState(null) }} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.3)", background: "none", color: "white", cursor: "pointer", fontSize: 14, fontWeight: "600" }}>
-              Tutup
-            </button>
-            <button onClick={() => { const a = document.createElement("a"); a.href = praState.url; a.download = praState.namaFail; a.click() }} style={{ flex: 2, padding: "12px", borderRadius: 10, border: "none", background: C.greenTxt, color: "white", cursor: "pointer", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-              <Download size={16} /> Muat Turun
-            </button>
-          </div>
+  return rangka(
+    <>
+      {bulanList.length > 0 && <div style={{ marginBottom: 14 }}><PilihBulan senarai={bulanList} nilai={bulanAktifId} onUbah={setBulanAktifId} /></div>}
+      {!bulanList.length && <KeadaanKosong ikon={FileText} mesej="Belum ada laporan" petunjuk="Laporan akan dipaparkan di sini apabila disediakan." />}
+      {muatData && memuat}
+      {ralatMuat && (
+        <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45 }}>
+          Gagal memuatkan laporan bulan ini. {ralatMuat}
+          <Butang saiz="sm" varian="bahayaHalus" penuh={false} onClick={() => { setHasil(null); setCuba(c => c + 1) }} style={{ marginTop: 10 }}>Cuba lagi</Butang>
         </div>
       )}
-    </div>
+
+      {!muatData && data && (
+        <>
+          {modLejar ? <RingkasanLejar lejar={lejar} {...kiraan} /> : <RingkasanKewangan {...{ baki, bakiLaluTotal, totalAgihan, totalDibayar, totalGanjak }} {...kiraan} />}
+
+          <section style={{ marginTop: 26 }}>
+            <h2 style={h2}>{modLejar ? "Diterima daripada bendahari" : "Agihan bendahari"}</h2>
+            <p style={nota}>Jumlah RM {totalAgihan}</p>
+            {modLejar ? <>
+              {lejar.bukaan !== 0 && baris("bukaan", null, lejar.bukaan < 0 ? "Tuntutan dari bulan lalu" : "Baki dari bulan lalu", [], [], rm(lejar.bukaan))}
+              {[...(data.terimaan || [])].sort((a, b) => (a.tarikh || "").localeCompare(b.tarikh || "")).map((t, i) => baris(t.id || i, null, formatTarikh(t.tarikh) || "Tiada tarikh", [lejar.perTerima[t.id]?.ganti > 0 && `RM ${lejar.perTerima[t.id].ganti} untuk ganti wang sendiri`, t.nota], [], `+${t.jumlah}`, true))}
+              {!(data.terimaan || []).length && <p style={{ fontSize: 16, color: C.txtMuted, padding: "8px 0" }}>Belum ada wang diterima.</p>}
+            </> : <>
+              {(data.agihan || []).map((a, i) => baris(a.id || i, null, `Agihan ${i + 1}`, [], [], `+${a.jumlah || 0}`, true))}
+              {!(data.agihan || []).length && <p style={{ fontSize: 16, color: C.txtMuted, padding: "8px 0" }}>Belum ada agihan.</p>}
+              {bakiLaluTotal > 0 && baris("lalu", null, "Baki dari bulan lalu", [`Subuh: ${_pb.subuhSlot} kuliah × RM ${_pb.kadarSubuh} = RM ${_pb.subuhTotal}`, `Selain Subuh: ${data.bakiLalu?.selainSubuhSet || 0} kuliah × RM ${_pb.kadarSelain} = RM ${_pb.selainTotal}`, data.bakiLalu?.catatan], [], `+${bakiLaluTotal}`, true)}
+            </>}
+          </section>
+
+          {data.minggu.map((minggu, mIdx) => {
+            const slots = minggu.slots.filter(s => !s.muslimat && !s.ditangguhJadual)
+            if (!slots.length) return null
+            return (
+              <section key={minggu.id || mIdx} style={{ marginTop: 26 }}>
+                <h2 style={h2}>Minggu {mIdx + 1}</h2>
+                <p style={nota}>Dibayar RM {slots.reduce((a, s) => (s.sebenar ? a + kos(s) : a), 0)}</p>
+                {slots.map(s => baris(s.id, bila(s), s.penceramah || "Belum ditetapkan", [], [
+                  s.status && s.status !== "Hadir" && [s.status === "Tangguh" ? "Ditangguh" : s.status, s.ganti].filter(Boolean).join(": "),
+                  modLejar && lejar.perSlot[s.id]?.dahulu > 0 && `RM ${lejar.perSlot[s.id].dahulu} didahulukan dengan wang sendiri`,
+                  s.anjakanDari && `Dianjak dari ${s.anjakanDari}`, s.anjakanKe && `Dianjak ke ${s.anjakanKe}`,
+                ], s.sebenar && kos(s) > 0 ? `RM ${kos(s)}` : "—"))}
+              </section>
+            )
+          })}
+
+          {helwa.senarai.length > 0 && (
+            <section style={{ marginTop: 26 }}>
+              <h2 style={h2}>Kuliah Muslimat</h2>
+              <p style={nota}>Saguhati diuruskan HELWA: {helwa.hadir} kuliah, RM {helwa.total}. Tidak dikira dalam laporan ini.</p>
+              {helwa.senarai.map(({ slot }) => baris(slot.id, bila(slot), slot.penceramah || "Belum ditetapkan", [], [slot.status && slot.status !== "Hadir" && slot.status], helwaBerlangsung(slot) ? `RM ${KADAR_HELWA}` : "—"))}
+            </section>
+          )}
+
+          <div style={{ marginTop: 26, borderTop: `2px solid ${C.txt}`, paddingTop: 14, display: "flex", justifyContent: "space-between", gap: 12, fontSize: 17, fontWeight: "800", color: C.txt }}><span>Jumlah dibayar, {bulanLabel}</span><span style={{ whiteSpace: "nowrap" }}>RM {totalDibayar}</span></div>
+        </>
+      )}
+      {praState && <PratontonPdf dok={praState} tajuk="Laporan" onTutup={() => setPraState(null)} />}
+    </>
   )
 }

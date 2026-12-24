@@ -15,7 +15,7 @@ function Login() {
 
   async function handleLogin(e) {
     e.preventDefault()
-    if (!emel.trim() || !password) return setRalat("Sila masuk emel dan kata laluan.")
+    if (!emel.trim() || !password) return setRalat("Sila masukkan emel dan kata laluan.")
     setLoading(true)
     setRalat("")
     const { error } = await supabase.auth.signInWithPassword({ email: emel.trim(), password })
@@ -33,13 +33,13 @@ function Login() {
       padding: 20, background: `linear-gradient(145deg, ${C.navy} 0%, ${C.navyDk} 100%)`,
     }}>
       <form onSubmit={handleLogin} style={{
-        background: C.card, padding: "36px 28px", borderRadius: 20,
+        background: C.card, padding: "36px 28px", borderRadius: 26,
         width: "100%", maxWidth: 340, boxShadow: C.shadowMd,
       }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <img src="/logo-masjid.jpg" alt="" style={{ width: 56, height: 56, borderRadius: "50%", border: `2px solid ${C.gold}`, objectFit: "cover", marginBottom: 10 }} onError={e => { e.target.style.display = "none" }} />
-          <h1 style={{ color: C.txt, fontSize: 22, fontWeight: "800" }}>Minbar</h1>
-          <p style={{ color: C.txtMuted, fontSize: 13, marginTop: 2 }}>Pentadbiran Biro Pendidikan</p>
+          <h1 style={{ color: C.txt, fontSize: 26, fontWeight: "800" }}>Minbar</h1>
+          <p style={{ color: C.txtMuted, fontSize: 15, marginTop: 4 }}>Pentadbiran Biro Pendidikan</p>
         </div>
 
         <Medan
@@ -69,12 +69,12 @@ function Login() {
           />
           <button type="button" onClick={() => setTunjukPassword(v => !v)}
             aria-label={tunjukPassword ? "Sembunyikan kata laluan" : "Tunjukkan kata laluan"}
-            style={{ position: "absolute", right: 4, top: 24, width: 44, height: 46, background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            {tunjukPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            style={{ position: "absolute", right: 4, top: 25, width: 48, height: 50, background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {tunjukPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
         </div>
 
-        <Butang type="submit" disabled={loading}>{loading ? "Mengesahkan…" : "Log Masuk"}</Butang>
+        <Butang type="submit" disabled={loading}>{loading ? "Mengesahkan…" : "Log masuk"}</Butang>
       </form>
     </div>
   )

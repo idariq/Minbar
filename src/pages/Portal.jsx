@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { BookOpen, Users2, Wallet, Lock } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
+import { RUANG_NAV } from "../constants/layout.js"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import BottomNav from "../components/layout/BottomNav.jsx"
 import Medan from "../components/ui/Medan.jsx"
@@ -15,7 +16,6 @@ const PAPARAN = [
   { kunci: "pegawai", label: "Pegawai", ikon: Users2 },
   { kunci: "bendahari", label: "Kewangan", ikon: Wallet },
 ]
-const RUANG_NAV = "calc(58px + env(safe-area-inset-bottom))"
 const kunciPin = token => `minbar_portal_pin:${token}`
 
 function Skrin({ ikon: Ikon, tajuk, mesej, children }) {
@@ -25,8 +25,8 @@ function Skrin({ ikon: Ikon, tajuk, mesej, children }) {
       <BarTajuk tajuk="Minbar" sub="Masjid Parit Setongkat" />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center", maxWidth: 360, width: "100%", margin: "0 auto" }}>
         {Ikon && <Ikon size={36} color={C.txtMuted} aria-hidden="true" style={{ marginBottom: 12 }} />}
-        <h2 style={{ fontSize: 16, fontWeight: "800", color: C.txt, marginBottom: 6 }}>{tajuk}</h2>
-        {mesej && <p style={{ fontSize: 13, color: C.txtMuted, marginBottom: 16, lineHeight: 1.5 }}>{mesej}</p>}
+        <h2 style={{ fontSize: 21, lineHeight: 1.3, fontWeight: "800", color: C.txt, marginBottom: 6 }}>{tajuk}</h2>
+        {mesej && <p style={{ fontSize: 16, color: C.txtMuted, marginBottom: 16, lineHeight: 1.5 }}>{mesej}</p>}
         {children}
       </div>
     </div>
@@ -82,7 +82,7 @@ export default function Portal({ token, onKeLogMasuk }) {
     <Skrin ikon={Lock} tajuk="Masukkan PIN" mesej="Pautan ini dilindungi PIN. PIN dihantar berasingan oleh pentadbir.">
       <form onSubmit={e => { e.preventDefault(); if (!pin) return setRalatPin("Sila masukkan PIN."); setRalatPin(""); buka(pin) }} style={{ width: "100%" }}>
         <Medan label="PIN" type="password" inputMode="numeric" autoComplete="one-time-code" autoFocus value={pin} ralat={ralatPin}
-          onChange={e => { setPin(e.target.value.replace(/\D/g, "")); setRalatPin("") }} style={{ textAlign: "center", letterSpacing: 6, fontSize: 18 }} />
+          onChange={e => { setPin(e.target.value.replace(/\D/g, "")); setRalatPin("") }} style={{ textAlign: "center", letterSpacing: 6, fontSize: 20 }} />
         <Butang type="submit" disabled={hantar}>{hantar ? "Mengesahkan…" : "Buka"}</Butang>
       </form>
     </Skrin>
@@ -93,10 +93,10 @@ export default function Portal({ token, onKeLogMasuk }) {
   const banyak = paparan.length > 1
   return (
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: banyak ? RUANG_NAV : 0, maxWidth: 600, margin: "0 auto" }}>
-      {tab === "jadual" && <PortalJadual token={token} pin={pinSah} nama={info.nama} />}
-      {tab === "pegawai" && <PortalPegawai token={token} pin={pinSah} nama={info.nama} />}
-      {tab === "bendahari" && <LaporanBendahari token={token} pin={pinSah} portal ofsetFab={banyak ? 74 : 24} onAdminLogin={onKeLogMasuk} />}
-      {banyak && <BottomNav aktif={tab} onTukar={setTab} senarai={paparan} label="Paparan portal" />}
+      {tab === "jadual" && <PortalJadual token={token} pin={pinSah} />}
+      {tab === "pegawai" && <PortalPegawai token={token} pin={pinSah} />}
+      {tab === "bendahari" && <LaporanBendahari token={token} pin={pinSah} portal onAdminLogin={onKeLogMasuk} />}
+      {banyak && <BottomNav aktif={tab} onTukar={t => { window.scrollTo(0, 0); setTab(t) }} senarai={paparan} label="Paparan portal" />}
     </div>
   )
 }
