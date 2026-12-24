@@ -100,7 +100,7 @@ export default function AksesPortal() {
 
   return (
     <>
-      {ralatMuat && <div role="alert" style={{ padding: 12, borderRadius: 12, background: C.dangerLt, color: C.danger, fontSize: 12.5, marginBottom: 10 }}>{ralatMuat}</div>}
+      {ralatMuat && <div role="alert" style={{ padding: 12, borderRadius: 12, background: C.dangerLt, color: C.danger, fontSize: 14, marginBottom: 10 }}>{ralatMuat}</div>}
 
       {senarai?.map(a => {
         const kunci = a.cuba_gagal >= 5
@@ -110,13 +110,13 @@ export default function AksesPortal() {
             <button type="button" onClick={() => { setBuka(terbuka ? null : a.id); setPinBaru("") }} aria-expanded={terbuka}
               style={{ all: "unset", cursor: "pointer", display: "block", width: "100%", minHeight: 44, boxSizing: "border-box" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <div style={{ flex: 1, fontWeight: "800", fontSize: 14, color: C.txt }}>{a.nama}</div>
-                {kunci && <span style={{ fontSize: 12, fontWeight: "700", color: C.danger }}>Dikunci</span>}
-                {!a.aktif && <span style={{ fontSize: 12, fontWeight: "700", color: C.txtMuted }}>Dibatalkan</span>}
+                <div style={{ flex: 1, fontWeight: "800", fontSize: 16, color: C.txt }}>{a.nama}</div>
+                {kunci && <span style={{ fontSize: 14, fontWeight: "700", color: C.danger }}>Dikunci</span>}
+                {!a.aktif && <span style={{ fontSize: 14, fontWeight: "700", color: C.txtMuted }}>Dibatalkan</span>}
                 {a.perlu_pin && <Lock size={13} color={C.txtMuted} aria-label="Dilindungi PIN" />}
               </div>
-              <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 3 }}>{a.skop.map(k => NAMA_SKOP[k] || k).join(" · ")}</div>
-              <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>{masaLalu(a.terakhir_guna)}</div>
+              <div style={{ fontSize: 14, color: C.txtMuted, marginTop: 3 }}>{a.skop.map(k => NAMA_SKOP[k] || k).join(" · ")}</div>
+              <div style={{ fontSize: 14, color: C.txtMuted, marginTop: 2 }}>{masaLalu(a.terakhir_guna)}</div>
             </button>
             {terbuka && (
               <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -143,7 +143,7 @@ export default function AksesPortal() {
       })}
 
       {senarai && !senarai.length && !ralatMuat && !borang && (
-        <Kad><div style={{ fontSize: 13, color: C.txtMuted, textAlign: "center" }}>Belum ada pautan. Cipta satu untuk berkongsi jadual dengan orang lain (baca sahaja).</div></Kad>
+        <Kad><div style={{ fontSize: 15, color: C.txtMuted, textAlign: "center" }}>Belum ada pautan. Cipta satu untuk berkongsi jadual dengan orang lain (baca sahaja).</div></Kad>
       )}
 
       {borang ? (
@@ -155,13 +155,13 @@ export default function AksesPortal() {
               {SKOP.map(([k, n, ket]) => (
                 <label key={k} style={{ display: "flex", alignItems: "flex-start", gap: 10, minHeight: 44, padding: "6px 0", cursor: "pointer" }}>
                   <input type="checkbox" checked={skop.includes(k)} onChange={() => togolSkop(k)} style={{ width: 20, height: 20, marginTop: 1, accentColor: C.navy }} />
-                  <span><span style={{ fontSize: 14, fontWeight: "600", color: C.txt }}>{n}</span><br /><span style={{ fontSize: 12, color: C.txtMuted }}>{ket}</span></span>
+                  <span><span style={{ fontSize: 16, fontWeight: "600", color: C.txt }}>{n}</span><br /><span style={{ fontSize: 14, color: C.txtMuted }}>{ket}</span></span>
                 </label>
               ))}
             </fieldset>
             <Medan label="PIN (pilihan)" type="password" inputMode="numeric" autoComplete="off" value={pin} petunjuk="4–8 digit. Hantar PIN berasingan daripada pautan. Kosongkan jika tidak perlu."
               onChange={e => { setPin(e.target.value.replace(/\D/g, "")); setRalatBorang("") }} />
-            {ralatBorang && <div role="alert" style={{ color: C.danger, fontSize: 12.5, marginBottom: 10 }}>{ralatBorang}</div>}
+            {ralatBorang && <div role="alert" style={{ color: C.danger, fontSize: 14, marginBottom: 10 }}>{ralatBorang}</div>}
             <div style={{ display: "flex", gap: 8 }}>
               <Butang varian="sekunder" onClick={() => { setBorang(false); setRalatBorang("") }}>Batal</Butang>
               <Butang type="submit" disabled={hantar}>{hantar ? "Mencipta…" : "Cipta pautan"}</Butang>

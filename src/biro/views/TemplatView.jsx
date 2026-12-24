@@ -23,7 +23,7 @@ export default function TemplatView(p) {
   const pilihanPenceramah = semasa => [{ nilai: "", label: "— Pilih penceramah —" }, ...(semasa && !namaAktif.has(semasa) ? [{ nilai: semasa, label: `${semasa} (tidak aktif / tiada dalam Rujukan)` }] : []), ...aktifNama]
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-    <BarTajuk tajuk="Templat Jadual" sub={templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"} onKembali={kembaliTemplat}
+    <BarTajuk tajuk="Templat mingguan" sub={templatUbah ? "● Belum disimpan" : "Jadual tetap mingguan"} onKembali={kembaliTemplat}
       />
     <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px 88px" }}>
       {menuMinggu && <div aria-hidden="true" onClick={() => setMenuMinggu(null)} style={{ position: "fixed", inset: 0, zIndex: 4 }} />}

@@ -17,7 +17,7 @@ export default function RujukanView(p) {
   const senaraiTapis = [...tapis.filter(x => x.aktif), ...tapis.filter(x => !x.aktif)]
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-    <BarTajuk tajuk="Rujukan" sub="Penceramah & Pengisian" onKembali={() => setView("senarai")} />
+    <BarTajuk tajuk="Penceramah dan kitab" sub="Rujukan untuk jadual" onKembali={() => setView("senarai")} />
     <TabBaris label="Rujukan" aktif={tabRujukan} onTukar={setTabRujukan} tab={[{ kunci: "penceramah", ikon: <Users size={14} />, label: "Penceramah" }, { kunci: "pengisian", ikon: <BookOpen size={14} />, label: "Pengisian & Kitab" }]} />
     <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px 88px" }}>
       {tabRujukan === "penceramah" && (<>

@@ -61,7 +61,7 @@ function formatTarikhPenuh(iso, hari) {
   return `${hari}, ${hariNum} ${NAMA_BULAN[bulan]} ${tahun}`
 }
 
-export default function JadualPegawai({ daftarPenjaga }) {
+export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   const { C } = useTheme()
   const [view, setView] = useState("senarai") // senarai | bulan
   const [bulanList, setBulanList] = useState([])
@@ -199,7 +199,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
   // ── LOADING ──
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
-      <BarTajuk tajuk="Jadual Pegawai" />
+      <BarTajuk tajuk="Imam dan bilal" onKembali={onPulang} />
       <SkeSenarai />
     </div>
   )
@@ -207,7 +207,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
   // ── SENARAI BULAN ──
   if (view === "senarai") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <BarTajuk tajuk="Jadual Pegawai" sub="Masjid Parit Setongkat" />
+      <BarTajuk tajuk="Imam dan bilal" sub="Jadual setiap bulan" onKembali={onPulang} />
 
       <div style={{ flex: 1, overflowY: "auto", padding: "16px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
@@ -286,7 +286,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
   // ── BULAN (jadual mingguan) ──
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <BarTajuk tajuk={bulanAktif?.label} sub="Jadual Pegawai"
+      <BarTajuk tajuk={bulanAktif?.label} sub="Imam dan bilal"
         onKembali={kembaliDariBulan}
         kanan={
           <div style={{ fontSize: 12, fontWeight: "600", paddingRight: 8, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
@@ -352,7 +352,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
       </div>
 
       <div style={{ position: "fixed", bottom: RUANG_NAV, left: 0, right: 0, padding: "10px 12px", background: C.card, borderTop: `1px solid ${C.border}`, display: "flex", gap: 8 }}>
-        <button onClick={() => simpan()} disabled={!adaUbah || simpanLoading} style={{ flex: 1, minHeight: 48, padding: "12px", borderRadius: 10, border: "none", background: adaUbah ? C.navyTxt : C.border, color: "white", cursor: adaUbah ? "pointer" : "not-allowed", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        <button onClick={() => simpan()} disabled={!adaUbah || simpanLoading} style={{ flex: 1, minHeight: 48, padding: "12px", borderRadius: 10, border: "none", background: adaUbah ? C.navy : C.border, color: "white", cursor: adaUbah ? "pointer" : "not-allowed", fontSize: 14, fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
           <Check size={16} /> {simpanLoading ? "Menyimpan..." : "Simpan"}
         </button>
       </div>

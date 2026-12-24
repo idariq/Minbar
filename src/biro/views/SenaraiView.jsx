@@ -1,12 +1,12 @@
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
-import { Calendar, Check, Copy, FileText, LayoutList, MoreVertical, Plus, Trash2, Users, X, Zap } from "lucide-react"
+import { Calendar, Check, Copy, FileText, MoreVertical, Plus, Trash2, X, Zap } from "lucide-react"
 import { labelDariBulan } from "../kosong.js"
 
 export default function SenaraiView(p) {
   const { C } = useTheme()
-  const { onKembali, buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading } = p
+  const { onKembali, buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, simpanLoading } = p
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
     {/* Navbar */}
@@ -24,29 +24,6 @@ export default function SenaraiView(p) {
           <button onClick={() => setNotisAutoJana(null)} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}><X size={14} color={C.green} /></button>
         </div>
       )}
-
-      {/* Pengurusan */}
-      <div style={{ fontSize: 12, fontWeight: "700", color: C.txtMuted, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>Pengurusan</div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 24 }}>
-        <button onClick={() => { setView("rujukan"); setTabRujukan("penceramah") }} style={{ padding: "16px 12px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.card, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, textAlign: "left" }}>
-          <div style={{ width: 36, height: 36, borderRadius: 10, background: C.primaryLt, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <Users size={18} color={C.primary} />
-          </div>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: "700", color: C.txt }}>Rujukan</div>
-            <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>Penceramah & kitab</div>
-          </div>
-        </button>
-        <button onClick={() => setView("templat")} style={{ padding: "16px 12px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.card, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, textAlign: "left" }}>
-          <div style={{ width: 36, height: 36, borderRadius: 10, background: C.greenLt, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <LayoutList size={18} color={C.green} />
-          </div>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: "700", color: C.txt }}>Templat Jadual</div>
-            <div style={{ fontSize: 12, color: C.txtMuted, marginTop: 2 }}>Jadual tetap mingguan</div>
-          </div>
-        </button>
-      </div>
 
       {/* Rekod bulan */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>

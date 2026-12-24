@@ -22,7 +22,7 @@ dalam app (log masuk admin → Biro Pendidikan → pratonton Bendahari).
 
 ## Akses Portal (baca sahaja, pautan berasingan)
 
-Pentadbir mencipta pautan setiap penerima di tab **Lagi → Akses portal**: `https://<domain>/?portal=<token>`.
+Pentadbir mencipta pautan setiap penerima di **Tetapan → Pautan bendahari dan portal**: `https://<domain>/?portal=<token>`.
 Setiap pautan ada skop paparan (`jadual` / `pegawai` / `bendahari`), PIN pilihan (di-hash bcrypt, dikunci
 selepas 5 percubaan salah), boleh dibatalkan, dan merekod "terakhir dibuka". Data hanya keluar melalui
 fungsi baca-sahaja `portal_*` (security definer) yang menapis kewangan daripada skop `jadual`.

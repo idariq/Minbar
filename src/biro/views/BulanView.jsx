@@ -2,9 +2,9 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { useState } from "react"
-import { ArrowLeft, Users, ChevronDown, ChevronRight, Download, RotateCcw, Trash2, Upload, X } from "lucide-react"
+import { ArrowLeft, Users, ChevronDown, ChevronRight, Download, Trash2, Upload, X } from "lucide-react"
 import BannerSimpan from "../../components/BannerSimpan.jsx"
-import { PENCERAMAH_SEDIA_ADA, PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT, WAKTU_OPTS } from "../konstanta.js"
+import { PENCERAMAH_SEDIA_ADA } from "../konstanta.js"
 import JadualView from "./JadualView.jsx"
 import WangView from "./WangView.jsx"
 import PratontonPoster from "./PratontonPoster.jsx"
@@ -36,7 +36,7 @@ function PaparanHalamanPdf({ pages }) {
 
 export default function BulanView(p) {
   const { C } = useTheme()
-  const { mod, kemasSemulaMasaWaktu, kemasSemulaMasaProgram, adaUbah, addPgKitab, addPgList, bendahariLink, buangMasaProgram, bulanAktif, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, inp, janaKadPenceramah, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, masaProgram, masaWaktu, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, padamPenceramah, penceramahBaru, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setModalPenceramah, setModalTetapanMasa, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah } = p
+  const { mod, adaUbah, addPgKitab, addPgList, bendahariLink, bulanAktif, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, inp, janaKadPenceramah, kemasKiniPenceramah, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, padamPenceramah, penceramahBaru, praLaporanState, praState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah } = p
   const teksSimpan = statusSimpan ? "Gagal simpan" : simpanLoading || adaUbah ? "Menyimpan…" : "Tersimpan"
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -136,56 +136,6 @@ export default function BulanView(p) {
                 </button>
               ))
             })()}
-          </div>
-        </div>
-      </div>
-    )}
-
-    {/* Tetapan Masa Waktu modal */}
-    {modalTetapanMasa && (
-      <div style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-        <div style={{ background: C.card, borderRadius: "16px 16px 0 0", width: "100%", maxWidth: 480, maxHeight: "75vh", display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 16px 14px", flexShrink: 0 }}>
-            <div style={{ fontWeight: "800", fontSize: 15, color: C.txt }}>Tetapan Masa Waktu</div>
-            <button onClick={() => setModalTetapanMasa(false)} style={{ background: "none", border: "none", cursor: "pointer" }}><X size={20} color={C.txtMuted} /></button>
-          </div>
-          <div style={{ overflowY: "auto", flex: 1, padding: "0 16px 40px" }}>
-            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 14 }}>
-              Teks masa ini dipapar pada poster, kad penceramah dan mesej WhatsApp bagi setiap waktu. Ubah mengikut keperluan masjid.
-            </div>
-            {WAKTU_OPTS.map(w => (
-              <div key={w} style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>{w}</div>
-                <input value={masaWaktu[w] ?? ""} onChange={e => kemasMasaWaktu(w, e.target.value)} placeholder={WAKTU_MASA_DEFAULT[w]} style={inp} />
-              </div>
-            ))}
-            <button onClick={() => { kemasSemulaMasaWaktu() }} style={{ minHeight: 44, width: "100%", padding: "9px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", color: C.txtMuted, cursor: "pointer", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-              <RotateCcw size={13} /> Set semula ke lalai
-            </button>
-
-            <div style={{ height: 1, background: C.border, margin: "20px 0 16px" }} />
-            <div style={{ fontWeight: "800", fontSize: 14, color: C.txt, marginBottom: 6 }}>Tetapan Masa Program</div>
-            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 14 }}>
-              Sesetengah program (cth Khujakan, Kelas Jenazah, Tahsin) ada masa tersendiri yang lari daripada masa lalai waktu di atas. Dipadankan ikut nama topik pengisian — kosongkan untuk guna masa lalai waktu.
-            </div>
-            {Object.keys(masaProgram).map(nama => (
-              <div key={nama} style={{ marginBottom: 12 }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 3 }}>
-                  <div style={{ fontSize: 12, color: C.txtMuted }}>{nama}</div>
-                  {!(nama in PROGRAM_MASA_DEFAULT) && (
-                    <button onClick={() => buangMasaProgram(nama)} style={{ background: "none", border: "none", cursor: "pointer", padding: 2, color: C.danger }}><X size={13} /></button>
-                  )}
-                </div>
-                <input value={masaProgram[nama] ?? ""} onChange={e => kemasMasaProgram(nama, e.target.value)} placeholder={PROGRAM_MASA_DEFAULT[nama] || ""} style={inp} />
-              </div>
-            ))}
-            <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-              <div style={{ flex: 1, minWidth: 0 }}><Lungsur cari label="Topik pengisian" tajuk="Topik pengisian (daripada Rujukan)" nilai={programBaruNama} onUbah={setProgramBaruNama} kosong="Pilih topik pengisian…" pilihan={pilihanRujukan(senaraiPengisian, programBaruNama)} /></div>
-              <button onClick={tambahMasaProgram} style={{ minHeight: 44, padding: "6px 14px", borderRadius: 8, border: "none", background: C.navy, color: "white", cursor: "pointer", fontWeight: "700", fontSize: 13, whiteSpace: "nowrap" }}>+ Tambah</button>
-            </div>
-            <button onClick={() => { kemasSemulaMasaProgram() }} style={{ minHeight: 44, width: "100%", padding: "9px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", color: C.txtMuted, cursor: "pointer", fontSize: 12, fontWeight: "600", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-              <RotateCcw size={13} /> Set semula ke lalai
-            </button>
           </div>
         </div>
       </div>
