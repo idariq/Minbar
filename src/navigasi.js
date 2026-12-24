@@ -5,6 +5,17 @@
 const tindanan = []
 let abaikan = 0
 let dipasang = false
+let baki = 0 // entri lapisan yang baru ditutup, belum dibuang daripada sejarah
+
+// Buang entri lebihan selepas kemas kini skrin selesai. Ditangguh supaya helaian yang digantikan terus oleh
+// helaian lain menggunakan semula entri yang sama: `back()` serentak dengan `pushState()` boleh berundur terlalu jauh.
+function buangBaki() {
+  if (!baki) return
+  const n = baki
+  baki = 0
+  abaikan++ // satu go(-n) = satu popstate
+  window.history.go(-n)
+}
 
 function pasang() {
   if (dipasang) return
@@ -25,11 +36,12 @@ export function daftarKembali(kembali) {
   pasang()
   const lapisan = { kembali, sudahPop: false }
   tindanan.push(lapisan)
-  window.history.pushState({ minbar: 1 }, "")
+  if (baki > 0) baki--
+  else window.history.pushState({ minbar: 1 }, "")
   return () => {
     const i = tindanan.indexOf(lapisan)
     if (i >= 0) tindanan.splice(i, 1)
     // Ditutup melalui UI (bukan butang sistem) → buang entri sejarah yang ditolak tadi.
-    if (!lapisan.sudahPop) { abaikan++; window.history.back() }
+    if (!lapisan.sudahPop) { baki++; setTimeout(buangBaki, 0) }
   }
 }

@@ -1,21 +1,16 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
-import { RUANG_NAV } from "../../constants/layout.js"
-import TabBaris from "../../components/ui/TabBaris.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
-import IkonBtn from "../../components/ui/IkonBtn.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import { useState } from "react"
-import { ArrowLeft, Users, Calendar, ChevronDown, ChevronRight, Download, FileText, MoreVertical, Plus, RotateCcw, Settings, Trash2, Upload, Wallet, X } from "lucide-react"
+import { ArrowLeft, Users, ChevronDown, ChevronRight, Download, RotateCcw, Trash2, Upload, X } from "lucide-react"
 import BannerSimpan from "../../components/BannerSimpan.jsx"
-import { DEFAULT_PROGRAM, DOW_HARI, PENCERAMAH_SEDIA_ADA, PROGRAM_MASA_DEFAULT, PROGRAM_OPTS, WAKTU_CUTOFF_HOUR, WAKTU_MASA_DEFAULT, WAKTU_OPTS } from "../konstanta.js"
+import { PENCERAMAH_SEDIA_ADA, PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT, WAKTU_OPTS } from "../konstanta.js"
+import JadualView from "./JadualView.jsx"
 import KewanganTab from "./KewanganTab.jsx"
 import PratontonPoster from "./PratontonPoster.jsx"
 import LaporanBendahari from "../../pages/LaporanBendahari.jsx"
-import { slotKosong } from "../kosong.js"
-import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { kitabTeks, pilihanRujukan } from "../program.js"
-import { bolehTasbih, ubahanProgram } from "../templat.js"
 
 // Paparan halaman PDF dengan butang zoom (halaman A2 lebar — di telefon perlu dibesarkan untuk baca)
 function PaparanHalamanPdf({ pages }) {
@@ -42,7 +37,8 @@ function PaparanHalamanPdf({ pages }) {
 
 export default function BulanView(p) {
   const { C } = useTheme()
-  const { kemasSemulaMasaWaktu, kemasSemulaMasaProgram, kembaliDariBulan, adaUbah, addPgKitab, addPgList, bendahariLink, buangMasaProgram, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, expandSlot, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, inp, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaPosterId, kemas, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, kemasSlot, masaProgram, masaWaktu, menuSlot, mingguBuka, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, padamKonfirmSlot, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setExpandSlot, setMenuSlot, setMingguBuka, setModalPenceramah, setModalTetapanMasa, setPadamKonfirmSlot, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setShowFabMenu, setShowSenaraiKad, setStatusSimpan, setTab, showFabMenu, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, waLoading, waktuText, waktuWarna } = p
+  const { keAkar, kemasSemulaMasaWaktu, kemasSemulaMasaProgram, adaUbah, addPgKitab, addPgList, bendahariLink, buangMasaProgram, bulanAktif, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, inp, janaKadPenceramah, kemasKiniPenceramah, kemasMasaProgram, kemasMasaWaktu, masaProgram, masaWaktu, modalPenceramah, modalTetapanMasa, muatPenceramahSediaAda, muatSemulaBulanAktif, padamPenceramah, penceramahBaru, praLaporanState, praState, pratontonBendahari, pratontonPoster, programBaruNama, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setModalPenceramah, setModalTetapanMasa, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setProgramBaruNama, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, tab, tambahMasaProgram, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah } = p
+  const teksSimpan = statusSimpan ? "Gagal simpan" : simpanLoading || adaUbah ? "Menyimpan…" : "Tersimpan"
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
     <PratontonPoster poster={pratontonPoster} onTutup={() => setPratontonPoster(null)} />
@@ -63,239 +59,13 @@ export default function BulanView(p) {
         </div>
       </div>
     )}
-    {/* Navbar */}
-    <BarTajuk tajuk={bulanAktif?.label} sub="Biro Pendidikan dan Dakwah"
-      onKembali={kembaliDariBulan}
-      kanan={<>
-        <div style={{ fontSize: 12, fontWeight: "600", paddingRight: 4, color: statusSimpan ? C.danger : simpanLoading ? C.gold : adaUbah ? C.gold : C.green }}>
-          {statusSimpan ? "⚠ Gagal simpan" : simpanLoading ? "Menyimpan..." : adaUbah ? "● Belum simpan" : "✓ Tersimpan"}
-        </div>
-        <IkonBtn label="Tetapan masa waktu" onClick={() => setModalTetapanMasa(true)} style={{ color: "white" }}><Settings size={20} aria-hidden="true" /></IkonBtn>
-      </>} />
-
+    {tab === "kewangan" && <BarTajuk tajuk="Laporan wang" sub={bulanAktif?.label} onKembali={keAkar}
+      kanan={<div style={{ fontSize: 13, fontWeight: "600", padding: "0 10px", color: "white" }}>{teksSimpan}</div>} />}
     <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpanSekarang() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
-    {/* Tab selector */}
-    <TabBaris label="Bahagian bulan" aktif={tab} onTukar={setTab} tab={[{ kunci: "jadual", ikon: <Calendar size={14} />, label: "Jadual" }, { kunci: "kewangan", ikon: <Wallet size={14} />, label: "Laporan" }]} />
-
-    <div style={{ flex: 1, overflowY: "auto", padding: "12px 12px 88px" }}>
-
-      {/* ── TAB JADUAL ── */}
-      {tab === "jadual" && (
-        <>
-        {data.minggu.map((minggu, mIdx) => {
-        const buka = !!mingguBuka[mIdx]
-        return (
-          <div key={minggu.id || mIdx} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, marginBottom: 12, overflow: "hidden" }}>
-            <div style={{ background: C.navy, display: "flex", alignItems: "center", padding: "8px 12px", gap: 8 }}>
-              <div style={{ flex: 1, cursor: "pointer" }} onClick={() => setMingguBuka(p => ({ ...p, [mIdx]: !buka }))}>
-                <div style={{ color: "white", fontWeight: "700", fontSize: 13 }}>Minggu {mIdx + 1}</div>
-                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", marginTop: 1 }}>{minggu.slots.length} slot kuliah</div>
-              </div>
-              <div style={{ display: "flex", alignItems: "center" }}>
-                {buka ? <ChevronDown size={16} color="white" style={{ cursor: "pointer" }} onClick={() => setMingguBuka(p => ({ ...p, [mIdx]: false }))} />
-                      : <ChevronRight size={16} color="white" style={{ cursor: "pointer" }} onClick={() => setMingguBuka(p => ({ ...p, [mIdx]: true }))} />}
-              </div>
-            </div>
-            {buka && (
-              <div style={{ padding: "10px 10px 6px" }}>
-                {minggu.slots.map((slot, sIdx) => {
-                  const isExp = expandSlot === slot.id
-                  const isLepas = (() => {
-                    if (slot.ditangguhJadual) return false
-                    const iso = tarikhKeISO(slot.tarikh, bulanAktif?.bulan)
-                    if (!iso) return false
-                    const now = new Date()
-                    const slotDay = new Date(iso + "T00:00:00")
-                    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-                    if (slotDay < todayStart) return true
-                    if (slotDay > todayStart) return false
-                    return now.getHours() >= (WAKTU_CUTOFF_HOUR[slot.waktu] || 23)
-                  })()
-                  return (
-                    <div key={slot.id} id={`slot-${slot.id}`} style={{ border: isExp ? `1.5px solid ${C.navyTxt}` : isLepas ? `1px solid ${C.green}80` : `1px solid ${C.border}`, borderRadius: 8, marginBottom: 8, overflow: "hidden", background: isLepas ? C.greenLt : C.bg }}>
-                      <div style={{ display: "flex", alignItems: "center", padding: "8px 10px", gap: 8, background: isExp ? C.primaryLt : isLepas ? C.greenLt : "transparent", borderBottom: isExp ? `1px solid ${C.border}` : "none" }}>
-                        <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, cursor: "pointer", minWidth: 0 }} onClick={() => { setExpandSlot(isExp ? null : slot.id); setMenuSlot(null) }}>
-                          <div style={{ minWidth: 38 }}>
-                            <div style={{ fontSize: 12, fontWeight: "700", color: C.navyTxt }}>{formatTarikh(slot.tarikh) || "—"}</div>
-                            <div style={{ fontSize: 12, color: C.txtMuted }}>{slot.hari}</div>
-                          </div>
-                          <span style={{ fontSize: 12, fontWeight: "600", padding: "1px 5px", borderRadius: 4, background: waktuWarna[slot.waktu] || C.bg, color: waktuText[slot.waktu] || C.txtMuted, whiteSpace: "nowrap" }}>{slot.waktu}</span>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
-                              <div style={{ fontSize: 12, fontWeight: "600", color: slot.ditangguhJadual ? C.danger : C.txt, overflowWrap: "anywhere", lineHeight: 1.3 }}>{slot.penceramah || <span style={{ color: C.txtMuted }}>Penceramah...</span>}</div>
-                              {isLepas && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.greenLt, color: C.green, whiteSpace: "nowrap", flexShrink: 0 }}>✓ Lepas</span>}
-                              {slot.ditangguhJadual && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.dangerLt, color: C.danger, whiteSpace: "nowrap", flexShrink: 0 }}>Tangguh</span>}
-                              {slot.muslimat && <span style={{ fontSize: 12, fontWeight: "700", padding: "1px 5px", borderRadius: 4, background: C.purpleLt, color: C.purple, whiteSpace: "nowrap", flexShrink: 0 }}>HELWA</span>}
-                            </div>
-                            <div style={{ fontSize: 12, color: C.txtMuted, wordBreak: "break-word" }}>{getPengisian(slot) || "—"}</div>
-                          </div>
-                          {isExp ? <ChevronDown size={14} color={C.navyTxt} /> : <ChevronRight size={14} color={C.txtMuted} />}
-                        </div>
-                        <button aria-label="Menu tindakan" onClick={e => { e.stopPropagation(); if (menuSlot === slot.id) { setMenuSlot(null); setPadamKonfirmSlot(null) } else { setMenuSlot(slot.id); setPadamKonfirmSlot(null) } }} style={{ padding: 0, minWidth: 44, minHeight: 44, margin: -10, justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "flex", alignItems: "center", flexShrink: 0 }}>
-                          <MoreVertical size={15} />
-                        </button>
-                      </div>
-
-                      {menuSlot === slot.id && (
-                        padamKonfirmSlot === slot.id ? (
-                          <div style={{ borderTop: `1px solid ${C.border}`, padding: "8px 12px", background: C.dangerLt, display: "flex", alignItems: "center", gap: 8 }}>
-                            <span style={{ flex: 1, fontSize: 12, color: C.danger }}>Padam slot ini?</span>
-                            <button onClick={() => { kemas(d => { d.minggu[mIdx].slots.splice(sIdx, 1) }); setMenuSlot(null); setPadamKonfirmSlot(null); setExpandSlot(null) }} style={{ minHeight: 44, padding: "4px 12px", borderRadius: 6, border: "none", background: C.danger, color: "white", cursor: "pointer", fontSize: 12, fontWeight: "700" }}>Padam</button>
-                            <button onClick={() => { setMenuSlot(null); setPadamKonfirmSlot(null) }} style={{ minHeight: 44, padding: "4px 10px", borderRadius: 6, border: `1px solid ${C.border}`, background: "none", cursor: "pointer", fontSize: 12 }}>Batal</button>
-                          </div>
-                        ) : (
-                          <div style={{ borderTop: `1px solid ${C.border}`, background: C.bg }}>
-                            <button onClick={() => { const baru = slotKosong(); kemas(d => { d.minggu[mIdx].slots.splice(sIdx + 1, 0, baru) }); setExpandSlot(baru.id); setMenuSlot(null) }} style={{ minHeight: 44, width: "100%", padding: "9px 14px", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: C.navyTxt, display: "flex", alignItems: "center", gap: 8, textAlign: "left" }}>
-                              <Plus size={13} /> Tambah slot di bawah
-                            </button>
-                            <div style={{ height: 1, background: C.border, margin: "0 12px" }} />
-                            <button onClick={() => setPadamKonfirmSlot(slot.id)} style={{ minHeight: 44, width: "100%", padding: "9px 14px", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: C.danger, display: "flex", alignItems: "center", gap: 8, textAlign: "left" }}>
-                              <Trash2 size={13} /> Padam slot ini
-                            </button>
-                          </div>
-                        )
-                      )}
-
-                      {isExp && (
-                        <div style={{ padding: "10px", borderTop: `1px solid ${C.border}`, background: C.card, display: "flex", flexDirection: "column", gap: 8 }}>
-                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                            <div>
-                              <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Tarikh</div>
-                              <input aria-label="Tarikh kuliah" type="date" value={tarikhKeISO(slot.tarikh, bulanAktif?.bulan)} onChange={e => { const v = e.target.value; kemas(d => { const s = d.minggu[mIdx].slots.find(s => s.id === slot.id); if (s) { s.tarikh = v; if (v) s.hari = DOW_HARI[new Date(v + "T00:00:00").getDay()] } }) }} style={inp} />
-                            </div>
-                            <div>
-                              <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Waktu</div>
-                              <Lungsur label="Waktu" nilai={slot.waktu} onUbah={v => { kemasSlot(mIdx, slot.id, "waktu", v); kemasSlot(mIdx, slot.id, "jenisProgram", "") }} pilihan={WAKTU_OPTS} />
-                            </div>
-                            <div>
-                              <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Jenis Program</div>
-                              <Lungsur label="Jenis Program" nilai={slot.jenisProgram || ""} onUbah={v => { kemasSlot(mIdx, slot.id, "jenisProgram", v); Object.entries(ubahanProgram(v)).forEach(([k, n]) => kemasSlot(mIdx, slot.id, k, n)) }}
-                                pilihan={[{ nilai: "", label: `— ${DEFAULT_PROGRAM[slot.waktu] || "Pilih Program"} —` }, ...PROGRAM_OPTS]} />
-                            </div>
-                          </div>
-                          <div>
-                            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Masa (pilihan — kosongkan untuk guna tetapan lalai {slot.waktu})</div>
-                            <input value={slot.masaKustom || ""} onChange={e => kemasSlot(mIdx, slot.id, "masaKustom", e.target.value)} placeholder={getMasaSlot({ ...slot, masaKustom: "" })} style={inp} />
-                          </div>
-                          <div>
-                            <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Penceramah</div>
-                            <Lungsur label="Penceramah" tajuk="Pilih penceramah" nilai={cariPenceramah(slot.penceramah)?.nama ?? slot.penceramah} onUbah={nama => {
-                              if (nama === "__baru__") { setModalPenceramah(true); return }
-                              kemasSlot(mIdx, slot.id, "penceramah", nama)
-                              kemasSlot(mIdx, slot.id, "idPenceramah", cariPenceramah(nama)?.id || "")
-                              const profil = cariPenceramah(nama)
-                              const pgl = (profil?.pengisian_list || []).filter(x => x.pengisian || kitabTeks(x))
-                              if (pgl.length === 1) {
-                                kemasSlot(mIdx, slot.id, "pengisian", [pgl[0].pengisian, kitabTeks(pgl[0])].filter(Boolean).join(" – "))
-                              } else if (pgl.length > 1) {
-                                kemasSlot(mIdx, slot.id, "pengisian", "")
-                              }
-                            }} pilihan={[
-                              { nilai: "", label: "— Pilih penceramah —" },
-                              ...(slot.penceramah && !cariPenceramah(slot.penceramah) ? [{ nilai: slot.penceramah, label: `${slot.penceramah} ⚠️` }] : []),
-                              ...penceramahList.map(p => ({ nilai: p.nama, label: p.nama })),
-                              { nilai: "__baru__", label: "＋ Tambah Penceramah Baru..." },
-                            ]} />
-                          </div>
-                          {(() => {
-                            const profil = cariPenceramah(slot.penceramah)
-                            const pgl = (profil?.pengisian_list || []).filter(x => x.pengisian || kitabTeks(x))
-                            if (pgl.length === 1 && !slot.programRasmi) {
-                              return (
-                                <div>
-                                  <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Pengisian / Kitab</div>
-                                  <div style={{ padding: "6px 8px", borderRadius: 6, border: `1px solid ${C.border}`, fontSize: 12, background: C.bg, color: C.txt }}>
-                                    {[pgl[0].pengisian, kitabTeks(pgl[0])].filter(Boolean).join(" – ") || "—"}
-                                  </div>
-                                </div>
-                              )
-                            }
-                            if (pgl.length > 1 && !slot.programRasmi) {
-                              return (
-                                <div>
-                                  <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Pengisian / Kitab</div>
-                                  <Lungsur label="Pengisian / Kitab" nilai={slot.pengisian} onUbah={v => kemasSlot(mIdx, slot.id, "pengisian", v)}
-                                    pilihan={[{ nilai: "", label: "— Pilih pengisian —" }, ...pgl.map(x => { const v = [x.pengisian, kitabTeks(x)].filter(Boolean).join(" – "); return { nilai: v, label: v } })]} />
-                                </div>
-                              )
-                            }
-                            return (
-                              <div>
-                                <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Tajuk Pengisian / Kitab</div>
-                                <input value={slot.pengisian} onChange={e => kemasSlot(mIdx, slot.id, "pengisian", e.target.value)} placeholder="cth: Sirah Nabawiyah" style={inp} />
-                              </div>
-                            )
-                          })()}
-                          {(slot.jenisProgram === "Kelas Muslimat" || slot.muslimat) && <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
-                            <input type="checkbox" checked={!!slot.muslimat} onChange={e => kemasSlot(mIdx, slot.id, "muslimat", e.target.checked)} style={{ width: 20, height: 20 }} />
-                            Saguhati diuruskan HELWA (kuliah muslimat)
-                          </label>}
-                          {bolehTasbih(slot.waktu, slot.jenisProgram) && (
-                          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
-                            <input type="checkbox" checked={!!slot.solatTasbih} onChange={e => kemasSlot(mIdx, slot.id, "solatTasbih", e.target.checked)} style={{ width: 20, height: 20 }} />
-                            Ada Solat Tasbih Sebelum Kuliah
-                          </label>
-                          )}
-                          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.txtMuted, cursor: "pointer", userSelect: "none" }}>
-                            <input type="checkbox" checked={!!slot.programRasmi} onChange={e => kemasSlot(mIdx, slot.id, "programRasmi", e.target.checked)} style={{ width: 20, height: 20 }} />
-                            Program rasmi (ditanda khas dalam jadual; tidak dikira dalam bajet agihan)
-                          </label>
-                          {(slot.programRasmi || (slot.jenisProgram || "").startsWith("Program ")) && (
-                            <div>
-                              <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Nota program (dipaparkan di jadual & portal)</div>
-                              <input value={slot.notaProgram || ""} onChange={e => kemasSlot(mIdx, slot.id, "notaProgram", e.target.value)} placeholder="cth: Bersama jemaah, jamuan selepas Maghrib" style={inp} />
-                            </div>
-                          )}
-
-                          <div style={{ borderTop: `1px dashed ${C.border}`, paddingTop: 8 }}>
-                            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: slot.ditangguhJadual ? C.danger : C.txtMuted, cursor: "pointer", userSelect: "none", fontWeight: slot.ditangguhJadual ? "600" : "normal" }}>
-                              <input type="checkbox" checked={!!slot.ditangguhJadual} onChange={e => kemasSlot(mIdx, slot.id, "ditangguhJadual", e.target.checked)} style={{ width: 20, height: 20, accentColor: "#b91c1c" }} />
-                              Ditangguhkan
-                            </label>
-                            {slot.ditangguhJadual && (
-                              <div style={{ marginTop: 6 }}>
-                                <div style={{ fontSize: 12, color: C.txtMuted, marginBottom: 3 }}>Nota (jika perlu)</div>
-                                <input value={slot.ganti || ""} onChange={e => kemasSlot(mIdx, slot.id, "ganti", e.target.value)} placeholder="Sebab atau catatan penangguhan..." style={{ ...inp, borderColor: "#fca5a5" }} />
-                              </div>
-                            )}
-                          </div>
-
-
-                          {!slot.programRasmi && !slot.ditangguhJadual && (
-                            <div style={{ borderTop: `1px dashed ${C.border}`, paddingTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
-                              {semPenceramah.find(p => p.nama === slot.penceramah)?.gambar_url && (
-                                <button
-                                  onClick={() => janaPosterId(slot, mIdx + 1)}
-                                  style={{
-                                    width: "100%", padding: "8px", borderRadius: 8,
-                                    border: `1.5px solid ${C.purpleDk}`,
-                                    background: C.purpleLt, color: C.purple,
-                                    cursor: "pointer", fontSize: 12, fontWeight: "700",
-                                    display: "flex", alignItems: "center", justifyContent: "center", gap: 7
-                                  }}
-                                >
-                                  🎨 Jana Poster
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        )
-        })}
-        </>
-      )}
-
-      {/* ── TAB KEWANGAN ── */}
-      {tab === "kewangan" && <KewanganTab {...p} />}
-    </div>
+    {tab === "kewangan"
+      ? <div style={{ flex: 1, overflowY: "auto", padding: "12px 12px 88px" }}><KewanganTab {...p} /></div>
+      : <JadualView key={bulanAktif?.id} {...p} teksSimpan={teksSimpan} />}
 
     {/* Modal pratonton Laporan PDF */}
     {praLaporanState && (
@@ -346,48 +116,6 @@ export default function BulanView(p) {
           </button>
         </div>
       </div>
-    )}
-
-    {/* Speed-dial FAB — tab jadual */}
-    {data && bulanAktif && tab === "jadual" && (
-      <>
-        <div style={{ position: "fixed", bottom: `calc(24px + ${RUANG_NAV})`, right: 16, zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
-          {showFabMenu && (
-            <button
-              onClick={() => { setShowFabMenu(false); janaJadualCetak() }}
-              disabled={cetakLoading}
-              style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 24, border: "none", background: cetakLoading ? C.txtMuted : C.navy, color: "white", cursor: cetakLoading ? "not-allowed" : "pointer", fontSize: 13, fontWeight: "700", boxShadow: "0 4px 14px rgba(0,0,0,0.25)", whiteSpace: "nowrap" }}
-            >
-              <FileText size={15} />
-              {cetakLoading ? "Menjana..." : "Jadual A2"}
-            </button>
-          )}
-          {showFabMenu && (
-            <button
-              onClick={() => { setShowFabMenu(false); janaJadualWA() }}
-              disabled={waLoading}
-              style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 24, border: "none", background: waLoading ? C.txtMuted : C.teal, color: "white", cursor: waLoading ? "not-allowed" : "pointer", fontSize: 13, fontWeight: "700", boxShadow: "0 4px 14px rgba(0,0,0,0.25)", whiteSpace: "nowrap" }}
-            >
-              <FileText size={15} />
-              {waLoading ? "Menjana..." : "Jadual WA"}
-            </button>
-          )}
-          {showFabMenu && (
-            <button
-              onClick={() => { setShowFabMenu(false); setShowSenaraiKad(true) }}
-              style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 24, border: "none", background: C.cyan, color: "white", cursor: "pointer", fontSize: 13, fontWeight: "700", boxShadow: "0 4px 14px rgba(0,0,0,0.25)", whiteSpace: "nowrap" }}
-            >
-              🗓️ Jana Kad
-            </button>
-          )}
-          <button
-            onClick={() => setShowFabMenu(v => !v)}
-            style={{ width: 52, height: 52, borderRadius: "50%", border: "none", background: showFabMenu ? C.txtMuted : C.navy, color: "white", cursor: "pointer", fontSize: 22, boxShadow: "0 4px 18px rgba(0,0,0,0.30)", display: "flex", alignItems: "center", justifyContent: "center" }}
-          >
-            {showFabMenu ? "✕" : "+"}
-          </button>
-        </div>
-      </>
     )}
 
     {/* Senarai kad penceramah modal */}

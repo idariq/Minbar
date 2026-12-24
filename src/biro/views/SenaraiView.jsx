@@ -6,11 +6,11 @@ import { labelDariBulan } from "../kosong.js"
 
 export default function SenaraiView(p) {
   const { C } = useTheme()
-  const { buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading } = p
+  const { onKembali, buatBulanBaru, bukaBulan, bulanList, formBulan, inp, konfirmasiPadam, menuBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setKonfirmasiPadam, setMenuBulan, setModalBulanBaru, setNotisAutoJana, setTabRujukan, setView, simpanLoading } = p
   return (
   <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
     {/* Navbar */}
-    <BarTajuk tajuk="Biro Pendidikan" sub="Masjid Parit Setongkat" />
+    <BarTajuk tajuk="Semua bulan" sub="Jadual kuliah" onKembali={onKembali} />
 
     <div style={{ flex: 1, overflowY: "auto", background: C.bg }}>
     <div style={{ padding: "20px 16px 88px" }}>

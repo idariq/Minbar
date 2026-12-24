@@ -19,6 +19,11 @@ export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahLi
   const pengganti = penceramahList.map(p => p.nama)
   return (
     <Helaian atas={atas} tajuk={tajuk} sub={sub} onTutup={onTutup}>
+      {slot.ditangguhJadual ? (
+        <div style={{ padding: 14, borderRadius: 16, background: C.warningLt, color: C.warningTxt, fontSize: 15, fontWeight: "600", lineHeight: 1.45 }}>
+          Ditangguhkan dalam jadual{slot.ganti ? `: ${slot.ganti}` : ""}. Tekan Ubah butiran untuk mengaktifkannya semula.
+        </div>
+      ) : (<>
       <div role="group" aria-label="Status kehadiran" style={{ display: "flex", gap: 5, padding: 5, borderRadius: 19, background: C.bg, border: `1px solid ${C.border}` }}>
         {["Hadir", "Ganti", "Tangguh"].map(v => {
           const pilih = slot.status === v
@@ -43,6 +48,7 @@ export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahLi
         {teksWang(slot, data)}
         {slot.hadirAuto && <div style={{ fontWeight: "500", color: C.txtMuted }}>Ditanda Hadir secara automatik.</div>}
       </div>
+      </>)}
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${onPoster ? 2 : 1}, minmax(0, 1fr))`, gap: 10 }}>
         {onPoster && <button type="button" onClick={onPoster} disabled={!posterSedia} style={{ ...kedua, opacity: posterSedia ? 1 : 0.6 }}><Image size={20} aria-hidden="true" /> {posterSedia ? "Poster" : "Menjana…"}</button>}
         <button type="button" onClick={onWhatsApp} style={kedua}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>

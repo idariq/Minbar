@@ -1,6 +1,6 @@
 import { pecahBaki } from "./agihan.js"
 import { adaLejar, kiraLejar } from "./lejar.js"
-import { tarikhKeISO } from "./tarikh.js"
+import { tambahHari, tarikhKeISO } from "./tarikh.js"
 import { WAKTU_SORT, WAKTU_CUTOFF_HOUR } from "./konstanta.js"
 
 const BULAN = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"]
@@ -36,13 +36,6 @@ export function ringkasWang(data, bulan) {
 export function perluPenceramah(data, bulan, hariISO) {
   return (data?.minggu || []).flatMap(m => m.slots || [])
     .filter(s => slotBiro(s) && !s.programRasmi && !(s.penceramah || "").trim() && tarikhKeISO(s.tarikh, bulan) >= hariISO).length
-}
-
-/** Tarikh ISO + n hari. */
-export function tambahHari(iso, n) {
-  const d = new Date(iso + "T00:00:00Z")
-  d.setUTCDate(d.getUTCDate() + n)
-  return d.toISOString().slice(0, 10)
 }
 
 /**
