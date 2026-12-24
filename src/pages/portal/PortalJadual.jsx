@@ -5,62 +5,65 @@ import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
-import { formatTarikh } from "../../biro/tarikh.js"
+import { WAKTU_SORT } from "../../biro/konstanta.js"
+import { formatTarikh, tarikhKeISO } from "../../biro/tarikh.js"
 import { getNamaProgram } from "../../biro/program.js"
 import { isoHariIni } from "../../biro/ringkasan.js"
 import { BookOpen } from "lucide-react"
 
+// Buka terus pada hari ini (kepala skrin melekat di atas)
+const keHariIni = el => { if (el) { el.style.scrollMarginTop = "96px"; el.scrollIntoView({ block: "start" }) } }
+
 /** Jadual kuliah — baca sahaja (tanpa kadar/agihan; data ditapis di pelayan). */
-export default function PortalJadual({ token, pin, nama }) {
+export default function PortalJadual({ token, pin }) {
   const { C } = useTheme()
   const { senarai, id, setId, bulan, ralat, cuba } = useBulanPortal("portal_jadual", token, pin)
   const hari = isoHariIni()
-  const warna = { Subuh: C.blueLt, Duha: C.warningLt, Asar: C.orangeLt, Jumaat: C.greenLt, Maghrib: C.dangerLt, Isyak: C.purpleLt }
-  const teks = { Subuh: C.primaryDk, Duha: C.warning, Asar: C.orange, Jumaat: C.green, Maghrib: C.danger, Isyak: C.purple }
+  // Dikumpul ikut hari, mengikut turutan tarikh (kuliah tanpa tarikh di hujung)
+  const hariKuliah = []
+  if (bulan) {
+    const semua = (bulan.data.minggu || []).flatMap(m => m.slots || []).filter(s => !s.ditangguhJadual).map(s => ({ s, iso: tarikhKeISO(s.tarikh, bulan.bulan) }))
+    semua.sort((a, b) => (a.iso || "9").localeCompare(b.iso || "9") || (WAKTU_SORT[a.s.waktu] ?? 9) - (WAKTU_SORT[b.s.waktu] ?? 9))
+    for (const { s, iso } of semua) {
+      const kunci = iso || `${s.hari}-${s.tarikh}`
+      if (hariKuliah[hariKuliah.length - 1]?.kunci !== kunci) hariKuliah.push({ kunci, iso, tarikh: s.tarikh, hari: s.hari, slots: [] })
+      hariKuliah[hariKuliah.length - 1].slots.push(s)
+    }
+  }
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-      <BarTajuk tajuk="Jadual Kuliah" sub={`Masjid Parit Setongkat · ${nama}`} />
-      <div style={{ padding: 16 }}>
+      <BarTajuk tajuk="Jadual kuliah" sub="Masjid Parit Setongkat" />
+      <div style={{ padding: "8px 20px 32px" }}>
         {ralat && (
-          <div role="alert" style={{ padding: 12, borderRadius: 12, background: C.dangerLt, color: C.danger, fontSize: 13, marginBottom: 12 }}>
-            {ralat}<div style={{ marginTop: 8 }}><Butang saiz="sm" varian="bahayaHalus" penuh={false} onClick={cuba}>Cuba lagi</Butang></div>
+          <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45, marginBottom: 14 }}>
+            {ralat}<div style={{ marginTop: 10 }}><Butang saiz="sm" varian="bahayaHalus" penuh={false} onClick={cuba}>Cuba lagi</Butang></div>
           </div>
         )}
         {!senarai && !ralat && <SkeSenarai />}
         {senarai && !senarai.length && <KeadaanKosong ikon={BookOpen} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini apabila disediakan." />}
         {senarai?.length > 0 && <div style={{ marginBottom: 14 }}><PilihBulan senarai={senarai} nilai={id} onUbah={setId} /></div>}
         {senarai?.length > 0 && !bulan && !ralat && <SkeSenarai />}
-        {bulan && (bulan.data.minggu || []).map((minggu, mi) => {
-          const slots = (minggu.slots || []).filter(s => !s.ditangguhJadual)
-          if (!slots.length) return null
-          return (
-            <div key={minggu.id || mi} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, marginBottom: 12, overflow: "hidden", boxShadow: C.shadow }}>
-              <div style={{ background: C.navy, color: "white", fontWeight: "700", fontSize: 13, padding: "9px 14px" }}>{minggu.label || `Minggu ${mi + 1}`}</div>
-              <div style={{ padding: "4px 14px" }}>
-                {slots.map((s, i) => {
-                  const iso = /^\d{4}-\d{2}-\d{2}$/.test(s.tarikh) ? s.tarikh : ""
-                  const ini = iso && iso === hari
-                  const lencana = s.muslimat ? "Muslimat" : s.status === "Tangguh" ? "Ditangguh" : s.status === "Ganti" ? "Ganti" : ""
-                  return (
-                    <div key={s.id || i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: i ? `1px solid ${C.border}` : "none", borderLeft: ini ? `3px solid ${C.gold}` : "none", paddingLeft: ini ? 8 : 0 }}>
-                      <div style={{ minWidth: 44, flexShrink: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: "700", color: C.navyTxt }}>{formatTarikh(s.tarikh) || "—"}</div>
-                        <div style={{ fontSize: 12, color: C.txtMuted }}>{s.hari}</div>
-                      </div>
-                      <span style={{ fontSize: 12, fontWeight: "700", padding: "2px 7px", borderRadius: 6, background: warna[s.waktu] || C.bg, color: teks[s.waktu] || C.txt, flexShrink: 0 }}>{s.waktu}</span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: "700", color: C.txt }}>{s.programRasmi ? getNamaProgram(s) : (s.penceramah || "—")}</div>
-                        <div style={{ fontSize: 12, color: C.txtMuted, overflowWrap: "anywhere" }}>{s.programRasmi ? (s.notaProgram || "") : (typeof s.pengisian === "string" ? s.pengisian : "")}</div>
-                      </div>
-                      {lencana && <span style={{ fontSize: 12, fontWeight: "700", color: s.status === "Tangguh" ? C.warning : C.primaryDk, flexShrink: 0 }}>{lencana}</span>}
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          )
-        })}
+        {hariKuliah.map(h => (
+          <section key={h.kunci} ref={h.iso === hari ? keHariIni : undefined} style={{ marginTop: 20 }}>
+            <h2 style={{ fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, marginBottom: 6 }}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}{h.iso === hari ? " (hari ini)" : ""}</h2>
+            {h.slots.map((s, i) => {
+              const status = s.status === "Tangguh" ? "Ditangguh" : s.status === "Ganti" ? "Ganti" : ""
+              const sub = s.programRasmi ? s.notaProgram : typeof s.pengisian === "string" ? s.pengisian : ""
+              return (
+                <div key={s.id || i} style={{ minHeight: 60, display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
+                  <span style={{ width: 66, flexShrink: 0, fontSize: 15, fontWeight: "700", color: C.navyTxt }}>{s.waktu}</span>
+                  <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
+                    <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3 }}>{s.programRasmi ? getNamaProgram(s) : (s.penceramah || "Belum ditetapkan")}</span>
+                    {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
+                    {s.muslimat && <span style={{ display: "block", fontSize: 14, fontWeight: "600", color: C.purple, marginTop: 2 }}>Kuliah Muslimat</span>}
+                  </span>
+                  {status && <span style={{ fontSize: 13, fontWeight: "700", padding: "4px 10px", borderRadius: 12, background: C.warningLt, color: C.warningTxt, flexShrink: 0 }}>{status}</span>}
+                </div>
+              )
+            })}
+          </section>
+        ))}
       </div>
     </div>
   )

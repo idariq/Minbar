@@ -62,7 +62,7 @@ export function pilihanRujukan(senarai, semasa) {
   const nilai = (senarai || []).map(x => x.nilai).filter(Boolean)
   return [
     ...(semasa ? [{ nilai: "", label: "— Kosongkan —" }] : []),
-    ...(semasa && !nilai.includes(semasa) ? [{ nilai: semasa, label: `${semasa} (tiada dalam Rujukan)` }] : []),
+    ...(semasa && !nilai.includes(semasa) ? [{ nilai: semasa, label: `${semasa} (tiada dalam senarai)` }] : []),
     ...nilai.map(n => ({ nilai: n, label: n })),
   ]
 }

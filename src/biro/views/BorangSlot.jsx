@@ -1,7 +1,7 @@
-import { useId } from "react"
 import { Trash2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
+import { Baris, Tanda } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { DEFAULT_PROGRAM, PROGRAM_OPTS, WAKTU_OPTS } from "../konstanta.js"
@@ -10,28 +10,6 @@ import { hariDari, tarikhKeISO } from "../tarikh.js"
 import { bolehSarapan, bolehTasbih, ubahanProgram } from "../templat.js"
 
 const teksPengisian = x => [x.pengisian, kitabTeks(x)].filter(Boolean).join(" – ")
-
-function Baris({ label, petunjuk, children }) {
-  const { C } = useTheme()
-  return (
-    <div style={{ minWidth: 0 }}>
-      <div style={{ fontSize: 14, fontWeight: "700", color: C.txt, marginBottom: 5 }}>{label}</div>
-      {children}
-      {petunjuk && <div style={{ fontSize: 13, color: C.txtMuted, marginTop: 4, lineHeight: 1.4 }}>{petunjuk}</div>}
-    </div>
-  )
-}
-
-function Tanda({ label, nilai, onUbah }) {
-  const { C } = useTheme()
-  const id = useId()
-  return (
-    <label htmlFor={id} style={{ minHeight: 48, display: "flex", alignItems: "center", gap: 12, fontSize: 15, lineHeight: 1.35, color: C.txt, cursor: "pointer" }}>
-      <input id={id} type="checkbox" checked={!!nilai} onChange={e => onUbah(e.target.checked)} style={{ width: 24, height: 24, flexShrink: 0, accentColor: C.navy }} />
-      {label}
-    </label>
-  )
-}
 
 /** Borang butiran satu kuliah. `onUbah(patch)` dipanggil setiap perubahan (kuliah sedia ada disimpan automatik).
  *  `baharu` = draf: hanya ditambah ke jadual bila `onSiap` ditekan. */
@@ -71,7 +49,7 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
         <Lungsur cari label="Penceramah" tajuk="Pilih penceramah" kosong="Belum ada penceramah" nilai={profil?.nama ?? slot.penceramah} onUbah={pilihPenceramah} style={medan}
           pilihan={[
             { nilai: "", label: "Belum ada penceramah" },
-            ...(slot.penceramah && !profil ? [{ nilai: slot.penceramah, label: `${slot.penceramah} (tiada dalam Rujukan)` }] : []),
+            ...(slot.penceramah && !profil ? [{ nilai: slot.penceramah, label: `${slot.penceramah} (tiada dalam senarai)` }] : []),
             ...penceramahList.map(p => ({ nilai: p.nama, label: p.nama })),
             { nilai: "__baru__", label: "+ Tambah penceramah baharu" },
           ]} />

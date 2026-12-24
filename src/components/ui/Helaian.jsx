@@ -7,6 +7,7 @@ import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
   const { C } = useTheme()
   const idTajuk = useId()
+  const refAkar = useRef(null)
   const refTutup = useRef(null)
   const refOnTutup = useRef(onTutup)
   useEffect(() => { refOnTutup.current = onTutup })
@@ -14,13 +15,13 @@ export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
   useEffect(() => {
     const asal = document.activeElement
     refTutup.current?.focus({ preventScroll: true })
-    // Escape menutup dialog di atasnya (cth. Lungsur) dahulu
-    const tekan = e => { if (e.key === "Escape" && document.querySelectorAll('[role="dialog"]').length <= 1) refOnTutup.current() }
+    // Escape menutup dialog paling atas dahulu (cth. Lungsur atau helaian di atasnya)
+    const tekan = e => { if (e.key === "Escape" && [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].pop() === refAkar.current) refOnTutup.current() }
     document.addEventListener("keydown", tekan)
     return () => { document.removeEventListener("keydown", tekan); asal?.focus?.({ preventScroll: true }) }
   }, [])
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby={idTajuk} onClick={onTutup}
+    <div ref={refAkar} role="dialog" aria-modal="true" aria-labelledby={idTajuk} onClick={onTutup}
       style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(8,18,32,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <div onClick={e => e.stopPropagation()} style={{
         width: "100%", maxWidth: 600, maxHeight: "90dvh", overflowY: "auto", background: C.card, color: C.txt, borderRadius: "26px 26px 0 0",

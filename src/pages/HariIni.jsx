@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CalendarDays, ChevronRight, Image, MessageCircle, Plus, UserX, Wallet } from "lucide-react"
+import { CalendarDays, ChevronRight, Image, MessageCircle, Plus, Settings, UserX, Wallet } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { ubahBulan } from "../simpanBulan.js"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -29,7 +29,7 @@ async function muatMasa() {
 }
 
 /** Halaman Hari Ini: kuliah seterusnya, rekod kehadiran semalam/hari ini, esok, pegawai bertugas dan wang. */
-export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePegawai }) {
+export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePegawai, onKeTetapan }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const [muat, setMuat] = useState(true)
@@ -180,9 +180,14 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
       <header style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1 style={{ fontSize: 27, fontWeight: "800", lineHeight: 1.15, letterSpacing: "-0.02em", color: C.txt }}>{hariDari(hariISO)},<br />{tarikhPanjang(hariISO).split(" ").slice(0, 2).join(" ")}</h1>
-          <div style={{ fontSize: 14, color: C.txtMuted, marginTop: 5 }}>Masjid Parit Setongkat</div>
+          <div style={{ fontSize: 14, color: C.txtMuted, marginTop: 6, display: "flex", alignItems: "center", gap: 8 }}>
+            <img src="/logo-masjid.jpg" alt="" style={{ width: 24, height: 24, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} onError={e => { e.target.style.display = "none" }} />
+            Masjid Parit Setongkat
+          </div>
         </div>
-        <img src="/logo-masjid.jpg" alt="" style={{ width: 52, height: 52, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} onError={e => { e.target.style.display = "none" }} />
+        <button type="button" onClick={onKeTetapan} style={{ minWidth: 72, minHeight: 60, borderRadius: 18, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontFamily: "inherit", fontSize: 13, fontWeight: "700", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, flexShrink: 0 }}>
+          <Settings size={22} aria-hidden="true" /> Tetapan
+        </button>
       </header>
 
       {ralat && <div role="alert" style={{ padding: 14, borderRadius: 14, background: C.dangerLt, color: C.danger, fontSize: 14 }}>Gagal memuat sebahagian data: {ralat}</div>}
@@ -221,7 +226,10 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           {senarai("Esok", esok)}
 
           <section>
-            <h2 style={tajukSeksyen}>Imam dan bilal hari ini</h2>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+              <h2 style={{ ...tajukSeksyen, marginBottom: 0 }}>Imam dan bilal hari ini</h2>
+              <button type="button" onClick={onKePegawai} aria-label="Ubah jadual imam dan bilal" style={{ minWidth: 48, minHeight: 44, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", textAlign: "right", cursor: "pointer" }}>Ubah</button>
+            </div>
             {pegawai?.length ? pegawai.map(s => (
               <div key={s.id} style={{ display: "flex", gap: 12, borderTop: `1px solid ${C.border}`, padding: "12px 0", fontSize: 15, color: C.txt }}>
                 <span style={{ width: 66, flexShrink: 0, fontWeight: "700", color: C.navyTxt }}>{s.waktu}</span>
@@ -230,7 +238,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
               </div>
             )) : (
               <button type="button" onClick={onKePegawai} style={barisWang}>
-                <span style={{ flex: 1 }}><span style={{ display: "block", fontWeight: "600" }}>Belum ada jadual pegawai</span><span style={{ fontSize: 14, color: C.txtMuted }}>Buka tab Pegawai untuk isi</span></span>
+                <span style={{ flex: 1 }}><span style={{ display: "block", fontWeight: "600" }}>Belum ada jadual pegawai</span><span style={{ fontSize: 14, color: C.txtMuted }}>Tekan untuk isi</span></span>
                 <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
               </button>
             )}

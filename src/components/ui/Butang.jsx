@@ -2,8 +2,8 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { SASARAN_SENTUH } from "../../constants/theme.js"
 
 const SAIZ = {
-  md: { padding: "11px 16px", fontSize: 14, borderRadius: 12, gap: 8, minHeight: SASARAN_SENTUH },
-  sm: { padding: "7px 12px", fontSize: 12, borderRadius: 10, gap: 6, minHeight: 36 },
+  md: { padding: "11px 16px", fontSize: 16, borderRadius: 16, gap: 8, minHeight: 50 },
+  sm: { padding: "7px 12px", fontSize: 14, borderRadius: 14, gap: 6, minHeight: SASARAN_SENTUH },
 }
 
 function gayaVarian(varian, C, gelap) {

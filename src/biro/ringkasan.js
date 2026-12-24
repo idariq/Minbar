@@ -64,3 +64,6 @@ export function pegawaiHariIni(data, hariISO) {
     .filter(s => s.tarikh === hariISO)
     .sort((a, b) => (ORD[a.waktu] ?? 9) - (ORD[b.waktu] ?? 9))
 }
+
+/** "RM 150" / "−RM 150". */
+export const rm = n => `${n < 0 ? "−" : ""}RM ${Math.abs(n)}`

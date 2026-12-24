@@ -1,0 +1,25 @@
+import { useState } from "react"
+import { ChevronDown, ChevronUp, FileText } from "lucide-react"
+import { useTheme } from "../../context/ThemeContext.jsx"
+import { rm } from "../../biro/ringkasan.js"
+
+/** Kad jumlah utama + "Cara dikira". `kira` = [[label, RM, tebal?]]. */
+export default function KadRingkasan({ label, nilai, nota, kira, dilapor, jumlah, pdf }) {
+  const { C } = useTheme()
+  const [buka, setBuka] = useState(false)
+  return (
+    <section aria-label={label} style={{ background: C.navy, color: "white", borderRadius: 24, padding: "20px 20px 8px" }}>
+      <div style={{ fontSize: 16, fontWeight: "600", color: "rgba(255,255,255,0.85)" }}>{label}</div>
+      <div style={{ fontSize: 42, fontWeight: "800", letterSpacing: "-0.03em", lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{rm(nilai)}</div>
+      {nota && <p style={{ marginTop: 6, fontSize: 15, lineHeight: 1.45, color: "#f0cf62" }}>{nota}</p>}
+      <p style={{ marginTop: 6, fontSize: 15, lineHeight: 1.45, color: "rgba(255,255,255,0.85)" }}>{dilapor} daripada {jumlah} kuliah sudah dilaporkan</p>
+      {pdf && <button type="button" onClick={pdf.onClick} disabled={pdf.loading} style={{ width: "100%", minHeight: 52, marginTop: 14, borderRadius: 16, border: "none", background: "white", color: C.navy, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: pdf.loading ? "wait" : "pointer", opacity: pdf.loading ? 0.75 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }}><FileText size={20} aria-hidden="true" /> {pdf.loading ? "Menjana…" : "Laporan PDF"}</button>}
+      <button type="button" onClick={() => setBuka(v => !v)} aria-expanded={buka} style={{ minHeight: 48, marginTop: 4, padding: 0, border: "none", background: "none", color: "white", fontSize: 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>Cara dikira {buka ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</button>
+      {buka && (
+        <dl style={{ margin: "0 0 12px", display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 12px", fontSize: 15, lineHeight: 1.4 }}>
+          {kira.map(([l, n, tebal]) => [<dt key={l} style={{ fontWeight: tebal ? "800" : "500" }}>{l}</dt>, <dd key={`${l}-n`} style={{ margin: 0, textAlign: "right", fontWeight: tebal ? "800" : "600", fontVariantNumeric: "tabular-nums" }}>{rm(n)}</dd>])}
+        </dl>
+      )}
+    </section>
+  )
+}

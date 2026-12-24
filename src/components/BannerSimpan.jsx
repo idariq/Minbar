@@ -5,9 +5,9 @@ export default function BannerSimpan({ status, onCubaLagi, onMuatSemula, onTimpa
   const { C } = useTheme()
   if (!status) return null
   const konflik = status.jenis === "konflik"
-  const btn = { padding: "7px 12px", borderRadius: 8, fontSize: 12, fontWeight: "700", cursor: "pointer", minHeight: 36 }
+  const btn = { padding: "8px 14px", borderRadius: 14, fontSize: 15, fontFamily: "inherit", fontWeight: "700", cursor: "pointer", minHeight: 46 }
   return (
-    <div role="alert" style={{ background: C.dangerLt, color: C.danger, borderBottom: `1px solid ${C.danger}55`, padding: "10px 14px", fontSize: 12.5, lineHeight: 1.5 }}>
+    <div role="alert" style={{ background: C.dangerLt, color: C.danger, borderBottom: `1px solid ${C.danger}55`, padding: "12px 20px", fontSize: 15, lineHeight: 1.5 }}>
       <div style={{ fontWeight: "700", marginBottom: 2 }}>
         {konflik ? "Bulan ini sudah dikemas kini oleh orang lain" : "Perubahan gagal disimpan"}
       </div>

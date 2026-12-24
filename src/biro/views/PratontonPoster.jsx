@@ -1,3 +1,4 @@
+import { Download, MessageCircle, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 
@@ -6,66 +7,33 @@ export default function PratontonPoster({ poster, onTutup }) {
   const { C } = useTheme()
   const { notis } = useUi()
   if (!poster) return null
+  const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
+
+  function kongsi() {
+    const { namaPenceramah: np, noTel, bulanLabel, takwimLabel, dataUrl, filename } = poster
+    const sapaan = np.includes("Ustazah") ? "Ustazah" : "Ustaz"
+    const jenis = (takwimLabel || "TAKWIM KULIAH").replace("TAKWIM ", "").toLowerCase()
+    const mesej = `Assalamualaikum ${sapaan}, berikut disertakan takwim ${jenis} bulan ${bulanLabel} sebagai rujukan. Jika terdapat sebarang perubahan, mohon maklumkan kepada saya lebih awal. Terima kasih ${sapaan}.`
+    const no = (noTel || "").replace(/[^0-9]/g, "").replace(/^0/, "60")
+    if (!no) { notis("Sila tambah nombor telefon penceramah ini dalam Tetapan."); return }
+    window.open(`https://wa.me/${no}?text=${encodeURIComponent(mesej)}`, "_blank")
+    // Gambar dimuat turun sekali supaya boleh dilampirkan dalam perbualan
+    const a = document.createElement("a"); a.href = dataUrl; a.download = filename
+    document.body.appendChild(a); a.click(); document.body.removeChild(a)
+  }
+
   return (
-      <div
-        onClick={() => onTutup()}
-        style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.88)", zIndex: 10000,
-                 display: "flex", flexDirection: "column", alignItems: "center",
-                 justifyContent: "center", gap: 16 }}
-      >
-        <img
-          src={poster.dataUrl}
-          alt="Preview Poster"
-          onClick={e => e.stopPropagation()}
-          style={{ maxWidth: "92vw", maxHeight: "78vh", borderRadius: 8,
-                   boxShadow: "0 8px 40px rgba(0,0,0,0.6)", display: "block" }}
-        />
-        <div onClick={e => e.stopPropagation()} style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", maxWidth: "92vw", textAlign: "center", wordBreak: "break-all" }}>
-          {poster.filename}
-        </div>
-        <div onClick={e => e.stopPropagation()} style={{ display: "flex", gap: 12 }}>
-          <button
-            onClick={() => onTutup()}
-            style={{ padding: "10px 28px", borderRadius: 8, border: "1.5px solid #6b7280",
-                     background: C.slate, color: "#fff", cursor: "pointer",
-                     fontSize: 14, fontWeight: 600 }}
-          >
-            Tutup
-          </button>
-          <a
-            href={poster.dataUrl}
-            download={poster.filename}
-            onClick={() => onTutup()}
-            style={{ padding: "10px 28px", borderRadius: 8, border: "none",
-                     background: C.purpleDk, color: "#fff", cursor: "pointer",
-                     fontSize: 14, fontWeight: 700, textDecoration: "none",
-                     display: "flex", alignItems: "center", gap: 6 }}
-          >
-            ⬇ Muat Turun
-          </a>
-          {poster.isKad && (
-            <button
-              onClick={() => {
-                const { namaPenceramah: np, noTel, bulanLabel, takwimLabel: tl, dataUrl, filename: fn } = poster
-                const sapaanPrefix = np.includes("Ustazah") ? "Ustazah" : "Ustaz"
-                const jenisTakwim = (tl || "TAKWIM KULIAH").replace("TAKWIM ", "").toLowerCase()
-                const mesej = `Assalamualaikum ${sapaanPrefix}, berikut disertakan takwim ${jenisTakwim} bulan ${bulanLabel} sebagai rujukan. Jika terdapat sebarang perubahan, mohon maklumkan kepada saya lebih awal. Terima kasih ${sapaanPrefix}.`
-                const no = (noTel || "").replace(/[^0-9]/g, "").replace(/^0/, "60")
-                if (!no) { notis("Sila tambah no. telefon dalam profil penceramah."); return }
-                // Buka chat ustaz terus dengan teks pre-filled
-                window.open(`https://wa.me/${no}?text=${encodeURIComponent(mesej)}`, "_blank")
-                // Auto-download image supaya boleh dilampirkan dalam chat
-                const a = document.createElement("a"); a.href = dataUrl; a.download = fn
-                document.body.appendChild(a); a.click(); document.body.removeChild(a)
-              }}
-              style={{ padding: "10px 20px", borderRadius: 8, border: "none",
-                       background: C.wa, color: "#fff", cursor: "pointer",
-                       fontSize: 14, fontWeight: 700 }}
-            >
-              📲 Kongsi
-            </button>
-          )}
-        </div>
+    <div role="dialog" aria-modal="true" aria-label={poster.isKad ? "Kad penceramah" : "Poster"} style={{ position: "fixed", inset: 0, zIndex: 10000, background: C.navyDk, display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", justifyContent: "flex-end", padding: "8px 12px 4px", flexShrink: 0 }}>
+        <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: 48, height: 48, border: "none", background: "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
       </div>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
+        <img src={poster.dataUrl} alt={poster.filename} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 10, display: "block" }} />
+      </div>
+      <div style={{ width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
+        <a href={poster.dataUrl} download={poster.filename} onClick={() => onTutup()} style={{ ...butang, background: "white", color: C.navy }}><Download size={20} aria-hidden="true" /> Muat turun</a>
+        {poster.isKad && <button type="button" onClick={kongsi} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
+      </div>
+    </div>
   )
 }

@@ -9,7 +9,7 @@ export default function Kad({ tajuk, children, style, onClick, padding = 16, mar
   }
   const kandungan = (
     <>
-      {tajuk && <div style={{ fontSize: 12, fontWeight: "700", color: C.primary, marginBottom: 12, letterSpacing: "0.02em" }}>{tajuk}</div>}
+      {tajuk && <div style={{ fontSize: 17, fontWeight: "700", color: C.txt, marginBottom: 12 }}>{tajuk}</div>}
       {children}
     </>
   )
