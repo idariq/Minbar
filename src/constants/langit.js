@@ -1,5 +1,8 @@
 // Rona langit kepala skrin, sepadan dengan poster (biro/jana/ronaPoster.js).
 // latar = kepala tinggi; bar = kepala nipis (kekal gelap supaya teks putih jelas); atas = bar status telefon; lapis = tepi kertas.
+/** Warna lapisan kertas kedua di tepi kepala skrin, helaian dan kotak dialog. */
+export const lapisKertas = (langit, gelap) => (gelap ? "#33456a" : LANGIT[langit].lapis)
+
 export const LANGIT = {
   fajar: { atas: "#14215a", latar: "linear-gradient(#14215a 0%, #2f4590 40%, #8d74a0 72%, #eba386 100%)", bar: "linear-gradient(#14215a, #54558f)", awan: ["#b9aace", "#d9b9c4"], lapis: "#ffd9c2", malam: true },
   siang: { atas: "#07609a", latar: "linear-gradient(#07609a 0%, #0c76b4 45%, #4db5e6 80%, #a3dcf7 100%)", bar: "linear-gradient(#07609a, #0f7ab8)", awan: ["#cfeaf8", "#ffffff"], lapis: "#d6f0ff" },

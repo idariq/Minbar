@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Download, X } from "lucide-react"
+import { LatarLangit } from "./ui/Langit.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 
 /** Pratonton PDF skrin penuh dengan zum dan muat turun. `dok` = { url, namaFail, pages, ralatPratonton? }. */
@@ -11,7 +12,8 @@ export default function PratontonPdf({ dok, tajuk = "Pratonton", onTutup }) {
   const ralat = dok.ralatPratonton || !dok.pages?.length
   return (
     <div role="dialog" aria-modal="true" aria-label={tajuk} style={{ position: "fixed", inset: 0, zIndex: 20000, background: C.navyDk, color: "white", display: "flex", flexDirection: "column" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px 10px 20px", flexShrink: 0 }}>
+      <LatarLangit nipis />
+      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "10px 12px 10px 20px", flexShrink: 0 }}>
         <h2 style={{ flex: 1, fontSize: 19, fontWeight: "800", lineHeight: 1.3 }}>{tajuk}</h2>
         <button type="button" aria-label="Tutup pratonton" onClick={tutup} style={{ width: 48, height: 48, border: "none", background: "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={24} aria-hidden="true" /></button>
       </div>
@@ -30,7 +32,7 @@ export default function PratontonPdf({ dok, tajuk = "Pratonton", onTutup }) {
           </div>
         )}
       </div>
-      <div style={{ padding: "12px 20px calc(12px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
+      <div style={{ position: "relative", padding: "12px 20px calc(12px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
         <a href={dok.url} download={dok.namaFail} style={{ minHeight: 52, borderRadius: 16, background: "white", color: C.navy, fontSize: 16, fontWeight: "700", textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }}><Download size={20} aria-hidden="true" /> Muat turun</a>
       </div>
     </div>

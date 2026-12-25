@@ -1,3 +1,4 @@
+import { lapisKertas } from "../../constants/langit.js"
 import { useEffect, useId, useState } from "react"
 import { Check, ChevronDown } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
@@ -10,7 +11,7 @@ import { useTheme } from "../../context/ThemeContext.jsx"
  *  `bebas`: benarkan teks sendiri (gantikan <input list=…>/<datalist> asli) — kotak cari sentiasa ada & terus fokus,
  *  baris "Guna “teks”" ditawarkan bila tiada padanan tepat, dan "Kosongkan" bila ada nilai. */
 export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih…", label, tajuk, disabled = false, cari = false, bebas = false, style, ...sifat }) {
-  const { C } = useTheme()
+  const { C, langit, resolvedTheme } = useTheme()
   const [buka, setBuka] = useState(false)
   const [q, setQ] = useState("")
   const idTajuk = useId()
@@ -49,7 +50,7 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih�
         <div role="dialog" aria-modal="true" aria-labelledby={idTajuk} onClick={() => setBuka(false)}
           style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 20200, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 24px" }}>
           <div onClick={e => e.stopPropagation()}
-            style={{ background: C.card, borderRadius: 24, width: "100%", maxWidth: 360, maxHeight: "72vh", display: "flex", flexDirection: "column", boxShadow: "0 8px 32px rgba(0,0,0,0.2)", overflow: "hidden" }}>
+            style={{ background: C.card, borderRadius: 24, width: "100%", maxWidth: 360, maxHeight: "72vh", display: "flex", flexDirection: "column", boxShadow: `0 0 0 6px ${lapisKertas(langit, resolvedTheme === "dark")}, 0 14px 30px rgba(0,0,0,0.4)`, overflow: "hidden" }}>
             <div id={idTajuk} style={{ fontSize: 19, lineHeight: 1.3, fontWeight: "800", color: C.txt, padding: "20px 20px 12px" }}>{tajuk || label || "Pilih"}</div>
             {adaCari && <div style={{ padding: "0 14px 8px" }}><input value={q} onChange={e => setQ(e.target.value)} autoFocus={bebas} onKeyDown={e => { if (bebas && e.key === "Enter" && qBersih) { e.preventDefault(); pilih(dilihat.find(p => p.label.toLowerCase() === qBersih.toLowerCase())?.nilai ?? qBersih) } }} placeholder={bebas ? "Cari atau taip sendiri…" : "Cari…"} aria-label="Cari" style={{ width: "100%", boxSizing: "border-box", minHeight: 48, padding: "8px 12px", borderRadius: 10, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit" }} /></div>}
             <div role="listbox" style={{ overflowY: "auto", padding: "0 8px 10px" }}>

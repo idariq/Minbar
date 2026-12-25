@@ -1,3 +1,6 @@
+import { useTheme } from "../../context/ThemeContext.jsx"
+import { LANGIT } from "../../constants/langit.js"
+
 // Kepingan hiasan langit yang dikongsi kepala tinggi (Pemandangan) dan kepala nipis (BarTajuk). Semuanya aria-hidden oleh induknya.
 const bayang = { filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.28))" }
 const bucuBintang = (bucu, luar, dalam) => Array.from({ length: bucu * 2 }, (_, i) => {
@@ -30,6 +33,20 @@ export const FotoMasjid = ({ malam, lebar, style }) => (
   <img src={malam ? "/masjid-malam.webp" : "/masjid-siang.webp"} alt="" width={lebar} height={Math.round(lebar * 626 / 922)} onError={e => { e.target.style.visibility = "hidden" }}
     style={{ position: "absolute", filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.4))", ...style }} />
 )
+
+/** Latar langit skrin penuh untuk pratonton gambar dan dokumen. `nipis` = rona gelap sahaja tanpa hiasan (di belakang tulisan putih). */
+export function LatarLangit({ nipis = false }) {
+  const { langit, resolvedTheme } = useTheme()
+  const { latar, bar, awan, malam } = LANGIT[langit]
+  return (
+    <div aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden", background: nipis ? bar : latar, filter: resolvedTheme === "dark" && !malam ? "brightness(0.7)" : undefined }}>
+      {!nipis && <>
+        <svg width="390" height="190" viewBox="0 0 390 190" style={{ position: "absolute", left: 0, top: 0 }}><Suria waktu={langit} x={52} y={50} /><Awan x={176} y={76} z={0.6} warna={awan[0]} /><Awan x={8} y={150} z={0.8} warna={awan[1]} /></svg>
+        <svg width="390" height="190" viewBox="0 0 390 190" style={{ position: "absolute", right: 0, bottom: 60 }}><Awan x={372} y={70} z={0.9} warna={awan[0]} /><Awan x={300} y={140} z={0.7} warna={awan[1]} /></svg>
+      </>}
+    </div>
+  )
+}
 
 /** Tepi kertas tempat kandungan bermula (dua lapis). */
 export const TepiKertas = ({ tinggi, jejari, lapis, warna }) => [[tinggi + 7, jejari + 2, lapis], [tinggi, jejari, warna]].map(([t, j, w], i) => (

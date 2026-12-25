@@ -7,18 +7,12 @@ import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import Medan from "../../components/ui/Medan.jsx"
+import Muka from "./Muka.jsx"
 import { PENCERAMAH_SEDIA_ADA } from "../konstanta.js"
 import { kitabTeks, pilihanRujukan } from "../program.js"
 
 const senaraiKitabItem = item => (Array.isArray(item.kitab) ? item.kitab : [item.kitab || ""])
 const draf = p => ({ id: p.id, nama: p.nama, gambar_url: p.gambar_url || "", no_tel: p.no_tel || "", pengisian_list: p.pengisian_list?.length ? [...p.pengisian_list] : [{ pengisian: "", kitab: "" }] })
-
-function Muka({ p, saiz = 46 }) {
-  const { C } = useTheme()
-  if (p.gambar_url) return <img src={p.gambar_url} alt="" style={{ width: saiz, height: saiz, objectFit: "cover", borderRadius: "50%", flexShrink: 0 }} />
-  const huruf = (p.nama || "?").replace(/^((Ustazah|Ustaz|Dr\.?|Hj\.?|Hjh\.?|Prof\.?)\s+)+/i, "").charAt(0).toUpperCase()
-  return <span aria-hidden="true" style={{ width: saiz, height: saiz, borderRadius: "50%", background: C.primaryLt, color: C.navyTxt, display: "grid", placeItems: "center", fontWeight: "700", fontSize: 17, flexShrink: 0 }}>{huruf}</span>
-}
 
 /** Borang seorang penceramah. Disimpan hanya bila "Simpan" ditekan. */
 function BorangPenceramah({ addPgKitab, addPgList, editPenceramah: e, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, kemasKiniPenceramah, padamPenceramah, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, togolPenceramah }) {
@@ -45,7 +39,7 @@ function BorangPenceramah({ addPgKitab, addPgList, editPenceramah: e, editPgKita
   return (
     <Helaian tajuk={rekod?.nama || "Penceramah"} onTutup={tutup}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <Muka p={e} saiz={72} />
+        <Muka nama={e.nama} url={e.gambar_url} saiz={84} />
         <div style={{ flex: 1 }}>
           <label style={{ minHeight: 48, display: "inline-flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 16, fontWeight: "700", color: C.navyTxt }}>
             <Upload size={20} aria-hidden="true" />{gambarUploadLoading === e.id ? "Memuat naik…" : e.gambar_url ? "Tukar gambar" : "Muat naik gambar"}
@@ -101,7 +95,7 @@ export default function PengurusPenceramah(p) {
   }
   const baris = x => {
     const pg = (x.pengisian_list || []).filter(i => i.pengisian || kitabTeks(i)).map(i => [i.pengisian, kitabTeks(i)].filter(Boolean).join(" – "))
-    return <BarisPilih key={x.id} kiri={<Muka p={x} />} tajuk={x.nama} sub={pg.length ? `${pg[0]}${pg.length > 1 ? `, dan ${pg.length - 1} lagi` : ""}` : "Belum ada pengisian"} onClick={() => setEditPenceramah(draf(x))} />
+    return <BarisPilih key={x.id} kiri={<Muka nama={x.nama} url={x.gambar_url} />} tajuk={x.nama} sub={pg.length ? `${pg[0]}${pg.length > 1 ? `, dan ${pg.length - 1} lagi` : ""}` : "Belum ada pengisian"} onClick={() => setEditPenceramah(draf(x))} />
   }
 
   return (
