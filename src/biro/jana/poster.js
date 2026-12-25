@@ -202,7 +202,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   berbayang(ctx, () => { ctx.fillStyle = KERTAS; ctx.beginPath(); ctx.roundRect(0, PANEL_Y, W, H, [56, 56, 0, 0]); ctx.fill() }, 24, 0.25)
   const nm = muat(penceramah, 800, W - 120, 50, 50)
   let y = PANEL_Y + 80
-  nm.baris.forEach(b => { tulis(b, 60, y, 800, nm.saiz, TINTA); y += 58 })
+  nm.baris.forEach(b => { tulis(b, CX, y, 800, nm.saiz, TINTA, "center"); y += 58 })
 
   // Petak tarikh
   const PY = y - 18, PH = 212
