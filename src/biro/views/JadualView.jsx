@@ -14,6 +14,7 @@ import { julatMinggu, mingguJadual } from "../jana/jadualWa.js"
 import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { isninAhad } from "../lejar.js"
+import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { butiranSlot, cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { formatTarikh, hariDari, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
@@ -48,8 +49,9 @@ export default function JadualView(p) {
     const hari = [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(baruIsnin, n)).filter(dalamBulan)
     if (hari.length) return setHariPilih(hari.includes(hariIni) ? hariIni : hari[0])
     const sebelah = bulanSebelah(arah)
-    if (sebelah) tukarBulan(sebelah, { posisi: arah < 0 ? "akhir" : undefined })
+    return sebelah ? tukarBulan(sebelah, { posisi: arah < 0 ? "akhir" : undefined }) : false
   }
+  const leretMinggu = useLeretGelongsor(bulan + isnin, pindah) // leret pada jalur hari = tukar minggu
   const rekodIni = bulanList.find(b => b.bulan === hariIni.slice(0, 7))
   const keHariIni = () => (dalamBulan(hariIni) ? setHariPilih(hariIni) : tukarBulan(rekodIni))
 
@@ -95,6 +97,7 @@ export default function JadualView(p) {
         <button type="button" onClick={() => setHelai({ jenis: "kongsi" })} style={butangAtas}><Share2 size={20} aria-hidden="true" /> Kongsi</button>
       </div>
 
+      <div {...leretMinggu}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <button type="button" onClick={() => pindah(-1)} disabled={!bolehUndur} aria-label="Minggu sebelum" style={bulat(bolehUndur)}><ChevronLeft size={22} aria-hidden="true" /></button>
         <div style={{ flex: 1, textAlign: "center" }}>
@@ -116,6 +119,7 @@ export default function JadualView(p) {
             </button>
           )
         })}
+      </div>
       </div>
 
       {(adaSebelum || !hariMinggu.includes(hariIni)) && (
