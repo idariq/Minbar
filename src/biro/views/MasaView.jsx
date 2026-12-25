@@ -19,7 +19,7 @@ export default function MasaView({ onKembali, buangMasaProgram, kemasMasaProgram
       <BarTajuk tajuk="Masa kuliah" sub="Disimpan secara automatik" onKembali={onKembali} />
       <div style={{ flex: 1, overflowY: "auto", padding: "20px 20px 32px" }}>
         <h2 style={h2}>Masa setiap waktu</h2>
-        <p style={nota}>Dipaparkan pada poster, kad penceramah dan mesej WhatsApp.</p>
+        <p style={nota}>Dipaparkan pada poster dan kad penceramah.</p>
         {WAKTU_OPTS.map(w => <Medan key={w} label={w} value={masaWaktu[w] ?? ""} onChange={e => kemasMasaWaktu(w, e.target.value)} placeholder={WAKTU_MASA_DEFAULT[w]} style={medan} />)}
         <Butang varian="hantu" ikon={RotateCcw} onClick={() => semula("masa waktu", kemasSemulaMasaWaktu)} style={{ fontSize: 15, color: C.navyTxt }}>Guna masa asal</Butang>
 

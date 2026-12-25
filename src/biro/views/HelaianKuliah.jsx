@@ -2,11 +2,11 @@ import { useState } from "react"
 import BorangSlot from "./BorangSlot.jsx"
 import HelaianSlot from "./HelaianSlot.jsx"
 import { adaLejar } from "../lejar.js"
-import { adaPosterSlot, butiranSlot, hebahWhatsApp, terapStatus } from "../slot.js"
+import { adaPosterSlot, butiranSlot, terapStatus } from "../slot.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
 
 /** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Jadual dan Wang. */
-export default function HelaianKuliah({ bulanAktif, cariPenceramah, data, getMasaSlot, getPengisian, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, setHelai, setModalPenceramah }) {
+export default function HelaianKuliah({ bulanAktif, cariPenceramah, data, getMasaSlot, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, setHelai, setModalPenceramah }) {
   const [menjana, setMenjana] = useState(false)
   const bulan = bulanAktif.bulan
   const mIdx = helai?.slotId ? data.minggu.findIndex(m => m.slots.some(s => s.id === helai.slotId)) : -1
@@ -34,7 +34,6 @@ export default function HelaianKuliah({ bulanAktif, cariPenceramah, data, getMas
       onStatus={v => ubah(s => { terapStatus(s, v) })}
       onGanti={v => ubah(s => { s.ganti = v })}
       onPoster={adaPosterSlot(slot, semPenceramah) ? poster : null}
-      onWhatsApp={() => hebahWhatsApp(slot, iso, { masa: getMasaSlot(slot), pengisian: getPengisian(slot), masjid: data.masjid })}
       onUbah={() => setHelai({ jenis: "borang", slotId: slot.id })}
       onTutup={tutup} />
   )

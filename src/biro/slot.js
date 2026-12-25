@@ -1,7 +1,6 @@
 // Logik satu slot kuliah yang dikongsi antara halaman Hari Ini dan skrin bulan (Jadual/Laporan).
 import { getNamaProgram, kitabTeks, programTopikDariPengisian } from "./program.js"
-import { hariDari, tarikhKeISO } from "./tarikh.js"
-import { tarikhPanjang } from "./ringkasan.js"
+import { tarikhKeISO } from "./tarikh.js"
 import { kelasPegawai, patutHadirAuto } from "./waktuSolat.js"
 
 const normNama = s => (s || "").replace(/\./g, "").replace(/\s+/g, " ").trim().toLowerCase()
@@ -63,15 +62,3 @@ export function butiranSlot(slot, penceramahAktif) {
 /** Poster hanya untuk kuliah yang berlangsung dan penceramah bergambar. */
 export const adaPosterSlot = (slot, semPenceramah) =>
   !slot.programRasmi && !slot.ditangguhJadual && slot.status !== "Tangguh" && !!semPenceramah.find(p => p.nama === namaSebenar(slot))?.gambar_url
-
-/** Buka WhatsApp dengan teks hebahan satu kuliah. */
-export function hebahWhatsApp(slot, iso, { masa, pengisian, masjid }) {
-  const tangguh = slot.status === "Tangguh" || slot.ditangguhJadual
-  const teks = [
-    `*${getNamaProgram(slot)}*${tangguh ? " (DITANGGUHKAN)" : ""}`,
-    iso ? `${hariDari(iso)}, ${tarikhPanjang(iso)}` : slot.hari,
-    masa || slot.waktu,
-    "", namaSebenar(slot), pengisian, "", masjid || "Masjid Parit Setongkat",
-  ].filter((t, i, a) => t || (t === "" && a[i - 1])).join("\n")
-  window.open(`https://wa.me/?text=${encodeURIComponent(teks)}`, "_blank", "noopener")
-}

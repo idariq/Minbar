@@ -1,4 +1,4 @@
-import { Image, MessageCircle, Pencil } from "lucide-react"
+import { Image, Pencil } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
@@ -12,8 +12,8 @@ function teksWang(slot, data) {
   return slot.sebenar ? `Saguhati RM ${kos} dibayar.` : `Saguhati RM ${kos}.`
 }
 
-/** Semua tindakan satu kuliah: kehadiran, pengganti, poster, WhatsApp, ubah butiran. */
-export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahList, onStatus, onGanti, onPoster, posterSedia, onWhatsApp, onUbah, onTutup }) {
+/** Semua tindakan satu kuliah: kehadiran, pengganti, poster, ubah butiran. */
+export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahList, onStatus, onGanti, onPoster, posterSedia, onUbah, onTutup }) {
   const { C } = useTheme()
   const kedua = { minHeight: 52, borderRadius: 16, border: `1px solid ${C.border}`, background: C.bg, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const pengganti = penceramahList.map(p => p.nama)
@@ -49,10 +49,7 @@ export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahLi
         {slot.hadirAuto && <div style={{ fontWeight: "500", color: C.txtMuted }}>Ditanda Hadir secara automatik.</div>}
       </div>
       </>)}
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${onPoster ? 2 : 1}, minmax(0, 1fr))`, gap: 10 }}>
-        {onPoster && <button type="button" onClick={onPoster} disabled={!posterSedia} style={{ ...kedua, opacity: posterSedia ? 1 : 0.6 }}><Image size={20} aria-hidden="true" /> {posterSedia ? "Poster" : "Menjana…"}</button>}
-        <button type="button" onClick={onWhatsApp} style={kedua}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>
-      </div>
+      {onPoster && <button type="button" onClick={onPoster} disabled={!posterSedia} style={{ ...kedua, opacity: posterSedia ? 1 : 0.6 }}><Image size={20} aria-hidden="true" /> {posterSedia ? "Poster" : "Menjana…"}</button>}
       <button type="button" onClick={onUbah} style={{ minHeight: 46, border: "none", background: "none", color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
         <Pencil size={18} aria-hidden="true" /> Ubah butiran
       </button>
