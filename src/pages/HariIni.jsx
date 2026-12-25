@@ -8,15 +8,18 @@ import { useUi } from "../context/UiContext.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Ske } from "../components/ui/Ske.jsx"
 import Butang from "../components/ui/Butang.jsx"
-import BarisKuliah from "../biro/views/BarisKuliah.jsx"
+import FotoBulat from "../components/ui/FotoBulat.jsx"
+import Pemandangan from "../components/ui/Pemandangan.jsx"
+import KepingKuliah from "../biro/views/KepingKuliah.jsx"
 import HelaianSlot from "../biro/views/HelaianSlot.jsx"
 import PratontonPoster from "../biro/views/PratontonPoster.jsx"
 import { janaPosterId } from "../biro/jana/poster.js"
+import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
-import { adaPosterSlot, butiranSlot, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
+import { adaPosterSlot, butiranSlot, cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
-import { sekarangMalaysia } from "../biro/waktuSolat.js"
+import { kelasPegawai, sekarangMalaysia } from "../biro/waktuSolat.js"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
 
 /** Masa waktu/program: tetapan dikongsi (DB) → salinan peranti → lalai. */
@@ -121,6 +124,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   }
 
   const butiran = x => butiranSlot(x.slot, aktif)
+  const gambar = x => cariPenceramahDalam(penceramah, namaSebenar(x.slot))?.gambar_url
 
   async function janaPoster(x) {
     if (menjana) return
@@ -143,6 +147,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   const lepas = bulanList.find(r => r.bulan < bulan)
   const wang = rekodIni && ringkasWang(segerakBakiLalu(rekodIni.data, lepas), bulan)
   const kosong = rekodIni ? perluPenceramah(rekodIni.data, bulan, hariISO) : 0
+  const ronaUtama = utama && ronaPoster(utama.slot)
   const adaPoster = x => adaPosterSlot(x.slot, penceramah)
 
   const rekodPilih = pilih && bulanList.find(r => r.id === pilih.rekodId)
@@ -166,41 +171,40 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
         <h2 style={tajukSeksyen}>{tajuk}</h2>
         {nota && <span style={{ fontSize: 14, color: C.txtMuted, textAlign: "right" }}>{nota}</span>}
       </div>
-      <Kumpulan>{item.map(x => <BarisKuliah key={x.slot.id} slot={x.slot} {...butiran(x)} onClick={() => buka(x)} />)}</Kumpulan>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} {...butiran(x)} gambarUrl={gambar(x)} onClick={() => buka(x)} />)}</div>
     </section>
   )
 
   return (
-    <div style={{ padding: "22px 20px 28px", display: "flex", flexDirection: "column", gap: 24 }}>
-      <header style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h1 style={{ fontSize: 27, fontWeight: "800", lineHeight: 1.15, letterSpacing: "-0.02em", color: C.txt }}>{hariDari(hariISO)},<br />{tarikhPanjang(hariISO).split(" ").slice(0, 2).join(" ")}</h1>
-          <div style={{ fontSize: 14, color: C.txtMuted, marginTop: 6, display: "flex", alignItems: "center", gap: 8 }}>
-            <img src="/logo-masjid.jpg" alt="" style={{ width: 24, height: 24, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} onError={e => { e.target.style.display = "none" }} />
+    <div>
+      <Pemandangan>
+        <div style={{ position: "absolute", left: 20, top: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, lineHeight: 1.25, fontWeight: "600", maxWidth: "calc(100vw - 166px)" }}>
+            <img src="/logo-masjid.jpg" alt="" style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} onError={e => { e.target.style.display = "none" }} />
             Masjid Parit Setongkat
           </div>
+          <h1 style={{ fontSize: "min(28px, 7.2vw)", fontWeight: "800", lineHeight: 1.15, letterSpacing: "-0.02em", marginTop: 10 }}>{hariDari(hariISO)},<br />{tarikhPanjang(hariISO).split(" ").slice(0, 2).join(" ")}</h1>
         </div>
-        <button type="button" onClick={onKeTetapan} style={{ minWidth: 72, minHeight: 60, borderRadius: 18, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontFamily: "inherit", fontSize: 13, fontWeight: "700", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, flexShrink: 0 }}>
-          <Settings size={22} aria-hidden="true" /> Tetapan
+        <button type="button" onClick={onKeTetapan} style={{ position: "absolute", right: 14, top: 12, minHeight: 48, padding: "0 15px 0 12px", borderRadius: 24, border: "none", background: C.card, color: C.navyTxt, fontFamily: "inherit", fontSize: 14, fontWeight: "700", cursor: "pointer", display: "flex", alignItems: "center", gap: 7, boxShadow: "0 3px 8px rgba(0,0,0,0.28)" }}>
+          <Settings size={20} aria-hidden="true" /> Tetapan
         </button>
-      </header>
-
+      </Pemandangan>
+      <div style={{ padding: "0 20px 28px", marginTop: -14, position: "relative", display: "flex", flexDirection: "column", gap: 24 }}>
       {ralat && <div role="alert" style={{ padding: 14, borderRadius: 14, background: C.dangerLt, color: C.danger, fontSize: 14 }}>Gagal memuat sebahagian data: {ralat}</div>}
 
       {muat ? <div><Ske tinggi={190} jejari={24} style={{ marginBottom: 22 }} /><Ske tinggi={84} jejari={16} style={{ marginBottom: 14 }} /><Ske tinggi={84} jejari={16} /></div> : (
         <>
           {utama ? (
-            <section aria-label="Kuliah seterusnya" style={{ position: "relative", overflow: "hidden", background: C.navy, color: "white", borderRadius: 24, padding: 20, display: "flex", flexDirection: "column", gap: 18 }}>
-              <svg width="190" height="230" viewBox="0 0 190 230" aria-hidden="true" style={{ position: "absolute", right: -34, top: -6 }}>
-                <path d="M10 230V112C10 66 62 52 95 14c33 38 85 52 85 98v118" fill="white" opacity="0.06" />
-                <path d="M42 230V126c0-32 32-44 53-70 21 26 53 38 53 70v104" fill="white" opacity="0.06" />
-              </svg>
-              <button type="button" onClick={() => buka(utama)} style={{ position: "relative", background: "none", border: "none", padding: 0, color: "inherit", fontFamily: "inherit", textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", gap: 6 }}>
-                <span style={{ fontSize: 15, fontWeight: "700", color: "#f0cf62" }}>{bila(utama)}</span>
-                <span style={{ fontSize: 23, fontWeight: "800", lineHeight: 1.25, overflowWrap: "anywhere" }}>{butiran(utama).tajuk}</span>
-                <span style={{ fontSize: 16, lineHeight: 1.4, color: "rgba(255,255,255,0.85)" }}>{butiran(utama).sub}</span>
+            <section aria-label="Kuliah seterusnya" style={{ margin: "0 -6px", background: ronaUtama.utama, color: "white", border: "4px solid white", borderRadius: 26, padding: 16, display: "flex", flexDirection: "column", gap: 14, boxShadow: "0 6px 16px rgba(15,35,64,0.32)" }}>
+              <button type="button" onClick={() => buka(utama)} style={{ background: "none", border: "none", padding: 0, color: "inherit", fontFamily: "inherit", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
+                <FotoBulat url={gambar(utama)} rona={ronaUtama} saiz={86} logo={kelasPegawai(utama.slot)} />
+                <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                  <span style={{ fontSize: 15, fontWeight: "700", color: ronaUtama.cerah }}>{bila(utama)}</span>
+                  <span style={{ fontSize: 21, fontWeight: "800", lineHeight: 1.25, overflowWrap: "anywhere" }}>{butiran(utama).tajuk}</span>
+                  <span style={{ fontSize: 16, lineHeight: 1.4, color: "rgba(255,255,255,0.94)" }}>{butiran(utama).sub}</span>
+                </span>
               </button>
-              {adaPoster(utama) && <button type="button" onClick={() => janaPoster(utama)} disabled={menjana} style={{ ...butangUtama, position: "relative", opacity: menjana ? 0.7 : 1 }}><Image size={20} aria-hidden="true" /> {menjana ? "Menjana…" : "Poster"}</button>}
+              {adaPoster(utama) && <button type="button" onClick={() => janaPoster(utama)} disabled={menjana} style={{ ...butangUtama, opacity: menjana ? 0.7 : 1 }}><Image size={20} aria-hidden="true" /> {menjana ? "Menjana…" : "Poster"}</button>}
             </section>
           ) : (rekodIni && <div style={{ fontSize: 16, color: C.txtMuted }}>Tiada lagi kuliah berjadual bulan ini.</div>)}
 
@@ -275,6 +279,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           onTutup={() => setPilih(null)} />
       )}
       <PratontonPoster poster={poster} onTutup={() => setPoster(null)} />
+      </div>
     </div>
   )
 }
