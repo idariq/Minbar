@@ -9,7 +9,7 @@ import { lukisLatarPoster } from "./latarPoster.js"
 import { muatImej } from "./posterMihrab.js"
 import { ronaPoster } from "./ronaPoster.js"
 
-const H = 1440, KAKI_Y = H - 112
+const H = 1440, KAKI_Y = H - 92
 const PETAK = 212, TASBIH = 62, SELA_TASBIH = 22   // tinggi minimum petak tarikh dan jalur solat tasbih
 const MAKLUMAT_X = 366
 
@@ -84,13 +84,13 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     tulis("Didahului Solat Sunat Tasbih", CX, y + 42, 700, 32, gelap, "center")
   }
 
-  // ── Kaki: masjid di kiri (majlis besar ialah acara masjid, bukan satu biro), jemputan di kanan ──
+  // ── Kaki: penganjur di kiri (majlis besar ialah acara masjid, bukan satu biro), jemputan di kanan ──
   ctx.fillStyle = gelap; ctx.fillRect(0, KAKI_Y, W, H - KAKI_Y)
-  const ky = (KAKI_Y + H) / 2
-  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(98, ky, 38, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 60, ky - 38, 76, 76); ctx.restore() }
-  tulis(masjid, 152, ky + (majlis ? 11 : -3), 700, 32, "#fff")
-  if (!majlis) tulis("Biro Pendidikan dan Dakwah", 152, ky + 30, 500, 26, "#fff")
-  tulis(jemputan, W - 60, ky - 3, 700, 30, "#fff", "right"); tulis("dijemput hadir", W - 60, ky + 32, 700, 30, "#fff", "right")
+  const ky = (KAKI_Y + H) / 2, LOGO = 27, LEMBUT = "rgba(255,255,255,0.88)"
+  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(60 + LOGO, ky, LOGO, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 60, ky - LOGO, LOGO * 2, LOGO * 2); ctx.restore() }
+  if (majlis) tulis(masjid, 128, ky + 9, 700, 26, "#fff")
+  else { tulis("Biro Pendidikan dan Dakwah", 128, ky - 5, 700, 25, "#fff"); tulis(masjid, 128, ky + 25, 500, 23, LEMBUT) }
+  tulis(jemputan, W - 60, ky - 5, 700, 25, "#fff", "right"); tulis("dijemput hadir", W - 60, ky + 25, 700, 25, "#fff", "right")
 
   // ── Pratonton ──
   const [fy, fm] = (bulanAktif?.bulan || "").split("-")
