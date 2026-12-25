@@ -89,6 +89,44 @@ function kotakLutsinar(img) {
   return (img._kotakLutsinar = x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0 / N, y: y0 / N, w: (x1 - x0 + 1) / N, h: (y1 - y0 + 1) / N })
 }
 
+// Anggar kedudukan kepala (termasuk kopiah, serban atau tudung) daripada garis luar PNG tanpa latar.
+// Pulangkan {x, y, t, bawah} dalam piksel gambar asal: pusat kepala, tinggi kepala dan hujung bawah badan; null jika tidak yakin.
+function kotakKepala(img) {
+  if (img._kepala !== undefined) return img._kepala
+  img._kepala = null
+  const N = 160, f = img.naturalWidth / N, M = Math.max(16, Math.round(img.naturalHeight / f))
+  const c = document.createElement("canvas"); c.width = N; c.height = M
+  const x = c.getContext("2d", { willReadFrequently: true })
+  x.drawImage(img, 0, 0, N, M)
+  const d = x.getImageData(0, 0, N, M).data
+  const baris = Array.from({ length: M }, (_, j) => {
+    let kiri = -1, kanan = -1
+    for (let i = 0; i < N; i++) if (d[(j * N + i) * 4 + 3] > 60) { if (kiri < 0) kiri = i; kanan = i }
+    return { kiri, lebar: kiri < 0 ? 0 : kanan - kiri + 1 }
+  })
+  const atas = baris.findIndex(b => b.lebar > 2), bawah = M - [...baris].reverse().findIndex(b => b.lebar > 2)
+  if (atas < 0) return null
+  // Lebar kepala = lebar pada kedalaman kira-kira paras mata; bahu = baris pertama yang jauh lebih lebar
+  const mata = baris.findIndex((b, j) => j > atas && b.lebar > 2 && j - atas >= b.lebar * 0.7)
+  if (mata < 0) return null
+  const lebar = baris[mata].lebar
+  const bahu = baris.findIndex((b, j) => j > mata && b.lebar > lebar * 1.35)
+  const tinggi = Math.min(lebar * 1.75, Math.max(lebar * 1.3, (bahu < 0 ? bawah : bahu) - atas))
+  const muka = baris.slice(atas + Math.round(lebar * 0.3), mata + 1)
+  const pusat = muka.reduce((n, b) => n + b.kiri + b.lebar / 2, 0) / muka.length
+  return (img._kepala = { x: pusat * f, y: (atas + tinggi / 2) * f, t: tinggi * f, bawah: bawah * f })
+}
+
+/** Gambar penceramah dalam bulatan: kepala di tengah-tengah. Pemanggil sudah memotong (clip) ke bentuk bulatan. */
+export function lukisKepalaDalam(ctx, img, cx, cy, r) {
+  const k = adaLutsinarAtas(img) && kotakKepala(img)
+  if (!k) return lukisFotoDalam(ctx, img, cx - r * 1.13, cy - r * 0.97, r * 2.26, r * 2.6)
+  // Kepala 70% tinggi bulatan; dibesarkan sedikit jika badan dalam gambar terlalu pendek untuk sampai ke bawah bulatan
+  const sk = Math.min((r * 1.7) / k.t, Math.max((r * 1.4) / k.t, r / (k.bawah - k.y)))
+  const y = Math.max(cy, cy + r - (k.bawah - k.y) * sk)
+  ctx.drawImage(img, cx - k.x * sk, y - k.y * sk, img.naturalWidth * sk, img.naturalHeight * sk)
+}
+
 // Gambar penceramah di dalam lengkung (ax, ay, aw, ah); pemanggil sudah memotong (clip) ke bentuk bingkai.
 export function lukisFotoDalam(ctx, fotoImg, ax, ay, aw, ah) {
   const CX = ax + aw / 2

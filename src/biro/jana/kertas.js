@@ -1,7 +1,7 @@
 // Bahagian yang dikongsi poster, kad penceramah dan jadual mingguan — gaya "papercraft" (lapisan kertas):
 // langit satu rona ikut program, matahari/bulan, awan, panel cerah, baris kuliah dan bar kaki.
 import { formatTarikh } from "../tarikh.js"
-import { lukisFotoDalam, muatkanBaris } from "./foto.js"
+import { lukisKepalaDalam, muatkanBaris } from "./foto.js"
 
 export const W = 1080, CX = W / 2
 export const FON = "'Plus Jakarta Sans'"
@@ -100,7 +100,7 @@ export function lukisFotoBulat(ctx, foto, cx, cy, r, rona) {
   const s = r / 62, atas = cy - r
   const bulatan = () => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2) }
   ctx.save(); bulatan(); ctx.fillStyle = rona.cerah; ctx.fill(); ctx.clip()
-  if (foto) lukisFotoDalam(ctx, foto, cx - r - 8 * s, atas + 2 * s, (r + 8 * s) * 2, r * 2.6)
+  if (foto) lukisKepalaDalam(ctx, foto, cx, cy, r)
   else {
     ctx.fillStyle = rona.utama; ctx.globalAlpha = 0.4
     ctx.beginPath(); ctx.arc(cx, atas + 48 * s, 23 * s, 0, Math.PI * 2); ctx.fill()
