@@ -59,7 +59,7 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
           : pilihanPengisian.length > 1 ? <Lungsur label="Pengisian atau kitab" kosong="Pilih pengisian" nilai={slot.pengisian} onUbah={v => onUbah({ pengisian: v })} pilihan={[{ nilai: "", label: "Belum dipilih" }, ...pilihanPengisian.map(teksPengisian)]} style={medan} />
             : <input aria-label="Pengisian atau kitab" value={slot.pengisian || ""} onChange={e => onUbah({ pengisian: e.target.value })} placeholder="cth: Sirah Nabawiyah" style={medan} />}
       </Baris>
-      <Baris label="Masa" petunjuk={masaTemplat ? "Jika kosong, masa tidak dipaparkan." : "Jika kosong, ikut tetapan Masa kuliah."}>
+      <Baris label="Masa" petunjuk={masaTemplat ? "Jika kosong, masa tidak dipaparkan." : "Jika kosong, masa biasa digunakan."}>
         <input aria-label="Masa" value={slot.masaKustom || ""} onChange={e => onUbah({ masaKustom: e.target.value })} placeholder={masaLalai || "cth: 9.00 pagi – 10.30 pagi"} style={medan} />
       </Baris>
       {!slot.muslimat && (
