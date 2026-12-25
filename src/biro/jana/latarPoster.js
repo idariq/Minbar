@@ -1,14 +1,14 @@
 // Bahagian atas poster kuliah: ayat, tajuk, masjid di belakang, penceramah berbingkai di hadapan, dan kad maklumat.
 // Foto masjid (public/masjid-siang.webp, masjid-malam.webp) ialah potongan foto sebenar, sudut dan saiz yang sama.
 import {
-  CX, FON, KERTAS, TINTA, W, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisLangit, lukisMatahari, lukisPanel, muatTeks, penulis,
+  CX, FON, KERTAS, W, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisLangit, lukisMatahari, lukisPanel, muatTeks, penulis,
 } from "./kertas.js"
 import { lukisFotoDalam, muatImej, muatkanBaris } from "./posterMihrab.js"
 
 const KAD_Y = 850, MAKS_ANGKAT = 220   // tepi atas kad, dan had ia boleh naik apabila maklumat banyak
 const BINGKAI = { x: W - 500, lebar: 440, tepi: 20 }
 const MASJID = { atas: 54, tinggi: 572, menara: 64 }   // ruang kosong atas, tinggi kandungan dan tepi kiri menara dalam foto
-const NAMA = { atas: 104, baris: 58 }
+const PAPAN = { tepi: 36, naik: 26, baris: 56, jarak: 30 }   // papan nama: `naik` = tindihan ke atas kad, `jarak` = ruang di bawahnya
 const MALAM = ["Subuh", "Maghrib", "Isyak"]
 
 /** Susun ayat Arab dan terjemahan di bahagian paling atas. */
@@ -42,7 +42,7 @@ function lukisSuria(ctx, waktu, { separuh, atas, bawah }) {
   if (malam && sisi) for (const [bx, by, br] of [[84, 30, 12], [146, 80, 8]]) lukisBintang(ctx, bx, atas + by, br)
 }
 
-/** Lukis hingga nama penceramah. `tinggiIsi` = ruang yang diperlukan oleh maklumat di bawah nama, sehingga `kakiY`. */
+/** Lukis hingga papan nama penceramah dan pulangkan y permulaan maklumat. `tinggiIsi` = ruang yang diperlukan dari situ hingga `kakiY`. */
 export async function lukisLatarPoster(ctx, { H, kakiY, tinggiIsi, rona, waktu, tajuk, ayat, nama, gambarUrl }) {
   const { gelap, utama, cerah, pudar } = rona
   const malam = MALAM.includes(waktu)
@@ -59,8 +59,9 @@ export async function lukisLatarPoster(ctx, { H, kakiY, tinggiIsi, rona, waktu, 
   ctx.font = `800 ${tj.saiz}px ${FON}`
   const separuh = Math.max(...tj.baris.map(b => ctx.measureText(b).width)) / 2
   const nm = muatTeks(ctx, nama, 800, W - 120, 50, 50)
-  const lebihan = KAD_Y + NAMA.atas + nm.baris.length * NAMA.baris + tinggiIsi - kakiY
-  const py = KAD_Y - Math.min(MAKS_ANGKAT, Math.max(0, lebihan))
+  const tinggiPapan = nm.baris.length * PAPAN.baris + 40
+  const lebihan = KAD_Y - PAPAN.naik + tinggiPapan + PAPAN.jarak + tinggiIsi - kakiY
+  const py = KAD_Y - Math.min(MAKS_ANGKAT, Math.max(0, lebihan)), papanY = py - PAPAN.naik
 
   // ── Langit ──
   lukisLangit(ctx, rona, H, 650)
@@ -78,7 +79,7 @@ export async function lukisLatarPoster(ctx, { H, kakiY, tinggiIsi, rona, waktu, 
 
   // ── Kad dan bingkai penceramah: satu kepingan kertas ──
   lukisPanel(ctx, py, cerah, warnaKad)
-  const { x, lebar, tepi } = BINGKAI, y = bawah + 74, tinggi = py + 10 - y
+  const { x, lebar, tepi } = BINGKAI, y = bawah + 74, tinggi = py + 10 - y, tinggiFoto = papanY + 14 - y   // foto berakhir di papan nama supaya tidak terlindung
   const bentuk = t => { ctx.beginPath(); ctx.roundRect(x - t, y - t, lebar + 2 * t, tinggi + 2 * t, [lebar / 2 + t, lebar / 2 + t, 40, 40]) }
   ctx.fillStyle = warnaKad
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, py + 4); ctx.clip()   // bayang di atas kad sahaja
@@ -88,17 +89,20 @@ export async function lukisLatarPoster(ctx, { H, kakiY, tinggiIsi, rona, waktu, 
   const dalam = ctx.createLinearGradient(0, y, 0, y + tinggi)
   dalam.addColorStop(0, cerah); dalam.addColorStop(1, campur(utama, cerah, 0.62))
   ctx.fillStyle = dalam; ctx.fillRect(x, y, lebar, tinggi)
-  if (foto) lukisFotoDalam(ctx, foto, x, y, lebar, tinggi)
+  if (foto) lukisFotoDalam(ctx, foto, x, y, lebar, tinggiFoto)
   else {
-    const cx = x + lebar / 2, r = tinggi * 0.17
+    const cx = x + lebar / 2, r = tinggiFoto * 0.17
     ctx.fillStyle = campur(gelap, utama, 0.6); ctx.globalAlpha = 0.45
-    ctx.beginPath(); ctx.arc(cx, y + tinggi * 0.42, r, 0, Math.PI * 2); ctx.fill()
-    ctx.beginPath(); ctx.ellipse(cx, y + tinggi + 6, r * 2.05, tinggi * 0.36, 0, Math.PI, Math.PI * 2); ctx.fill()
+    ctx.beginPath(); ctx.arc(cx, y + tinggiFoto * 0.42, r, 0, Math.PI * 2); ctx.fill()
+    ctx.beginPath(); ctx.ellipse(cx, y + tinggiFoto + 6, r * 2.05, tinggiFoto * 0.36, 0, Math.PI, Math.PI * 2); ctx.fill()
   }
   ctx.restore()
 
   lukisAyat(ctx, at)
   tj.baris.forEach((b, i) => tulis(b, CX, tajukY + i * tj.saiz, 800, tj.saiz, "#fff", "center"))
-  nm.baris.forEach((b, i) => tulis(b, CX, py + NAMA.atas + i * NAMA.baris, 800, nm.saiz, TINTA, "center"))
-  return py + NAMA.atas + nm.baris.length * NAMA.baris
+
+  // ── Papan nama: mengikat nama dengan gambar di atasnya ──
+  berbayang(ctx, () => { ctx.fillStyle = utama; ctx.beginPath(); ctx.roundRect(PAPAN.tepi, papanY, W - PAPAN.tepi * 2, tinggiPapan, 34); ctx.fill() }, 18, 0.35)
+  nm.baris.forEach((b, i) => tulis(b, CX, papanY + 65 + i * PAPAN.baris, 800, nm.saiz, "#fff", "center"))
+  return papanY + tinggiPapan + PAPAN.jarak
 }

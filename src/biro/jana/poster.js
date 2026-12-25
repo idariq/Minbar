@@ -57,11 +57,11 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const PH = Math.max(PETAK, tinggiBlok + 8), tinggiSemua = PH + (tasbih ? SELA_TASBIH + TASBIH : 0)
 
   const mula = await lukisLatarPoster(ctx, {
-    H, kakiY: KAKI_Y, tinggiIsi: tinggiSemua + 12, rona, waktu: slot.waktu, tajuk: program,
+    H, kakiY: KAKI_Y, tinggiIsi: tinggiSemua + 26, rona, waktu: slot.waktu, tajuk: program,
     ayat: majlis || (program === "Majlis Zikir" ? AYAT_ZIKIR : AYAT_LALAI), nama: penceramah,
     gambarUrl: semPenceramah.find(p => p.nama === slot.penceramah)?.gambar_url,
-  }) - 18
-  const PY = Math.round(mula + Math.max(0, Math.min(30, (KAKI_Y - 30 - mula - tinggiSemua) / 2)))
+  })
+  const PY = Math.round(mula + Math.max(0, Math.min(40, (KAKI_Y - 26 - mula - tinggiSemua) / 2)))
 
   // ── Petak tarikh ──
   berbayang(ctx, () => { ctx.fillStyle = utama; ctx.beginPath(); ctx.roundRect(60, PY, 270, PH, 36); ctx.fill() }, 14)
