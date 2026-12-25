@@ -1,21 +1,9 @@
-// Alat lukisan canvas yang dikongsi poster (kertas.js) dan kad penceramah: bentuk mihrab,
-// pembungkus teks, dan peletakan gambar penceramah.
+// Alat lukisan canvas yang dikongsi poster, kad penceramah dan jadual: pembungkus teks dan peletakan gambar penceramah.
 
 export const muatImej = url => new Promise(resolve => {
   const img = new Image(); img.crossOrigin = "anonymous"
   img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = url
 })
-
-// Lengkung mihrab (tiga titik) — skala drpd laluan asal 418×500
-export function laluanMihrab(ctx, x, y, w, h) {
-  const sx = w / 418, sy = h / 500
-  const P = (px, py) => [x + px * sx, y + py * sy]
-  ctx.beginPath()
-  ctx.moveTo(...P(0, 500)); ctx.lineTo(...P(0, 228))
-  ctx.bezierCurveTo(...P(0, 126), ...P(137, 67), ...P(209, 0))
-  ctx.bezierCurveTo(...P(281, 67), ...P(418, 126), ...P(418, 228))
-  ctx.lineTo(...P(418, 500)); ctx.closePath()
-}
 
 // Bungkus teks: satu baris dahulu (kecilkan fon), jika masih tak muat → dua baris seimbang.
 export function muatkanBaris(ctx, teks, fontFn, maxW, saizMula, saizMin) {
@@ -101,7 +89,7 @@ function kotakLutsinar(img) {
   return (img._kotakLutsinar = x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0 / N, y: y0 / N, w: (x1 - x0 + 1) / N, h: (y1 - y0 + 1) / N })
 }
 
-// Gambar penceramah di dalam lengkung (ax, ay, aw, ah); pemanggil sudah memotong (clip) ke bentuk mihrab.
+// Gambar penceramah di dalam lengkung (ax, ay, aw, ah); pemanggil sudah memotong (clip) ke bentuk bingkai.
 export function lukisFotoDalam(ctx, fotoImg, ax, ay, aw, ah) {
   const CX = ax + aw / 2
   const a = fotoImg.naturalWidth / fotoImg.naturalHeight

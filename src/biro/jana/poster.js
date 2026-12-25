@@ -4,12 +4,12 @@ import { MAJLIS_BESAR_DATA } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
 import { tarikhKeISO } from "../tarikh.js"
 import { bolehTasbih } from "../templat.js"
-import { BLN, KELABU, KERTAS, TINTA, W, berbayang, muatTeks, pastikanFon, pecahPengisian, penulis } from "./kertas.js"
+import { BLN, KAKI, KELABU, KERTAS, TINTA, W, berbayang, lukisKaki, muatTeks, pastikanFon, pecahPengisian, penulis } from "./kertas.js"
 import { lukisLatarPoster } from "./latarPoster.js"
-import { muatImej } from "./posterMihrab.js"
+import { muatImej } from "./foto.js"
 import { ronaPoster } from "./ronaPoster.js"
 
-const H = 1440, KAKI_Y = H - 92
+const H = 1440, KAKI_Y = H - KAKI
 const PETAK = 212, TASBIH = 62, SELA_TASBIH = 22   // tinggi minimum petak tarikh dan jalur solat tasbih
 const MAKLUMAT_X = 366
 const PELEKAT = { x: 934, naik: 34, lebar: 230, kiri: 796 }   // `kiri` = had kanan bagi tempat dan jalur tasbih
@@ -99,12 +99,8 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     tulis("Didahului Solat Sunat Tasbih", 25 + PELEKAT.kiri / 2, y + 42, 700, 32, gelap, "center")
   }
 
-  // ── Kaki: penganjur di kiri (majlis besar ialah acara masjid, bukan satu biro) ──
-  ctx.fillStyle = gelap; ctx.fillRect(0, KAKI_Y, W, H - KAKI_Y)
-  const ky = (KAKI_Y + H) / 2, LOGO = 27, LEMBUT = "rgba(255,255,255,0.88)"
-  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(60 + LOGO, ky, LOGO, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 60, ky - LOGO, LOGO * 2, LOGO * 2); ctx.restore() }
-  if (majlis) tulis(masjid, 128, ky + 9, 700, 26, "#fff")
-  else { tulis("Biro Pendidikan dan Dakwah", 128, ky - 5, 700, 25, "#fff"); tulis(masjid, 128, ky + 25, 500, 23, LEMBUT) }
+  // ── Kaki dan jemputan ──
+  lukisKaki(ctx, logo, gelap, masjid, { biro: !majlis })
   lukisPelekat(ctx, jemputan, utama)
 
   // ── Pratonton ──

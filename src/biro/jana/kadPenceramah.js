@@ -2,12 +2,14 @@
 // Tinggi kad ikut bilangan kuliah; setiap baris berwarna ikut programnya.
 import { getNamaProgram } from "../program.js"
 import { tarikhKeISO } from "../tarikh.js"
-import { BLN, CX, SELA, TEPI, TINTA, W, lukisBaris, lukisKertas, pecahPengisian, susunBaris } from "./kertas.js"
+import { BLN, KAKI, SELA, TEPI, TINTA, W, lukisBaris, lukisKaki, pastikanFon, pecahPengisian, susunBaris } from "./kertas.js"
+import { MALAM, lukisLatarPoster, mulaMaklumat } from "./latarPoster.js"
+import { muatImej } from "./foto.js"
 import { ronaPoster } from "./ronaPoster.js"
 
 const LEBAR_TARIKH = 172
+const KAD_Y = 700   // lebih tinggi daripada poster: tiada ayat di atas tajuk
 const TEKS_X = TEPI + LEBAR_TARIKH + 28, LEBAR_TEKS = W - TEKS_X - 76
-const KAKI = 80
 
 export async function janaKadPenceramah(ruj, namaPenceramah) {
   const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster } = ruj
@@ -30,25 +32,18 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const bulanLabel = `${BLN[parseInt(bln) - 1] || ""} ${thn || ""}`.trim()
   const pObj = semPenceramah.find(p => p.nama === namaPenceramah)
 
-  let baris
-  const { canvas, ctx, tulis, y: bawahNama } = await lukisKertas({
-    H: (c, y) => {
-      const padat = senarai.length > 5
-      baris = senarai.map(s => {
-        const nama = getNamaProgram(s)
-        return susunBaris(c, { slot: s, rona: ronaPoster(s), atas: [[nama, 800, 38, 32, TINTA]], ...pecahPengisian(getPengisian(s), nama), masa: getMasaSlot(s), lebar: LEBAR_TEKS, padat, minTinggi: padat ? 118 : 136 })
-      })
-      return y - SELA + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + 14 + KAKI
-    },
-    rona, waktu: slotUtama.waktu, tajuk: takwimLabel, topik: bulanLabel, kitab: "", biro: true,
-    masjid: data?.masjid || "Masjid Parit Setongkat", nama: namaPenceramah.trim(), gambarUrl: pObj?.gambar_url,
+  const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
+  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d")
+  const padat = senarai.length > 5, malam = MALAM.includes(slotUtama.waktu)
+  const baris = senarai.map(s => {
+    const nama = getNamaProgram(s)
+    return susunBaris(ctx, { slot: s, rona: ronaPoster(s), atas: [[nama, 800, 38, 32, TINTA]], ...pecahPengisian(getPengisian(s), nama), masa: getMasaSlot(s), lebar: LEBAR_TEKS, padat, minTinggi: padat ? 118 : 136 })
   })
-
-  let y = bawahNama - SELA
-  for (const b of baris) { lukisBaris(ctx, b, y, LEBAR_TARIKH, TEKS_X); y += b.tinggi + SELA }
-
-  ctx.fillStyle = rona.gelap; ctx.fillRect(0, canvas.height - KAKI, W, KAKI)
-  tulis("Mohon maklumkan jika ada perubahan. Terima kasih.", CX, canvas.height - 29, 600, 30, "#fff", "center")
+  const nama = namaPenceramah.trim()
+  canvas.width = W; canvas.height = mulaMaklumat(ctx, nama, KAD_Y) + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + 14 + KAKI
+  let y = await lukisLatarPoster(ctx, { H: canvas.height, rona, waktu: slotUtama.waktu, tajuk: takwimLabel, bulan: bulanLabel, kadY: KAD_Y, nama, gambarUrl: pObj?.gambar_url })
+  for (const b of baris) { lukisBaris(ctx, b, y, LEBAR_TARIKH, TEKS_X, malam); y += b.tinggi + SELA }
+  lukisKaki(ctx, logo, rona.gelap, data?.masjid || "Masjid Parit Setongkat", { nota: ["Mohon maklumkan", "jika ada perubahan"] })
 
   const bulanSlug = bulanLabel.toLowerCase().replace(/\s+/g, "-")
   const filename = `kad-penceramah-${namaPenceramah.toLowerCase().replace(/\s+/g, "-")}${bulanSlug ? `-${bulanSlug}` : ""}.png`

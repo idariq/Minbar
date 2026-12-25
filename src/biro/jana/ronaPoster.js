@@ -1,5 +1,5 @@
 // Rona poster setiap program. Setiap satu mesti mudah dibezakan sekali pandang di WhatsApp.
-// gelap = kaki & bingkai, utama = petak tarikh (teks putih di atasnya), cerah = topik & mihrab, pudar = tona lembut.
+// gelap = kaki & bingkai, utama = petak tarikh (teks putih di atasnya), cerah = tajuk kecil & bingkai penceramah, pudar = tona lembut.
 // langit (pilihan) = gradien menegak khas; awan (pilihan) = warna awan jika bukan daripada `cerah`.
 // kad (pilihan) = warna kad poster malam jika campuran pudar dan cerah tidak serona.
 // busur (pilihan) = warna busur di belakang masjid jika `utama` terlalu terang untuk langitnya.
