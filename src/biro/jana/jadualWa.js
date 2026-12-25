@@ -5,7 +5,7 @@ import { isninAhad } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
 import { cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { formatTarikh, tambahHari, tarikhKeISO } from "../tarikh.js"
-import { BLN, CX, FON, KAKI, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisFotoBulat, lukisKaki, lukisMatahari, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
+import { BLN, CX, FON, KAKI, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisBulatSlot, lukisKaki, lukisMatahari, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
 import { muatImej } from "./foto.js"
 import { ronaPoster } from "./ronaPoster.js"
 
@@ -82,7 +82,7 @@ export async function janaJadualWA(ruj, minggu) {
   let y = SENARAI_Y
   for (const b of baris) {
     lukisBaris(ctx, b, y, LEBAR_TARIKH, TEKS_X)
-    if (b.penceramah) lukisFotoBulat(ctx, foto[b.penceramah], FOTO_X + FOTO / 2, y + b.tinggi / 2, FOTO / 2, b.rona)
+    if (b.penceramah) lukisBulatSlot(ctx, b.slot, foto[b.penceramah], FOTO_X + FOTO / 2, y + b.tinggi / 2, FOTO / 2, b.rona)
     y += b.tinggi + SELA
   }
 

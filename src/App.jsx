@@ -11,6 +11,7 @@ import Portal from "./pages/Portal.jsx"
 import LaporanBendahari from "./pages/LaporanBendahari.jsx"
 import { useLeretGelongsor } from "./hooks/useLeret.js"
 import { useKembaliSistem } from "./hooks/useKembaliSistem.js"
+import VersiBaharu from "./components/layout/VersiBaharu.jsx"
 import BottomNav from "./components/layout/BottomNav.jsx"
 
 function Termuat() {
@@ -110,6 +111,7 @@ function App() {
     <ThemeProvider>
       <UiProvider>
         <AppDalaman />
+        <VersiBaharu />
       </UiProvider>
     </ThemeProvider>
   )

@@ -7,7 +7,7 @@ import { cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import {
-  FON, KELABU, KERTAS, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisFotoBulat, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
+  FON, KELABU, KERTAS, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisBulatSlot, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
 } from "./kertas.js"
 import { ronaPoster } from "./ronaPoster.js"
 
@@ -128,7 +128,7 @@ function lukisPetak(ctx, hari, senarai, { x, y, lebar, tinggi, jumaat, saizTarik
     const warna = ditangguh(s.slot) ? "#8a94a3" : s.rona.utama
     ctx.fillStyle = campur("#ffffff", warna, 0.11); ctx.fillRect(x, sy, lebar, t)
     ctx.fillStyle = warna; ctx.fillRect(x, sy, 9, t)
-    if (s.nama) lukisFotoBulat(ctx, foto[s.nama], x + 22 * s.f + s.foto / 2, tengah, s.foto / 2, s.rona)
+    if (s.nama) lukisBulatSlot(ctx, s.slot, foto[s.nama], x + 22 * s.f + s.foto / 2, tengah, s.foto / 2, s.rona)
     let ty = tengah - s.tinggiTeks / 2
     for (const { b, berat, z, warna: w, coret } of s.teks) {
       const dasar = ty + z * 0.95

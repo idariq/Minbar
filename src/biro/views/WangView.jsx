@@ -12,7 +12,7 @@ import { KADAR_HELWA, ringkasHelwa } from "../helwa.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { ramalLejar } from "../lejar.js"
 import { belumLepas, ringkasWang, rm } from "../ringkasan.js"
-import { butiranSlot } from "../slot.js"
+import { butiranSlot, labelKelas } from "../slot.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
@@ -76,7 +76,7 @@ export default function WangView(p) {
     return <button type="button" disabled={!b} onClick={() => tukarBulan(b)} aria-label={arah < 0 ? "Bulan sebelum" : "Bulan berikut"} style={bulat(!!b)}>{arah < 0 ? <ChevronLeft size={22} aria-hidden="true" /> : <ChevronRight size={22} aria-hidden="true" />}</button>
   }
   const bukaSlot = id => setHelai({ jenis: "slot", slotId: id })
-  const barisKuliah = x => <BarisKuliah key={x.slot.id} slot={x.slot} {...butiranSlot(x.slot, penceramahList)} atas={x.iso ? `${hariDari(x.iso)}, ${formatTarikh(x.iso)}` : "Tiada tarikh"} onClick={() => bukaSlot(x.slot.id)} />
+  const barisKuliah = x => <BarisKuliah key={x.slot.id} slot={x.slot} {...butiranSlot(x.slot, penceramahList)} atas={[x.iso ? `${hariDari(x.iso)}, ${formatTarikh(x.iso)}` : "Tiada tarikh", labelKelas(x.slot)].filter(Boolean).join(", ")} onClick={() => bukaSlot(x.slot.id)} />
   const baris = (kunci, tajuk, sub, jumlah, masuk, kanan, klik) => (
     <button key={kunci} type="button" onClick={klik} style={{ width: "100%", minHeight: 66, padding: "11px 0", display: "flex", alignItems: "center", gap: 12, border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
       <PetakIkon ikon={masuk ? ArrowDownLeft : ArrowUpRight} rona={masuk ? "hijau" : null} saiz={34} />

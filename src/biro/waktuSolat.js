@@ -56,6 +56,7 @@ const MAS_AMBANG_JAM = 2
 const MULA_DUHA_LALAI = 9 * 60 // jika masa Duha tak boleh dibaca: anggap bermula 9.00 pagi
 
 /** Kelas Pegawai / Majlis Yasin dan Tahlil (ada penceramah/guru/pegawai bertugas): dikira Hadir tepat 12.00 tengah malam hari itu (iaitu bila hari itu sudah berlalu). */
+export const majlisYasin = slot => slot.jenisProgram === "Majlis Yasin dan Tahlil"
 export const kelasPegawai = slot => ["Kelas Pegawai", "Majlis Yasin dan Tahlil"].includes(slot.jenisProgram || "")
 
 /** Minit (waktu Malaysia) selepas itu slot ditanda Hadir secara automatik (kelas pegawai: lihat patutHadirAuto). */

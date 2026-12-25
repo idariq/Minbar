@@ -18,6 +18,7 @@ import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
 import { cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto } from "../biro/slot.js"
+import { denganTertunda, siapTertunda, tandaTertunda } from "../biro/masaTertunda.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import SenaraiView from "../biro/views/SenaraiView.jsx"
 import MasaView from "../biro/views/MasaView.jsx"
@@ -232,7 +233,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   // Jika migration 00000012 belum dijalankan, lajur tiada → jatuh balik ke bendahari_token sahaja + localStorage.
   async function muatTetapanBiro() {
     const penuh = await supabase.from("tetapan").select("bendahari_token,templat_jadual,masa_waktu,masa_program").maybeSingle()
-    if (!penuh.error) return { data: { ...penuh.data, _dbSedia: true } }
+    if (!penuh.error) return { data: { ...denganTertunda(penuh.data), _dbSedia: true } }
     const asas = await supabase.from("tetapan").select("bendahari_token").maybeSingle()
     return { data: { ...asas.data, _dbSedia: false } }
   }
@@ -276,7 +277,8 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   function jadualSimpanMasa(lajur, kunci, nilai) {
     try { localStorage.setItem(kunci, JSON.stringify(nilai)) } catch { /* abaikan */ }
     clearTimeout(masaTimer.current[lajur])
-    masaTimer.current[lajur] = setTimeout(() => { simpanTetapanBiro({ [lajur]: nilai }) }, 700)
+    tandaTertunda(lajur, nilai)
+    masaTimer.current[lajur] = setTimeout(async () => { if (await simpanTetapanBiro({ [lajur]: nilai })) siapTertunda(lajur, nilai) }, 700)
   }
 
   async function muatSemua() {
@@ -419,13 +421,15 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     setMasaWaktu({ ...WAKTU_MASA_DEFAULT })
     try { localStorage.removeItem("alc_biro_masa_waktu") } catch { /* abaikan */ }
     clearTimeout(masaTimer.current.masa_waktu)
-    simpanTetapanBiro({ masa_waktu: null })
+    tandaTertunda("masa_waktu", null)
+    simpanTetapanBiro({ masa_waktu: null }).then(ok => ok && siapTertunda("masa_waktu", null))
   }
   function kemasSemulaMasaProgram() {
     setMasaProgram({ ...PROGRAM_MASA_DEFAULT })
     try { localStorage.removeItem("alc_biro_masa_program") } catch { /* abaikan */ }
     clearTimeout(masaTimer.current.masa_program)
-    simpanTetapanBiro({ masa_program: null })
+    tandaTertunda("masa_program", null)
+    simpanTetapanBiro({ masa_program: null }).then(ok => ok && siapTertunda("masa_program", null))
   }
   function buangMasaProgram(nama) {
     setMasaProgram(prev => {

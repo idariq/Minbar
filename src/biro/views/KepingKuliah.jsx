@@ -2,8 +2,8 @@ import { ChevronRight } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import FotoBulat from "../../components/ui/FotoBulat.jsx"
 import { LencanaStatus } from "../../components/ui/Kumpulan.jsx"
-import { digantikan } from "../slot.js"
-import { kelasPegawai } from "../waktuSolat.js"
+import { digantikan, labelKelas } from "../slot.js"
+import { majlisYasin } from "../waktuSolat.js"
 import { useKeping } from "./keping.js"
 
 /** Satu kuliah sebagai kepingan kertas berwarna ikut program (sama seperti poster), dengan gambar penceramah.
@@ -19,9 +19,9 @@ export default function KepingKuliah({ slot, tajuk, sub, gambarUrl, foto = true,
       ...kad, border: "none", fontFamily: "inherit", textAlign: "left", cursor: onClick && "pointer",
     }}>
       <span aria-hidden="true" style={jalur} />
-      {foto && <FotoBulat url={gambarUrl} rona={rona} saiz={54} logo={kelasPegawai(slot)} />}
+      {foto && <FotoBulat url={gambarUrl} rona={rona} saiz={54} quran={majlisYasin(slot)} />}
       <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
-        <span style={label}>{slot.waktu}{slot.muslimat ? " (Muslimat)" : ""}</span>
+        <span style={label}>{slot.waktu}{labelKelas(slot) && `, ${labelKelas(slot)}`}{slot.muslimat ? " (Muslimat)" : ""}</span>
         <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3, color: /^Belum (ada|ditetapkan)/.test(tajuk) ? C.warningTxt : C.txt }}>{tajuk}</span>
         {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
         {digantikan(slot) && <span style={{ display: "block", fontSize: 14, fontWeight: "600", lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>Menggantikan {digantikan(slot)}</span>}

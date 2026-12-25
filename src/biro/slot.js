@@ -1,7 +1,7 @@
 // Logik satu slot kuliah yang dikongsi antara halaman Hari Ini dan skrin bulan (Jadual/Laporan).
 import { getNamaProgram, kitabTeks, programTopikDariPengisian } from "./program.js"
 import { tarikhKeISO } from "./tarikh.js"
-import { kelasPegawai, patutHadirAuto } from "./waktuSolat.js"
+import { majlisYasin, patutHadirAuto } from "./waktuSolat.js"
 
 const normNama = s => (s || "").replace(/\./g, "").replace(/\s+/g, " ").trim().toLowerCase()
 
@@ -15,12 +15,15 @@ export function pengisianSlot(slot, penceramahAktif) {
   return slot.pengisian || ""
 }
 
-/** Teks masa slot: masa khas slot → (bulan drpd templat: kosong) → masa khas pengisian (kuliah Duha sahaja) → masa waktu. */
+/** Masa khas pengisian dipadankan ikut nama sahaja, jadi masa pagi tidak boleh terpakai pada kuliah malam (dan sebaliknya). */
+const masaSesuai = (waktu, teks) => !(["Maghrib", "Isyak"].includes(waktu) ? /\bpagi\b/i : ["Subuh", "Duha"].includes(waktu) ? /\bmalam\b/i : /\b(pagi|malam)\b/i).test(teks)
+
+/** Teks masa slot: masa khas slot → (bulan drpd templat: kosong) → masa khas pengisian yang sesuai → masa waktu. */
 export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
   if (slot.masaKustom) return slot.masaKustom
   if (data?.masaTemplat) return ""
   const topik = programTopikDariPengisian(pengisian)
-  if (slot.waktu === "Duha" && topik && masaProgram[topik]) return masaProgram[topik]
+  if (topik && masaProgram[topik] && masaSesuai(slot.waktu, masaProgram[topik])) return masaProgram[topik]
   return masaWaktu[slot.waktu] || ""
 }
 
@@ -53,11 +56,14 @@ export function terapHadirAuto(data, bulan, getMasa, sekarang) {
 /** Penceramah sebenar: pengganti jika slot berstatus Ganti dan namanya sudah dipilih. */
 export const namaSebenar = s => (s.status === "Ganti" && s.ganti ? s.ganti : s.penceramah)
 
-/** Teks paparan satu slot: majlis/program rasmi diketuai nama program, kuliah biasa diketuai nama penceramah. */
+/** "Kelas Pegawai" jika kelas itu ada pengajar sendiri (dipaparkan di sebelah waktu); selainnya "". */
+export const labelKelas = slot => (slot.jenisProgram === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !/^pegawai bertugas$/i.test(namaSebenar(slot).trim()) ? "Kelas Pegawai" : "")
+
+/** Teks paparan satu slot: majlis/program rasmi (dan Kelas Pegawai tanpa pengajar) diketuai nama program, kuliah lain diketuai nama penceramah. */
 export function butiranSlot(slot, penceramahAktif) {
   const pengisian = pengisianSlot(slot, penceramahAktif)
   const nama = namaSebenar(slot)
-  const majlis = kelasPegawai(slot) || slot.programRasmi
+  const majlis = majlisYasin(slot) || slot.programRasmi || (slot.jenisProgram === "Kelas Pegawai" && !labelKelas(slot))
   return { tajuk: majlis ? getNamaProgram(slot) : nama || "Belum ada penceramah", sub: majlis ? nama : pengisian || getNamaProgram(slot) }
 }
 
