@@ -9,7 +9,7 @@ function keFail({ dataUrl, filename }) {
 }
 const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.png", { type: "image/png" })] })
 
-/** Pratonton skrin penuh poster / kad penceramah: poster dikongsi sebagai gambar melalui menu kongsi telefon
+/** Pratonton skrin penuh poster / jadual mingguan / kad penceramah: poster dan jadual dikongsi sebagai gambar melalui menu kongsi telefon
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp. */
 export default function PratontonPoster({ poster, onTutup }) {
   const { C } = useTheme()
@@ -21,7 +21,7 @@ export default function PratontonPoster({ poster, onTutup }) {
     try {
       await navigator.share({ files: [keFail(poster)] })
     } catch (e) {
-      if (e?.name !== "AbortError") notis("Poster tidak dapat dikongsi. Tekan Muat turun, kemudian lampirkan gambar itu.")   // AbortError = pengguna menutup menu
+      if (e?.name !== "AbortError") notis("Gambar tidak dapat dikongsi. Tekan Muat turun, kemudian lampirkan gambar itu.")   // AbortError = pengguna menutup menu
     }
   }
 
@@ -39,7 +39,7 @@ export default function PratontonPoster({ poster, onTutup }) {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={poster.isKad ? "Kad penceramah" : "Poster"} style={{ position: "fixed", inset: 0, zIndex: 10000, background: C.navyDk, display: "flex", flexDirection: "column" }}>
+    <div role="dialog" aria-modal="true" aria-label={poster.tajuk || (poster.isKad ? "Kad penceramah" : "Poster")} style={{ position: "fixed", inset: 0, zIndex: 10000, background: C.navyDk, display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", justifyContent: "flex-end", padding: "8px 12px 4px", flexShrink: 0 }}>
         <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: 48, height: 48, border: "none", background: "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
       </div>
