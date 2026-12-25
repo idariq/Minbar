@@ -5,10 +5,13 @@
  */
 const padan = (s, id, lama) => (s.idPenceramah ? s.idPenceramah === id : !!lama && s.penceramah === lama)
 
-/** Tukar nama program (`jenisProgram`) dalam templat dan dalam data satu bulan. Bentuk hasil sama seperti di bawah. */
+/** Tukar nama program (`jenisProgram`, dan `programGanti` pada kuliah yang diganti) dalam templat dan dalam data satu bulan. Bentuk hasil sama seperti di bawah. */
 const tukarProgram = (senarai, lama, baru) => {
   let n = 0
-  return { senarai: (senarai || []).map(x => (x.jenisProgram === lama ? (n++, { ...x, jenisProgram: baru }) : x)), kira: () => n }
+  return { senarai: (senarai || []).map(x => {
+    const tukar = Object.fromEntries(["jenisProgram", "programGanti"].filter(k => x[k] === lama).map(k => [k, baru]))
+    return Object.keys(tukar).length ? (n++, { ...x, ...tukar }) : x
+  }), kira: () => n }
 }
 export function tukarProgramDalamTemplat(templat, lama, baru) {
   let n = 0
