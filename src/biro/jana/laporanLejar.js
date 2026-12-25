@@ -8,7 +8,7 @@ import fon800 from "../../assets/fonts/PlusJakartaSans-800.ttf?url"
 import { KADAR_HELWA, helwaBerlangsung, ringkasHelwa } from "../helwa.js"
 import { kiraLejar } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
-import { namaSebenar } from "../slot.js"
+import { namaSebenar, pengisianRekod } from "../slot.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import { lukisLogo } from "./kertas.js"
@@ -232,7 +232,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
     y += belum.length ? 2 : 6
     kotak("Kuliah Muslimat", [
       ...helwa.senarai.map(({ slot: s }) => ({
-        kiri: namaSebenar(s) || "Belum ada penceramah", sub: [formatTarikh(s.tarikh), s.waktu, s.pengisian].filter(Boolean).join(", "),
+        kiri: namaSebenar(s) || "Belum ada penceramah", sub: [formatTarikh(s.tarikh), s.waktu, pengisianRekod(s)].filter(Boolean).join(", "),
         kanan: helwaBerlangsung(s) ? rm(KADAR_HELWA) : s.status || "Belum dilaporkan",
       })),
       ...(helwa.senarai.length > 1 ? [{ kiri: "Jumlah daripada HELWA", kanan: rm(helwa.total), tebal: true }] : []),

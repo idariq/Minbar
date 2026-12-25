@@ -3,7 +3,7 @@ import BorangSlot from "./BorangSlot.jsx"
 import SerahanWang from "./SerahanWang.jsx"
 import HelaianSlot from "./HelaianSlot.jsx"
 import { adaLejar } from "../lejar.js"
-import { adaPosterSlot, butiranAsal, labelKelas, terapStatus } from "../slot.js"
+import { adaPosterSlot, butiranAsal, labelKelas, pilihanPengisianGanti, terapGanti, terapStatus } from "../slot.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
 
 /** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Jadual dan Wang. */
@@ -34,7 +34,8 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
       atas={[...new Set([iso && hariDari(iso), formatTarikh(iso), slot.waktu, labelKelas(slot)].filter(Boolean))].join(", ")}
       penceramahList={penceramahList.filter(x => x.nama !== slot.penceramah)} posterSedia={!menjana}
       onStatus={v => ubah(s => { terapStatus(s, v) })}
-      onGanti={v => ubah(s => { s.ganti = v })}
+      onGanti={v => ubah(s => { terapGanti(s, v, penceramahList) })}
+      pilihanPengisian={pilihanPengisianGanti(slot, penceramahList)} onPengisianGanti={v => ubah(s => { s.pengisianGanti = v })}
       onPoster={adaPosterSlot(slot, semPenceramah) ? poster : null}
       onSerahan={() => setHelai({ jenis: "serahan", slotId: slot.id })}
       onUbah={() => setHelai({ jenis: "borang", slotId: slot.id })}

@@ -17,7 +17,7 @@ import { janaPosterId } from "../biro/jana/poster.js"
 import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
-import { adaPosterSlot, butiranAsal, butiranSlot, cariPenceramahDalam, labelKelas, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
+import { adaPosterSlot, butiranAsal, butiranSlot, cariPenceramahDalam, labelKelas, masaSlot, namaSebenar, pengisianSlot, pilihanPengisianGanti, terapGanti, terapHadirAuto, terapStatus } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { majlisYasin, sekarangMalaysia } from "../biro/waktuSolat.js"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
@@ -131,7 +131,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
     setMenjana(true)
     try {
       const rekod = bulanList.find(r => r.id === x.rekodId)
-      const pengisian = pengisianSlot(x.slot, aktif) // tajuk asal kekal walaupun penceramah diganti
+      const pengisian = pengisianSlot(x.slot, aktif) // tajuk asal kekal melainkan pengganti membawa pengisian sendiri
       const getPengisian = () => pengisian
       const getMasaSlot = s => masaSlot(s, { data: rekod.data, pengisian: getPengisian(s), ...masa })
       await janaPosterId({ bulanAktif: rekod, data: rekod.data, getMasaSlot, getPengisian, semPenceramah: penceramah, setPratontonPoster: setPoster }, { ...x.slot, penceramah: namaSebenar(x.slot) }, x.mIdx + 1)
@@ -273,7 +273,8 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           atas={[...new Set([hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu, labelKelas(dipilih.slot)].filter(Boolean))].join(", ")}
           penceramahList={aktif.filter(p => p.nama !== dipilih.slot.penceramah)} posterSedia={!menjana}
           onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v) })}
-          onGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { s.ganti = v })}
+          onGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapGanti(s, v, aktif) })}
+          pilihanPengisian={pilihanPengisianGanti(dipilih.slot, aktif)} onPengisianGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { s.pengisianGanti = v })}
           onPoster={adaPoster(dipilih) ? () => janaPoster(dipilih) : null}
           onSerahan={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId, jenis: "serahan" })}
           onUbah={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId })}
