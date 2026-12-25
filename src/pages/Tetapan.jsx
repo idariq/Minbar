@@ -88,7 +88,7 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       <Kumpulan>
       {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
       {baris(Mic, "Penceramah dan kitab", "Nama, gambar, telefon, pengisian", () => onBuka("rujukan"))}
-      {baris(Clock, "Masa kuliah", "Teks masa pada poster dan kad", () => onBuka("masa"))}
+      {baris(Clock, "Masa kuliah", "Untuk bulan sebelum Januari 2027", () => onBuka("masa"))}
       {baris(Users, "Imam dan bilal", "Isi jadual pegawai sebulan", () => onBuka("pegawai"))}
       </Kumpulan>
 

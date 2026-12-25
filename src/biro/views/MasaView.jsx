@@ -18,13 +18,14 @@ export default function MasaView({ onKembali, buangMasaProgram, kemasMasaProgram
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <BarTajuk tajuk="Masa kuliah" sub="Disimpan secara automatik" onKembali={onKembali} />
       <div style={{ flex: 1, overflowY: "auto", padding: "20px 20px 32px" }}>
+        <p style={{ margin: "0 0 20px", padding: 14, borderRadius: 16, background: C.warningLt, color: C.warningTxt, fontSize: 15, fontWeight: "600", lineHeight: 1.45 }}>Hanya untuk bulan sebelum Januari 2027. Mulai Januari, tulis masa dalam Templat mingguan.</p>
         <h2 style={h2}>Masa setiap waktu</h2>
         <p style={nota}>Dipaparkan pada poster dan kad penceramah.</p>
         {WAKTU_OPTS.map(w => <Medan key={w} label={w} value={masaWaktu[w] ?? ""} onChange={e => kemasMasaWaktu(w, e.target.value)} placeholder={WAKTU_MASA_DEFAULT[w]} style={medan} />)}
         <Butang varian="hantu" ikon={RotateCcw} onClick={() => semula("masa waktu", kemasSemulaMasaWaktu)} style={{ fontSize: 15, color: C.navyTxt }}>Guna masa asal</Butang>
 
         <h2 style={{ ...h2, marginTop: 26 }}>Masa khas pengisian</h2>
-        <p style={nota}>Untuk pengisian yang masanya berbeza, contohnya Khujakan atau Tahsin.</p>
+        <p style={nota}>Untuk kuliah Duha yang masanya berbeza, contohnya Khujakan atau Tahsin.</p>
         {Object.keys(masaProgram).map(nama => (
           <div key={nama} style={{ display: "flex", alignItems: "flex-end", gap: 6 }}>
             <div style={{ flex: 1, minWidth: 0 }}><Medan label={nama} value={masaProgram[nama] ?? ""} onChange={e => kemasMasaProgram(nama, e.target.value)} placeholder={PROGRAM_MASA_DEFAULT[nama] || ""} style={medan} /></div>

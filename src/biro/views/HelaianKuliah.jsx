@@ -3,7 +3,7 @@ import BorangSlot from "./BorangSlot.jsx"
 import SerahanWang from "./SerahanWang.jsx"
 import HelaianSlot from "./HelaianSlot.jsx"
 import { adaLejar } from "../lejar.js"
-import { adaPosterSlot, butiranSlot, terapStatus } from "../slot.js"
+import { adaPosterSlot, butiranAsal, terapStatus } from "../slot.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
 
 /** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Jadual dan Wang. */
@@ -15,7 +15,7 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
   if (mIdx < 0) return null
   const slot = data.minggu[mIdx].slots.find(s => s.id === helai.slotId)
   const iso = tarikhKeISO(slot.tarikh, bulan)
-  const { tajuk, sub } = butiranSlot(slot, penceramahList)
+  const { tajuk, sub } = butiranAsal(slot, penceramahList)
   const tutup = () => setHelai(null)
   const ubah = fn => kemas(d => { const s = d.minggu.flatMap(m => m.slots).find(x => x.id === slot.id); if (s) fn(s) })
 

@@ -17,7 +17,7 @@ import { janaPosterId } from "../biro/jana/poster.js"
 import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
-import { adaPosterSlot, butiranSlot, cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
+import { adaPosterSlot, butiranAsal, butiranSlot, cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { kelasPegawai, sekarangMalaysia } from "../biro/waktuSolat.js"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
@@ -269,7 +269,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
       )}
 
       {dipilih && (
-        <HelaianSlot slot={dipilih.slot} data={rekodPilih.data} tajuk={butiran(dipilih).tajuk} sub={butiran(dipilih).sub}
+        <HelaianSlot slot={dipilih.slot} data={rekodPilih.data} {...butiranAsal(dipilih.slot, aktif)}
           atas={[...new Set([hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu])].join(", ")}
           penceramahList={aktif.filter(p => p.nama !== dipilih.slot.penceramah)} posterSedia={!menjana}
           onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v) })}

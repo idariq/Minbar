@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import FotoBulat from "../../components/ui/FotoBulat.jsx"
 import { LencanaStatus } from "../../components/ui/Kumpulan.jsx"
+import { digantikan } from "../slot.js"
 import { kelasPegawai } from "../waktuSolat.js"
 import { useKeping } from "./keping.js"
 
@@ -23,6 +24,7 @@ export default function KepingKuliah({ slot, tajuk, sub, gambarUrl, foto = true,
         <span style={label}>{slot.waktu}{slot.muslimat ? " (Muslimat)" : ""}</span>
         <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3, color: /^Belum (ada|ditetapkan)/.test(tajuk) ? C.warningTxt : C.txt }}>{tajuk}</span>
         {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
+        {digantikan(slot) && <span style={{ display: "block", fontSize: 14, fontWeight: "600", lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>Menggantikan {digantikan(slot)}</span>}
       </span>
       {status ? <LencanaStatus status={status} label={labelStatus} /> : onClick && <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />}
     </Bekas>

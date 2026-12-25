@@ -15,12 +15,12 @@ export function pengisianSlot(slot, penceramahAktif) {
   return slot.pengisian || ""
 }
 
-/** Teks masa slot: masa khas slot → (bulan drpd templat: kosong) → masa program → masa waktu. */
+/** Teks masa slot: masa khas slot → (bulan drpd templat: kosong) → masa khas pengisian (kuliah Duha sahaja) → masa waktu. */
 export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
   if (slot.masaKustom) return slot.masaKustom
   if (data?.masaTemplat) return ""
   const topik = programTopikDariPengisian(pengisian)
-  if (topik && masaProgram[topik]) return masaProgram[topik]
+  if (slot.waktu === "Duha" && topik && masaProgram[topik]) return masaProgram[topik]
   return masaWaktu[slot.waktu] || ""
 }
 
@@ -28,6 +28,8 @@ export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
  *  Hadir (auto) yang diketuk Hadir semula = disahkan. Mengembalikan status baharu. */
 export function terapStatus(s, val) {
   const baru = s.hadirAuto && val === "Hadir" ? "Hadir" : s.status === val ? "" : val
+  // Pengganti mesti dipilih setiap kali: nama/nota lama tidak dibawa masuk atau keluar daripada status Ganti
+  if ((s.status === "Ganti") !== (baru === "Ganti")) s.ganti = ""
   s.hadirAuto = false
   s.autoTutup = baru === "" // dikosongkan sendiri oleh pengguna → jangan ditanda auto semula
   s.status = baru
@@ -59,6 +61,12 @@ export function butiranSlot(slot, penceramahAktif) {
   return { tajuk: majlis ? getNamaProgram(slot) : nama || "Belum ada penceramah", sub: majlis ? nama : pengisian || getNamaProgram(slot) }
 }
 
+/** Seperti butiranSlot tetapi kekal dengan penceramah asal, untuk helaian tempat pengganti dipilih. */
+export const butiranAsal = (slot, penceramahAktif) => butiranSlot({ ...slot, ganti: "" }, penceramahAktif)
+
+/** Penceramah asal yang digantikan; "" jika tiada (atau pengganti belum dipilih). */
+export const digantikan = s => (s.status === "Ganti" && s.ganti && s.ganti !== s.penceramah && s.penceramah) || ""
+
 /** Poster hanya untuk kuliah yang berlangsung dan penceramah bergambar. */
 export const adaPosterSlot = (slot, semPenceramah) =>
-  !slot.programRasmi && !slot.ditangguhJadual && slot.status !== "Tangguh" && !!semPenceramah.find(p => p.nama === namaSebenar(slot))?.gambar_url
+  !slot.programRasmi && !slot.ditangguhJadual && slot.status !== "Tangguh" && !(slot.status === "Ganti" && !slot.ganti) && !!semPenceramah.find(p => p.nama === namaSebenar(slot))?.gambar_url
