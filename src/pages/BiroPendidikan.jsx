@@ -18,10 +18,8 @@ import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
 import { cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto } from "../biro/slot.js"
-import { denganTertunda, siapTertunda, tandaTertunda } from "../biro/masaTertunda.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import SenaraiView from "../biro/views/SenaraiView.jsx"
-import MasaView from "../biro/views/MasaView.jsx"
 import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
@@ -30,7 +28,7 @@ import { tanpaHelwa, migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJ
 import { adaLejar, isninAhad, kiraLejar, terapkanLejar, bukaanBulan } from "../biro/lejar.js"
 
 // Skrin yang dibuka daripada Tetapan: tidak memerlukan bulan, dan pulang ke Tetapan bila ditutup
-const SKRIN_TETAPAN = { templat: "Templat mingguan", rujukan: "Penceramah dan kitab", masa: "Masa kuliah" }
+const SKRIN_TETAPAN = { templat: "Templat mingguan", rujukan: "Penceramah dan kitab" }
 
 /** `mod`: "kuliah" (Jadual) | "wang" | kunci SKRIN_TETAPAN. */
 export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onBukaDiguna }) {
@@ -72,7 +70,6 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     try { const s = localStorage.getItem("alc_biro_masa_program"); return { ...PROGRAM_MASA_DEFAULT, ...(s ? JSON.parse(s) : {}) } }
     catch { return { ...PROGRAM_MASA_DEFAULT } }
   })
-  const [programBaruNama, setProgramBaruNama] = useState("")
   const [gambarUploadLoading, setGambarUploadLoading] = useState(null)
   const [bendahariLink, setBendahariLink] = useState("")
   const [pratontonBendahari, setPratontonBendahari] = useState(false)
@@ -233,7 +230,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   // Jika migration 00000012 belum dijalankan, lajur tiada → jatuh balik ke bendahari_token sahaja + localStorage.
   async function muatTetapanBiro() {
     const penuh = await supabase.from("tetapan").select("bendahari_token,templat_jadual,masa_waktu,masa_program").maybeSingle()
-    if (!penuh.error) return { data: { ...denganTertunda(penuh.data), _dbSedia: true } }
+    if (!penuh.error) return { data: { ...penuh.data, _dbSedia: true } }
     const asas = await supabase.from("tetapan").select("bendahari_token").maybeSingle()
     return { data: { ...asas.data, _dbSedia: false } }
   }
@@ -272,15 +269,6 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     }
     return true
   }
-  // Masa waktu/program berubah setiap ketukan kekunci → tunda tulis DB 700ms
-  const masaTimer = useRef({})
-  function jadualSimpanMasa(lajur, kunci, nilai) {
-    try { localStorage.setItem(kunci, JSON.stringify(nilai)) } catch { /* abaikan */ }
-    clearTimeout(masaTimer.current[lajur])
-    tandaTertunda(lajur, nilai)
-    masaTimer.current[lajur] = setTimeout(async () => { if (await simpanTetapanBiro({ [lajur]: nilai })) siapTertunda(lajur, nilai) }, 700)
-  }
-
   async function muatSemua() {
     setLoading(true)
     const [{ data: b, error: ralatB }, { data: p }, { data: s }, { data: tetapan }] = await Promise.all([
@@ -400,49 +388,6 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     })
     setAdaUbah(true)
     setStatusSimpan(s => (s?.jenis === "ralat" ? null : s)) // edit baharu → cuba simpan semula
-  }
-
-  function kemasMasaWaktu(waktu, val) {
-    setMasaWaktu(prev => {
-      const next = { ...prev, [waktu]: val }
-      jadualSimpanMasa("masa_waktu", "alc_biro_masa_waktu", next)
-      return next
-    })
-  }
-
-  function kemasMasaProgram(nama, val) {
-    setMasaProgram(prev => {
-      const next = { ...prev, [nama]: val }
-      jadualSimpanMasa("masa_program", "alc_biro_masa_program", next)
-      return next
-    })
-  }
-  function kemasSemulaMasaWaktu() {
-    setMasaWaktu({ ...WAKTU_MASA_DEFAULT })
-    try { localStorage.removeItem("alc_biro_masa_waktu") } catch { /* abaikan */ }
-    clearTimeout(masaTimer.current.masa_waktu)
-    tandaTertunda("masa_waktu", null)
-    simpanTetapanBiro({ masa_waktu: null }).then(ok => ok && siapTertunda("masa_waktu", null))
-  }
-  function kemasSemulaMasaProgram() {
-    setMasaProgram({ ...PROGRAM_MASA_DEFAULT })
-    try { localStorage.removeItem("alc_biro_masa_program") } catch { /* abaikan */ }
-    clearTimeout(masaTimer.current.masa_program)
-    tandaTertunda("masa_program", null)
-    simpanTetapanBiro({ masa_program: null }).then(ok => ok && siapTertunda("masa_program", null))
-  }
-  function buangMasaProgram(nama) {
-    setMasaProgram(prev => {
-      const next = { ...prev }; delete next[nama]
-      jadualSimpanMasa("masa_program", "alc_biro_masa_program", next)
-      return next
-    })
-  }
-  function tambahMasaProgram() {
-    const nama = programBaruNama.trim()
-    if (!nama || masaProgram[nama] != null) return
-    kemasMasaProgram(nama, "")
-    setProgramBaruNama("")
   }
 
   function getMasaSlot(slot) {
@@ -948,7 +893,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   if (view === "templat") return <TemplatView {...{ samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat: kembaliDalam, cariPenceramah, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, semPenceramah, setTemplFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templatData, templatExpandGrup, templatUbah }} />
 
   // ── MASA KULIAH ────────────────────────────────────────────────────────────
-  if (view === "masa") return <MasaView {...{ onKembali: keAkar, buangMasaProgram, kemasMasaProgram, kemasMasaWaktu, kemasSemulaMasaProgram, kemasSemulaMasaWaktu, masaProgram, masaWaktu, programBaruNama, sahkan, senaraiPengisian, setProgramBaruNama, tambahMasaProgram }} />
+
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
   if (view === "bulan" && data) return <BulanView {...{ mod, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />
