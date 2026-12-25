@@ -3,7 +3,7 @@ import { pecahBaki } from "./agihan.js"
 
 /**
  * Lejar tunai — pengganti model "agihan" berjujukan untuk bulan baharu.
- *  - Bendahari beri wang bila-bila (data.terimaan: [{ id, tarikh(ISO), jumlah, nota }]).
+ *  - Bendahari beri wang bila-bila (data.terimaan: [{ id, tarikh(ISO), jumlah, nota, mula?, hingga?, disahkan? }], lihat serahan.js).
  *  - Slot Hadir/Ganti membayar kadar+sarapan pada tarikh slot (mengikut kronologi).
  *  - Baki tunai tidak boleh negatif: bahagian yang tak cukup = "bayar dahulu" (wang sendiri) → TUNTUTAN.
  *  - Terimaan seterusnya melunaskan tuntutan DAHULU ("ganti"); bakinya masuk baki tunai.
@@ -29,8 +29,8 @@ export const adaLejar = d => !!d?.lejar
 
 export const lejarBaharu = (bukaan = 0) => ({ versi: 1, bukaan: Math.round(Number(bukaan) || 0) })
 
-const kosSlot = s => (Number(s.kadar) || 0) + (Number(s.sarapan) || 0)
-const slotLayak = s => !s.muslimat && !s.ditangguhJadual
+export const kosSlot = s => (Number(s.kadar) || 0) + (Number(s.sarapan) || 0)
+export const slotLayak = s => !s.muslimat && !s.ditangguhJadual
 
 export function terimaanKosong(tarikh) {
   return { id: crypto.randomUUID(), tarikh: tarikh || "", jumlah: 0, nota: "" }

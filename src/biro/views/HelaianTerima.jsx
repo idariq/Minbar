@@ -4,6 +4,7 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Medan from "../../components/ui/Medan.jsx"
 import { cadanganTerimaan, kiraLejar, terimaanKosong } from "../lejar.js"
+import { teksSah } from "../serahan.js"
 import { formatTarikh } from "../tarikh.js"
 
 const besar = { minHeight: 68, fontSize: 30, fontWeight: 800, borderRadius: 18 }
@@ -12,7 +13,7 @@ const siap = { minHeight: 52, borderRadius: 16, fontSize: 16 }
 const angka = v => v.replace(/\D/g, "").slice(0, 6)
 
 /** Rekod wang yang diberi bendahari. `asal` = terimaan yang disunting (null = baharu). */
-export function HelaianTerima({ data, bulan, asal, hariIni, kemas, sahkan, onTutup }) {
+export function HelaianTerima({ data, bulan, asal, hariIni, kemas, sahkan, onSahkan, onTutup }) {
   const { C } = useTheme()
   const [b, setB] = useState(() => (asal ? { ...asal, jumlah: String(asal.jumlah), nota: asal.nota || "" } : { ...terimaanKosong(hariIni), jumlah: "" }))
   const jumlah = Number(b.jumlah) || 0
@@ -21,9 +22,13 @@ export function HelaianTerima({ data, bulan, asal, hariIni, kemas, sahkan, onTut
   const mula = `${bulan}-01`, akhir = `${bulan}-${new Date(+bulan.slice(0, 4), +bulan.slice(5), 0).getDate()}`
   const kesan = jumlah > 0 && b.tarikh ? kiraLejar({ ...data, terimaan: [...lain, { ...b, jumlah }] }, bulan).perTerima[b.id] : null
 
+  // Jumlah atau tarikh berubah → pengesahan bendahari dan julat kuliah terbatal
+  const berubah = !asal || jumlah !== Number(asal.jumlah) || b.tarikh !== asal.tarikh
+  const kekal = asal && !berubah ? asal : {}
+
   function simpan() {
     kemas(d => {
-      d.terimaan = [...(d.terimaan || []).filter(t => t.id !== b.id), { id: b.id, tarikh: b.tarikh, jumlah, nota: b.nota.trim() }]
+      d.terimaan = [...(d.terimaan || []).filter(t => t.id !== b.id), { ...kekal, id: b.id, tarikh: b.tarikh, jumlah, nota: b.nota.trim() }]
         .sort((x, y) => (x.tarikh || "").localeCompare(y.tarikh || ""))
     })
     onTutup()
@@ -50,6 +55,8 @@ export function HelaianTerima({ data, bulan, asal, hariIni, kemas, sahkan, onTut
           RM {kesan.masuk} masuk ke duit di tangan.
         </p>
       )}
+      {asal?.disahkan && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45, fontWeight: "600", color: berubah ? C.warningTxt : C.greenTxt }}>{berubah ? "Jumlah atau tarikh berubah. Bendahari perlu sahkan semula." : `${teksSah(asal)}.`}</p>}
+      {asal && !asal.disahkan && !berubah && <Butang varian="sekunder" onClick={() => onSahkan(asal.id)} style={siap}>Tunjuk kepada bendahari untuk sahkan</Butang>}
       <Butang disabled={!jumlah || !b.tarikh} onClick={simpan} style={siap}>Simpan</Butang>
       {asal && <Butang varian="hantu" onClick={padam} style={{ color: C.danger, fontSize: 15 }}>Padam terimaan</Butang>}
     </Helaian>

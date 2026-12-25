@@ -92,7 +92,7 @@ export default function WangView(p) {
   )
   const bakiSelepas = h => (h.tuntutanSelepas > 0 ? `tuntutan ${h.tuntutanSelepas}` : `baki ${h.bakiSelepas}`)
   const barisRekod = r => {
-    if (r.terima) return baris(r.terima.id, "Daripada bendahari", [formatTarikh(r.iso), r.h.ganti > 0 && `RM ${r.h.ganti} ganti wang sendiri`, r.terima.nota].filter(Boolean).join(", "), `+${r.terima.jumlah}`, true, bakiSelepas(r.h), () => setHelai({ jenis: "terima", terimaId: r.terima.id }))
+    if (r.terima) return baris(r.terima.id, "Daripada bendahari", [formatTarikh(r.iso), r.h.ganti > 0 && `RM ${r.h.ganti} ganti wang sendiri`, r.terima.disahkan && "disahkan bendahari", r.terima.nota].filter(Boolean).join(", "), `+${r.terima.jumlah}`, true, bakiSelepas(r.h), () => setHelai({ jenis: "terima", terimaId: r.terima.id }))
     const sub = [formatTarikh(r.iso) || "Tiada tarikh", r.slot.waktu, r.h?.dahulu > 0 && `RM ${r.h.dahulu} wang sendiri`].filter(Boolean).join(", ")
     return baris(r.slot.id, butiranSlot(r.slot, penceramahList).tajuk, sub, `−${kos(r.slot)}`, false, r.h && bakiSelepas(r.h), () => bukaSlot(r.slot.id))
   }
@@ -123,7 +123,7 @@ export default function WangView(p) {
       </section>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, margin: "14px 0 0" }}>
-        {lejar ? <Butang ikon={Plus} onClick={() => setHelai({ jenis: "terima" })} style={butang}>Terima wang</Butang>
+        {lejar ? <Butang ikon={Plus} onClick={() => setHelai({ jenis: "serahan" })} style={butang}>Terima wang</Butang>
           : <Butang ikon={Wallet} onClick={() => setHelai({ jenis: "agihan" })} style={butang}>Agihan</Butang>}
         <Butang varian="sekunder" ikon={FileText} disabled={laporanLoading} onClick={janaLaporanPDF} style={{ ...butang, background: C.card, color: C.navyTxt }}>{laporanLoading ? "Menjana…" : "Laporan"}</Butang>
       </div>
@@ -171,7 +171,7 @@ export default function WangView(p) {
       )}
 
       <HelaianKuliah {...p} />
-      {helai?.jenis === "terima" && <HelaianTerima {...{ data, bulan, hariIni, kemas, sahkan }} asal={(data.terimaan || []).find(t => t.id === helai.terimaId) || null} onTutup={() => setHelai(null)} />}
+      {helai?.jenis === "terima" && <HelaianTerima {...{ data, bulan, hariIni, kemas, sahkan }} asal={(data.terimaan || []).find(t => t.id === helai.terimaId) || null} onSahkan={terimaId => setHelai({ jenis: "serahan", terimaId })} onTutup={() => setHelai(null)} />}
       {helai?.jenis === "bukaan" && <HelaianBukaan {...{ data, kemas }} onTutup={() => setHelai(null)} />}
       {helai?.jenis === "agihan" && <HelaianAgihan {...{ data, kemas, sahkan, slotPermulaan, totalAgihan }} onTutup={() => setHelai(null)} />}
       </div>
