@@ -1,7 +1,7 @@
 // Bahagian yang dikongsi poster, kad penceramah dan jadual mingguan — gaya "papercraft" (lapisan kertas):
 // langit satu rona ikut program, matahari/bulan, awan, panel cerah, baris kuliah dan bar kaki.
 import { formatTarikh } from "../tarikh.js"
-import { majlisYasin } from "../waktuSolat.js"
+import { ikonQuran } from "../slot.js"
 import { lukisKepalaDalam, muatkanBaris } from "./foto.js"
 
 export const W = 1080, CX = W / 2
@@ -130,8 +130,8 @@ export function lukisIkonQuran(ctx, cx, cy, r, rona) {
   ctx.strokeStyle = "#fff"; ctx.lineWidth = r * 6 / 62; bulatan(); ctx.stroke()
 }
 
-/** Gambar bulat satu kuliah: ikon Al-Quran untuk Majlis Yasin dan Tahlil, selainnya gambar penceramah. */
-export const lukisBulatSlot = (ctx, slot, foto, cx, cy, r, rona) => (majlisYasin(slot) ? lukisIkonQuran(ctx, cx, cy, r, rona) : lukisFotoBulat(ctx, foto, cx, cy, r, rona))
+/** Gambar bulat satu kuliah: ikon Al-Quran untuk Majlis Yasin dan Pegawai Bertugas, selainnya gambar penceramah. */
+export const lukisBulatSlot = (ctx, slot, foto, cx, cy, r, rona) => (ikonQuran(slot) ? lukisIkonQuran(ctx, cx, cy, r, rona) : lukisFotoBulat(ctx, foto, cx, cy, r, rona))
 
 /** Bar kaki: logo dan penganjur di kiri (`biro` = false: acara masjid, bukan satu biro), `nota` dua baris di kanan. */
 export function lukisKaki(ctx, logo, warna, masjid, { biro = true, nota = [] } = {}) {

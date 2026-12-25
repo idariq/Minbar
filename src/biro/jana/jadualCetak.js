@@ -3,7 +3,7 @@
 import { importSelamat } from "../../importSelamat.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
-import { cariPenceramahDalam, namaSebenar } from "../slot.js"
+import { cariPenceramahDalam, namaSebenar, programUtama } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import {
@@ -63,11 +63,14 @@ function susunSlot(ctx, x, lebar, f, elak) {
   const { slot, rona, program, nama, isi, masa } = x
   const foto = nama ? 62 * f : 0, teksX = 22 * f + (foto ? foto + 12 * f : 0), had = lebar - teksX - 10 * f
   const teks = [], bilangan = {}
-  let tinggiTeks = 0
+  let tinggiTeks = 0, melimpah = false // satu perkataan lebih lebar daripada petak, atau terkena nombor tarikh
   const tambah = (t, berat, saiz, warna, jenis) => {
     if (!t) return
     const z = saiz * f, mula = tinggiTeks
-    const baris = bungkus(ctx, t, berat, z, i => had - (mula + i * z * JARAK < 38 ? elak : 0))
+    const hadBaris = i => had - (mula + i * z * JARAK < 38 ? elak : 0)
+    const baris = bungkus(ctx, t, berat, z, hadBaris)
+    ctx.font = `${berat} ${z}px ${FON}`
+    if (baris.some((b, i) => ctx.measureText(b).width > hadBaris(i) + 1)) melimpah = true
     baris.forEach(b => teks.push({ b, berat, z, warna, coret: jenis === "nama" && ditangguh(slot) }))
     bilangan[jenis] = baris.length
     tinggiTeks += baris.length * z * JARAK
@@ -79,7 +82,7 @@ function susunSlot(ctx, x, lebar, f, elak) {
   tambah(masa, 600, 18, KELABU, "masa")
   tambah(slot.notaProgram, 600, 18, KELABU, "nota")
   if (slot.ditangguhJadual && slot.ganti !== "Tiada Pengganti") tambah(slot.ganti, 600, 18, MERAH, "sebab")
-  return { ...x, teks, tinggiTeks, foto, teksX, f, banyakBaris: bilangan.nama > 3 || bilangan.program > 1, tinggi: Math.max(tinggiTeks, foto) + 16 * f }
+  return { ...x, teks, tinggiTeks, foto, teksX, f, melimpah, banyakBaris: bilangan.nama > 3 || bilangan.program > 1, tinggi: Math.max(tinggiTeks, foto) + 16 * f }
 }
 const jumlahTinggi = senarai => senarai.reduce((n, s) => n + s.tinggi + SELA_SLOT, -SELA_SLOT)
 
@@ -151,9 +154,10 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
     const iso = tarikhKeISO(slot.tarikh, bulan)
     if (!iso?.startsWith(bulan)) continue
     const program = getNamaProgram(slot), { topik, kitab } = pecahPengisian(getPengisian(slot), program), masa = getMasaSlot(slot) || ""
+    const nama = (namaSebenar(slot) || "").trim(), utama = programUtama(slot, getPengisian(slot)) // program besar, nama orang di bawahnya
     const sembunyi = masaJelas(slot, masa)
     if (sembunyi) jelas.add(slot.waktu)
-    ;(ikutHari[+iso.slice(8)] ||= []).push({ slot, rona: ronaPoster(slot), program, nama: (namaSebenar(slot) || "").trim(), isi: [topik, kitab].filter(Boolean).join(" – "), masa: sembunyi ? "" : masa })
+    ;(ikutHari[+iso.slice(8)] ||= []).push({ slot, rona: ronaPoster(slot), ...(utama ? { program: slot.waktu, nama: utama, isi: nama } : { program, nama, isi: [topik, kitab].filter(Boolean).join(" – ") }), masa: sembunyi ? "" : masa })
   }
   const semua = Object.values(ikutHari)
   semua.forEach(a => a.sort((p, q) => (WAKTU_SORT[p.slot.waktu] ?? 9) - (WAKTU_SORT[q.slot.waktu] ?? 9)))
@@ -194,7 +198,7 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
     const tarikhBawah = saizTarikh(f) * 1.05
     for (let g = f * 1.3; g > f; g -= 0.02) for (const elak of [false, true]) {
       const s = susun(hari, i, g, elak), baki = t - jumlahTinggi(s)
-      if (!s.length || baki < 6 || s.some(x => x.banyakBaris)) continue
+      if (!s.length || baki < 6 || s.some(x => x.banyakBaris || x.melimpah)) continue
       if (elak || (s[0].tinggi + baki / s.length - s[0].tinggiTeks) / 2 > tarikhBawah) return s   // teks bermula di bawah nombor tarikh
     }
     return susun(hari, i, f)
