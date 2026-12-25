@@ -15,12 +15,12 @@ export function pengisianSlot(slot, penceramahAktif) {
   return slot.pengisian || ""
 }
 
-/** Teks masa slot: masa khas slot → (bulan drpd templat: kosong) → masa program → masa waktu. */
+/** Teks masa slot: masa khas slot → (bulan drpd templat: kosong) → masa khas pengisian (kuliah Duha sahaja) → masa waktu. */
 export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
   if (slot.masaKustom) return slot.masaKustom
   if (data?.masaTemplat) return ""
   const topik = programTopikDariPengisian(pengisian)
-  if (topik && masaProgram[topik]) return masaProgram[topik]
+  if (slot.waktu === "Duha" && topik && masaProgram[topik]) return masaProgram[topik]
   return masaWaktu[slot.waktu] || ""
 }
 

@@ -52,6 +52,7 @@ export const WAKTU_MASA_DEFAULT = { Subuh: "Selepas Solat Subuh", Duha: "9.00 pa
 
 // Sesetengah program ada masa tersendiri yang lari daripada masa lalai waktu
 // (cth kelas Khujakan/Jenazah/Tahsin pada Duha tak ikut jam kuliah Duha biasa).
+// Digunakan untuk kuliah Duha sahaja: kelas Tahsin waktu Isyak tidak boleh mendapat masa pagi.
 // Dipadankan ikut nama topik pengisian (bahagian sebelum " – ").
 export const PROGRAM_MASA_DEFAULT = {
   "Wirid Khujakan": "8.45 pagi – 10.00 pagi",

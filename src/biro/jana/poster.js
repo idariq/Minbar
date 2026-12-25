@@ -77,7 +77,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const masa = majlis?.masa || getMasaSlot(slot) || ""   // kosong = tidak dipaparkan
   const { topik, kitab } = pecahPengisian(getPengisian(slot), program)
   const tasbih = slot.solatTasbih && bolehTasbih(slot.waktu, slot.jenisProgram)
-  const jemputan = program === "Kelas Muslimat" ? ["Muslimat"] : program === "Tazkirah Jumaat" ? ["Muslimin"] : ["Muslimin", "dan Muslimat"]
+  const jemputan = program === "Kelas Muslimat" ? ["Muslimat"] : program === "Tazkirah Jumaat" ? ["Muslimin"] : program === "Kelas Pegawai" ? ["Pegawai", "masjid"] : ["Muslimin", "dan Muslimat"]
 
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const canvas = document.createElement("canvas")
