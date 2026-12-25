@@ -5,11 +5,12 @@ import { isninAhad } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
 import { cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { formatTarikh, tambahHari, tarikhKeISO } from "../tarikh.js"
-import { BLN, CX, KERTAS, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisCakerawala, lukisKepala, lukisPanel, muatTeks, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
+import { BLN, CX, FON, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisCakerawala, lukisKepala, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
 import { lukisFotoDalam, muatImej } from "./posterMihrab.js"
 import { ronaPoster } from "./ronaPoster.js"
 
-const PANEL_Y = 500, KAKI = 80
+const PANEL_Y = 598, SENARAI_Y = PANEL_Y + 72, KAKI = 80
+const MASJID_Y = 206   // public/jadual-masjid.webp: menara dan bumbung penuh, dilukis penuh lebar bermula di sini
 const LEBAR_TARIKH = 150, FOTO = 124
 const TEKS_X = TEPI + LEBAR_TARIKH + 26, FOTO_X = W - TEPI - 24 - FOTO, LEBAR_TEKS = FOTO_X - 20 - TEKS_X
 
@@ -43,7 +44,7 @@ export async function janaJadualWA(ruj, minggu) {
   const nama = [...new Set(slots.map(namaSebenar).filter(Boolean))]
   const foto = {}
   const [logo, masjidImg] = await Promise.all([
-    muatImej("/logo-masjid.jpg"), muatImej("/poster-masjid.webp"), pastikanFon(),
+    muatImej("/logo-masjid.jpg"), muatImej("/jadual-masjid.webp"), pastikanFon(),
     ...nama.map(async n => { const url = cariPenceramahDalam(semPenceramah, n)?.gambar_url; if (url) foto[n] = await muatImej(url) }),
   ])
 
@@ -56,26 +57,30 @@ export async function janaJadualWA(ruj, minggu) {
     const atas = penceramah ? [[program, 700, 30, 27, rona.utama], [penceramah, 800, 37, 33, TINTA]] : [[program, 800, 37, 33, TINTA]]
     return { ...susunBaris(ctx, { slot: s, rona, atas, ...pecahPengisian(getPengisian(s), program), masa: getMasaSlot(s), lebar: LEBAR_TEKS, padat, minTinggi: 148 }), penceramah }
   })
-  canvas.width = W; canvas.height = PANEL_Y + 40 + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + 14 + KAKI
+  canvas.width = W; canvas.height = SENARAI_Y + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + 14 + KAKI
 
   // ── Langit tengah hari, masjid, tajuk ──
   const rona = ronaPoster({ waktu: "Jumaat" })
   const langit = ctx.createLinearGradient(0, 0, 0, PANEL_Y + 60)
   for (const [p, w] of rona.langit) langit.addColorStop(p, w)
   ctx.fillStyle = langit; ctx.fillRect(0, 0, W, canvas.height)
-  for (const [x, y, p] of [[20, 214, 0.72], [1062, 214, 0.72], [330, 470, 0.8], [735, 480, 0.8]]) lukisAwan(ctx, x, y, 0.7, campur(rona.utama, rona.awan, p))
+  for (const [x, y, p] of [[20, 214, 0.72], [1062, 214, 0.72], [420, 372, 0.8], [985, 366, 0.8]]) lukisAwan(ctx, x, y, 0.7, campur(rona.utama, rona.awan, p))
   lukisCakerawala(ctx, "Jumaat", { separuh: 0, atas: 130 })
-  if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, 196), 18, 0.42)
+  if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, MASJID_Y), 18, 0.42)
   lukisKepala(ctx, logo, data?.masjid || "Masjid Parit Setongkat", true)
   tulis("Jadual Kuliah", CX, 206, 800, 92, "#fff", "center")
-  berbayang(ctx, () => { ctx.fillStyle = KERTAS; ctx.beginPath(); ctx.roundRect(CX - 215, 262, 430, 132, 34); ctx.fill() }, 18, 0.35)
-  tulis(`Minggu ${ke}`, CX, 322, 800, 50, rona.gelap, "center")
-  const julat = muatTeks(ctx, `${+dari.slice(8)}${dari === hingga ? "" : ` – ${+hingga.slice(8)}`} ${bulanLabel}`, 700, 400, 31, 26)
-  tulis(julat.baris[0], CX, 367, 700, julat.saiz, rona.utama, "center")
   lukisPanel(ctx, PANEL_Y, rona.cerah)
 
+  // Label minggu di tepi atas panel, supaya bumbung tidak terlindung
+  const label = `Minggu ${ke}`, julat = `${+dari.slice(8)}${dari === hingga ? "" : ` – ${+hingga.slice(8)}`} ${bulanLabel}`
+  ctx.font = `800 40px ${FON}`; const lebarLabel = ctx.measureText(label).width
+  ctx.font = `700 34px ${FON}`; const lebar = lebarLabel + 26 + ctx.measureText(julat).width, lx = CX - lebar / 2
+  berbayang(ctx, () => { ctx.fillStyle = rona.gelap; ctx.beginPath(); ctx.roundRect(lx - 40, PANEL_Y - 44, lebar + 80, 88, 44); ctx.fill() }, 16, 0.35)
+  tulis(label, lx, PANEL_Y + 14, 800, 40, "#fff")
+  tulis(julat, lx + lebarLabel + 26, PANEL_Y + 13, 700, 34, rona.cerah)
+
   // ── Senarai kuliah ──
-  let y = PANEL_Y + 40
+  let y = SENARAI_Y
   for (const b of baris) {
     lukisBaris(ctx, b, y, LEBAR_TARIKH, TEKS_X)
     if (b.penceramah) lukisFotoBulat(ctx, foto[b.penceramah], y + b.tinggi / 2, b.rona)
