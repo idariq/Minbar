@@ -1,19 +1,11 @@
-// Poster rangka "Mihrab" — untuk program rutin (Kuliah Subuh/Duha/Asar/Maghrib/Isyak,
-// Tazkirah Jumaat, Kelas Muslimat, Kelas Pegawai) dan Majlis Zikir.
-// Majlis besar (MAJLIS_BESAR_DATA) kekal guna janaPosterId di poster.js.
-import { getNamaProgram, getPosterTheme, pastikanFontPoster } from "../program.js"
-import { tarikhKeISO } from "../tarikh.js"
-import { bolehTasbih } from "../templat.js"
-
-const W = 1080, H = 1440, CX = W / 2
+// Alat lukisan canvas yang dikongsi poster (poster.js) dan kad penceramah: bentuk mihrab,
+// pembungkus teks, ikon, dan peletakan gambar penceramah.
 const GOLD = "#c9a227"
-const BLN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
-const LABEL_GENERIK = ["umum", "am", "tiada", "-", "–"]
 
 export const hexRgba = (hex, a) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return `rgba(${r},${g},${b},${a})` }
 const goldRgba = a => `rgba(201,162,39,${a})`
 
-const muatImej = url => new Promise(resolve => {
+export const muatImej = url => new Promise(resolve => {
   const img = new Image(); img.crossOrigin = "anonymous"
   img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = url
 })
@@ -124,6 +116,51 @@ export function kotakSubjek(img) {
   return img._kotak
 }
 
+// Kotak kandungan (piksel tidak lutsinar) dalam PNG tanpa latar, pecahan 0..1
+function kotakLutsinar(img) {
+  if (img._kotakLutsinar) return img._kotakLutsinar
+  const N = 128, c = document.createElement("canvas"); c.width = N; c.height = N
+  const x = c.getContext("2d", { willReadFrequently: true })
+  x.drawImage(img, 0, 0, N, N)
+  const d = x.getImageData(0, 0, N, N).data
+  let x0 = N, x1 = -1, y0 = N, y1 = -1
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (d[(j * N + i) * 4 + 3] > 60) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j) }
+  return (img._kotakLutsinar = x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0 / N, y: y0 / N, w: (x1 - x0 + 1) / N, h: (y1 - y0 + 1) / N })
+}
+
+// Gambar penceramah di dalam lengkung (ax, ay, aw, ah); pemanggil sudah memotong (clip) ke bentuk mihrab.
+export function lukisFotoDalam(ctx, fotoImg, ax, ay, aw, ah) {
+  const CX = ax + aw / 2
+  const a = fotoImg.naturalWidth / fotoImg.naturalHeight
+  if (adaLutsinarAtas(fotoImg)) {
+    // PNG tanpa latar: skala ikut badan sebenar (bukan bingkai fail) supaya saiz semua penceramah selaras;
+    // badan duduk di alas, kepala hampir ke puncak, dan tidak melebihi lebar lengkung.
+    const k = kotakLutsinar(fotoImg)
+    const sk = Math.min((ah * 0.86) / (k.h * fotoImg.naturalHeight), (aw * 1.04) / (k.w * fotoImg.naturalWidth))
+    const dw = fotoImg.naturalWidth * sk, dh = fotoImg.naturalHeight * sk
+    ctx.drawImage(fotoImg, CX - (k.x + k.w / 2) * dw, ay + ah - (k.y + k.h) * dh, dw, dh)
+  } else {
+    let dw = aw, dh = aw / a
+    if (dh < ah) { dh = ah; dw = ah * a }
+    let dx = ax + (aw - dw) / 2, dy = ay + (ah - dh) * 0.15
+    const kk = kotakSubjek(fotoImg)
+    if (kk) {
+      // Besarkan supaya subjek memenuhi lengkung (kepala hampir ke puncak), tanpa mengecil bawah lalai & maks 2.4x
+      const sLalai = dw / fotoImg.naturalWidth
+      // Kotak tirus yang tidak sampai ke bawah = hanya kepala dikesan (jubah cerah atas latar cerah): kira badan sekali
+      const kepala = (kk.w * fotoImg.naturalWidth) / (kk.h * fotoImg.naturalHeight) < 0.8 && kk.y + kk.h < 0.95
+      const tinggi = kepala ? Math.min(kk.h * 1.8, 1 - kk.y) : kk.h
+      const sSasar = Math.min((ah * 0.86) / (tinggi * fotoImg.naturalHeight), (aw * 1.0) / (kk.w * fotoImg.naturalWidth))
+      const sk = Math.min(Math.max(sLalai, sSasar), sLalai * 2.4)
+      dw = fotoImg.naturalWidth * sk; dh = fotoImg.naturalHeight * sk
+      dx = CX - (kk.x + kk.w / 2) * dw
+      dy = ay + ah * 0.12 - kk.y * dh
+      dx = Math.min(ax, Math.max(ax + aw - dw, dx)); dy = Math.min(ay, Math.max(ay + ah - dh, dy))
+    }
+    ctx.drawImage(fotoImg, dx, dy, dw, dh)
+  }
+}
+
 // Lengkung mihrab + gambar penceramah (dikongsi poster & kad penceramah)
 export function lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, bgRect, ACC }) {
   const CX = ax + aw / 2
@@ -151,28 +188,7 @@ export function lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, b
   }
   ctx.fillStyle = fill; ctx.fillRect(ax, ay, aw, ah)
   if (fotoImg) {
-    const a = fotoImg.naturalWidth / fotoImg.naturalHeight
-    if (adaLutsinarAtas(fotoImg)) {
-      // PNG tanpa latar: kecilkan sedikit & sauh ke bawah supaya ada ruang di atas kepala
-      const dh = ah * 0.84, dw = dh * a
-      ctx.drawImage(fotoImg, CX - dw / 2, ay + ah - dh, dw, dh)
-    } else {
-      let dw = aw, dh = aw / a
-      if (dh < ah) { dh = ah; dw = ah * a }
-      let dx = ax + (aw - dw) / 2, dy = ay + (ah - dh) * 0.15
-      const kk = kotakSubjek(fotoImg)
-      if (kk) {
-        // Besarkan supaya subjek memenuhi lengkung (kepala hampir ke puncak), tanpa mengecil bawah lalai & maks 2.4x
-        const sLalai = dw / fotoImg.naturalWidth
-        const sSasar = Math.min((ah * 0.86) / (kk.h * fotoImg.naturalHeight), (aw * 1.0) / (kk.w * fotoImg.naturalWidth))
-        const sk = Math.min(Math.max(sLalai, sSasar), sLalai * 2.4)
-        dw = fotoImg.naturalWidth * sk; dh = fotoImg.naturalHeight * sk
-        dx = CX - (kk.x + kk.w / 2) * dw
-        dy = ay + ah * 0.12 - kk.y * dh
-        dx = Math.min(ax, Math.max(ax + aw - dw, dx)); dy = Math.min(ay, Math.max(ay + ah - dh, dy))
-      }
-      ctx.drawImage(fotoImg, dx, dy, dw, dh)
-    }
+    lukisFotoDalam(ctx, fotoImg, ax, ay, aw, ah)
   } else {
     ctx.fillStyle = "rgba(255,255,255,0.22)"
     ctx.beginPath(); ctx.arc(CX, ay + ah * 0.42, aw * 0.17, 0, Math.PI * 2); ctx.fill()
@@ -187,216 +203,4 @@ export function lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, b
   ctx.strokeStyle = GOLD; ctx.lineWidth = 3.5; laluanMihrab(ctx, ax, ay, aw, ah); ctx.stroke(); ctx.restore()
   ctx.strokeStyle = goldRgba(0.4); ctx.lineWidth = 1.2; laluanMihrab(ctx, ax - 14, ay - 14, aw + 28, ah + 14); ctx.stroke()
 
-}
-
-export async function janaPosterMihrab(ruj, slot, mingguKe = 1) {
-  const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster } = ruj
-  const namaProgram = getNamaProgram(slot)
-  const isZikir = namaProgram === "Majlis Zikir"
-  const theme = getPosterTheme(slot)
-  const [TR, TG, TB] = theme.bg
-  const ACC = theme.acc, ACL = theme.acl
-  const pObj = semPenceramah.find(p => p.nama === slot.penceramah)
-
-  const canvas = document.createElement("canvas")
-  canvas.width = W; canvas.height = H
-  const ctx = canvas.getContext("2d")
-  await pastikanFontPoster()
-  const [fotoImg, logoImg, bgImg] = await Promise.all([
-    pObj?.gambar_url ? muatImej(pObj.gambar_url) : Promise.resolve(null),
-    muatImej(window.location.origin + "/logo-masjid.jpg"),
-    muatImej(window.location.origin + "/masjid-bg.jpg"),
-  ])
-
-  // ── Data ──
-  const iso = tarikhKeISO(slot.tarikh, bulanAktif?.bulan)
-  const dt = iso ? new Date(iso + "T00:00:00") : null
-  const tarikhStr = dt ? `${slot.hari || ""}, ${dt.getDate()} ${BLN[dt.getMonth()]} ${dt.getFullYear()}` : (slot.tarikh || "")
-  const masaStr = getMasaSlot(slot) || ""
-  const lokasiStr = data?.masjid || "Masjid Parit Setongkat"
-  const pengisian = getPengisian(slot)
-  const sepIdx = pengisian ? pengisian.indexOf(" – ") : -1
-  const rawTopik = pengisian ? (sepIdx >= 0 ? pengisian.slice(0, sepIdx) : pengisian) : ""
-  const topikStr = LABEL_GENERIK.includes(rawTopik.trim().toLowerCase()) ? "" : rawTopik.trim()
-  const kitabStr = pengisian && sepIdx >= 0 ? pengisian.slice(sepIdx + 3).trim() : ""
-  const inviteTxt = namaProgram === "Kelas Muslimat" ? "Muslimat dijemput hadir"
-    : namaProgram === "Tazkirah Jumaat" ? "Muslimin dijemput hadir"
-    : "Muslimin dan Muslimat dijemput hadir"
-
-  // Lukis keseluruhan poster; pulangkan berapa piksel kandungan melimpah ke bawah (0 = muat).
-  const lukis = ahArg => {
-  ctx.clearRect(0, 0, W, H)
-  // ── Latar ──
-  // Gambar masjid dalam warna asal; lapisan tema nipis di atas, lebih pekat di bawah (kebolehbacaan teks).
-  ctx.fillStyle = `rgb(${TR},${TG},${TB})`; ctx.fillRect(0, 0, W, H)
-  if (bgImg) {
-    const a = bgImg.naturalWidth / bgImg.naturalHeight
-    let dw = W, dh = W / a
-    if (dh < H) { dh = H; dw = H * a }
-    ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh)
-  }
-  const lap = ctx.createLinearGradient(0, 0, 0, H)
-  lap.addColorStop(0, `rgba(${TR},${TG},${TB},0.22)`)
-  lap.addColorStop(0.38, `rgba(${TR},${TG},${TB},0.14)`)
-  lap.addColorStop(0.55, `rgba(${TR},${TG},${TB},0.5)`)
-  lap.addColorStop(0.7, `rgba(${TR},${TG},${TB},0.8)`)
-  lap.addColorStop(1, `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.92)`)
-  ctx.fillStyle = lap; ctx.fillRect(0, 0, W, H)
-  // Lapisan gelap lembut di pengepala supaya tajuk emas jelas di atas langit cerah
-  const atas = ctx.createLinearGradient(0, 0, 0, 180)
-  atas.addColorStop(0, "rgba(0,0,0,0.6)"); atas.addColorStop(1, "rgba(0,0,0,0)")
-  ctx.fillStyle = atas; ctx.fillRect(0, 0, W, 180)
-
-  // Bingkai emas berganda
-  ctx.strokeStyle = goldRgba(0.55); ctx.lineWidth = 2; ctx.strokeRect(26, 26, W - 52, H - 52)
-  ctx.strokeStyle = goldRgba(0.25); ctx.lineWidth = 1; ctx.strokeRect(38, 38, W - 76, H - 76)
-
-  // ── Pengepala ──
-  const hY = 86
-  const tajuk1 = "BIRO PENDIDIKAN DAN DAKWAH"
-  ctx.font = "700 22px Lato"
-  const t1W = ctx.measureText(tajuk1).width + tajuk1.length * 4
-  ctx.font = "700 32px 'Playfair Display'"
-  const t2W = ctx.measureText(lokasiStr).width
-  const grpW = 72 + 24 + Math.max(t1W, t2W)
-  const gx = CX - grpW / 2
-  ctx.save()
-  ctx.beginPath(); ctx.arc(gx + 36, hY, 36, 0, Math.PI * 2); ctx.closePath()
-  ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip()
-  if (logoImg) ctx.drawImage(logoImg, gx, hY - 36, 72, 72)
-  ctx.restore()
-  ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gx + 36, hY, 36, 0, Math.PI * 2); ctx.stroke()
-  ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2
-  ctx.textAlign = "left"; ctx.fillStyle = "#e0b93a"; ctx.font = "700 22px Lato"
-  teksSpasi(ctx, tajuk1, gx + 96, hY - 6, 4)
-  ctx.fillStyle = "#fff"; ctx.font = "700 32px 'Playfair Display'"
-  ctx.fillText(lokasiStr, gx + 96, hY + 30)
-  ctx.restore()
-
-  // ── Mihrab + gambar penceramah ──
-  const ah = ahArg, aw = ah >= 500 ? 460 : Math.max(400, Math.round(ah * 0.92))
-  const ax = CX - aw / 2, ay = 150
-  lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, ACC })
-
-  // ── Plat nama ──
-  const namaPenuh = (slot.penceramah || "").trim()
-  const plW = 800
-  const nm = muatkanBaris(ctx, namaPenuh, s => `italic 700 ${s}px 'Playfair Display'`, plW - 60, 46, 46)
-  const nmH = nm.baris.length * (nm.saiz + 6)
-  const plH = 54 + nmH + 24
-  const plY = ay + ah - 12
-  ctx.save()
-  ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8
-  ctx.fillStyle = `rgba(${Math.round(TR * 0.6)},${Math.round(TG * 0.6)},${Math.round(TB * 0.6)},0.96)`
-  ctx.beginPath(); ctx.roundRect(CX - plW / 2, plY, plW, plH, 6); ctx.fill(); ctx.restore()
-  ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(CX - plW / 2, plY, plW, plH, 6); ctx.stroke()
-  ctx.textAlign = "center"; ctx.fillStyle = GOLD; ctx.font = "700 22px Lato"
-  teksSpasi(ctx, isZikir ? "PEMIMPIN MAJLIS" : "PENCERAMAH JEMPUTAN", CX, plY + 36, 4)
-  ctx.fillStyle = "#fff"; ctx.font = `italic 700 ${nm.saiz}px 'Playfair Display'`
-  nm.baris.forEach((b, i) => ctx.fillText(b, CX, plY + 54 + nm.saiz + i * (nm.saiz + 6) - 6))
-
-  // ── Tajuk program ──
-  let y = plY + plH + 30
-  const tj = muatkanBaris(ctx, namaProgram.toUpperCase(), s => `900 ${s}px 'Playfair Display'`, W - 150, 92, 52)
-  const tjAlas = tj.baris.length > 1 ? 1.08 : 1
-  tj.baris.forEach((b, i) => {
-    ctx.font = `900 ${tj.saiz}px 'Playfair Display'`
-    const mw = ctx.measureText(b).width
-    const g = ctx.createLinearGradient(CX - mw / 2, 0, CX + mw / 2, 0)
-    g.addColorStop(0, "#fff4c9"); g.addColorStop(0.5, "#e6c04f"); g.addColorStop(1, "#b8891b")
-    y += tj.saiz * tjAlas * (i === 0 ? 0.92 : 1)
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3
-    ctx.fillStyle = g; ctx.textAlign = "center"; ctx.fillText(b, CX, y); ctx.restore()
-  })
-  if (topikStr) {
-    const tp = muatkanBaris(ctx, topikStr, s => `italic 700 ${s}px 'Playfair Display'`, W - 170, 52, 34)
-    ctx.fillStyle = ACL
-    tp.baris.forEach(b => { y += tp.saiz + 12; ctx.font = `italic 700 ${tp.saiz}px 'Playfair Display'`; ctx.fillText(b, CX, y) })
-  }
-  if (kitabStr) {
-    const kt = muatkanBaris(ctx, kitabStr, s => `400 ${s}px Lato`, W - 190, 34, 26)
-    ctx.fillStyle = "rgba(255,255,255,0.78)"
-    kt.baris.forEach(b => { y += kt.saiz + 10; ctx.font = `400 ${kt.saiz}px Lato`; ctx.fillText(b, CX, y) })
-  }
-
-  // ── Bar maklumat (tarikh / masa / lokasi) ──
-  y += (topikStr || kitabStr) ? (isZikir ? 24 : 32) : 44
-  // Tiga baris bertindan (ikon + label di kiri, nilai besar di kanan) supaya mudah dibaca warga emas di telefon
-  const lajur = [
-    { ik: "kalendar", label: "TARIKH", nilai: tarikhStr },
-    { ik: "jam", label: "MASA", nilai: masaStr },
-    { ik: "pin", label: "LOKASI", nilai: lokasiStr },
-  ].filter(l => l.label !== "MASA" || l.nilai)   // masa kosong = baris MASA tidak dipaparkan
-  const totalW = 900, labW = 250
-  const bx = CX - totalW / 2
-  const muat = lajur.map(l => muatkanBaris(ctx, l.nilai, s => `700 ${s}px Lato`, totalW - labW - 8, 42, 30))
-  const tinggiBaris = muat.map(m => (m.baris.length > 1 ? 24 + m.baris.length * (m.saiz + 8) : 74))
-  const barH = tinggiBaris.reduce((a, h) => a + h, 0)
-  ctx.strokeStyle = goldRgba(0.7); ctx.lineWidth = 1.5
-  ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + totalW, y); ctx.moveTo(bx, y + barH); ctx.lineTo(bx + totalW, y + barH); ctx.stroke()
-  let ry = y
-  lajur.forEach((l, i) => {
-    const hb = tinggiBaris[i], cy = ry + hb / 2
-    if (i > 0) { ctx.save(); ctx.globalAlpha = 0.35; ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx + 20, ry); ctx.lineTo(bx + totalW - 20, ry); ctx.stroke(); ctx.restore() }
-    ikon(ctx, l.ik, bx + 28, cy, 30)
-    ctx.fillStyle = GOLD; ctx.textAlign = "left"; ctx.font = "700 22px Lato"; teksSpasi(ctx, l.label, bx + 66, cy + 8, 3)
-    ctx.fillStyle = "#fff"; ctx.font = `700 ${muat[i].saiz}px Lato`
-    const n = muat[i].baris.length, lh = muat[i].saiz + 8
-    muat[i].baris.forEach((bs, j) => ctx.fillText(bs, bx + labW, cy - ((n - 1) * lh) / 2 + j * lh + muat[i].saiz * 0.35))
-    ry += hb
-  })
-  ctx.textAlign = "center"
-  y += barH
-  const garisEmas = yy => { ctx.save(); ctx.globalAlpha = 0.55; ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx + 20, yy); ctx.lineTo(bx + totalW - 20, yy); ctx.stroke(); ctx.restore() }
-  if (slot.solatTasbih && bolehTasbih(slot.waktu, slot.jenisProgram)) {
-    y += 44
-    ctx.fillStyle = goldRgba(0.96); ctx.font = "700 30px Lato"; ctx.textAlign = "center"
-    ctx.fillText("✦ Didahului Solat Sunat Tasbih ✦", CX, y)
-    y += 24
-    garisEmas(y)
-    y += 0
-  }
-
-  // ── Hadis (kaki) ──
-  y += isZikir ? 54 : 58
-  ctx.save(); ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = "#f4e3a8"
-  let ahf = isZikir ? 36 : 32
-  const arab = isZikir
-    ? ["ٱلَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ", "أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ"]
-    : ["مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ"]
-  ctx.font = `400 ${ahf}px Amiri`
-  while (ahf > 22 && arab.some(l => ctx.measureText(l).width > W - 160)) { ahf -= 2; ctx.font = `400 ${ahf}px Amiri` }
-  arab.forEach((l, i) => ctx.fillText(l, CX, y + i * (ahf + 14)))
-  ctx.restore()
-  y += (arab.length - 1) * (ahf + 14)
-  const sumber = isZikir ? "(Ar-Ra'd: 28)" : "(HR Muslim)"
-  const terj = isZikir
-    ? ["(Iaitu) orang-orang yang beriman dan tenang tenteram hati mereka dengan zikrullah.", `Ketahuilah, dengan zikrullah itu, tenang tenteramlah hati manusia. ${sumber}`]
-    : [`"Sesiapa yang menempuh jalan menuntut ilmu, Allah mudahkan baginya jalan ke syurga." ${sumber}`]
-  let trf = 22
-  ctx.font = `italic 400 ${trf}px Lato`
-  while (trf > 15 && terj.some(l => ctx.measureText(l).width > W - 130)) { trf--; ctx.font = `italic 400 ${trf}px Lato` }
-  ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textAlign = "center"
-  terj.forEach((l, i) => ctx.fillText(l, CX, y + 38 + i * (trf + 8)))
-  y += 38 + (terj.length - 1) * (trf + 8)
-
-  // ── Jemputan + nota ──
-  const iy = y + 62
-  ctx.fillStyle = GOLD; ctx.font = "700 italic 32px Lato"
-  ctx.fillText(inviteTxt, CX, iy)
-  ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.font = "italic 400 18px Lato"
-  const notaY = Math.max(iy + 32, H - 64)
-  ctx.fillText("*Tertakluk kepada perubahan tanpa notis awal", CX, notaY)
-  return Math.max(0, iy + 32 - (H - 64))
-  }
-  let ahMula = 520
-  const lebih = lukis(ahMula)
-  if (lebih > 0) lukis(Math.max(300, ahMula - lebih - 4))
-
-  // ── Pratonton ──
-  const penceramahNama = slot.penceramah || ""
-  const [fnY, fnM] = (bulanAktif?.bulan || "").split("-")
-  const bulanLabel = `${BLN[parseInt(fnM) - 1] || ""} ${fnY || ""}`.trim()
-  const filename = `${namaProgram} (${slot.hari || ""}, Minggu ${mingguKe}) - ${penceramahNama}${bulanLabel ? ` - ${bulanLabel}` : ""}.png`.replace(/\s+/g, " ").trim()
-  setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename })
 }

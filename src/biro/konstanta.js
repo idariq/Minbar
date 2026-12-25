@@ -87,10 +87,8 @@ export const PROGRAM_BUKAN_HELWA = ["Kelas Pegawai", "Majlis Yasin dan Tahlil"]
 /** Program yang tiada saguhati/sarapan secara lalai. */
 export const PROGRAM_TIADA_SAGUHATI = ["Majlis Yasin dan Tahlil"]
 
-export const DEFAULT_THEME = { bg:[4,12,28], acc:"#c9a227", acl:"#fcd34d" }
-
 export const MAJLIS_BESAR_DATA = {
-  "Ceramah Perdana Maal Hijrah 1448 H":  { bg:[20,4,8],  acc:"#c9a227", acl:"#fcd34d", bgImg:"/maal-hijrah-bg.png", ustazImg:"/maal-hijrah-ustaz.png", masa:"Bermula 7.00 mlm sehingga selesai jamuan", ayat:"وَمَن يُهَاجِرْ فِى سَبِيلِ ٱللَّهِ يَجِدْ فِى ٱلْأَرْضِ مُرَٰغَمًا كَثِيرًا وَسَعَةً", terjemah:"Dan sesiapa yang berhijrah pada jalan Allah (untuk membela dan menegakkan Islam), nescaya ia akan dapati di muka bumi ini tempat berhijrah yang banyak dan rezeki yang makmur.", src:"Surah An-Nisa': 100" },
+  "Ceramah Perdana Maal Hijrah 1448 H":  { bg:[20,4,8],  acc:"#c9a227", acl:"#fcd34d", masa:"Bermula 7.00 mlm sehingga selesai jamuan", ayat:"وَمَن يُهَاجِرْ فِى سَبِيلِ ٱللَّهِ يَجِدْ فِى ٱلْأَرْضِ مُرَٰغَمًا كَثِيرًا وَسَعَةً", terjemah:"Dan sesiapa yang berhijrah pada jalan Allah (untuk membela dan menegakkan Islam), nescaya ia akan dapati di muka bumi ini tempat berhijrah yang banyak dan rezeki yang makmur.", src:"Surah An-Nisa': 100" },
   "Majlis Khatam Al-Quran":       { bg:[2,16,8],  acc:"#16a34a", acl:"#4ade80", ayat:"إِنَّ هَـٰذَا ٱلْقُرْءَانَ يَهْدِى لِلَّتِى هِىَ أَقْوَمُ", terjemah:"Sesungguhnya Al-Quran ini memberi petunjuk ke jalan yang paling lurus.", src:"Surah Al-Isra': 9" },
   "Sambutan Maulidurasul":        { bg:[2,14,4],  acc:"#16a34a", acl:"#86efac", ayat:"لَّقَدْ كَانَ لَكُمْ فِى رَسُولِ ٱللَّهِ أُسْوَةٌ حَسَنَةٌ", terjemah:"Sesungguhnya pada diri Rasulullah terdapat contoh teladan yang terbaik bagi kamu.", src:"Surah Al-Ahzab: 21" },
   "Program Tahlil Perdana":       { bg:[6,4,24],  acc:"#8b5cf6", acl:"#a78bfa", ayat:"كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ وَإِنَّمَا تُوَفَّوْنَ أُجُورَكُمْ يَوْمَ ٱلْقِيَـٰمَةِ", terjemah:"Setiap jiwa pasti merasai mati. Sesungguhnya akan disempurnakan pahala kamu pada Hari Kiamat.", src:"Surah Ali 'Imran: 185" },
