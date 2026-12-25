@@ -9,6 +9,8 @@ import { muatkanBaris } from "./posterMihrab.js"
 import { ronaPoster } from "./ronaPoster.js"
 
 const H = 1440, KAKI_Y = H - 80
+const PETAK = 212, TASBIH = 62   // tinggi petak tarikh dan jalur solat tasbih
+const MAKS_ANGKAT = 96
 
 const AYAT_LALAI = {
   ayat: "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ",
@@ -38,14 +40,16 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     : program === "Tazkirah Jumaat" ? "Muslimin dijemput hadir"
     : "Muslimin dan Muslimat dijemput hadir"
 
+  const ayat = majlis || (program === "Majlis Zikir" ? AYAT_ZIKIR : AYAT_LALAI)
   const { canvas, ctx, tulis, muat, y: bawahNama } = await lukisKertas({
-    H, rona, waktu: slot.waktu, tajuk: program, topik, kitab, masjid, biro: !majlis, nama: penceramah,
+    H, angkat: (c, yNama) => Math.min(MAKS_ANGKAT, Math.max(0, tinggiAyat(c, ayat) - (KAKI_Y - (yNama - 18 + PETAK + 24 + (tasbih ? TASBIH : 0))))),
+    rona, waktu: slot.waktu, tajuk: program, topik, kitab, masjid, biro: !majlis, nama: penceramah,
     gambarUrl: semPenceramah.find(p => p.nama === slot.penceramah)?.gambar_url,
   })
   let y = bawahNama
 
   // Petak tarikh
-  const PY = y - 18, PH = 212
+  const PY = y - 18, PH = PETAK
   berbayang(ctx, () => { ctx.fillStyle = utama; ctx.beginPath(); ctx.roundRect(60, PY, 270, PH, 36); ctx.fill() }, 14)
   if (dt) {
     tulis(slot.hari || "", 195, PY + 52, 700, 36, "#fff", "center")
@@ -67,21 +71,30 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   }
   y = PY + PH + 24
   if (tasbih) {
-    ctx.fillStyle = pudar; ctx.beginPath(); ctx.roundRect(60, y, W - 120, 62, 31); ctx.fill()
+    ctx.fillStyle = pudar; ctx.beginPath(); ctx.roundRect(60, y, W - 120, TASBIH, 31); ctx.fill()
     tulis("Didahului Solat Sunat Tasbih", CX, y + 42, 700, 32, gelap, "center")
-    y += 62
+    y += TASBIH
   }
 
   // ── Kaki: jemputan, dan ayat/hadis di ruang yang berbaki ──
   ctx.fillStyle = gelap; ctx.fillRect(0, KAKI_Y, W, 80)
   tulis(jemputan, CX, KAKI_Y + 52, 700, 34, "#fff", "center")
-  lukisAyat(ctx, majlis || (program === "Majlis Zikir" ? AYAT_ZIKIR : AYAT_LALAI), y, KAKI_Y, gelap)
+  lukisAyat(ctx, ayat, y, KAKI_Y, gelap)
 
   // ── Pratonton ──
   const [fy, fm] = (bulanAktif?.bulan || "").split("-")
   const bulanLabel = `${BLN[parseInt(fm) - 1] || ""} ${fy || ""}`.trim()
   const filename = `${program} (${slot.hari || ""}, Minggu ${mingguKe}) - ${slot.penceramah || ""}${bulanLabel ? ` - ${bulanLabel}` : ""}.png`.replace(/\s+/g, " ").trim()
   setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename })
+}
+
+/** Ruang yang diperlukan supaya ayat Arab dan terjemahannya muat pada saiz yang selesa dibaca. */
+function tinggiAyat(ctx, { ayat, terjemah, src }) {
+  const lebar = W - 110, { baris, saiz } = muatkanBaris(ctx, `${terjemah} (${src})`, z => `500 ${z}px ${FON}`, lebar, 24, 22)
+  let a = 40
+  ctx.font = `${a}px Amiri`
+  while (a > 28 && ctx.measureText(ayat).width > lebar) ctx.font = `${--a}px Amiri`
+  return Math.ceil(a * 1.7 + baris.length * (saiz + 7)) + 25
 }
 
 // Ayat + terjemahan antara `atas` dan `bawah`. Pilihan pertama yang muat menang: terjemahan sebaris,

@@ -147,8 +147,10 @@ export function lukisBaris(ctx, { slot, rona, teks, tinggiTeks, tinggi }, y, leb
   for (const [t, berat, saiz, warna] of teks) { tulis(t, teksX, ty + saiz, berat, saiz, warna); ty += saiz * JARAK }
 }
 
-/** Sediakan kanvas W×H dan lukis hingga nama penceramah. `H` boleh fungsi(ctx, y bawah nama) jika tinggi ikut kandungan. */
-export async function lukisKertas({ H, rona, waktu, tajuk, topik, kitab, masjid, biro, nama, gambarUrl }) {
+/** Sediakan kanvas W×H dan lukis hingga nama penceramah. `H` boleh fungsi(ctx, y bawah nama) jika tinggi ikut kandungan.
+ *  `angkat(ctx, y bawah nama)` = berapa px panel perlu naik untuk memberi ruang kepada maklumat di bawahnya:
+ *  tajuk, masjid dan mihrab turut naik sedikit, dan gambar mengecil hanya untuk bakinya. */
+export async function lukisKertas({ H, angkat, rona, waktu, tajuk, topik, kitab, masjid, biro, nama, gambarUrl }) {
   const { gelap, utama, cerah, pudar } = rona
   const [foto, logo, masjidImg] = await Promise.all([
     gambarUrl ? muatImej(gambarUrl) : null, muatImej("/logo-masjid.jpg"), muatImej("/poster-masjid.webp"), pastikanFon(),
@@ -158,13 +160,17 @@ export async function lukisKertas({ H, rona, waktu, tajuk, topik, kitab, masjid,
   const tulis = penulis(ctx)
   const muat = (teks, berat, lebar, mula, min) => muatTeks(ctx, teks, berat, lebar, mula, min)
   const nm = muat(nama, 800, W - 120, 50, 50)
-  if (typeof H === "function") H = H(ctx, PANEL_Y + 80 + nm.baris.length * 58)
+  const bawahNama = PANEL_Y + 80 + nm.baris.length * 58
+  if (typeof H === "function") H = H(ctx, bawahNama)
+  const naik = angkat ? angkat(ctx, bawahNama) : 0, py = PANEL_Y - naik
+  const naikMasjid = Math.min(naik, 40)
   canvas.width = W; canvas.height = H
 
   // ── Susun teks tajuk dahulu: teks yang panjang menolak mihrab ke bawah supaya tidak bertindih ──
   const barisAtas = []
-  let ty = topik || kitab ? 208 : 232
   const tj = muat(tajuk, 800, W - 110, 98, 58)
+  const naikTajuk = tj.baris.length > 1 ? 0 : Math.min(naik, 18)   // tajuk dua baris sudah rapat dengan kepala
+  let ty = (topik || kitab ? 208 : 232) - naikTajuk
   if (tj.baris.length > 1) ty = 178
   tj.baris.forEach((b, i) => barisAtas.push([b, ty + i * tj.saiz, 800, tj.saiz, "#fff"]))
   ty += (tj.baris.length - 1) * tj.saiz
@@ -178,7 +184,7 @@ export async function lukisKertas({ H, rona, waktu, tajuk, topik, kitab, masjid,
     const m = muat(kitab, 600, W - 130, 32, 28)
     m.baris.forEach(b => { ty += m.saiz + 11; barisAtas.push([b, ty, 600, m.saiz, "#fff"]) })
   }
-  const AW = 476, AX = CX - AW / 2, AY = 356 + Math.max(0, ty - 309)
+  const AW = 476, AX = CX - AW / 2, AY = 356 - naikTajuk + Math.max(0, ty - 309 + naikTajuk)
 
   // ── Langit ──
   const langit = rona.langit ? ctx.createLinearGradient(0, 0, 0, 880) : ctx.createLinearGradient(0, 0, W, 900)
@@ -187,27 +193,27 @@ export async function lukisKertas({ H, rona, waktu, tajuk, topik, kitab, masjid,
   const sinar = ctx.createRadialGradient(CX, 620, 60, CX, 620, 560)
   sinar.addColorStop(0, cerah + "59"); sinar.addColorStop(1, cerah + "00")
   ctx.fillStyle = sinar; ctx.fillRect(0, 0, W, 900)
-  for (const [r, p] of [[418, 0.08], [345, 0.18]]) berbayang(ctx, () => { ctx.fillStyle = campur(utama, cerah, p); ctx.beginPath(); ctx.arc(CX, 692, r, 0, Math.PI * 2); ctx.fill() })
+  for (const [r, p] of [[418, 0.08], [345, 0.18]]) berbayang(ctx, () => { ctx.fillStyle = campur(utama, cerah, p); ctx.beginPath(); ctx.arc(CX, 692 - naikMasjid, r, 0, Math.PI * 2); ctx.fill() })
   lukisCakerawala(ctx, waktu, letakTajuk)
   const awan = p => rona.awan ? campur(utama, rona.awan, p + 0.3) : campur(utama, cerah, p)
   lukisAwan(ctx, 20, 344, 0.8, awan(0.42)); lukisAwan(ctx, 1062, 344, 0.8, awan(0.42))
   if (AY < 390) { lukisAwan(ctx, 262, 470, 0.72, awan(0.62)); lukisAwan(ctx, 792, 432, 0.66, awan(0.62)) }   // teks panjang: jangan letak awan di belakangnya
 
   // ── Masjid ──
-  if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, MASJID_Y), 18, 0.42)
-  const teduh = ctx.createLinearGradient(0, 740, 0, 900)
+  if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, MASJID_Y - naikMasjid), 18, 0.42)
+  const teduh = ctx.createLinearGradient(0, 740 - naik, 0, 900 - naik)
   teduh.addColorStop(0, gelap + "00"); teduh.addColorStop(1, gelap + (rona.langit ? "80" : "d9"))
-  ctx.fillStyle = teduh; ctx.fillRect(0, 740, W, 180)
+  ctx.fillStyle = teduh; ctx.fillRect(0, 740 - naik, W, 180)
 
   // ── Mihrab dan penceramah ──
   const bingkai = () => laluanMihrab(ctx, AX - 16, AY - 24, AW + 32, 640)
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 36; ctx.fillStyle = gelap; bingkai(); ctx.fill(); ctx.restore()
   ctx.strokeStyle = KERTAS; ctx.lineWidth = 8; bingkai(); ctx.stroke()
   ctx.save(); laluanMihrab(ctx, AX, AY, AW, 580); ctx.clip()
-  const dalam = ctx.createLinearGradient(0, AY, 0, PANEL_Y)
+  const dalam = ctx.createLinearGradient(0, AY, 0, py)
   dalam.addColorStop(0, cerah); dalam.addColorStop(1, pudar)
   ctx.fillStyle = dalam; ctx.fillRect(AX, AY, AW, 580)
-  const tinggi = PANEL_Y - 16 - AY
+  const tinggi = py - 16 - AY
   if (foto) lukisFotoDalam(ctx, foto, AX, AY, AW, tinggi)
   else {
     ctx.fillStyle = utama; ctx.globalAlpha = 0.35
@@ -221,8 +227,8 @@ export async function lukisKertas({ H, rona, waktu, tajuk, topik, kitab, masjid,
   barisAtas.forEach(([b, y, berat, saiz, warna]) => tulis(b, CX, y, berat, saiz, warna, "center"))
 
   // ── Panel maklumat (dua lapis) ──
-  lukisPanel(ctx, PANEL_Y, cerah)
-  let y = PANEL_Y + 80
+  lukisPanel(ctx, py, cerah)
+  let y = py + 80
   nm.baris.forEach(b => { tulis(b, CX, y, 800, nm.saiz, TINTA, "center"); y += 58 })
   return { canvas, ctx, tulis, muat, y }
 }
