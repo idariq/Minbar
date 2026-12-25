@@ -1,240 +1,239 @@
-import { getNamaProgram, pastikanFontPoster } from "../program.js"
+// Jadual A2 untuk papan kenyataan: satu helaian melintang berbentuk kalendar bagi sebulan, gaya sama dengan poster.
+// Saiz tulisan dicari supaya semua kuliah muat; petak yang lapang dibesarkan sendiri.
 import { importSelamat } from "../../importSelamat.js"
-import { renderPdfKeImej } from "./pdfImej.js"
+import { WAKTU_SORT } from "../konstanta.js"
+import { getNamaProgram } from "../program.js"
+import { cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
+import { muatImej } from "./foto.js"
+import {
+  FON, KELABU, KERTAS, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisFotoBulat, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
+} from "./kertas.js"
+import { ronaPoster } from "./ronaPoster.js"
 
-export async function janaJadualCetak(ctx) {
-  const { bulanAktif, cetakLoading, data, notis, semPenceramah, setCetakLoading, setPraState } = ctx
+const W = 2245, H = 1587, SKALA = 1.75   // A2 melintang pada 96dpi; kanvas ~11 juta piksel (had iPhone ~16 juta)
+const TEPI = 36, SELA = 8, SELA_SLOT = 5, PANEL_Y = 240, HARI_Y = PANEL_Y + 22, HARI_T = 44, KAKI = 78
+const GRID_Y = HARI_Y + HARI_T + SELA, GRID_T = H - KAKI - 18 - GRID_Y
+const BIRU = "#0874ad", GELAP = "#0b4a6f", MERAH = "#b3261e"
+const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
+const JARAK = 1.22   // jarak baris berbanding saiz fon
+
+/** Minggu Ahad–Sabtu bagi sebulan. Baki hari pada minggu keenam naik ke petak kosong minggu pertama, jadi paling banyak lima baris. */
+export function mingguKalendar(bulan) {
+  const [thn, bln] = bulan.split("-").map(Number)
+  const petak = [...Array(new Date(thn, bln - 1, 1).getDay()).fill(null), ...Array.from({ length: new Date(thn, bln, 0).getDate() }, (_, i) => i + 1)]
+  while (petak.length % 7) petak.push(null)
+  petak.splice(35).forEach((d, i) => { if (d) petak[i] = d })
+  return Array.from({ length: petak.length / 7 }, (_, i) => petak.slice(i * 7, i * 7 + 7))
+}
+
+/** Bungkus teks; had lebar setiap baris = `had(indeks)`. Baris diseimbangkan supaya tiada perkataan tertinggal seorang diri. */
+function bungkus(ctx, teks, berat, saiz, had) {
+  ctx.font = `${berat} ${saiz}px ${FON}`
+  const lebar = t => ctx.measureText(t).width, kata = teks.split(/\s+/)
+  const cuba = k => {
+    const baris = []
+    let b = ""
+    for (const x of kata) {
+      const t = b ? `${b} ${x}` : x
+      if (b && lebar(t) > had(baris.length) * k) { baris.push(b); b = x } else b = t
+    }
+    return [...baris, b]
+  }
+  let baris = cuba(1)
+  // Dua baris: utamakan pecahan semula jadi ("… / bin …" atau "Topik – / Kitab …")
+  if (baris.length === 2) {
+    const i = kata.findIndex((x, n) => n && (/^(bin|binti)$/i.test(x) || kata[n - 1] === "–")), dua = [kata.slice(0, i).join(" "), kata.slice(i).join(" ")]
+    if (i > 0 && dua.every((b, n) => lebar(b) <= had(n))) return dua
+  }
+  if (baris.length > 1) for (let k = 0.96; k > 0.5; k -= 0.04) {
+    const c = cuba(k)
+    if (c.length !== baris.length || c.some((b, i) => lebar(b) > had(i))) break
+    baris = c
+  }
+  return baris
+}
+
+const ditangguh = s => s.ditangguhJadual || s.status === "Tangguh"
+/** Masa yang sudah jelas daripada nama program ("Kuliah Subuh" → selepas solat Subuh) hanya dinyatakan sekali di kaki. */
+const masaJelas = (s, masa) => masa.trim().toLowerCase() === `selepas solat ${s.waktu}`.toLowerCase() && getNamaProgram(s) === `Kuliah ${s.waktu}`
+
+/** Susun teks satu kuliah pada skala `f`. `elak` = ruang di kanan baris teratas untuk nombor tarikh. */
+function susunSlot(ctx, x, lebar, f, elak) {
+  const { slot, rona, program, nama, isi, masa } = x
+  const foto = nama ? 62 * f : 0, teksX = 22 * f + (foto ? foto + 12 * f : 0), had = lebar - teksX - 10 * f
+  const teks = [], bilangan = {}
+  let tinggiTeks = 0
+  const tambah = (t, berat, saiz, warna, jenis) => {
+    if (!t) return
+    const z = saiz * f, mula = tinggiTeks
+    const baris = bungkus(ctx, t, berat, z, i => had - (mula + i * z * JARAK < 38 ? elak : 0))
+    baris.forEach(b => teks.push({ b, berat, z, warna, coret: jenis === "nama" && ditangguh(slot) }))
+    bilangan[jenis] = baris.length
+    tinggiTeks += baris.length * z * JARAK
+  }
+  if (ditangguh(slot)) tambah("DITANGGUHKAN", 800, 18, MERAH, "tangguh")
+  if (nama) { tambah(program, 700, 19, rona.utama, "program"); tambah(nama, 800, 25, TINTA, "nama") }
+  else tambah(program, 800, 24, TINTA, "nama")
+  tambah(isi, 600, 18, rona.gelap, "isi")
+  tambah(masa, 600, 18, KELABU, "masa")
+  tambah(slot.notaProgram, 600, 18, KELABU, "nota")
+  if (slot.ditangguhJadual && slot.ganti !== "Tiada Pengganti") tambah(slot.ganti, 600, 18, MERAH, "sebab")
+  return { ...x, teks, tinggiTeks, foto, teksX, f, banyakBaris: bilangan.nama > 3 || bilangan.program > 1, tinggi: Math.max(tinggiTeks, foto) + 16 * f }
+}
+const jumlahTinggi = senarai => senarai.reduce((n, s) => n + s.tinggi + SELA_SLOT, -SELA_SLOT)
+
+/** Kepala: langit siang di kiri beransur malam di kanan, dengan foto masjid pada kedua-dua waktu. */
+function lukisKepalaA2(ctx, siang, malam, bulanLabel) {
+  const tulis = penulis(ctx), T = PANEL_Y + 60
+  const menegak = (c, henti) => { const g = c.createLinearGradient(0, 0, 0, PANEL_Y + 40); henti.forEach(([p, w]) => g.addColorStop(p, w)); return g }
+  ctx.fillStyle = menegak(ctx, [[0, "#0768a0"], [0.45, "#0f86c4"], [0.75, "#4db5e6"], [1, "#a3dcf7"]]); ctx.fillRect(0, 0, W, T)
+  const lapis = document.createElement("canvas"); lapis.width = W; lapis.height = T
+  const q = lapis.getContext("2d")
+  q.fillStyle = menegak(q, [[0, "#0d1740"], [0.6, "#1f357f"], [1, "#4a549f"]]); q.fillRect(0, 0, W, T)
+  const pudar = q.createLinearGradient(W * 0.3, 0, W * 0.72, 0); pudar.addColorStop(0, "rgba(0,0,0,0)"); pudar.addColorStop(1, "#000")
+  q.globalCompositeOperation = "destination-in"; q.fillStyle = pudar; q.fillRect(0, 0, W, T)
+  ctx.drawImage(lapis, 0, 0)
+
+  for (const [x, y, w] of [[690, 190, "#d4ecf8"], [30, 90, "#bfe0f2"], [1560, 200, "#7f8cc4"], [2215, 80, "#5a68a8"]]) lukisAwan(ctx, x, y, 0.62, w)
+  ctx.save(); ctx.translate(672, 76); ctx.scale(0.72, 0.72); lukisMatahari(ctx, 0, 0); ctx.restore()
+  ctx.save(); ctx.translate(1572, 76); ctx.scale(0.86, 0.86); lukisBulan(ctx, 0, 0); ctx.restore()
+  for (const [x, y, r] of [[1490, 60, 9], [1660, 120, 7], [1960, 36, 6]]) lukisBintang(ctx, x, y, r)
+
+  // Foto siang diterbalikkan: tepi bumbung yang terpotong dalam foto jatuh di tepi helaian pada kedua-dua sisi
+  const z = 0.66
+  for (const [img, kiri] of [[siang, true], [malam, false]]) if (img) berbayang(ctx, () => {
+    ctx.save(); ctx.translate(kiri ? img.width * z : W - img.width * z, -10); ctx.scale(kiri ? -z : z, z); ctx.drawImage(img, 0, 0); ctx.restore()
+  }, 18, 0.42)
+  tulis("Jadual Kuliah", W / 2, 110, 800, 100, "#fff", "center")
+
+  const panel = (warna, y, r) => berbayang(ctx, () => { ctx.fillStyle = warna; ctx.beginPath(); ctx.roundRect(0, y, W, H, [r, r, 0, 0]); ctx.fill() }, 20, 0.28)
+  panel("#d6f0ff", PANEL_Y - 14, 48); panel("#f4f8fb", PANEL_Y, 42)
+  ctx.font = `800 50px ${FON}`
+  const lebar = ctx.measureText(bulanLabel).width + 110
+  berbayang(ctx, () => { ctx.fillStyle = GELAP; ctx.beginPath(); ctx.roundRect((W - lebar) / 2, PANEL_Y - 88, lebar, 80, 40); ctx.fill() }, 16, 0.35)
+  tulis(bulanLabel, W / 2, PANEL_Y - 30, 800, 50, "#fff", "center")
+}
+
+/** Lukis satu petak hari: kuliah memenuhi petak, nombor tarikh di penjuru kanan atas. */
+function lukisPetak(ctx, hari, senarai, { x, y, lebar, tinggi, jumaat, saizTarikh }, foto) {
+  const tulis = penulis(ctx), petak = () => { ctx.beginPath(); ctx.roundRect(x, y, lebar, tinggi, 18) }
+  if (!hari) { ctx.fillStyle = "#e6eef4"; petak(); ctx.fill(); return }
+  berbayang(ctx, () => { ctx.fillStyle = KERTAS; petak(); ctx.fill() }, 8, 0.16)
+  ctx.save(); petak(); ctx.clip()
+  const lebih = senarai.length ? (tinggi - jumlahTinggi(senarai)) / senarai.length : 0
+  let sy = y
+  for (const s of senarai) {
+    const t = s.tinggi + lebih, tengah = sy + t / 2
+    const warna = ditangguh(s.slot) ? "#8a94a3" : s.rona.utama
+    ctx.fillStyle = campur("#ffffff", warna, 0.11); ctx.fillRect(x, sy, lebar, t)
+    ctx.fillStyle = warna; ctx.fillRect(x, sy, 9, t)
+    if (s.nama) lukisFotoBulat(ctx, foto[s.nama], x + 22 * s.f + s.foto / 2, tengah, s.foto / 2, s.rona)
+    let ty = tengah - s.tinggiTeks / 2
+    for (const { b, berat, z, warna: w, coret } of s.teks) {
+      const dasar = ty + z * 0.95
+      tulis(b, x + s.teksX, dasar, berat, z, w)
+      if (coret) ctx.fillRect(x + s.teksX, dasar - z * 0.32, ctx.measureText(b).width, Math.max(2, z * 0.08))
+      ty += z * JARAK
+    }
+    sy += t + SELA_SLOT
+  }
+  ctx.restore()
+  tulis(String(hari), x + lebar - 12, y + saizTarikh * 0.95, 800, saizTarikh, jumaat ? BIRU : GELAP, "right")
+}
+
+/** Lukis helaian penuh dan pulangkan kanvasnya. */
+export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisian, semPenceramah }) {
+  const { bulan, label } = bulanAktif
+  // ── Kuliah bulan ini mengikut hari ──
+  const ikutHari = {}, jelas = new Set()
+  for (const slot of (data.minggu || []).flatMap(m => m.slots || [])) {
+    const iso = tarikhKeISO(slot.tarikh, bulan)
+    if (!iso?.startsWith(bulan)) continue
+    const program = getNamaProgram(slot), { topik, kitab } = pecahPengisian(getPengisian(slot), program), masa = getMasaSlot(slot) || ""
+    const sembunyi = masaJelas(slot, masa)
+    if (sembunyi) jelas.add(slot.waktu)
+    ;(ikutHari[+iso.slice(8)] ||= []).push({ slot, rona: ronaPoster(slot), program, nama: (namaSebenar(slot) || "").trim(), isi: [topik, kitab].filter(Boolean).join(" – "), masa: sembunyi ? "" : masa })
+  }
+  const semua = Object.values(ikutHari)
+  semua.forEach(a => a.sort((p, q) => (WAKTU_SORT[p.slot.waktu] ?? 9) - (WAKTU_SORT[q.slot.waktu] ?? 9)))
+
+  const foto = {}
+  const [siang, malam, logo] = await Promise.all([
+    muatImej("/masjid-siang.webp"), muatImej("/masjid-malam.webp"), muatImej("/logo-masjid.jpg"), pastikanFon(),
+    ...[...new Set(semua.flat().map(x => x.nama).filter(Boolean))].map(async n => { const url = cariPenceramahDalam(semPenceramah, n)?.gambar_url; if (url) foto[n] = await muatImej(url) }),
+  ])
+  const canvas = document.createElement("canvas")
+  canvas.width = Math.round(W * SKALA); canvas.height = Math.round(H * SKALA)
+  const ctx = canvas.getContext("2d")
+  ctx.scale(SKALA, SKALA)
+  const tulis = penulis(ctx)
+  lukisKepalaA2(ctx, siang, malam, label)
+
+  // ── Lajur: hari yang lebih banyak kuliah lebih lebar ──
+  const minggu = mingguKalendar(bulan)
+  const berat = HARI.map((_, i) => [0.75, 1, 1.22, 1.4][Math.min(3, Math.max(...minggu.map(m => (ikutHari[m[i]] || []).length)))])
+  const unit = (W - TEPI * 2 - SELA * 6) / berat.reduce((a, b) => a + b)
+  const lajur = berat.map((b, i) => ({ x: TEPI + berat.slice(0, i).reduce((a, c) => a + c * unit + SELA, 0), lebar: b * unit }))
+  HARI.forEach((h, i) => {
+    ctx.fillStyle = i === 5 ? BIRU : GELAP; ctx.beginPath(); ctx.roundRect(lajur[i].x, HARI_Y, lajur[i].lebar, HARI_T, 16); ctx.fill()
+    tulis(h, lajur[i].x + lajur[i].lebar / 2, HARI_Y + 31, 800, 26, "#fff", "center")
+  })
+
+  // ── Skala terbesar yang memuatkan semua baris ──
+  const saizTarikh = f => 42 * Math.min(1.3, Math.max(f, 0.9))
+  const susun = (hari, i, f, elak = true) => (ikutHari[hari] || []).map((x, k) => susunSlot(ctx, x, lajur[i].lebar, f, elak && !k ? saizTarikh(f) * 1.2 + 10 : 0))
+  const tinggiBaris = f => minggu.map(m => Math.max(60, ...m.map((d, i) => jumlahTinggi(susun(d, i, f)))))
+  const jumlah = t => t.reduce((a, b) => a + b, 0) + (t.length - 1) * SELA
+  let f = 0.25, atas = 1.7
+  for (let i = 0; i < 11; i++) { const m = (f + atas) / 2; if (jumlah(tinggiBaris(m)) <= GRID_T) f = m; else atas = m }
+  const tinggi = tinggiBaris(f), lebih = (GRID_T - jumlah(tinggi)) / tinggi.length
+
+  /** Petak yang masih lapang: besarkan sehingga 1.3× selagi nama tidak terpecah terlalu banyak. */
+  const susunPetak = (hari, i, t) => {
+    const tarikhBawah = saizTarikh(f) * 1.05
+    for (let g = f * 1.3; g > f; g -= 0.02) for (const elak of [false, true]) {
+      const s = susun(hari, i, g, elak), baki = t - jumlahTinggi(s)
+      if (!s.length || baki < 6 || s.some(x => x.banyakBaris)) continue
+      if (elak || (s[0].tinggi + baki / s.length - s[0].tinggiTeks) / 2 > tarikhBawah) return s   // teks bermula di bawah nombor tarikh
+    }
+    return susun(hari, i, f)
+  }
+  let y = GRID_Y
+  minggu.forEach((m, r) => {
+    const t = tinggi[r] + lebih
+    m.forEach((d, i) => lukisPetak(ctx, d, susunPetak(d, i, t), { ...lajur[i], y, tinggi: t, jumaat: i === 5, saizTarikh: saizTarikh(f) }, foto))
+    y += t + SELA
+  })
+
+  // ── Kaki ──
+  const ky = H - KAKI / 2, LEMBUT = "rgba(255,255,255,0.88)"
+  ctx.fillStyle = GELAP; ctx.fillRect(0, H - KAKI, W, KAKI)
+  lukisLogo(ctx, logo, TEPI, ky, 28)
+  tulis("Biro Pendidikan dan Dakwah", TEPI + 72, ky - 3, 700, 26, "#fff"); tulis(data.masjid || "Masjid Parit Setongkat", TEPI + 72, ky + 25, 500, 22, LEMBUT)
+  tulis("Muslimin dan Muslimat dijemput hadir", W / 2, ky + 11, 800, 34, "#fff", "center")
+  const waktu = [...jelas].sort((a, b) => WAKTU_SORT[a] - WAKTU_SORT[b])
+  if (waktu.length) {
+    const nota = `Kuliah ${waktu.length > 1 ? `${waktu.slice(0, -1).join(", ")} dan ${waktu.at(-1)}` : waktu[0]} bermula selepas solat`
+    tulis(nota, W - TEPI, ky - 3, 600, muatTeks(ctx, nota, 600, 720, 24, 20).saiz, "#fff", "right")
+  }
+  tulis("Jadual tertakluk kepada perubahan", W - TEPI, ky + (waktu.length ? 27 : 8), 500, 22, LEMBUT, "right")
+  return canvas
+}
+
+export async function janaJadualCetak(ruj) {
+  const { bulanAktif, cetakLoading, data, notis, setCetakLoading, setPraState } = ruj
   if (!data || !bulanAktif || cetakLoading) return
   setCetakLoading(true)
-  let container = null
   try {
-    const MASA = { Duha: "9:00am–10:30am", Jumaat: "12:30pm – waktu Jumaat" }
-    const MASA_KHAS = { "Khamis|Duha": "10:00am–12:00pm" }
-    const PANDUAN = {
-      Subuh: "Selepas Subuh hingga waktu Isyrak",
-      Duha: "9:00am hingga 10:30am (Selasa & Rabu) · 10:00am hingga 12:00pm (Khamis)",
-      Jumaat: "12:30pm hingga waktu Jumaat",
-      Maghrib: "Selepas Maghrib hingga waktu Isya'",
-    }
-    const WAKTU_C = { Subuh: "#4338ca", Duha: "#d97706", Asar: "#ea580c", Jumaat: "#16a34a", Maghrib: "#b91c1c", Isyak: "#7c3aed" }
-    const WAKTU_ORD = ["Subuh", "Duha", "Asar", "Jumaat", "Maghrib", "Isyak"]
-
-    const [yr, mo] = bulanAktif.bulan.split("-").map(Number)
-    const dayMap = {}
-    data.minggu.forEach(m => m.slots.forEach(s => {
-      if (!s.tarikh) return
-      const iso = tarikhKeISO(s.tarikh, bulanAktif.bulan)
-      if (!iso) return
-      const d = new Date(iso + "T00:00:00").getDate()
-      if (!dayMap[d]) dayMap[d] = []
-      dayMap[d].push(s)
-    }))
-    Object.values(dayMap).forEach(arr => arr.sort((a, b) => WAKTU_ORD.indexOf(a.waktu) - WAKTU_ORD.indexOf(b.waktu)))
-
-    const firstDow = new Date(yr, mo - 1, 1).getDay()
-    const daysInMonth = new Date(yr, mo, 0).getDate()
-    const cells = [...Array(firstDow).fill(null)]
-    for (let d = 1; d <= daysInMonth; d++) cells.push(d)
-    while (cells.length % 7) cells.push(null)
-    const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7))
-
-    await pastikanFontPoster()
-    const NAVY = "#14305a", GOLD = "#c9a227"
-    const PIL_PENDEK = { "Kuliah Subuh": "Subuh", "Kuliah Duha": "Duha", "Kuliah Asar": "Asar", "Kuliah Maghrib": "Maghrib", "Kuliah Isyak": "Isyak", "Tazkirah Jumaat": "Tazkirah", "Majlis Yasin dan Tahlil": "Yasin & Tahlil", "Kelas Muslimat": "Muslimat" }
-    const esc = t => String(t ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]))
-    // Preload logo sebagai dataURL supaya html2canvas boleh render tanpa CORS
-    const logoDataUrl = await new Promise(resolve => {
-      const img = new Image()
-      img.onload = () => {
-        const c = document.createElement("canvas")
-        c.width = img.naturalWidth; c.height = img.naturalHeight
-        c.getContext("2d").drawImage(img, 0, 0)
-        try { resolve(c.toDataURL("image/png")) } catch { resolve("") }
-      }
-      img.onerror = () => resolve("")
-      img.src = "/logo-masjid.jpg"
-    })
-
-    // Preload gambar penceramah sebagai dataURL (sama teknik, elak CORS html2canvas)
-    const gambarCache = {}
-    const pImgToDataUrl = url => new Promise(resolve => {
-      const img = new Image(); img.crossOrigin = "anonymous"
-      img.onload = () => {
-        const c = document.createElement("canvas")
-        c.width = img.naturalWidth; c.height = img.naturalHeight
-        const pc2 = c.getContext("2d")
-        pc2.fillStyle = "#ffffff"; pc2.fillRect(0, 0, c.width, c.height)
-        pc2.drawImage(img, 0, 0)
-        // Kesan & padamkan latar hitam: sampel 3 sudut gambar
-        const id = pc2.getImageData(0, 0, c.width, c.height)
-        const d = id.data, W4 = c.width * 4
-        const c0=d[0]+d[1]+d[2], c1=d[W4-4]+d[W4-3]+d[W4-2]
-        const c2=d[(c.height-1)*W4]+d[(c.height-1)*W4+1]+d[(c.height-1)*W4+2]
-        if ((c0+c1+c2)/9 < 40) {
-          for (let i = 0; i < d.length; i += 4) {
-            if (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2] < 50) {
-              d[i]=255; d[i+1]=255; d[i+2]=255
-            }
-          }
-          pc2.putImageData(id, 0, 0)
-        }
-        try { resolve(c.toDataURL("image/jpeg", 0.85)) } catch { resolve("") }
-      }
-      img.onerror = () => resolve("")
-      img.src = url
-    })
-    const uniqueNama = [...new Set(Object.values(dayMap).flat().map(s => s.penceramah).filter(Boolean))]
-    await Promise.all(uniqueNama.map(async nama => {
-      const pObj = semPenceramah.find(p => p.nama === nama)
-      if (pObj?.gambar_url) {
-        const du = await pImgToDataUrl(pObj.gambar_url)
-        if (du) gambarCache[nama] = du
-      }
-    }))
-
-    // Lebar lajur — ikut bilangan slot maksimum bagi setiap hari seminggu (lembut supaya lajur tidak terlalu tidak seimbang)
-    const maxSlotsPerDow = Array(7).fill(0)
-    weeks.forEach(week => week.forEach((d, dow) => {
-      if (d) maxSlotsPerDow[dow] = Math.max(maxSlotsPerDow[dow], (dayMap[d] || []).length)
-    }))
-    const colWeights = maxSlotsPerDow.map(n => n === 0 ? 0.7 : n === 1 ? 1.0 : n === 2 ? 1.25 : 1.45)
-    const gridCols = colWeights.map(w => `minmax(0,${w}fr)`).join(" ")
-    const DAYS = ["AHAD", "ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT", "SABTU"]
-
-    const avatarKosong = c => `<svg viewBox="0 0 48 48" style="width:100%;height:100%"><rect width="48" height="48" fill="${c}"/><circle cx="24" cy="18" r="8.5" fill="#fff" opacity=".92"/><path d="M6 48c1-11 9-17 18-17s17 6 18 17z" fill="#fff" opacity=".92"/></svg>`
-
-    // Bina HTML satu halaman. F = faktor skala (kandungan sel sahaja; pengepala & kaki tetap)
-    const binaHalaman = (weeksSub, F, nomorHalaman, jumlahHalaman) => {
-      const u = v => `${(v * F).toFixed(2)}px`
-      const th = DAYS.map((x, i) => `<div style="background:linear-gradient(180deg,${i === 5 ? "#22875a,#14583a" : "#14305a,#0c1e3b"});color:#fff;font-weight:900;font-size:20px;letter-spacing:6px;text-align:center;padding:5px 0;border-radius:6px 6px 0 0;border-bottom:3px solid ${GOLD}">${x}</div>`).join("")
-
-      const cellsHtml = weeksSub.flat().map((d, idx) => {
-        const dow = idx % 7
-        const jm = dow === 5
-        if (!d) return `<div style="background:repeating-linear-gradient(135deg,#f6f1e4 0 10px,#f9f5ea 10px 20px);border:1.5px dashed #e6dcc0;border-radius:6px;min-height:40px"></div>`
-        const slots = dayMap[d] || []
-        const sHtml = slots.map((sl, si) => {
-          const c = WAKTU_C[sl.waktu] || "#475569"
-          const isTangguh = !!sl.ditangguhJadual
-          const isRasmi = !!sl.programRasmi || (sl.jenisProgram || "").startsWith("Program ")
-          const pad = si === 0 ? `padding-right:${u(64)};` : ""
-          if (isRasmi) {
-            return `<div style="margin-top:${u(6)};border:2px solid ${GOLD};border-radius:8px;background:linear-gradient(135deg,#fff8dc,#fff);padding:${u(6)} ${u(10)};${pad}">
-              <div style="font-weight:900;font-size:${u(17)};letter-spacing:2px;color:#8a6a0a;line-height:1.25">★ ${esc(getNamaProgram(sl).toUpperCase())}</div>
-              ${sl.penceramah ? `<div style="font-family:'Playfair Display',serif;font-weight:700;font-size:${u(20)};color:#10213f;margin-top:2px;line-height:1.2;overflow-wrap:anywhere">${esc(sl.penceramah)}</div>` : ""}
-              ${sl.pengisian ? `<div style="font-size:${u(16)};color:#6b21a8;margin-top:2px;line-height:1.3;overflow-wrap:anywhere">${esc(sl.pengisian)}</div>` : ""}
-              ${sl.notaProgram ? `<div style="font-size:${u(15)};color:#6b21a8;font-style:italic;margin-top:2px;line-height:1.3;overflow-wrap:anywhere">${esc(sl.notaProgram)}</div>` : ""}
-            </div>`
-          }
-          const nm = sl.penceramah || ""
-          const prog = getNamaProgram(sl)
-          const pil = (PIL_PENDEK[prog] || prog).toUpperCase()
-          const masa = sl.waktu === "Duha" ? (MASA_KHAS[sl.hari + "|" + sl.waktu] || MASA[sl.waktu] || "") : ""
-          const foto = gambarCache[nm]
-          const cc = isTangguh ? "#b91c1c" : c
-          const av = `<div style="flex:0 0 ${u(54)};width:${u(54)};height:${u(54)};border-radius:50%;border:${u(3)} solid ${GOLD};overflow:hidden;box-sizing:border-box;background:${cc}">${foto ? `<img src="${foto}" style="width:100%;height:100%;object-fit:cover;display:block">` : avatarKosong(cc)}</div>`
-          const bd = isTangguh ? `<span style="background:#fee2e2;color:#b91c1c;font-weight:900;font-size:${u(13)};padding:${u(2)} ${u(7)};border-radius:8px;letter-spacing:1px">DITANGGUHKAN</span>` : ""
-          return `<div style="display:flex;gap:${u(9)};align-items:center;padding:${u(3)} 0;${pad}border-bottom:1.5px dotted #d9ceb0">
-            ${av}
-            <div style="min-width:0;flex:1">
-              ${nm ? `<div style="font-weight:900;font-size:${u(21)};line-height:1.15;color:${isTangguh ? "#b91c1c" : "#10213f"};${isTangguh ? "text-decoration:line-through;" : ""}overflow-wrap:anywhere">${esc(nm)}</div>` : ""}
-              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:${u(2)} ${u(7)};margin-top:${u(2)}">
-                <span style="background:${cc};color:#fff;font-weight:900;font-size:${u(15)};letter-spacing:1.2px;padding:${u(1)} ${u(8)};border-radius:${u(9)};white-space:nowrap">${esc(pil)}</span>
-                ${masa ? `<span style="font-size:${u(16)};color:#4b5563;font-weight:700;white-space:nowrap">${esc(masa)}</span>` : ""}
-                ${bd}
-                ${sl.pengisian ? `<span style="font-size:${u(16)};color:#3f4a5e;font-style:italic;line-height:1.2;overflow-wrap:anywhere">${esc(sl.pengisian)}</span>` : ""}
-              </div>
-              ${isTangguh && sl.ganti ? `<div style="font-size:${u(15)};color:#b91c1c;font-style:italic;margin-top:2px;overflow-wrap:anywhere">${esc(sl.ganti)}</div>` : ""}
-            </div>
-          </div>`
-        }).join("")
-        return `<div style="position:relative;background:${jm ? "#f2f9f4" : "#fff"};border:1.5px solid ${jm ? "#cfe5d6" : "#e6dcc0"};border-radius:6px;padding:${u(6)} ${u(10)} ${u(8)};box-sizing:border-box;min-width:0">
-          <div style="position:absolute;right:${u(12)};top:${u(5)};font-family:'Playfair Display',serif;font-weight:900;font-size:${u(46)};line-height:1;color:${jm ? "#14583a" : NAVY}">${d}</div>
-          ${sHtml}
-        </div>`
-      }).join("")
-
-      const progAda = [...new Set(Object.values(dayMap).flat().map(sl => sl.waktu))].filter(w => WAKTU_C[w])
-      const legenda = WAKTU_ORD.filter(w => progAda.includes(w)).map(w => {
-        const nama = { Subuh: "Kuliah Subuh", Duha: "Kuliah Duha", Asar: "Kuliah Asar", Jumaat: "Tazkirah Jumaat", Maghrib: "Kuliah Maghrib", Isyak: "Kuliah Isyak" }[w]
-        return `<div style="display:flex;align-items:center;gap:9px;font-size:15px;color:#4b5563"><i style="width:14px;height:14px;border-radius:50%;background:${WAKTU_C[w]};display:block;flex:0 0 14px"></i><b style="color:#10213f">${nama}</b>${PANDUAN[w] ? `<span>${esc(PANDUAN[w])}</span>` : ""}</div>`
-      }).join("")
-
-      const logoEl = logoDataUrl
-        ? `<img src="${logoDataUrl}" style="position:absolute;left:44px;top:16px;width:100px;height:100px;border-radius:50%;border:4px solid ${GOLD};background:#fff;object-fit:cover;box-sizing:border-box">`
-        : ""
-      const labelBulan = bulanAktif.label.toUpperCase() + (jumlahHalaman > 1 ? `  ·  ${nomorHalaman}/${jumlahHalaman}` : "")
-      return `<div class="_jkcetak" style="position:relative;width:2245px;height:1587px;overflow:hidden;background:#fbf8f1;font-family:'Lato',Arial,sans-serif;color:#10213f;box-sizing:border-box;display:flex;flex-direction:column;padding:176px 44px 30px">
-        <div style="position:absolute;inset:14px;border:3px solid ${GOLD};border-radius:4px;pointer-events:none"></div>
-        <div style="position:absolute;inset:26px;border:1px solid rgba(201,162,39,.5);border-radius:3px;pointer-events:none"></div>
-        <div style="position:absolute;left:26px;right:26px;top:26px;height:132px;background:linear-gradient(120deg,#0a1830 0%,#13294f 55%,#1d3d70 100%);display:flex;align-items:center;justify-content:center;border-bottom:4px solid ${GOLD}">
-          <div style="position:absolute;inset:0;background-image:radial-gradient(circle at 20px 20px,rgba(201,162,39,.18) 1.5px,transparent 2px);background-size:40px 40px;opacity:.7"></div>
-          ${logoEl}
-          <div style="text-align:center;position:relative">
-            <div style="font-size:17px;letter-spacing:10px;color:#e6c04f;font-weight:700">JADUAL KULIAH BULANAN</div>
-            <div style="font-family:'Playfair Display',serif;font-size:64px;font-weight:900;line-height:1.05;margin:0 0 2px;color:#e6c04f;letter-spacing:4px">${esc(labelBulan)}</div>
-            <div style="font-family:'Playfair Display',serif;font-size:21px;color:#fff;font-style:italic;font-weight:700">${esc(data.masjid)} <span style="color:${GOLD};margin:0 8px">·</span> Biro Pendidikan dan Dakwah</div>
-          </div>
-          <div style="position:absolute;right:44px;top:16px;width:100px;height:100px"><div style="width:76px;height:100px;margin-left:12px;border:4px solid ${GOLD};border-radius:38px 38px 4px 4px/54px 54px 4px 4px;background:radial-gradient(circle at 50% 40%,rgba(201,162,39,.35),transparent 70%);box-sizing:border-box"></div></div>
-        </div>
-        <div style="display:grid;grid-template-columns:${gridCols};gap:6px;margin-bottom:6px">${th}</div>
-        <div class="_jkgrid" style="flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:${gridCols};grid-auto-rows:auto;gap:6px;align-content:stretch">${cellsHtml}</div>
-        <div style="height:64px;flex:0 0 64px;margin-top:8px;border-top:3px solid ${GOLD};display:flex;align-items:center;justify-content:space-between;padding-top:4px">
-          <div style="display:flex;gap:2px 36px;flex-wrap:wrap;max-width:1500px">${legenda}</div>
-          <div style="text-align:right;font-size:15px;color:#4b5563"><div>Disediakan oleh Biro Pendidikan dan Dakwah MPS</div><div style="font-size:15px;color:#6b7280;font-style:italic;margin-top:3px">*Jadual ini tertakluk kepada perubahan tanpa notis awal.</div></div>
-        </div>
-      </div>`
-    }
-
-    // A2 landscape = 594mm × 420mm = 2245px × 1587px @ 96dpi
-    container = document.createElement("div")
-    container.style.cssText = "position:fixed;top:0;left:-10000px;width:2245px;z-index:-9999;background:white;overflow:visible;pointer-events:none"
-    document.body.appendChild(container)
-    const tunggu = ms => new Promise(r => setTimeout(r, ms))
-    const lukis = async (weeksSub, F, no, jum) => {
-      container.innerHTML = binaHalaman(weeksSub, F, no, jum)
-      await tunggu(120)
-      const g = container.querySelector("._jkgrid")
-      return { perlu: g.scrollHeight, ada: g.clientHeight }
-    }
-    // Cari skala TERBESAR yang masih muat (bisection) — jadual lengang dibesarkan, jadual padat dikecilkan
-    const cariSkala = async (weeksSub, no, jum) => {
-      let lo = 0.2, hi = 1.8, terbaik = lo
-      for (let i = 0; i < 9; i++) {
-        const mid = (lo + hi) / 2
-        const r = await lukis(weeksSub, mid, no, jum)
-        if (r.perlu <= r.ada + 1) { terbaik = mid; lo = mid } else hi = mid
-      }
-      return terbaik * 0.99
-    }
-    // Sentiasa 1 halaman A2: skala dicari supaya semua baris muat
-    const halaman = [weeks]
-    const skala = [await cariSkala(weeks, 1, 1)]
-
-    const { default: html2canvas } = await importSelamat(() => import("html2canvas"))
-    const { jsPDF } = await importSelamat(() => import("jspdf"))
-    const namaFail = `Jadual_Kuliah_${bulanAktif.label.replace(/\s/g, "_")}.pdf`
+    const [canvas, { jsPDF }] = await Promise.all([lukisJadualA2(ruj), importSelamat(() => import("jspdf"))])
+    const imej = canvas.toDataURL("image/jpeg", 0.95)
     const pdf = new jsPDF({ unit: "mm", format: "a2", orientation: "landscape" })
-    for (let i = 0; i < halaman.length; i++) {
-      await lukis(halaman[i], skala[i], i + 1, halaman.length)
-      const el = container.querySelector("._jkcetak")
-      const canvas = await html2canvas(el, { scale: 1.5, useCORS: true, logging: false, backgroundColor: "#ffffff", windowWidth: 2245, width: 2245, height: 1587 })
-      if (i > 0) pdf.addPage("a2", "landscape")
-      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 594, 420)
-    }
-    const blobUrl = URL.createObjectURL(pdf.output("blob"))
-    document.body.removeChild(container)
-    container = null
-
-    const resp = await fetch(blobUrl)
-    const arrayBuffer = await resp.arrayBuffer()
-    const pages = await renderPdfKeImej(arrayBuffer)
-    setPraState({ url: blobUrl, namaFail, pages })
+    pdf.addImage(imej, "JPEG", 0, 0, 594, 420)
+    setPraState({ url: URL.createObjectURL(pdf.output("blob")), namaFail: `Jadual_Kuliah_${bulanAktif.label.replace(/\s/g, "_")}.pdf`, pages: [imej] })
   } catch (err) {
     console.error("Ralat jana PDF:", err)
     notis("Ralat semasa menjana PDF. Sila cuba lagi.")
-    container?.remove()
   } finally {
     setCetakLoading(false)
   }

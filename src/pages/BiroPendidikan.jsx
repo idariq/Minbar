@@ -860,7 +860,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
 
 
   async function janaJadualCetak() {
-    return janaJadualCetakImpl({ bulanAktif, cetakLoading, data, notis, semPenceramah, setCetakLoading, setPraState })
+    return janaJadualCetakImpl({ bulanAktif, cetakLoading, data, getMasaSlot, getPengisian, notis, semPenceramah, setCetakLoading, setPraState })
   }
 
   async function janaJadualWA(minggu) {

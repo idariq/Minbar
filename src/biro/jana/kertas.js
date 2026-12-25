@@ -1,7 +1,7 @@
 // Bahagian yang dikongsi poster, kad penceramah dan jadual mingguan — gaya "papercraft" (lapisan kertas):
 // langit satu rona ikut program, matahari/bulan, awan, panel cerah, baris kuliah dan bar kaki.
 import { formatTarikh } from "../tarikh.js"
-import { muatkanBaris } from "./foto.js"
+import { lukisFotoDalam, muatkanBaris } from "./foto.js"
 
 export const W = 1080, CX = W / 2
 export const FON = "'Plus Jakarta Sans'"
@@ -88,11 +88,33 @@ export function lukisPanel(ctx, py, cerah, warna = KERTAS) {
   berbayang(ctx, () => { ctx.fillStyle = warna; ctx.beginPath(); ctx.roundRect(0, py, W, ctx.canvas.height, [56, 56, 0, 0]); ctx.fill() }, 24, 0.25)
 }
 
+/** Logo masjid dalam bulatan putih berjejari `r`, tepi kirinya di `x`. */
+export function lukisLogo(ctx, logo, x, cy, r) {
+  if (!logo) return
+  ctx.save(); ctx.beginPath(); ctx.arc(x + r, cy, r, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip()
+  ctx.drawImage(logo, x, cy - r, r * 2, r * 2); ctx.restore()
+}
+
+/** Gambar penceramah dalam bulatan berjejari `r` (bayang orang jika tiada gambar). */
+export function lukisFotoBulat(ctx, foto, cx, cy, r, rona) {
+  const s = r / 62, atas = cy - r
+  const bulatan = () => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2) }
+  ctx.save(); bulatan(); ctx.fillStyle = rona.cerah; ctx.fill(); ctx.clip()
+  if (foto) lukisFotoDalam(ctx, foto, cx - r - 8 * s, atas + 2 * s, (r + 8 * s) * 2, r * 2.6)
+  else {
+    ctx.fillStyle = rona.utama; ctx.globalAlpha = 0.4
+    ctx.beginPath(); ctx.arc(cx, atas + 48 * s, 23 * s, 0, Math.PI * 2); ctx.fill()
+    ctx.beginPath(); ctx.ellipse(cx, atas + 128 * s, 43 * s, 44 * s, 0, Math.PI, Math.PI * 2); ctx.fill()
+  }
+  ctx.restore()
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 6 * s; bulatan(); ctx.stroke()
+}
+
 /** Bar kaki: logo dan penganjur di kiri (`biro` = false: acara masjid, bukan satu biro), `nota` dua baris di kanan. */
 export function lukisKaki(ctx, logo, warna, masjid, { biro = true, nota = [] } = {}) {
-  const tulis = penulis(ctx), y = ctx.canvas.height - KAKI, ky = y + KAKI / 2, r = 27
+  const tulis = penulis(ctx), y = ctx.canvas.height - KAKI, ky = y + KAKI / 2
   ctx.fillStyle = warna; ctx.fillRect(0, y, W, KAKI)
-  if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(60 + r, ky, r, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 60, ky - r, r * 2, r * 2); ctx.restore() }
+  lukisLogo(ctx, logo, 60, ky, 27)
   if (biro) { tulis("Biro Pendidikan dan Dakwah", 128, ky - 5, 700, 25, "#fff"); tulis(masjid, 128, ky + 25, 500, 23, "rgba(255,255,255,0.88)") }
   else tulis(masjid, 128, ky + 9, 700, 26, "#fff")
   nota.forEach((b, i) => tulis(b, W - 60, ky - 5 + i * 30, 600, 25, "#fff", "right"))
