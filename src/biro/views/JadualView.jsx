@@ -58,7 +58,7 @@ export default function JadualView(p) {
   async function jana(kunci, fn) {
     if (menjana) return
     setMenjana(kunci)
-    try { await fn() } finally { setMenjana(null); setHelai(h => (h?.jenis === "kongsi" || h?.jenis === "wa" ? null : h)) }
+    try { await fn() } finally { setMenjana(null); setHelai(h => (h?.jenis === "kongsi" ? null : h)) } // pilihan minggu kekal terbuka di belakang gambar
   }
   function tambah() {
     const iso = tarikhKeISO(draf.tarikh, bulan)

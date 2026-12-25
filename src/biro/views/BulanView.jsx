@@ -1,5 +1,7 @@
+import { useState } from "react"
 import { Users } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { useUi } from "../../context/UiContext.jsx"
 import BannerSimpan from "../../components/BannerSimpan.jsx"
 import PratontonPdf from "../../components/PratontonPdf.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
@@ -18,13 +20,19 @@ import WangView from "./WangView.jsx"
 export default function BulanView(p) {
   const { C } = useTheme()
   const { mod, adaUbah, bendahariLink, bulanAktif, data, janaKadPenceramah, modalPenceramah, penceramahList, muatSemulaBulanAktif, praLaporanState, praState, pratontonBendahari, pratontonPoster, setModalPenceramah, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, timpaDenganVersiSaya } = p
+  const { notis } = useUi()
+  const [menjanaKad, setMenjanaKad] = useState("") // nama penceramah yang kadnya sedang dijana
+  // Senarai kekal terbuka di belakang kad, supaya menutup kad kembali ke senarai untuk penceramah seterusnya
+  async function bukaKad(nama) {
+    setMenjanaKad(nama)
+    try { await janaKadPenceramah(nama) } catch (e) { console.error("Ralat jana kad:", e); notis("Kad tidak dapat dijana. Sila cuba lagi.") } finally { setMenjanaKad("") }
+  }
   const teksSimpan = statusSimpan ? "Gagal simpan" : simpanLoading || adaUbah ? "Menyimpan…" : "Tersimpan"
   const kiraKad = {}
   if (showSenaraiKad) data.minggu.flatMap(m => m.slots || []).forEach(s => { if (s.penceramah && !s.ditangguhJadual) kiraKad[s.penceramah] = (kiraKad[s.penceramah] || 0) + 1 })
   const kad = Object.entries(kiraKad).sort(([a], [b]) => a.localeCompare(b))
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      <PratontonPoster poster={pratontonPoster} onTutup={() => setPratontonPoster(null)} />
       {pratontonBendahari && bendahariLink && (
         <div style={{ position: "fixed", inset: 0, zIndex: 600, display: "flex", flexDirection: "column", background: C.bg }}>
           <BarTajuk tajuk="Paparan bendahari" sub="Inilah yang dilihat oleh bendahari" onKembali={() => setPratontonBendahari(false)} />
@@ -43,7 +51,8 @@ export default function BulanView(p) {
       {showSenaraiKad && (
         <Helaian tajuk="Kad penceramah" sub="Pilih penceramah untuk jana kad" onTutup={() => setShowSenaraiKad(false)}>
           <div>
-            {kad.map(([nama, n]) => <BarisPilih key={nama} kiri={<Muka nama={nama} url={cariPenceramahDalam(penceramahList, nama)?.gambar_url} />} tajuk={nama} sub={`${n} kuliah`} onClick={async () => { setShowSenaraiKad(false); await janaKadPenceramah(nama) }} />)}
+            {kad.map(([nama, n]) => <BarisPilih key={nama} kiri={<Muka nama={nama} url={cariPenceramahDalam(penceramahList, nama)?.gambar_url} />} tajuk={nama} disabled={!!menjanaKad}
+              sub={menjanaKad === nama ? "Sedang dijana…" : `${n} kuliah`} onClick={() => bukaKad(nama)} />)}
             {!kad.length && <KeadaanKosong ikon={Users} mesej="Belum ada penceramah bulan ini" petunjuk="Isi penceramah dalam jadual dahulu." />}
           </div>
         </Helaian>
@@ -53,6 +62,7 @@ export default function BulanView(p) {
           <PengurusPenceramah {...p} />
         </Helaian>
       )}
+      <PratontonPoster poster={pratontonPoster} onTutup={() => setPratontonPoster(null)} />
     </div>
   )
 }
