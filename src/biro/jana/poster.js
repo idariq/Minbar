@@ -4,7 +4,7 @@ import { MAJLIS_BESAR_DATA } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
 import { tarikhKeISO } from "../tarikh.js"
 import { bolehTasbih } from "../templat.js"
-import { BLN, CX, KELABU, TINTA, W, berbayang, muatTeks, pastikanFon, pecahPengisian, penulis } from "./kertas.js"
+import { BLN, KELABU, KERTAS, TINTA, W, berbayang, muatTeks, pastikanFon, pecahPengisian, penulis } from "./kertas.js"
 import { lukisLatarPoster } from "./latarPoster.js"
 import { muatImej } from "./posterMihrab.js"
 import { ronaPoster } from "./ronaPoster.js"
@@ -12,6 +12,21 @@ import { ronaPoster } from "./ronaPoster.js"
 const H = 1440, KAKI_Y = H - 92
 const PETAK = 212, TASBIH = 62, SELA_TASBIH = 22   // tinggi minimum petak tarikh dan jalur solat tasbih
 const MAKLUMAT_X = 366
+const PELEKAT = { x: 934, naik: 34, lebar: 230, kiri: 796 }   // `kiri` = had kanan bagi tempat dan jalur tasbih
+
+/** Jemputan sebagai pelekat bergaris putus di sudut kanan bawah, menindih bar kaki. */
+function lukisPelekat(ctx, baris, warna) {
+  const tulis = penulis(ctx), dua = baris.length > 1, w = PELEKAT.lebar, h = dua ? 144 : 112
+  const kotak = (d, r) => { ctx.beginPath(); ctx.roundRect(d - w / 2, d - h / 2, w - d * 2, h - d * 2, r) }
+  ctx.save(); ctx.translate(PELEKAT.x, KAKI_Y - PELEKAT.naik); ctx.rotate(-6 * Math.PI / 180)
+  berbayang(ctx, () => { ctx.fillStyle = KERTAS; kotak(-6, 28); ctx.fill() }, 15, 0.38)
+  ctx.fillStyle = warna; kotak(0, 22); ctx.fill()
+  ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.setLineDash([10, 7]); kotak(9, 15); ctx.stroke()
+  const y = dua ? -23 : -5
+  baris.forEach((b, i) => tulis(b, 0, y + i * 33, 800, dua ? 30 : 34, "#fff", "center"))
+  tulis("dijemput hadir", 0, y + baris.length * 33, 700, 26, "#fff", "center")
+  ctx.restore()
+}
 
 const AYAT_LALAI = {
   ayat: "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ",
@@ -37,7 +52,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const masa = majlis?.masa || getMasaSlot(slot) || ""   // kosong = tidak dipaparkan
   const { topik, kitab } = pecahPengisian(getPengisian(slot), program)
   const tasbih = slot.solatTasbih && bolehTasbih(slot.waktu, slot.jenisProgram)
-  const jemputan = program === "Kelas Muslimat" ? "Muslimat" : program === "Tazkirah Jumaat" ? "Muslimin" : "Muslimin dan Muslimat"
+  const jemputan = program === "Kelas Muslimat" ? ["Muslimat"] : program === "Tazkirah Jumaat" ? ["Muslimin"] : ["Muslimin", "dan Muslimat"]
 
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const canvas = document.createElement("canvas")
@@ -50,7 +65,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     ["Masa", masa, 800, 48, 38, TINTA], ["Pengisian", topik, 800, 44, 36, utama],
     ["", kitab, 600, 34, 30, TINTA], ["Tempat", masjid, 800, 38, 32, TINTA],
   ].filter(([, teks]) => teks).map(([label, teks, berat, mula, min, warna], i) => {
-    const { baris, saiz } = muatTeks(ctx, teks, berat, W - MAKLUMAT_X - 60, mula, min)
+    const { baris, saiz } = muatTeks(ctx, teks, berat, (label === "Tempat" ? PELEKAT.kiri : W - 60) - MAKLUMAT_X, mula, min)
     return { label, baris, saiz, berat, warna, sela: !i ? 0 : label ? 16 : 4 }
   })
   const tinggiBlok = blok.reduce((n, b) => n + b.sela + (b.label ? 32 : 0) + b.baris.length * b.saiz * 1.12, 0)
@@ -80,17 +95,17 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   }
   if (tasbih) {
     const y = PY + PH + SELA_TASBIH
-    ctx.fillStyle = pudar; ctx.beginPath(); ctx.roundRect(60, y, W - 120, TASBIH, 31); ctx.fill()
-    tulis("Didahului Solat Sunat Tasbih", CX, y + 42, 700, 32, gelap, "center")
+    ctx.fillStyle = pudar; ctx.beginPath(); ctx.roundRect(60, y, PELEKAT.kiri - 70, TASBIH, 31); ctx.fill()
+    tulis("Didahului Solat Sunat Tasbih", 25 + PELEKAT.kiri / 2, y + 42, 700, 32, gelap, "center")
   }
 
-  // ── Kaki: penganjur di kiri (majlis besar ialah acara masjid, bukan satu biro), jemputan di kanan ──
+  // ── Kaki: penganjur di kiri (majlis besar ialah acara masjid, bukan satu biro) ──
   ctx.fillStyle = gelap; ctx.fillRect(0, KAKI_Y, W, H - KAKI_Y)
   const ky = (KAKI_Y + H) / 2, LOGO = 27, LEMBUT = "rgba(255,255,255,0.88)"
   if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(60 + LOGO, ky, LOGO, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip(); ctx.drawImage(logo, 60, ky - LOGO, LOGO * 2, LOGO * 2); ctx.restore() }
   if (majlis) tulis(masjid, 128, ky + 9, 700, 26, "#fff")
   else { tulis("Biro Pendidikan dan Dakwah", 128, ky - 5, 700, 25, "#fff"); tulis(masjid, 128, ky + 25, 500, 23, LEMBUT) }
-  tulis(jemputan, W - 60, ky - 5, 700, 25, "#fff", "right"); tulis("dijemput hadir", W - 60, ky + 25, 700, 25, "#fff", "right")
+  lukisPelekat(ctx, jemputan, utama)
 
   // ── Pratonton ──
   const [fy, fm] = (bulanAktif?.bulan || "").split("-")
