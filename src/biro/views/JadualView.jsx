@@ -1,11 +1,12 @@
 import { useState } from "react"
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileText, Image, MessageCircle, Plus, Share2, Users } from "lucide-react"
-import { Kumpulan, PetakIkon, TajukHari } from "../../components/ui/Kumpulan.jsx"
+import { PetakIkon, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { BarisPilih } from "../../components/ui/Borang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
-import BarisKuliah from "./BarisKuliah.jsx"
+import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import KepingKuliah from "./KepingKuliah.jsx"
 import BorangSlot from "./BorangSlot.jsx"
 import HelaianKuliah from "./HelaianKuliah.jsx"
 import { WAKTU_RONA } from "../../constants/theme.js"
@@ -13,7 +14,7 @@ import { julatMinggu, mingguJadual } from "../jana/jadualWa.js"
 import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { isninAhad } from "../lejar.js"
-import { butiranSlot } from "../slot.js"
+import { butiranSlot, cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { formatTarikh, hariDari, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
@@ -73,7 +74,7 @@ export default function JadualView(p) {
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const bulat = aktif => ({ width: 44, height: 44, borderRadius: 22, border: `1px solid ${C.border}`, background: C.card, color: C.txt, cursor: aktif ? "pointer" : "default", opacity: aktif ? 1 : 0.35, display: "grid", placeItems: "center", flexShrink: 0 })
   const pautan = { minHeight: 44, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }
-  const senarai = item => item.map(x => <BarisKuliah key={x.slot.id} slot={x.slot} {...butiranSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)
+  const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} {...butiranSlot(x.slot, penceramahList)} gambarUrl={cariPenceramahDalam(penceramahList, namaSebenar(x.slot))?.gambar_url} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
   const barisKongsi = (kunci, Ikon, tajuk, huraian, klik) => (
     <button key={kunci} type="button" onClick={klik} disabled={!!menjana} style={{ width: "100%", minHeight: 68, display: "flex", alignItems: "center", gap: 14, padding: "10px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer", opacity: menjana && menjana !== kunci ? 0.45 : 1 }}>
       <PetakIkon ikon={Ikon} rona={{ wa: "hijau", a2: "biru", kad: "ungu", pdf: "kuning" }[kunci]} />
@@ -83,17 +84,14 @@ export default function JadualView(p) {
   )
 
   return (
-    <div style={{ flex: 1, overflowY: "auto", padding: "18px 20px 28px" }}>
-      <header>
-        <h1 style={{ margin: 0 }}>
-          <button type="button" onClick={bukaSenarai} style={{ minHeight: 44, border: "none", background: "none", padding: 0, color: C.txt, fontSize: 27, fontWeight: "800", letterSpacing: "-0.02em", lineHeight: 1.15, fontFamily: "inherit", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
-            {bulanAktif.label}<ChevronDown size={24} color={C.txtMuted} aria-label="Pilih bulan" />
-          </button>
-        </h1>
-        <div role="status" style={{ fontSize: 14, color: statusSimpan ? C.danger : C.txtMuted }}>{teksSimpan}</div>
-      </header>
-
-      <div style={{ display: "flex", gap: 10, margin: "14px 0 18px" }}>
+    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <BarTajuk sub={teksSimpan} amaran={!!statusSimpan} tajuk={
+        <button type="button" onClick={bukaSenarai} style={{ minHeight: 44, border: "none", background: "none", padding: 0, color: "inherit", font: "inherit", letterSpacing: "inherit", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+          {bulanAktif.label}<ChevronDown size={24} aria-label="Pilih bulan" style={{ flexShrink: 0 }} />
+        </button>
+      } />
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "6px 20px 28px" }}>
+      <div style={{ display: "flex", gap: 10, margin: "0 0 18px" }}>
         <button type="button" onClick={() => setHelai({ jenis: "kongsi" })} style={butangAtas}><Share2 size={20} aria-hidden="true" /> Kongsi</button>
       </div>
 
@@ -128,7 +126,7 @@ export default function JadualView(p) {
       )}
 
       {semakTarikh.length > 0 && (
-        <section style={{ marginTop: 16, padding: "14px 14px 0", borderRadius: 18, background: C.warningLt }}>
+        <section style={{ marginTop: 16, padding: 14, borderRadius: 18, background: C.warningLt }}>
           <h2 style={{ fontSize: 17, fontWeight: "700", color: C.warningTxt, marginBottom: 6 }}>Semak tarikh</h2>
           {senarai(semakTarikh)}
         </section>
@@ -137,7 +135,7 @@ export default function JadualView(p) {
       {agenda.map(({ iso, item }) => (
         <section key={iso} style={{ marginTop: 20 }}>
           <TajukHari hariIni={iso === hariIni}>{hariDari(iso)}, {formatTarikh(iso)}</TajukHari>
-          <Kumpulan tonjol={iso === hariIni}>{senarai(item)}</Kumpulan>
+          {senarai(item)}
         </section>
       ))}
       {!agenda.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, color: C.txtMuted }}>Tiada kuliah dari {hariDari(hariPilih)} hingga hujung minggu ini.</p>}
@@ -172,6 +170,7 @@ export default function JadualView(p) {
           </div>
         </Helaian>
       )}
+      </div>
     </div>
   )
 }

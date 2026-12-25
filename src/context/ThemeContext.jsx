@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react"
 import { lightTheme, darkTheme } from "../constants/theme.js"
+import { LANGIT } from "../constants/langit.js"
+import { langitSemasa, sekarangMalaysia } from "../biro/waktuSolat.js"
 
 const STORAGE_KEY = "minbar_theme"
 const ThemeContext = createContext(null)
@@ -25,6 +27,13 @@ export function ThemeProvider({ children }) {
     return () => mq.removeEventListener("change", handler)
   }, [])
 
+  // Keadaan langit untuk kepala skrin (fajar | siang | senja | malam), disemak setiap minit
+  const [langit, setLangit] = useState(() => langitSemasa(sekarangMalaysia()))
+  useEffect(() => {
+    const id = setInterval(() => setLangit(langitSemasa(sekarangMalaysia())), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
   const resolvedTheme = mode === "system" ? (systemDark ? "dark" : "light") : mode
   const C = resolvedTheme === "dark" ? darkTheme : lightTheme
 
@@ -33,9 +42,12 @@ export function ThemeProvider({ children }) {
     document.documentElement.style.colorScheme = resolvedTheme
     document.body.style.background = C.bg
     document.body.style.color = C.txt
-    // Bar status telefon: navy jenama (terang) / latar gelap (gelap)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolvedTheme === "dark" ? C.card : C.navy)
-  }, [resolvedTheme, C.bg, C.txt, C.card, C.navy])
+  }, [resolvedTheme, C.bg, C.txt])
+
+  // Bar status telefon bersambung dengan langit di kepala skrin
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolvedTheme === "dark" && langit === "siang" ? "#05436c" : LANGIT[langit].atas)
+  }, [resolvedTheme, langit])
 
   function setMode(baruan) {
     setModeState(baruan)
@@ -43,7 +55,7 @@ export function ThemeProvider({ children }) {
   }
 
   return (
-    <ThemeContext.Provider value={{ mode, setMode, resolvedTheme, C }}>
+    <ThemeContext.Provider value={{ mode, setMode, resolvedTheme, langit, C }}>
       {children}
     </ThemeContext.Provider>
   )

@@ -3,6 +3,7 @@ import { ArrowDownLeft, ArrowUpRight, CheckCheck, ChevronDown, ChevronLeft, Chev
 import { Kumpulan, PetakIkon } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Butang from "../../components/ui/Butang.jsx"
+import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BarisKuliah from "./BarisKuliah.jsx"
 import HelaianAgihan from "./HelaianAgihan.jsx"
 import HelaianKuliah from "./HelaianKuliah.jsx"
@@ -100,16 +101,16 @@ export default function WangView(p) {
     : [["Baki dari bulan lalu", bakiLaluTotal], ["Agihan bendahari", totalAgihan], ["Dibayar kepada penceramah", -totalDibayar], ["Baki sekarang", baki, true], ...(totalGanjak > 0 ? [["Ditangguh, akan dianjak", totalGanjak]] : [])]
 
   return (
-    <div style={{ flex: 1, overflowY: "auto", padding: "18px 20px 28px" }}>
-      <h1 style={{ margin: 0, fontSize: 27, fontWeight: "800", letterSpacing: "-0.02em", lineHeight: 1.3, color: C.txt }}>Wang</h1>
-      <div role="status" style={{ fontSize: 14, color: statusSimpan ? C.danger : C.txtMuted }}>{teksSimpan}</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "12px 0 14px" }}>
+    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <BarTajuk tajuk="Wang" sub={teksSimpan} amaran={!!statusSimpan} />
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 20px 28px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "2px 0 14px" }}>
         {anak(-1)}
         <button type="button" onClick={bukaSenarai} style={{ ...pautan, flex: 1, minWidth: 0, justifyContent: "center", fontSize: 17, color: C.txt }}>{bulanAktif.label}<ChevronDown size={18} color={C.txtMuted} aria-label="Pilih bulan" /></button>
         {anak(1)}
       </div>
 
-      <section aria-label={utama.label} style={{ background: kurang ? C.warningLt : C.rona.hijau[0], border: `1px solid ${kurang ? C.warning : C.green}`, borderRadius: 24, padding: "20px 20px 8px" }}>
+      <section aria-label={utama.label} style={{ background: kurang ? C.warningLt : C.rona.hijau[0], margin: "0 -6px", border: "4px solid white", borderRadius: 26, padding: "18px 20px 8px", boxShadow: "0 6px 16px rgba(15,35,64,0.22)" }}>
         <div style={{ fontSize: 16, fontWeight: "700", color: C.txt }}>{utama.label}</div>
         <div style={{ fontSize: 44, fontWeight: "800", letterSpacing: "-0.03em", lineHeight: 1.15, fontVariantNumeric: "tabular-nums", color: kurang ? C.warningTxt : C.rona.hijau[1] }}>{rm(utama.jumlah)}</div>
         {ramalan && <p style={{ margin: "8px 0 0", fontSize: 16, lineHeight: 1.45, fontWeight: "600", color: ramalan.amaran && kurang ? C.warningTxt : C.txt }}>{ramalan.teks}</p>}
@@ -173,6 +174,7 @@ export default function WangView(p) {
       {helai?.jenis === "terima" && <HelaianTerima {...{ data, bulan, hariIni, kemas, sahkan }} asal={(data.terimaan || []).find(t => t.id === helai.terimaId) || null} onTutup={() => setHelai(null)} />}
       {helai?.jenis === "bukaan" && <HelaianBukaan {...{ data, kemas }} onTutup={() => setHelai(null)} />}
       {helai?.jenis === "agihan" && <HelaianAgihan {...{ data, kemas, sahkan, slotPermulaan, totalAgihan }} onTutup={() => setHelai(null)} />}
+      </div>
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { BookOpen, Users2, Wallet, Lock } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { RUANG_NAV } from "../constants/layout.js"
-import BarTajuk from "../components/layout/BarTajuk.jsx"
+import KepalaMinbar from "../components/ui/KepalaMinbar.jsx"
 import BottomNav from "../components/layout/BottomNav.jsx"
 import Medan from "../components/ui/Medan.jsx"
 import Butang from "../components/ui/Butang.jsx"
@@ -22,8 +22,8 @@ function Skrin({ ikon: Ikon, tajuk, mesej, children }) {
   const { C } = useTheme()
   return (
     <div style={{ minHeight: "100svh", background: C.bg, display: "flex", flexDirection: "column" }}>
-      <BarTajuk tajuk="Minbar" sub="Masjid Parit Setongkat" />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center", maxWidth: 360, width: "100%", margin: "0 auto" }}>
+      <KepalaMinbar sub="Masjid Parit Setongkat" />
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 24px 32px", textAlign: "center", maxWidth: 360, width: "100%", margin: "0 auto" }}>
         {Ikon && <Ikon size={36} color={C.txtMuted} aria-hidden="true" style={{ marginBottom: 12 }} />}
         <h2 style={{ fontSize: 21, lineHeight: 1.3, fontWeight: "800", color: C.txt, marginBottom: 6 }}>{tajuk}</h2>
         {mesej && <p style={{ fontSize: 16, color: C.txtMuted, marginBottom: 16, lineHeight: 1.5 }}>{mesej}</p>}

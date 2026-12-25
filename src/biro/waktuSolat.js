@@ -86,3 +86,11 @@ export function patutHadirAuto(slot, iso, teksMasa, sekarang) {
   if (kelasPegawai(slot)) return false // tepat 12.00 tengah malam = apabila hari itu berlalu
   return sekarang.minit >= ambangHadirAuto(slot, iso, teksMasa)
 }
+
+/** Keadaan langit semasa untuk kepala skrin: fajar | siang | senja | malam, ikut waktu solat Muar. */
+export function langitSemasa({ iso, minit }) {
+  const w = waktuSolatMuar(iso)
+  if (minit < w.Subuh - 20 || minit >= w.Isyak) return "malam"
+  if (minit < w.Syuruk + 10) return "fajar"
+  return minit < w.Maghrib - 20 ? "siang" : "senja"
+}

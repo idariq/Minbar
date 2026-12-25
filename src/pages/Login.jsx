@@ -4,6 +4,7 @@ import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import Medan from "../components/ui/Medan.jsx"
 import Butang from "../components/ui/Butang.jsx"
+import KepalaMinbar from "../components/ui/KepalaMinbar.jsx"
 
 function Login() {
   const { C } = useTheme()
@@ -28,20 +29,12 @@ function Login() {
   }
 
   return (
-    <div style={{
-      minHeight: "100svh", display: "flex", alignItems: "center", justifyContent: "center",
-      padding: 20, background: `linear-gradient(145deg, ${C.navy} 0%, ${C.navyDk} 100%)`,
-    }}>
+    <div style={{ minHeight: "100svh", background: C.bg, display: "flex", flexDirection: "column" }}>
+      <KepalaMinbar sub="Pentadbiran Biro Pendidikan" />
       <form onSubmit={handleLogin} style={{
-        background: C.card, padding: "36px 28px", borderRadius: 26,
-        width: "100%", maxWidth: 340, boxShadow: C.shadowMd,
+        background: C.card, padding: "26px 22px", borderRadius: 26, border: `1px solid ${C.border}`,
+        width: "calc(100% - 28px)", maxWidth: 400, margin: "-10px auto 28px", position: "relative", boxShadow: C.shadowMd,
       }}>
-        <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <img src="/logo-masjid.jpg" alt="" style={{ width: 56, height: 56, borderRadius: "50%", border: `2px solid ${C.gold}`, objectFit: "cover", marginBottom: 10 }} onError={e => { e.target.style.display = "none" }} />
-          <h1 style={{ color: C.txt, fontSize: 26, fontWeight: "800" }}>Minbar</h1>
-          <p style={{ color: C.txtMuted, fontSize: 15, marginTop: 4 }}>Pentadbiran Biro Pendidikan</p>
-        </div>
-
         <Medan
           label="Emel"
           name="username"

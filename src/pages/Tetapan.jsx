@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react"
-import { ArrowLeft, ChevronRight, Clock, Mic, Repeat, Smartphone, Users, Sun, Moon, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
+import { ChevronRight, Clock, Mic, Repeat, Smartphone, Users, Sun, Moon, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useUi } from "../context/UiContext.jsx"
+import BarTajuk from "../components/layout/BarTajuk.jsx"
 import Helaian from "../components/ui/Helaian.jsx"
 import Butang from "../components/ui/Butang.jsx"
 import Medan from "../components/ui/Medan.jsx"
@@ -61,18 +62,13 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
     </button>
   )
-  const kepala = (tajuk, kembali) => (
-    <header style={{ display: "flex", alignItems: "center", gap: 14 }}>
-      <button type="button" onClick={kembali} aria-label="Kembali" style={{ width: 48, height: 48, borderRadius: 24, border: `1px solid ${C.border}`, background: C.card, color: C.txt, cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}><ArrowLeft size={22} aria-hidden="true" /></button>
-      <h1 style={{ fontSize: 27, fontWeight: "800", lineHeight: 1.15, letterSpacing: "-0.02em", color: C.txt }}>{tajuk}</h1>
-    </header>
-  )
   const besar = { minHeight: 52, borderRadius: 16, fontSize: 16 }
 
   if (akses) return (
-    <div key="akses" ref={keAtas} style={{ padding: "20px 20px 32px" }}>
-      {kepala("Pautan", () => setAkses(false))}
-      <p style={{ margin: "14px 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Penerima boleh melihat sahaja, tanpa log masuk.</p>
+    <div key="akses" ref={keAtas}>
+      <BarTajuk tajuk="Pautan" onKembali={() => setAkses(false)} />
+      <div style={{ padding: "4px 20px 32px" }}>
+      <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Penerima boleh melihat sahaja, tanpa log masuk.</p>
       <AksesPortal />
       {bendahariLink && (
         <>
@@ -80,14 +76,15 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
           <Butang varian="sekunder" ikon={Copy} onClick={salinPautan} style={besar}>Salin pautan bendahari</Butang>
         </>
       )}
+      </div>
     </div>
   )
 
   return (
-    <div key="utama" ref={keAtas} style={{ padding: "20px 20px 32px" }}>
-      {kepala("Tetapan", onPulang)}
-
-      <h2 style={h2}>Jadual</h2>
+    <div key="utama" ref={keAtas}>
+      <BarTajuk tajuk="Tetapan" onKembali={onPulang} />
+      <div style={{ padding: "4px 20px 32px" }}>
+      <h2 style={{ ...h2, marginTop: 0 }}>Jadual</h2>
       <Kumpulan>
       {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
       {baris(Mic, "Penceramah dan kitab", "Nama, gambar, telefon, pengisian", () => onBuka("rujukan"))}
@@ -127,6 +124,7 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
           </form>
         </Helaian>
       )}
+      </div>
     </div>
   )
 }

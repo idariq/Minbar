@@ -1,20 +1,32 @@
 import { ArrowLeft } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { LANGIT } from "../../constants/langit.js"
+import { Awan, FotoMasjid, Suria, TepiKertas } from "../ui/Langit.jsx"
 
-/** Kepala skrin seragam: tajuk besar, butang kembali bulat (opsyenal) dan `sub` (satu baris kecil, cth. status simpan). */
-export default function BarTajuk({ tajuk, sub, onKembali }) {
-  const { C } = useTheme()
+/** Kepala skrin seragam: jalur langit nipis ikut waktu, tajuk besar, butang kembali bulat (pilihan) dan `sub` (satu baris kecil, cth. status simpan).
+ *  Skrin utama (tanpa butang kembali) memaparkan masjid kecil. `amaran` = `sub` ialah masalah yang perlu dilihat. */
+export default function BarTajuk({ tajuk, sub, amaran = false, onKembali }) {
+  const { C, resolvedTheme, langit } = useTheme()
+  const gelap = resolvedTheme === "dark", { bar, awan, lapis, malam } = LANGIT[langit]
   return (
-    <header style={{ background: C.bg, padding: "18px 20px 10px", display: "flex", alignItems: "center", gap: 14, flexShrink: 0, position: "sticky", top: 0, zIndex: 40 }}>
+    <header data-langit={langit} style={{ background: `${bar} 0 0 / 100% calc(100% - 8px) no-repeat`, color: "white", padding: "14px 20px 34px", display: "flex", alignItems: "center", gap: 14, flexShrink: 0, position: "sticky", top: 0, zIndex: 40, overflow: "hidden" }}>
+      <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 8px", overflow: "hidden", background: bar, filter: gelap && !malam ? "brightness(0.7)" : undefined }}>
+        <svg width="190" height="60" viewBox="0 0 190 60" style={{ position: "absolute", right: 0, bottom: -8 }}>
+          {onKembali ? <><Suria waktu={langit} x={152} y={38} z={0.54} /><Awan x={172} y={44} z={0.42} warna={awan[1]} /><Awan x={118} y={46} z={0.3} warna={awan[0]} /></>
+            : <Awan x={66} y={44} z={0.32} warna={awan[0]} />}
+        </svg>
+        {!onKembali && <FotoMasjid malam={malam} lebar={112} style={{ right: -8, bottom: -8 }} />}
+      </div>
+      <TepiKertas tinggi={16} jejari={20} lapis={gelap ? "#33456a" : lapis} warna={C.bg} />
       {onKembali && (
         <button type="button" onClick={onKembali} aria-label="Kembali" style={{
-          width: 48, height: 48, borderRadius: 24, border: `1px solid ${C.border}`, background: C.card, color: C.txt, cursor: "pointer",
-          display: "grid", placeItems: "center", flexShrink: 0,
+          position: "relative", width: 48, height: 48, borderRadius: 24, border: "none", background: C.card, color: C.txt, cursor: "pointer",
+          display: "grid", placeItems: "center", flexShrink: 0, boxShadow: "0 3px 8px rgba(0,0,0,0.28)",
         }}><ArrowLeft size={22} aria-hidden="true" /></button>
       )}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <h1 style={{ fontWeight: "800", fontSize: 25, lineHeight: 1.2, letterSpacing: "-0.02em", color: C.txt, overflowWrap: "anywhere" }}>{tajuk}</h1>
-        {sub && <div role="status" style={{ fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</div>}
+      <div style={{ position: "relative", flex: 1, minWidth: 0, paddingRight: onKembali ? 0 : 88 }}>
+        <h1 style={{ fontWeight: "800", fontSize: 25, lineHeight: 1.2, letterSpacing: "-0.02em", overflowWrap: "break-word" }}>{tajuk}</h1>
+        {sub && <div role="status" style={{ fontSize: 14, lineHeight: 1.4, fontWeight: amaran ? "700" : "500", color: amaran ? "#ffe08a" : "white", marginTop: 2 }}>{sub}</div>}
       </div>
     </header>
   )

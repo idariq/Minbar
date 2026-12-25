@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['logo-masjid.jpg', 'favicon-32.png'],
+      includeAssets: ['logo-masjid.jpg', 'favicon-32.png', 'masjid-siang.webp', 'masjid-malam.webp'],
       manifest: {
         name: 'Minbar',
         short_name: 'Minbar',
