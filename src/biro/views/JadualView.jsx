@@ -2,11 +2,14 @@ import { useState } from "react"
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileText, Image, MessageCircle, Plus, Share2, Users } from "lucide-react"
 import { Kumpulan, PetakIkon, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { BarisPilih } from "../../components/ui/Borang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
+import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import BarisKuliah from "./BarisKuliah.jsx"
 import BorangSlot from "./BorangSlot.jsx"
 import HelaianKuliah from "./HelaianKuliah.jsx"
 import { WAKTU_RONA } from "../../constants/theme.js"
+import { julatMinggu, mingguJadual } from "../jana/jadualWa.js"
 import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { isninAhad } from "../lejar.js"
@@ -52,7 +55,7 @@ export default function JadualView(p) {
   async function jana(kunci, fn) {
     if (menjana) return
     setMenjana(kunci)
-    try { await fn() } finally { setMenjana(null); setHelai(h => (h?.jenis === "kongsi" ? null : h)) }
+    try { await fn() } finally { setMenjana(null); setHelai(h => (h?.jenis === "kongsi" || h?.jenis === "wa" ? null : h)) }
   }
   function tambah() {
     const iso = tarikhKeISO(draf.tarikh, bulan)
@@ -62,6 +65,10 @@ export default function JadualView(p) {
     if (iso && dalamBulan(iso)) setHariPilih(iso)
     setDraf(null)
   }
+
+  const kiniDalam = m => hariIni >= m.dari && hariIni <= m.hingga
+  // Minggu ini di atas sekali, kemudian minggu lain ikut turutan
+  const mingguWa = helai?.jenis === "wa" ? mingguJadual(data, bulan).sort((a, b) => kiniDalam(b) - kiniDalam(a) || a.ke - b.ke) : []
 
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const bulat = aktif => ({ width: 44, height: 44, borderRadius: 22, border: `1px solid ${C.border}`, background: C.card, color: C.txt, cursor: aktif ? "pointer" : "default", opacity: aktif ? 1 : 0.35, display: "grid", placeItems: "center", flexShrink: 0 })
@@ -146,12 +153,23 @@ export default function JadualView(p) {
       {helai?.jenis === "kongsi" && (
         <Helaian tajuk="Kongsi" sub={bulanAktif.label} onTutup={() => setHelai(null)}>
           <div>
-            {barisKongsi("wa", MessageCircle, "Jadual untuk WhatsApp", "Gambar jadual sebulan", () => jana("wa", janaJadualWA))}
+            {barisKongsi("wa", MessageCircle, "Jadual untuk WhatsApp", "Satu gambar untuk satu minggu", () => setHelai({ jenis: "wa" }))}
             {barisKongsi("a2", CalendarDays, "Jadual A2", "Untuk papan kenyataan", () => jana("a2", janaJadualCetak))}
             {barisKongsi("kad", Users, "Kad penceramah", "Takwim setiap penceramah", () => { setHelai(null); setShowSenaraiKad(true) })}
             {barisKongsi("pdf", FileText, "Laporan bendahari", "PDF kewangan bulan ini", () => jana("pdf", janaLaporanPDF))}
           </div>
           <p style={{ margin: 0, display: "flex", gap: 10, fontSize: 14, lineHeight: 1.45, color: C.txtMuted }}><Image size={20} aria-hidden="true" style={{ flexShrink: 0 }} /> Untuk poster, tekan kuliah itu dalam jadual.</p>
+        </Helaian>
+      )}
+      {helai?.jenis === "wa" && (
+        <Helaian tajuk="Jadual untuk WhatsApp" sub="Pilih minggu" onTutup={() => setHelai(null)}>
+          <div>
+            {mingguWa.map(m => (
+              <BarisPilih key={m.ke} disabled={!!menjana} tajuk={`Minggu ${m.ke}, ${julatMinggu(m)}`}
+                sub={menjana === `wa${m.ke}` ? "Sedang dijana…" : `${kiniDalam(m) ? "Minggu ini, " : ""}${m.slots.length} kuliah`} onClick={() => jana(`wa${m.ke}`, () => janaJadualWA(m))} />
+            ))}
+            {!mingguWa.length && <KeadaanKosong ikon={CalendarDays} mesej="Belum ada kuliah bulan ini" petunjuk="Isi penceramah dalam jadual dahulu." />}
+          </div>
         </Helaian>
       )}
     </div>

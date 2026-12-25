@@ -1,13 +1,14 @@
-// Bahagian yang dikongsi poster (poster.js) dan kad penceramah — gaya "papercraft" (lapisan kertas):
+// Bahagian yang dikongsi poster, kad penceramah dan jadual mingguan — gaya "papercraft" (lapisan kertas):
 // langit satu rona ikut program, matahari/bulan ikut waktu, masjid bergaris putih, mihrab penceramah,
 // dan panel cerah dengan nama penceramah. Pemanggil melukis maklumat di bawah nama.
+import { formatTarikh } from "../tarikh.js"
 import { laluanMihrab, lukisFotoDalam, muatImej, muatkanBaris } from "./posterMihrab.js"
 
 export const W = 1080, CX = W / 2
 export const FON = "'Plus Jakarta Sans'"
 export const TINTA = "#141a24", KELABU = "#4a5564"
 export const BLN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
-const KERTAS = "#fffdf9"
+export const KERTAS = "#fffdf9"
 const PANEL_Y = 850
 const MASJID_Y = 330   // public/poster-masjid.webp dilukis penuh lebar bermula di sini
 const LABEL_GENERIK = ["umum", "am", "tiada", "-", "–"]
@@ -22,7 +23,7 @@ export function pecahPengisian(teks, program) {
 // ── Fon ── tunggu helaian gaya benar-benar siap (bukan anggaran masa) dan muat subset Arab
 // secara khusus; jika tidak, poster pertama dilukis dengan fon sistem.
 let _fon = null
-function pastikanFon() {
+export function pastikanFon() {
   _fon ||= (async () => {
     const l = document.createElement("link")
     l.rel = "stylesheet"
@@ -44,7 +45,7 @@ export function berbayang(ctx, f, kabur = 16, alfa = 0.3) {
   ctx.save(); ctx.shadowColor = `rgba(0,0,0,${alfa})`; ctx.shadowBlur = kabur; ctx.shadowOffsetY = 6; f(); ctx.restore()
 }
 
-function lukisAwan(ctx, cx, cy, z, warna) {
+export function lukisAwan(ctx, cx, cy, z, warna) {
   berbayang(ctx, () => {
     ctx.fillStyle = warna; ctx.beginPath(); ctx.roundRect(cx - 120 * z, cy - 34 * z, 240 * z, 44 * z, 22 * z)
     for (const [a, b, r] of [[-62, -36, 38], [-8, -58, 52], [56, -38, 40]]) { ctx.moveTo(cx + (a + r) * z, cy + b * z); ctx.arc(cx + a * z, cy + b * z, r * z, 0, Math.PI * 2) }
@@ -80,7 +81,7 @@ function lukisBintang(ctx, x, y, r) {
 // Jejak matahari dari kiri ke kanan: Duha baru naik (kiri, rendah), tengah hari tinggi, Asar condong (kanan, rendah).
 // Subuh: fajar tanpa bulan/matahari (langitnya sendiri yang cerah). Tajuk yang lebar menolak matahari ke penjuru atas.
 const MATAHARI = { Duha: { x: 96, y: 258 }, Zohor: { x: 978, y: 98 }, Jumaat: { x: 978, y: 98 }, Asar: { x: 996, y: 274 } }
-function lukisCakerawala(ctx, waktu, tajuk) {
+export function lukisCakerawala(ctx, waktu, tajuk) {
   if (waktu === "Subuh") return
   const m = MATAHARI[waktu], x = m?.x || 978
   const sesak = Math.abs(x - CX) - 76 < tajuk.separuh   // tajuk sampai ke lajur matahari/bulan
@@ -95,6 +96,57 @@ function lukisCakerawala(ctx, waktu, tajuk) {
 /** Teks pada fon poster yang muat dalam `lebar` (lihat muatkanBaris). */
 export const muatTeks = (ctx, teks, berat, lebar, mula, min) => muatkanBaris(ctx, teks, s => `${berat} ${s}px ${FON}`, lebar, mula, min)
 
+/** Penulis teks fon poster: tulis(teks, x, y, berat, saiz, warna, jajar). */
+export const penulis = ctx => (teks, x, y, berat, saiz, warna, jajar = "left") => { ctx.font = `${berat} ${saiz}px ${FON}`; ctx.fillStyle = warna; ctx.textAlign = jajar; ctx.fillText(teks, x, y) }
+
+/** Logo, nama masjid dan (jika `biro`) nama biro di bahagian paling atas. */
+export function lukisKepala(ctx, logo, masjid, biro) {
+  const tulis = penulis(ctx)
+  ctx.font = `700 32px ${FON}`
+  const hx = CX - (ctx.measureText(masjid).width + 84) / 2
+  ctx.save(); ctx.beginPath(); ctx.arc(hx + 34, 60, 34, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip()
+  if (logo) ctx.drawImage(logo, hx, 26, 68, 68)
+  ctx.restore()
+  tulis(masjid, hx + 84, biro ? 56 : 71, 700, 32, "#fff")
+  if (biro) tulis("Biro Pendidikan dan Dakwah", hx + 84, 87, 500, 24, "rgba(255,255,255,0.92)")
+}
+
+/** Panel cerah dua lapis dari `py` hingga ke bawah kanvas. */
+export function lukisPanel(ctx, py, cerah) {
+  berbayang(ctx, () => { ctx.fillStyle = cerah; ctx.beginPath(); ctx.roundRect(0, py - 16, W, 200, [62, 62, 0, 0]); ctx.fill() }, 20)
+  berbayang(ctx, () => { ctx.fillStyle = KERTAS; ctx.beginPath(); ctx.roundRect(0, py, W, ctx.canvas.height, [56, 56, 0, 0]); ctx.fill() }, 24, 0.25)
+}
+
+// ── Baris kuliah (kad penceramah dan jadual mingguan) ──
+export const TEPI = 48, SELA = 16
+const JARAK = 1.3   // jarak baris teks berbanding saiz fon
+
+/** Susun teks satu baris kuliah: `atas` = [[teks, berat, mula, min, warna]], kemudian pengisian dan masa.
+ *  `padat` menggabungkan pengisian dan masa jika muat sebaris. */
+export function susunBaris(ctx, { slot, rona, atas, topik, kitab, masa, lebar, padat, minTinggi }) {
+  const teks = []
+  const tambah = ([t, berat, mula, min, warna]) => { if (t) { const m = muatTeks(ctx, t, berat, lebar, mula, min); m.baris.forEach(b => teks.push([b, berat, m.saiz, warna])) } }
+  atas.forEach(tambah)
+  const isi = [topik, kitab].filter(Boolean).join(" – ")
+  const gabung = [isi, masa].filter(Boolean).join(", ")
+  if (padat && muatTeks(ctx, gabung, 600, lebar, 29, 27).baris.length === 1) tambah([gabung, 600, 29, 27, rona.gelap])
+  else { tambah([isi, 600, 29, 27, rona.gelap]); tambah([masa, 600, 29, 27, KELABU]) }
+  const tinggiTeks = teks.reduce((n, [, , s]) => n + s * JARAK, 0)
+  return { slot, rona, teks, tinggiTeks, tinggi: Math.max(minTinggi, Math.round(tinggiTeks + 34)) }
+}
+
+/** Lukis baris daripada susunBaris: petak tarikh berwarna di kiri, teks bermula di `teksX`. */
+export function lukisBaris(ctx, { slot, rona, teks, tinggiTeks, tinggi }, y, lebarTarikh, teksX) {
+  const tulis = penulis(ctx)
+  const kecil = tinggi < 130, tengah = y + tinggi / 2, tx = TEPI + lebarTarikh / 2
+  ctx.fillStyle = campur("#ffffff", rona.utama, 0.1); ctx.beginPath(); ctx.roundRect(TEPI, y, W - TEPI * 2, tinggi, 32); ctx.fill()
+  berbayang(ctx, () => { ctx.fillStyle = rona.utama; ctx.beginPath(); ctx.roundRect(TEPI, y, lebarTarikh, tinggi, 32); ctx.fill() }, 10, 0.22)
+  tulis(slot.hari || "", tx, tengah - (kecil ? 22 : 28), 700, kecil ? 26 : 29, "#fff", "center")
+  tulis(formatTarikh(slot.tarikh).replace(/\s.*$/, "") || "–", tx, tengah + (kecil ? 42 : 46), 800, kecil ? 68 : 78, "#fff", "center")
+  let ty = tengah - tinggiTeks / 2
+  for (const [t, berat, saiz, warna] of teks) { tulis(t, teksX, ty + saiz, berat, saiz, warna); ty += saiz * JARAK }
+}
+
 /** Sediakan kanvas W×H dan lukis hingga nama penceramah. `H` boleh fungsi(ctx, y bawah nama) jika tinggi ikut kandungan. */
 export async function lukisKertas({ H, rona, waktu, tajuk, topik, kitab, masjid, biro, nama, gambarUrl }) {
   const { gelap, utama, cerah, pudar } = rona
@@ -103,7 +155,7 @@ export async function lukisKertas({ H, rona, waktu, tajuk, topik, kitab, masjid,
   ])
   const canvas = document.createElement("canvas")
   const ctx = canvas.getContext("2d")
-  const tulis = (teks, x, y, berat, saiz, warna, jajar = "left") => { ctx.font = `${berat} ${saiz}px ${FON}`; ctx.fillStyle = warna; ctx.textAlign = jajar; ctx.fillText(teks, x, y) }
+  const tulis = penulis(ctx)
   const muat = (teks, berat, lebar, mula, min) => muatTeks(ctx, teks, berat, lebar, mula, min)
   const nm = muat(nama, 800, W - 120, 50, 50)
   if (typeof H === "function") H = H(ctx, PANEL_Y + 80 + nm.baris.length * 58)
@@ -165,18 +217,11 @@ export async function lukisKertas({ H, rona, waktu, tajuk, topik, kitab, masjid,
   ctx.restore()
 
   // ── Kepala: logo + masjid (+ biro; majlis besar ialah acara masjid, bukan satu biro) + tajuk ──
-  ctx.font = `700 32px ${FON}`
-  const hx = CX - (ctx.measureText(masjid).width + 84) / 2
-  ctx.save(); ctx.beginPath(); ctx.arc(hx + 34, 60, 34, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip()
-  if (logo) ctx.drawImage(logo, hx, 26, 68, 68)
-  ctx.restore()
-  tulis(masjid, hx + 84, biro ? 56 : 71, 700, 32, "#fff")
-  if (biro) tulis("Biro Pendidikan dan Dakwah", hx + 84, 87, 500, 24, "rgba(255,255,255,0.92)")
+  lukisKepala(ctx, logo, masjid, biro)
   barisAtas.forEach(([b, y, berat, saiz, warna]) => tulis(b, CX, y, berat, saiz, warna, "center"))
 
   // ── Panel maklumat (dua lapis) ──
-  berbayang(ctx, () => { ctx.fillStyle = cerah; ctx.beginPath(); ctx.roundRect(0, PANEL_Y - 16, W, 200, [62, 62, 0, 0]); ctx.fill() }, 20)
-  berbayang(ctx, () => { ctx.fillStyle = KERTAS; ctx.beginPath(); ctx.roundRect(0, PANEL_Y, W, H, [56, 56, 0, 0]); ctx.fill() }, 24, 0.25)
+  lukisPanel(ctx, PANEL_Y, cerah)
   let y = PANEL_Y + 80
   nm.baris.forEach(b => { tulis(b, CX, y, 800, nm.saiz, TINTA, "center"); y += 58 })
   return { canvas, ctx, tulis, muat, y }
