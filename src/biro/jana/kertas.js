@@ -1,7 +1,7 @@
 // Bahagian yang dikongsi poster, kad penceramah dan jadual mingguan — gaya "papercraft" (lapisan kertas):
 // langit satu rona ikut program, matahari/bulan, awan, panel cerah, baris kuliah dan bar kaki.
 import { formatTarikh } from "../tarikh.js"
-import { majlisYasin } from "../waktuSolat.js"
+import { ikonSlot } from "../slot.js"
 import { lukisKepalaDalam, muatkanBaris } from "./foto.js"
 
 export const W = 1080, CX = W / 2
@@ -111,7 +111,7 @@ export function lukisFotoBulat(ctx, foto, cx, cy, r, rona) {
   ctx.strokeStyle = "#fff"; ctx.lineWidth = 6 * s; bulatan(); ctx.stroke()
 }
 
-/** Al-Quran terbuka di atas rehal dalam bulatan berjejari `r`, untuk Majlis Yasin dan Tahlil (tiada penceramah). */
+/** Al-Quran terbuka di atas rehal dalam bulatan berjejari `r`, untuk program Al-Quran tanpa penceramah. */
 export function lukisIkonQuran(ctx, cx, cy, r, rona) {
   const bulatan = () => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2) }
   ctx.save(); bulatan(); ctx.fillStyle = rona.cerah; ctx.fill(); ctx.clip()
@@ -130,8 +130,35 @@ export function lukisIkonQuran(ctx, cx, cy, r, rona) {
   ctx.strokeStyle = "#fff"; ctx.lineWidth = r * 6 / 62; bulatan(); ctx.stroke()
 }
 
-/** Gambar bulat satu kuliah: ikon Al-Quran untuk Majlis Yasin dan Tahlil, selainnya gambar penceramah. */
-export const lukisBulatSlot = (ctx, slot, foto, cx, cy, r, rona) => (majlisYasin(slot) ? lukisIkonQuran(ctx, cx, cy, r, rona) : lukisFotoBulat(ctx, foto, cx, cy, r, rona))
+/** Buku Yasin bertutup dalam bulatan berjejari `r`, untuk Majlis Yasin dan Tahlil. */
+export function lukisIkonYasin(ctx, cx, cy, r, rona) {
+  const bulatan = () => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2) }
+  const kotak = (x, y, l, t, j) => { ctx.beginPath(); ctx.roundRect(x, y, l, t, j) }
+  ctx.save(); bulatan(); ctx.fillStyle = rona.cerah; ctx.fill(); ctx.clip()
+  ctx.translate(cx, cy); ctx.scale(r / 88, r / 88); ctx.rotate(-0.09)
+  // Kulit belakang, helaian kertas, kemudian kulit depan
+  berbayang(ctx, () => { ctx.fillStyle = rona.gelap; kotak(-38, -58, 86, 124, 8); ctx.fill() }, r / 12, 0.3)
+  ctx.fillStyle = "#fff"; kotak(-38, -60, 82, 120, 6); ctx.fill()
+  ctx.fillStyle = rona.utama; kotak(-46, -64, 84, 122, 8); ctx.fill()
+  ctx.fillStyle = rona.gelap; kotak(-46, -64, 11, 122, [8, 0, 0, 8]); ctx.fill()
+  // Bingkai dan panel tajuk
+  ctx.strokeStyle = rona.cerah; ctx.lineWidth = 4; kotak(-27, -55, 56, 104, 5); ctx.stroke()
+  ctx.fillStyle = "#fff"; kotak(-22, -36, 46, 66, 23); ctx.fill()
+  ctx.fillStyle = rona.gelap; ctx.font = '700 60px Amiri, "Noto Naskh Arabic", serif'; ctx.textAlign = "center"; ctx.direction = "rtl"
+  const m = ctx.measureText("يس"), skala = Math.min(1, 41 / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight))
+  ctx.translate(1, -3); ctx.scale(skala, skala)
+  ctx.fillText("يس", (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2)
+  ctx.restore()
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = r * 6 / 62; bulatan(); ctx.stroke()
+}
+
+export const LUKIS_IKON = { quran: lukisIkonQuran, yasin: lukisIkonYasin }
+
+/** Gambar bulat satu kuliah: ikon Yasin atau Al-Quran jika berkenaan (lihat `ikonSlot`), selainnya gambar penceramah. */
+export const lukisBulatSlot = (ctx, slot, foto, cx, cy, r, rona) => {
+  const ikon = LUKIS_IKON[ikonSlot(slot)]
+  return ikon ? ikon(ctx, cx, cy, r, rona) : lukisFotoBulat(ctx, foto, cx, cy, r, rona)
+}
 
 /** Bar kaki: logo dan penganjur di kiri (`biro` = false: acara masjid, bukan satu biro), `nota` dua baris di kanan. */
 export function lukisKaki(ctx, logo, warna, masjid, { biro = true, nota = [] } = {}) {

@@ -70,6 +70,14 @@ export const namaSebenar = s => (s.status === "Ganti" && s.ganti ? s.ganti : s.p
 /** Nama umum "Pegawai Bertugas", bukan seorang penceramah. */
 export const pegawaiBertugas = nama => /^pegawai bertugas$/i.test((nama || "").trim())
 
+/** Ikon yang menggantikan gambar orang: "yasin" untuk Majlis Yasin; "yasin" atau "quran" ikut program/pengisian yang dikendalikan Pegawai Bertugas; selainnya "". */
+export function ikonSlot(slot) {
+  if (majlisYasin(slot)) return "yasin"
+  if (!pegawaiBertugas(namaSebenar(slot))) return ""
+  const teks = `${getNamaProgram(slot)} ${pengisianRekod(slot)}`
+  return /yasin/i.test(teks) ? "yasin" : /qur['’]?an/i.test(teks) ? "quran" : ""
+}
+
 /** Pilih pengganti (mengubah `s` terus). Pengisian asal diteruskan, kecuali Pegawai Bertugas yang membawa programnya sendiri jika hanya satu dalam Rujukan. */
 export function terapGanti(s, nama, penceramahAktif) {
   s.ganti = nama
