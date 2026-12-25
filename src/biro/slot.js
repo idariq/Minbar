@@ -15,12 +15,15 @@ export function pengisianSlot(slot, penceramahAktif) {
   return slot.pengisian || ""
 }
 
-/** Teks masa slot: masa khas slot → (bulan drpd templat: kosong) → masa khas pengisian (kuliah Duha sahaja) → masa waktu. */
+/** Masa khas pengisian dipadankan ikut nama sahaja, jadi masa pagi tidak boleh terpakai pada kuliah malam (dan sebaliknya). */
+const masaSesuai = (waktu, teks) => !(["Maghrib", "Isyak"].includes(waktu) ? /\bpagi\b/i : ["Subuh", "Duha"].includes(waktu) ? /\bmalam\b/i : /\b(pagi|malam)\b/i).test(teks)
+
+/** Teks masa slot: masa khas slot → (bulan drpd templat: kosong) → masa khas pengisian yang sesuai → masa waktu. */
 export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
   if (slot.masaKustom) return slot.masaKustom
   if (data?.masaTemplat) return ""
   const topik = programTopikDariPengisian(pengisian)
-  if (slot.waktu === "Duha" && topik && masaProgram[topik]) return masaProgram[topik]
+  if (topik && masaProgram[topik] && masaSesuai(slot.waktu, masaProgram[topik])) return masaProgram[topik]
   return masaWaktu[slot.waktu] || ""
 }
 

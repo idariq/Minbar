@@ -25,7 +25,7 @@ export default function MasaView({ onKembali, buangMasaProgram, kemasMasaProgram
         <Butang varian="hantu" ikon={RotateCcw} onClick={() => semula("masa waktu", kemasSemulaMasaWaktu)} style={{ fontSize: 15, color: C.navyTxt }}>Guna masa asal</Butang>
 
         <h2 style={{ ...h2, marginTop: 26 }}>Masa khas pengisian</h2>
-        <p style={nota}>Untuk kuliah Duha yang masanya berbeza, contohnya Khujakan atau Tahsin.</p>
+        <p style={nota}>Untuk pengisian yang masanya berbeza, contohnya Khujakan atau Tahsin. Masa pagi tidak digunakan untuk kuliah malam, dan sebaliknya.</p>
         {Object.keys(masaProgram).map(nama => (
           <div key={nama} style={{ display: "flex", alignItems: "flex-end", gap: 6 }}>
             <div style={{ flex: 1, minWidth: 0 }}><Medan label={nama} value={masaProgram[nama] ?? ""} onChange={e => kemasMasaProgram(nama, e.target.value)} placeholder={PROGRAM_MASA_DEFAULT[nama] || ""} style={medan} /></div>

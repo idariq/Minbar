@@ -18,13 +18,15 @@ import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
 import { adaPosterSlot, butiranAsal, butiranSlot, cariPenceramahDalam, labelKelas, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
+import { denganTertunda } from "../biro/masaTertunda.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { majlisYasin, sekarangMalaysia } from "../biro/waktuSolat.js"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
 
 /** Masa waktu/program: tetapan dikongsi (DB) → salinan peranti → lalai. */
 async function muatMasa() {
-  const { data } = await supabase.from("tetapan").select("masa_waktu,masa_program").maybeSingle()
+  const { data: db } = await supabase.from("tetapan").select("masa_waktu,masa_program").maybeSingle()
+  const data = denganTertunda(db)
   const lokal = kunci => { try { return JSON.parse(localStorage.getItem(kunci)) } catch { return null } }
   return {
     masaWaktu: { ...WAKTU_MASA_DEFAULT, ...(data?.masa_waktu || lokal("alc_biro_masa_waktu")) },
