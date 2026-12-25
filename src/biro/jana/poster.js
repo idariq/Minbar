@@ -10,7 +10,8 @@ import { muatImej } from "./foto.js"
 import { ronaPoster } from "./ronaPoster.js"
 
 const H = 1440, KAKI_Y = H - KAKI
-const PETAK = 212, TASBIH = 62, SELA_TASBIH = 22   // tinggi minimum petak tarikh dan jalur solat tasbih
+const PETAK = 212   // tinggi minimum petak tarikh
+const TASBIH = { sela: 26, tinggi: 76, r: 53, ruang: 112, warna: "#0b5a43" }   // jalur solat tasbih: `r` = jejari bulatan ikon, `ruang` = jumlah tinggi diperlukan
 const MAKLUMAT_X = 366
 const PELEKAT = { x: 934, naik: 34, lebar: 230, kiri: 796 }   // `kiri` = had kanan bagi tempat dan jalur tasbih
 
@@ -25,6 +26,30 @@ function lukisPelekat(ctx, baris, warna) {
   const y = dua ? -23 : -5
   baris.forEach((b, i) => tulis(b, 0, y + i * 33, 800, dua ? 30 : 34, "#fff", "center"))
   tulis("dijemput hadir", 0, y + baris.length * 33, 700, 26, "#fff", "center")
+  ctx.restore()
+}
+
+/** Jalur "Didahului Solat Sunat Tasbih" dengan ikon orang sujud. Sengaja hijau: poster Duha serba keemasan,
+ *  jadi minggu yang ada solat ini terus dapat dibezakan daripada minggu yang tiada. */
+function lukisTasbih(ctx, x, y, lebar) {
+  const { tinggi, r, warna } = TASBIH, cx = x + r - 2, cy = y + tinggi / 2
+  const bentuk = d => {
+    ctx.beginPath(); ctx.roundRect(x - d, y - d, lebar + 2 * d, tinggi + 2 * d, tinggi / 2 + d)
+    ctx.moveTo(cx + r + d, cy); ctx.arc(cx, cy, r + d, 0, Math.PI * 2); ctx.fill()
+  }
+  berbayang(ctx, () => { ctx.fillStyle = "#fff"; bentuk(5) }, 14, 0.35)
+  ctx.fillStyle = warna; bentuk(0)
+  penulis(ctx)("Didahului Solat Sunat Tasbih", (cx + r + x + lebar) / 2 - 6, y + 51, 800, 38, "#fff", "center")
+
+  // Ikon dalam petak 100×100: betis, badan, lengan, kepala, sejadah
+  ctx.save(); ctx.translate(cx - 39, cy - 50); ctx.scale(0.78, 0.78)
+  ctx.lineCap = ctx.lineJoin = "round"; ctx.fillStyle = ctx.strokeStyle = "#fff"
+  const garis = (tebal, laluan) => { ctx.lineWidth = tebal; ctx.stroke(new Path2D(laluan)) }
+  garis(11, "M13 83H42")
+  ctx.fill(new Path2D("M47.5 83L20 58Q16 38 35 37Q57 38 74 63L63 70Q51 61 45 62Z"))
+  garis(9, "M66 64L65 83.5H78")
+  ctx.beginPath(); ctx.arc(83, 75, 11.5, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = "#ffd76a"; ctx.beginPath(); ctx.roundRect(6, 92, 88, 6, 3); ctx.fill()
   ctx.restore()
 }
 
@@ -44,7 +69,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const program = getNamaProgram(slot)
   const majlis = MAJLIS_BESAR_DATA[program]
   const rona = ronaPoster(slot)
-  const { gelap, utama, pudar } = rona
+  const { gelap, utama } = rona
   const masjid = data?.masjid || "Masjid Parit Setongkat"
   const penceramah = (slot.penceramah || "").trim()
   const iso = tarikhKeISO(slot.tarikh, bulanAktif?.bulan)
@@ -69,7 +94,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     return { label, baris, saiz, berat, warna, sela: !i ? 0 : label ? 16 : 4 }
   })
   const tinggiBlok = blok.reduce((n, b) => n + b.sela + (b.label ? 32 : 0) + b.baris.length * b.saiz * 1.12, 0)
-  const PH = Math.max(PETAK, tinggiBlok + 8), tinggiSemua = PH + (tasbih ? SELA_TASBIH + TASBIH : 0)
+  const PH = Math.max(PETAK, tinggiBlok + 8), tinggiSemua = PH + (tasbih ? TASBIH.ruang : 0)
 
   const mula = await lukisLatarPoster(ctx, {
     H, kakiY: KAKI_Y, tinggiIsi: tinggiSemua + 26, rona, waktu: slot.waktu, tajuk: program,
@@ -93,11 +118,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     if (label) { tulis(label, MAKLUMAT_X, my + 23, 600, 27, KELABU); my += 32 }
     for (const b of baris) { tulis(b, MAKLUMAT_X, my + saiz * 0.84, berat, saiz, warna); my += saiz * 1.12 }
   }
-  if (tasbih) {
-    const y = PY + PH + SELA_TASBIH
-    ctx.fillStyle = pudar; ctx.beginPath(); ctx.roundRect(60, y, PELEKAT.kiri - 70, TASBIH, 31); ctx.fill()
-    tulis("Didahului Solat Sunat Tasbih", 25 + PELEKAT.kiri / 2, y + 42, 700, 32, gelap, "center")
-  }
+  if (tasbih) lukisTasbih(ctx, 60, PY + PH + TASBIH.sela, PELEKAT.kiri - 76)
 
   // ── Kaki dan jemputan ──
   lukisKaki(ctx, logo, gelap, masjid, { biro: !majlis })
