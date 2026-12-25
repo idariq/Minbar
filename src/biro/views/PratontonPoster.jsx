@@ -1,5 +1,6 @@
 import { Download, MessageCircle, Share2, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { LatarLangit } from "../../components/ui/Langit.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 
 /** Data URL (base64) → fail, segerak supaya menu kongsi masih dikira hasil ketukan pengguna. */
@@ -15,7 +16,7 @@ export default function PratontonPoster({ poster, onTutup }) {
   const { C } = useTheme()
   const { notis } = useUi()
   if (!poster) return null
-  const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
+  const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9, boxShadow: "0 3px 10px rgba(0,0,0,0.3)" }
 
   async function kongsiPoster() {
     try {
@@ -39,14 +40,15 @@ export default function PratontonPoster({ poster, onTutup }) {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={poster.tajuk || (poster.isKad ? "Kad penceramah" : "Poster")} style={{ position: "fixed", inset: 0, zIndex: 10000, background: C.navyDk, display: "flex", flexDirection: "column" }}>
-      <div style={{ display: "flex", justifyContent: "flex-end", padding: "8px 12px 4px", flexShrink: 0 }}>
+    <div role="dialog" aria-modal="true" aria-label={poster.tajuk || (poster.isKad ? "Kad penceramah" : "Poster")} style={{ position: "fixed", inset: 0, zIndex: 10000, background: C.navyDk, color: "white", display: "flex", flexDirection: "column" }}>
+      <LatarLangit />
+      <div style={{ position: "relative", display: "flex", justifyContent: "flex-end", padding: "8px 12px 4px", flexShrink: 0 }}>
         <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: 48, height: 48, border: "none", background: "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
       </div>
-      <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
-        <img src={poster.dataUrl} alt={poster.filename} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 10, display: "block" }} />
+      <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
+        <img src={poster.dataUrl} alt={poster.filename} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", boxSizing: "border-box", border: "4px solid white", borderRadius: 16, boxShadow: "0 8px 22px rgba(0,0,0,0.4)", display: "block" }} />
       </div>
-      <div style={{ width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
+      <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
         <a href={poster.dataUrl} download={poster.filename} onClick={() => onTutup()} style={{ ...butang, background: "white", color: C.navy }}><Download size={20} aria-hidden="true" /> Muat turun</a>
         {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
         {!poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} style={{ ...butang, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}

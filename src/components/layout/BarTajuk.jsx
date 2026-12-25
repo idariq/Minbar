@@ -1,13 +1,13 @@
 import { ArrowLeft } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { LANGIT } from "../../constants/langit.js"
+import { LANGIT, lapisKertas } from "../../constants/langit.js"
 import { Awan, FotoMasjid, Suria, TepiKertas } from "../ui/Langit.jsx"
 
 /** Kepala skrin seragam: jalur langit nipis ikut waktu, tajuk besar, butang kembali bulat (pilihan) dan `sub` (satu baris kecil, cth. status simpan).
  *  Skrin utama (tanpa butang kembali) memaparkan masjid kecil. `amaran` = `sub` ialah masalah yang perlu dilihat. */
 export default function BarTajuk({ tajuk, sub, amaran = false, onKembali }) {
   const { C, resolvedTheme, langit } = useTheme()
-  const gelap = resolvedTheme === "dark", { bar, awan, lapis, malam } = LANGIT[langit]
+  const gelap = resolvedTheme === "dark", { bar, awan, malam } = LANGIT[langit]
   return (
     <header data-langit={langit} style={{ background: `${bar} 0 0 / 100% calc(100% - 8px) no-repeat`, color: "white", padding: "14px 20px 34px", display: "flex", alignItems: "center", gap: 14, flexShrink: 0, position: "sticky", top: 0, zIndex: 40, overflow: "hidden" }}>
       <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 8px", overflow: "hidden", background: bar, filter: gelap && !malam ? "brightness(0.7)" : undefined }}>
@@ -17,7 +17,7 @@ export default function BarTajuk({ tajuk, sub, amaran = false, onKembali }) {
         </svg>
         {!onKembali && <FotoMasjid malam={malam} lebar={112} style={{ right: -8, bottom: -8 }} />}
       </div>
-      <TepiKertas tinggi={16} jejari={20} lapis={gelap ? "#33456a" : lapis} warna={C.bg} />
+      <TepiKertas tinggi={16} jejari={20} lapis={lapisKertas(langit, gelap)} warna={C.bg} />
       {onKembali && (
         <button type="button" onClick={onKembali} aria-label="Kembali" style={{
           position: "relative", width: 48, height: 48, borderRadius: 24, border: "none", background: C.card, color: C.txt, cursor: "pointer",

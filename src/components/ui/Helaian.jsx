@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef } from "react"
 import { X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { lapisKertas } from "../../constants/langit.js"
 import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 
 /** Helaian bawah: satu tempat untuk semua tindakan sesuatu item. Tutup dengan X, latar, Escape atau butang kembali sistem. */
 export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
-  const { C } = useTheme()
+  const { C, langit, resolvedTheme } = useTheme()
   const idTajuk = useId()
   const refAkar = useRef(null)
   const refTutup = useRef(null)
@@ -24,8 +25,9 @@ export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
     <div ref={refAkar} role="dialog" aria-modal="true" aria-labelledby={idTajuk} onClick={onTutup}
       style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(8,18,32,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <div onClick={e => e.stopPropagation()} style={{
-        width: "100%", maxWidth: 600, maxHeight: "90dvh", overflowY: "auto", background: C.card, color: C.txt, borderRadius: "26px 26px 0 0",
+        width: "100%", maxWidth: 600, maxHeight: "89dvh", overflowY: "auto", background: C.card, color: C.txt, borderRadius: "26px 26px 0 0",
         padding: "22px 20px calc(24px + env(safe-area-inset-bottom))", display: "flex", flexDirection: "column", gap: 16,
+        boxShadow: `0 -7px 0 ${lapisKertas(langit, resolvedTheme === "dark")}, 0 -14px 28px rgba(0,0,0,0.35)`,
       }}>
         <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
           <div style={{ flex: 1, minWidth: 0 }}>

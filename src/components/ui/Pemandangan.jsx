@@ -1,5 +1,5 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { LANGIT } from "../../constants/langit.js"
+import { LANGIT, lapisKertas } from "../../constants/langit.js"
 import { Awan, Bintang, FotoMasjid, Suria, TepiKertas } from "./Langit.jsx"
 
 const TINGGI = 240
@@ -10,7 +10,7 @@ const Lapisan = ({ sisi, children }) => <svg width="390" height={TINGGI} viewBox
 /** Kepala tinggi bergaya kertas (Hari ini, log masuk, portal): langit ikut waktu semasa dan masjid. `children` di atas langit (teks putih). */
 export default function Pemandangan({ children, suriaY = 93 }) {
   const { C, resolvedTheme, langit } = useTheme()
-  const gelap = resolvedTheme === "dark", { latar, awan, lapis, malam, bulan } = LANGIT[langit]
+  const gelap = resolvedTheme === "dark", { latar, awan, malam, bulan } = LANGIT[langit]
   return (
     <header data-langit={langit} style={{ position: "relative", height: TINGGI, flexShrink: 0, overflow: "hidden", color: "white", background: latar }}>
       {/* Mod gelap pada waktu siang: langit diredupkan supaya tidak menyilau */}
@@ -23,7 +23,7 @@ export default function Pemandangan({ children, suriaY = 93 }) {
         </Lapisan>
         <FotoMasjid malam={malam} lebar={242} style={{ right: -14, top: 90 }} />
       </div>
-      <TepiKertas tinggi={26} jejari={28} lapis={gelap ? "#33456a" : lapis} warna={C.bg} />
+      <TepiKertas tinggi={26} jejari={28} lapis={lapisKertas(langit, gelap)} warna={C.bg} />
       {children}
     </header>
   )
