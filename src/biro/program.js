@@ -1,4 +1,4 @@
-import { DEFAULT_PROGRAM, POSTER_THEMES, DEFAULT_THEME, MAJLIS_BESAR_DATA } from "./konstanta.js"
+import { DEFAULT_PROGRAM } from "./konstanta.js"
 
 export function kitabTeks(item) {
   const arr = Array.isArray(item?.kitab) ? item.kitab : (item?.kitab ? [item.kitab] : [])
@@ -49,13 +49,6 @@ export function programTopikDariPengisian(pengisian) {
 }
 
 export function getNamaProgram(slot) { return slot.jenisProgram || DEFAULT_PROGRAM[slot.waktu] || "Program" }
-
-export function getPosterTheme(slot) {
-  const nama = getNamaProgram(slot)
-  if (MAJLIS_BESAR_DATA[nama]) { const m = MAJLIS_BESAR_DATA[nama]; return { bg:m.bg, acc:m.acc, acl:m.acl } }
-  if (nama.startsWith("Program ")) return { bg:[24,6,4], acc:"#b91c1c", acl:"#f87171" }
-  return POSTER_THEMES[nama] || DEFAULT_THEME
-}
 
 /** Pilihan lungsur daripada senarai Rujukan (Pengisian / Kitab): hanya nilai dalam Rujukan; nilai semasa yang tiada dalam Rujukan kekal kelihatan supaya tidak hilang. */
 export function pilihanRujukan(senarai, semasa) {
