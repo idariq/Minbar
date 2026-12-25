@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CalendarDays, ChevronRight, Image, MessageCircle, Plus, Settings, UserX, Wallet } from "lucide-react"
+import { CalendarDays, ChevronRight, Image, Plus, Settings, UserX, Wallet } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { ubahBulan } from "../simpanBulan.js"
 import { Kumpulan, LencanaWaktu, PetakIkon } from "../components/ui/Kumpulan.jsx"
@@ -14,7 +14,7 @@ import PratontonPoster from "../biro/views/PratontonPoster.jsx"
 import { janaPosterId } from "../biro/jana/poster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
-import { adaPosterSlot, butiranSlot, hebahWhatsApp, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
+import { adaPosterSlot, butiranSlot, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
@@ -138,12 +138,6 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
     }
   }
 
-  function hantarWhatsApp(x) {
-    const data = bulanList.find(r => r.id === x.rekodId).data
-    const pengisian = pengisianSlot(x.slot, aktif)
-    hebahWhatsApp(x.slot, x.iso, { masa: masaSlot(x.slot, { data, pengisian, ...masa }), pengisian, masjid: data.masjid })
-  }
-
   const rekodIni = bulanList.find(r => r.bulan === bulan)
   const { utama, hariIni, semalam, esok } = susunHariIni(bulanList.filter(r => r.bulan >= tambahHari(hariISO, -1).slice(0, 7)), kini)
   const lepas = bulanList.find(r => r.bulan < bulan)
@@ -206,10 +200,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
                 <span style={{ fontSize: 23, fontWeight: "800", lineHeight: 1.25, overflowWrap: "anywhere" }}>{butiran(utama).tajuk}</span>
                 <span style={{ fontSize: 16, lineHeight: 1.4, color: "rgba(255,255,255,0.85)" }}>{butiran(utama).sub}</span>
               </button>
-              <div style={{ position: "relative", display: "flex", gap: 10 }}>
-                {adaPoster(utama) && <button type="button" onClick={() => janaPoster(utama)} disabled={menjana} style={{ ...butangUtama, opacity: menjana ? 0.7 : 1 }}><Image size={20} aria-hidden="true" /> {menjana ? "Menjana…" : "Poster"}</button>}
-                <button type="button" onClick={() => hantarWhatsApp(utama)} style={{ ...butangUtama, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>
-              </div>
+              {adaPoster(utama) && <button type="button" onClick={() => janaPoster(utama)} disabled={menjana} style={{ ...butangUtama, position: "relative", opacity: menjana ? 0.7 : 1 }}><Image size={20} aria-hidden="true" /> {menjana ? "Menjana…" : "Poster"}</button>}
             </section>
           ) : (rekodIni && <div style={{ fontSize: 16, color: C.txtMuted }}>Tiada lagi kuliah berjadual bulan ini.</div>)}
 
@@ -280,7 +271,6 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v) })}
           onGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { s.ganti = v })}
           onPoster={adaPoster(dipilih) ? () => janaPoster(dipilih) : null}
-          onWhatsApp={() => hantarWhatsApp(dipilih)}
           onUbah={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId })}
           onTutup={() => setPilih(null)} />
       )}

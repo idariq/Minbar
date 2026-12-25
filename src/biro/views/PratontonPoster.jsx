@@ -1,15 +1,31 @@
-import { Download, MessageCircle, X } from "lucide-react"
+import { Download, MessageCircle, Share2, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 
-/** Pratonton skrin penuh poster / kad penceramah: muat turun, dan kongsi WhatsApp (kad sahaja). */
+/** Data URL (base64) → fail, segerak supaya menu kongsi masih dikira hasil ketukan pengguna. */
+function keFail({ dataUrl, filename }) {
+  const bait = Uint8Array.from(atob(dataUrl.split(",")[1]), c => c.charCodeAt(0))
+  return new File([bait], filename, { type: "image/png" })
+}
+const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.png", { type: "image/png" })] })
+
+/** Pratonton skrin penuh poster / kad penceramah: poster dikongsi sebagai gambar melalui menu kongsi telefon
+ *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp. */
 export default function PratontonPoster({ poster, onTutup }) {
   const { C } = useTheme()
   const { notis } = useUi()
   if (!poster) return null
   const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
 
-  function kongsi() {
+  async function kongsiPoster() {
+    try {
+      await navigator.share({ files: [keFail(poster)] })
+    } catch (e) {
+      if (e?.name !== "AbortError") notis("Poster tidak dapat dikongsi. Tekan Muat turun, kemudian lampirkan gambar itu.")   // AbortError = pengguna menutup menu
+    }
+  }
+
+  function hantarKad() {
     const { namaPenceramah: np, noTel, bulanLabel, takwimLabel, dataUrl, filename } = poster
     const sapaan = np.includes("Ustazah") ? "Ustazah" : "Ustaz"
     const jenis = (takwimLabel || "TAKWIM KULIAH").replace("TAKWIM ", "").toLowerCase()
@@ -32,7 +48,8 @@ export default function PratontonPoster({ poster, onTutup }) {
       </div>
       <div style={{ width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
         <a href={poster.dataUrl} download={poster.filename} onClick={() => onTutup()} style={{ ...butang, background: "white", color: C.navy }}><Download size={20} aria-hidden="true" /> Muat turun</a>
-        {poster.isKad && <button type="button" onClick={kongsi} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
+        {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
+        {!poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} style={{ ...butang, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
       </div>
     </div>
   )
