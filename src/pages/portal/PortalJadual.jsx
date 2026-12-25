@@ -1,3 +1,4 @@
+import { Kumpulan, LencanaStatus, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -46,22 +47,23 @@ export default function PortalJadual({ token, pin }) {
         {senarai?.length > 0 && !bulan && !ralat && <SkeSenarai />}
         {hariKuliah.map(h => (
           <section key={h.kunci} ref={h.iso === hari ? keHariIni : undefined} style={{ marginTop: 20 }}>
-            <h2 style={{ fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, marginBottom: 6 }}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}{h.iso === hari ? " (hari ini)" : ""}</h2>
+            <TajukHari hariIni={h.iso === hari}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
+            <Kumpulan tonjol={h.iso === hari}>
             {h.slots.map((s, i) => {
               const status = s.status === "Tangguh" ? "Ditangguh" : s.status === "Ganti" ? "Ganti" : ""
               const sub = s.programRasmi ? s.notaProgram : typeof s.pengisian === "string" ? s.pengisian : ""
               return (
                 <div key={s.id || i} style={{ minHeight: 60, display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
-                  <span style={{ width: 66, flexShrink: 0, fontSize: 15, fontWeight: "700", color: C.navyTxt }}>{s.waktu}</span>
+                  <LencanaWaktu waktu={s.waktu} />
                   <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
                     <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3 }}>{s.programRasmi ? getNamaProgram(s) : (s.penceramah || "Belum ditetapkan")}</span>
                     {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
-                    {s.muslimat && <span style={{ display: "block", fontSize: 14, fontWeight: "600", color: C.purple, marginTop: 2 }}>Kuliah Muslimat</span>}
+                    {s.muslimat && <span style={{ display: "block", fontSize: 14, fontWeight: "600", color: C.rona.ungu[1], marginTop: 2 }}>Kuliah Muslimat</span>}
                   </span>
-                  {status && <span style={{ fontSize: 13, fontWeight: "700", padding: "4px 10px", borderRadius: 12, background: C.warningLt, color: C.warningTxt, flexShrink: 0 }}>{status}</span>}
+                  {status && <LencanaStatus status={s.status} label={status} />}
                 </div>
               )
-            })}
+            })}</Kumpulan>
           </section>
         ))}
       </div>

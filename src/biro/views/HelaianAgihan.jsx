@@ -11,7 +11,7 @@ import { formatTarikh } from "../tarikh.js"
 export default function HelaianAgihan({ data, kemas, sahkan, slotPermulaan, totalAgihan, onTutup }) {
   const { C } = useTheme()
   const pb = pecahBaki(data.bakiLalu)
-  const medan = { width: "100%", minWidth: 0, minHeight: 50, padding: "8px 12px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.bg, color: C.txt, fontSize: 17, fontWeight: 700, fontFamily: "inherit" }
+  const medan = { width: "100%", minWidth: 0, minHeight: 50, padding: "8px 12px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 17, fontWeight: 700, fontFamily: "inherit" }
   const h = { fontSize: 17, fontWeight: "700" }
   const kecil = { fontSize: 14, color: C.txtMuted, lineHeight: 1.4 }
   const nombor = (label, nilai, simpan) => (

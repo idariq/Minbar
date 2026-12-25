@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { ChevronDown, ChevronUp, Plus, Repeat, Trash2 } from "lucide-react"
+import { LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BarisTindakan from "../../components/ui/BarisTindakan.jsx"
@@ -60,8 +61,9 @@ export default function TemplatView({ samakanSemuaMinggu, gantiPenceramahTemplat
           return (
             <div key={kunci} id={`tmpl-${kunci}`} style={{ scrollMarginTop: 8 }}>
               {(gIdx === 0 || templatData[gIdx - 1].hari !== g.hari) && <h2 style={{ fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "20px 0 8px" }}>{g.hari}</h2>}
-              <button type="button" aria-expanded={terbuka} onClick={() => setTemplatExpandGrup(x => ({ ...x, [kunci]: !terbuka }))} style={{ width: "100%", minHeight: 64, display: "flex", alignItems: "center", gap: 12, padding: "12px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
-                <span style={{ width: 66, flexShrink: 0, fontSize: 15, fontWeight: "700", color: C.navyTxt }}>{g.waktu}</span>
+              <div style={{ margin: "0 -6px 10px", padding: "0 14px", borderRadius: 20, background: C.card, border: `1px solid ${terbuka ? C.navyTxt : C.border}`, boxShadow: C.shadow }}>
+              <button type="button" aria-expanded={terbuka} onClick={() => setTemplatExpandGrup(x => ({ ...x, [kunci]: !terbuka }))} style={{ width: "100%", minHeight: 64, display: "flex", alignItems: "center", gap: 12, padding: "12px 0", border: "none", background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
+                <LencanaWaktu waktu={g.waktu} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", fontSize: 16, fontWeight: "600", lineHeight: 1.4 }}>{nama.join(", ") || "Belum ada penceramah"}</span>
                   {kosong > 0 && nama.length > 0 && <span style={{ ...amaran, display: "block" }}>{kosong} minggu belum diisi</span>}
@@ -70,8 +72,8 @@ export default function TemplatView({ samakanSemuaMinggu, gantiPenceramahTemplat
                 {terbuka ? <ChevronUp size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} /> : <ChevronDown size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />}
               </button>
               {terbuka && (
-                <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 20, padding: "0 16px 6px", margin: "2px 0 16px", overflow: "hidden" }}>
-                  <div style={{ marginTop: -1 }}>
+                <div style={{ paddingBottom: 6 }}>
+                  <div>
                     {g.minggu.map((m, mIdx) => <BarisPilih key={mIdx} tajuk={m.penceramah || "Belum ada penceramah"} sub={[`Minggu ${m.ke}`, m.jenisProgram || m.pengisian, m.muslimat && "HELWA"].filter(Boolean).join(", ")} onClick={() => setEdit({ g: gIdx, m: mIdx })} />)}
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", borderTop: `1px solid ${C.border}` }}>
@@ -80,6 +82,7 @@ export default function TemplatView({ samakanSemuaMinggu, gantiPenceramahTemplat
                   </div>
                 </div>
               )}
+              </div>
             </div>
           )
         })}

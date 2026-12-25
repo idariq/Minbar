@@ -70,3 +70,9 @@ input, select, button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Kad kumpulan baris: garis pemisah hanya antara baris */
+.kumpulan > :first-child { border-top-color: transparent !important; }
+
+::placeholder { color: #66758a; opacity: 1; }
+[data-theme="dark"] ::placeholder { color: #8b9ab0; }

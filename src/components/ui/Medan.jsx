@@ -17,7 +17,7 @@ export default function Medan({ label, petunjuk, ralat, textarea = false, jarak 
         {...sifat}
         style={{
           width: "100%", padding: "11px 14px", minHeight: textarea ? 84 : 50, borderRadius: 14, fontSize: 16,
-          border: `1px solid ${ralat ? C.danger : C.border}`, background: C.bg, color: C.txt, fontFamily: "inherit",
+          border: `1px solid ${ralat ? C.danger : C.medanTepi}`, background: C.medan, color: C.txt, fontFamily: "inherit",
           ...(textarea ? { resize: "vertical" } : {}), ...style,
         }}
       />

@@ -1,3 +1,4 @@
+import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -43,15 +44,15 @@ export default function PortalPegawai({ token, pin }) {
         {senarai?.length > 0 && !bulan && !ralat && <SkeSenarai />}
         {harian.map(h => (
           <section key={h.tarikh} ref={h.tarikh === hari ? keHariIni : undefined} style={{ marginTop: 20 }}>
-            <h2 style={{ fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, marginBottom: 6 }}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}{h.tarikh === hari ? " (hari ini)" : ""}</h2>
-            <div aria-hidden="true" style={{ display: "flex", gap: 12, fontSize: 13, color: C.txtMuted, paddingBottom: 4 }}><span style={{ width: 66, flexShrink: 0 }} /><span style={{ flex: 1 }}>Imam</span><span style={{ flex: 1 }}>Bilal</span></div>
-            {h.slots.map((s, i) => (
-              <div key={s.id || i} style={{ display: "flex", gap: 12, padding: "11px 0", borderTop: `1px solid ${C.border}`, fontSize: 15, lineHeight: 1.35, color: C.txt }}>
-                <span style={{ width: 66, flexShrink: 0, fontWeight: "700", color: C.navyTxt }}>{s.waktu}</span>
+            <TajukHari hariIni={h.tarikh === hari}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
+            <div aria-hidden="true" style={{ display: "flex", gap: 12, fontSize: 14, color: C.txtMuted, padding: "0 8px 4px 9px" }}><span style={{ width: 72, flexShrink: 0 }} /><span style={{ flex: 1 }}>Imam</span><span style={{ flex: 1 }}>Bilal</span></div>
+            <Kumpulan tonjol={h.tarikh === hari}>{h.slots.map((s, i) => (
+              <div key={s.id || i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: `1px solid ${C.border}`, fontSize: 15, lineHeight: 1.35, color: C.txt }}>
+                <LencanaWaktu waktu={s.waktu} />
                 <span style={{ flex: 1, minWidth: 0, fontWeight: "600", overflowWrap: "anywhere" }}><span className="sr-only">Imam </span>{s.imam || "—"}</span>
                 <span style={{ flex: 1, minWidth: 0, color: C.txtMuted, overflowWrap: "anywhere" }}><span className="sr-only">Bilal </span>{s.bilal || "—"}</span>
               </div>
-            ))}
+            ))}</Kumpulan>
           </section>
         ))}
       </div>

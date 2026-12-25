@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { CalendarDays, ChevronRight, Image, MessageCircle, Plus, Settings, UserX, Wallet } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { ubahBulan } from "../simpanBulan.js"
+import { Kumpulan, LencanaWaktu, PetakIkon } from "../components/ui/Kumpulan.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useUi } from "../context/UiContext.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
@@ -163,7 +164,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
 
   const tajukSeksyen = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, marginBottom: 8 }
   const barisWang = { width: "100%", minHeight: 58, display: "flex", alignItems: "center", gap: 12, padding: "10px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", fontSize: 16, textAlign: "left", cursor: "pointer" }
-  const butangUtama = { flex: 1, minHeight: 50, borderRadius: 16, border: "none", background: "white", color: C.navy, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
+  const butangUtama = { flex: 1, minHeight: 50, borderRadius: 16, border: "none", background: "white", color: "#1e3a5f", fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
 
   const senarai = (tajuk, item, nota) => item.length > 0 && (
     <section>
@@ -171,7 +172,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
         <h2 style={tajukSeksyen}>{tajuk}</h2>
         {nota && <span style={{ fontSize: 14, color: C.txtMuted, textAlign: "right" }}>{nota}</span>}
       </div>
-      {item.map(x => <BarisKuliah key={x.slot.id} slot={x.slot} {...butiran(x)} onClick={() => buka(x)} />)}
+      <Kumpulan>{item.map(x => <BarisKuliah key={x.slot.id} slot={x.slot} {...butiran(x)} onClick={() => buka(x)} />)}</Kumpulan>
     </section>
   )
 
@@ -207,7 +208,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
               </button>
               <div style={{ position: "relative", display: "flex", gap: 10 }}>
                 {adaPoster(utama) && <button type="button" onClick={() => janaPoster(utama)} disabled={menjana} style={{ ...butangUtama, opacity: menjana ? 0.7 : 1 }}><Image size={20} aria-hidden="true" /> {menjana ? "Menjana…" : "Poster"}</button>}
-                <button type="button" onClick={() => hantarWhatsApp(utama)} style={butangUtama}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>
+                <button type="button" onClick={() => hantarWhatsApp(utama)} style={{ ...butangUtama, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>
               </div>
             </section>
           ) : (rekodIni && <div style={{ fontSize: 16, color: C.txtMuted }}>Tiada lagi kuliah berjadual bulan ini.</div>)}
@@ -230,9 +231,9 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
               <h2 style={{ ...tajukSeksyen, marginBottom: 0 }}>Imam dan bilal hari ini</h2>
               <button type="button" onClick={onKePegawai} aria-label="Ubah jadual imam dan bilal" style={{ minWidth: 48, minHeight: 44, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", textAlign: "right", cursor: "pointer" }}>Ubah</button>
             </div>
-            {pegawai?.length ? pegawai.map(s => (
-              <div key={s.id} style={{ display: "flex", gap: 12, borderTop: `1px solid ${C.border}`, padding: "12px 0", fontSize: 15, color: C.txt }}>
-                <span style={{ width: 66, flexShrink: 0, fontWeight: "700", color: C.navyTxt }}>{s.waktu}</span>
+            <Kumpulan>{pegawai?.length ? pegawai.map(s => (
+              <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: `1px solid ${C.border}`, padding: "12px 0", fontSize: 15, color: C.txt }}>
+                <LencanaWaktu waktu={s.waktu} />
                 <span style={{ flex: 1, minWidth: 0, fontWeight: "600" }}><span className="sr-only">Imam </span>{s.imam || "—"}</span>
                 <span style={{ flex: 1, minWidth: 0, color: C.txtMuted }}><span className="sr-only">Bilal </span>{s.bilal || "—"}</span>
               </div>
@@ -241,30 +242,32 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
                 <span style={{ flex: 1 }}><span style={{ display: "block", fontWeight: "600" }}>Belum ada jadual pegawai</span><span style={{ fontSize: 14, color: C.txtMuted }}>Tekan untuk isi</span></span>
                 <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
               </button>
-            )}
+            )}</Kumpulan>
           </section>
 
           {rekodIni && (
             <section>
               <h2 style={tajukSeksyen}>{rekodIni.label}</h2>
+              <Kumpulan>
               <button type="button" onClick={() => bukaBulan(rekodIni.id, { tab: "kewangan" })} style={barisWang}>
-                <Wallet size={22} color={C.navyTxt} aria-hidden="true" />
+                <PetakIkon ikon={Wallet} rona="hijau" />
                 <span style={{ flex: 1, minWidth: 0, fontWeight: "600" }}>{wang.label}</span>
-                <span style={{ fontWeight: "800", whiteSpace: "nowrap", color: wang.jenis === "tuntutan" || wang.jumlah < 0 ? C.amber : C.txt }}>{wang.jumlah < 0 ? "−" : ""}RM {Math.abs(wang.jumlah)}</span>
+                <span style={{ fontWeight: "800", whiteSpace: "nowrap", color: wang.jenis === "tuntutan" || wang.jumlah < 0 ? C.warningTxt : C.txt }}>{wang.jumlah < 0 ? "−" : ""}RM {Math.abs(wang.jumlah)}</span>
                 <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
               </button>
               {kosong > 0 && (
                 <button type="button" onClick={() => bukaBulan(rekodIni.id)} style={barisWang}>
-                  <UserX size={22} color={C.amber} aria-hidden="true" />
+                  <PetakIkon ikon={UserX} rona="kuning" />
                   <span style={{ flex: 1, fontWeight: "600" }}>{kosong} kuliah belum ada penceramah</span>
                   <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
                 </button>
               )}
               <button type="button" onClick={() => bukaBulan(rekodIni.id)} style={barisWang}>
-                <CalendarDays size={22} color={C.navyTxt} aria-hidden="true" />
+                <PetakIkon ikon={CalendarDays} />
                 <span style={{ flex: 1, fontWeight: "600" }}>Jadual sebulan</span>
                 <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
               </button>
+              </Kumpulan>
             </section>
           )}
         </>

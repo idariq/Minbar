@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { ArrowLeft, ChevronRight, Clock, Mic, Repeat, Smartphone, Users, Sun, Moon, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
+import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useUi } from "../context/UiContext.jsx"
 import Helaian from "../components/ui/Helaian.jsx"
@@ -53,9 +54,9 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   }
 
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "26px 0 8px" }
-  const baris = (Ikon, nama, huraian, klik) => (
+  const baris = (Ikon, nama, huraian, klik, rona) => (
     <button key={nama} type="button" onClick={klik} style={{ width: "100%", minHeight: 68, display: "flex", alignItems: "center", gap: 14, padding: "10px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
-      <Ikon size={24} color={C.navyTxt} aria-hidden="true" />
+      <PetakIkon ikon={Ikon} rona={rona} />
       <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, fontWeight: "700" }}>{nama}</span><span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted }}>{huraian}</span></span>
       <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
     </button>
@@ -87,14 +88,18 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       {kepala("Tetapan", onPulang)}
 
       <h2 style={h2}>Jadual</h2>
+      <Kumpulan>
       {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
       {baris(Mic, "Penceramah dan kitab", "Nama, gambar, telefon, pengisian", () => onBuka("rujukan"))}
       {baris(Clock, "Masa kuliah", "Teks masa pada poster dan WhatsApp", () => onBuka("masa"))}
       {baris(Users, "Imam dan bilal", "Isi jadual pegawai sebulan", () => onBuka("pegawai"))}
+      </Kumpulan>
 
       <h2 style={h2}>Akses</h2>
-      {baris(Link2, "Pautan bendahari dan portal", "Lihat sahaja, tanpa log masuk", () => setAkses(true))}
-      {baris(LogOut, "Log keluar", "Perlu kata laluan", () => setDialog(true))}
+      <Kumpulan>
+      {baris(Link2, "Pautan bendahari dan portal", "Lihat sahaja, tanpa log masuk", () => setAkses(true), "teal")}
+      {baris(LogOut, "Log keluar", "Perlu kata laluan", () => setDialog(true), "merah")}
+      </Kumpulan>
 
       <h2 style={h2}>Paparan</h2>
       <div role="radiogroup" aria-label="Mod paparan" style={{ display: "flex", gap: 5, background: C.card, border: `1px solid ${C.border}`, borderRadius: 19, padding: 5 }}>

@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Plus, Search, Trash2, Upload, X } from "lucide-react"
+import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { Baris, BarisPilih, Tanda } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
@@ -121,9 +122,9 @@ export default function PengurusPenceramah(p) {
           </div>
         </form>
       ) : <Butang varian="sekunder" ikon={Plus} onClick={() => setTambah(true)} style={{ background: C.card, color: C.navyTxt, marginBottom: 14 }}>Tambah penceramah</Butang>}
-      {aktif.map(baris)}
+      {aktif.length > 0 && <Kumpulan>{aktif.map(baris)}</Kumpulan>}
       {tidakAktif.length > 0 && <h2 style={{ fontSize: 17, fontWeight: "700", color: C.txt, margin: "24px 0 8px" }}>Tidak aktif</h2>}
-      {tidakAktif.map(baris)}
+      {tidakAktif.length > 0 && <Kumpulan>{tidakAktif.map(baris)}</Kumpulan>}
       {kata && !tapis.length && <p style={{ fontSize: 16, color: C.txtMuted, padding: "14px 0" }}>Tiada penceramah bernama “{cari.trim()}”.</p>}
       {editPenceramah && <BorangPenceramah key={editPenceramah.id} {...p} />}
     </div>

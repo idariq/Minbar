@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, Eye, FileText, Plus, Wallet } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, Eye, FileText, Plus, Wallet } from "lucide-react"
+import { Kumpulan, PetakIkon } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import BarisKuliah from "./BarisKuliah.jsx"
@@ -39,6 +40,7 @@ export default function WangView(p) {
   const kini = sekarangMalaysia()
   const hariIni = kini.iso
   const utama = ringkasWang(data, bulan)
+  const kurang = utama.jenis === "tuntutan" || utama.jumlah < 0
   const ramalan = lejar ? ayatRamalan(data, bulan, hariIni, lejar) : null
 
   const susun = (a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9)
@@ -76,6 +78,7 @@ export default function WangView(p) {
   const barisKuliah = x => <BarisKuliah key={x.slot.id} slot={x.slot} {...butiranSlot(x.slot, penceramahList)} atas={x.iso ? `${hariDari(x.iso)}, ${formatTarikh(x.iso)}` : "Tiada tarikh"} onClick={() => bukaSlot(x.slot.id)} />
   const baris = (kunci, tajuk, sub, jumlah, masuk, kanan, klik) => (
     <button key={kunci} type="button" onClick={klik} style={{ width: "100%", minHeight: 66, padding: "11px 0", display: "flex", alignItems: "center", gap: 12, border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
+      <PetakIkon ikon={masuk ? ArrowDownLeft : ArrowUpRight} rona={masuk ? "hijau" : null} saiz={34} />
       <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
         <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3 }}>{tajuk}</span>
         {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
@@ -106,11 +109,11 @@ export default function WangView(p) {
         {anak(1)}
       </div>
 
-      <section aria-label={utama.label} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 24, padding: "20px 20px 8px" }}>
-        <div style={{ fontSize: 16, fontWeight: "600", color: C.txtMuted }}>{utama.label}</div>
-        <div style={{ fontSize: 44, fontWeight: "800", letterSpacing: "-0.03em", lineHeight: 1.15, fontVariantNumeric: "tabular-nums", color: utama.jenis === "tuntutan" || utama.jumlah < 0 ? C.warningTxt : C.txt }}>{rm(utama.jumlah)}</div>
-        {ramalan && <p style={{ margin: "8px 0 0", fontSize: 16, lineHeight: 1.45, fontWeight: "600", color: ramalan.amaran ? C.warningTxt : C.greenTxt }}>{ramalan.teks}</p>}
-        <button type="button" onClick={() => setKiraBuka(v => !v)} aria-expanded={kiraBuka} style={{ ...pautan, marginTop: 4 }}>Cara dikira {kiraBuka ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</button>
+      <section aria-label={utama.label} style={{ background: kurang ? C.warningLt : C.rona.hijau[0], border: `1px solid ${kurang ? C.warning : C.green}`, borderRadius: 24, padding: "20px 20px 8px" }}>
+        <div style={{ fontSize: 16, fontWeight: "700", color: C.txt }}>{utama.label}</div>
+        <div style={{ fontSize: 44, fontWeight: "800", letterSpacing: "-0.03em", lineHeight: 1.15, fontVariantNumeric: "tabular-nums", color: kurang ? C.warningTxt : C.rona.hijau[1] }}>{rm(utama.jumlah)}</div>
+        {ramalan && <p style={{ margin: "8px 0 0", fontSize: 16, lineHeight: 1.45, fontWeight: "600", color: ramalan.amaran && kurang ? C.warningTxt : C.txt }}>{ramalan.teks}</p>}
+        <button type="button" onClick={() => setKiraBuka(v => !v)} aria-expanded={kiraBuka} style={{ ...pautan, marginTop: 4, color: C.txt }}>Cara dikira {kiraBuka ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</button>
         {kiraBuka && (
           <dl style={{ margin: "0 0 12px", display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 12px", fontSize: 15, lineHeight: 1.4, color: C.txt }}>
             {kira.map(([l, n, tebal]) => [<dt key={l} style={{ fontWeight: tebal ? "800" : "500" }}>{l}</dt>, <dd key={`${l}-n`} style={{ margin: 0, textAlign: "right", fontWeight: tebal ? "800" : "600", fontVariantNumeric: "tabular-nums" }}>{rm(n)}</dd>])}
@@ -128,20 +131,22 @@ export default function WangView(p) {
         <section style={{ marginTop: 26 }}>
           <h2 style={h2}>Belum dilaporkan ({perluLapor.length})</h2>
           <p style={{ margin: "2px 0 8px", fontSize: 14, color: C.txtMuted }}>Tekan untuk tanda Hadir, Ganti atau Tangguh.</p>
-          {perluLapor.map(barisKuliah)}
-          {bolehHadir.length > 1 && <Butang varian="sekunder" ikon={CheckCheck} onClick={semuaHadir} style={{ ...butang, marginTop: 8, color: C.navyTxt }}>Semua hadir ({bolehHadir.length})</Butang>}
+          <Kumpulan>{perluLapor.map(barisKuliah)}</Kumpulan>
+          {bolehHadir.length > 1 && <Butang varian="sekunder" ikon={CheckCheck} onClick={semuaHadir} style={{ ...butang, marginTop: 12, background: C.card, color: C.navyTxt }}>Semua hadir ({bolehHadir.length})</Butang>}
         </section>
       )}
 
       <section style={{ marginTop: 26 }}>
         <h2 style={h2}>{lejar ? "Keluar masuk wang" : "Bayaran kepada penceramah"}</h2>
         <p style={{ margin: "2px 0 8px", fontSize: 14, color: C.txtMuted }}>{dilapor} daripada {biro.length} kuliah sudah dilaporkan.</p>
+        <Kumpulan>
         {(semuaRekod ? rekod : rekod.slice(0, AWAL)).map(barisRekod)}
         {!rekod.length && <p style={{ margin: "14px 0", fontSize: 16, color: C.txtMuted }}>Belum ada wang masuk atau keluar bulan ini.</p>}
         {rekod.length > AWAL && !semuaRekod && <button type="button" onClick={() => setSemuaRekod(true)} style={{ ...pautan, borderTop: `1px solid ${C.border}`, width: "100%", minHeight: 52 }}>Lihat semua ({rekod.length})</button>}
         {lejar
           ? baris("bukaan", "Dibawa dari bulan lalu", "Tekan untuk ubah", `${lejar.bukaan < 0 ? "−" : "+"}${Math.abs(lejar.bukaan)}`, lejar.bukaan > 0, null, () => setHelai({ jenis: "bukaan" }))
           : baris("agihan", "Agihan dan baki bulan lalu", `Agihan RM ${totalAgihan}, baki RM ${bakiLaluTotal}`, `+${totalAgihan + bakiLaluTotal}`, true, null, () => setHelai({ jenis: "agihan" }))}
+        </Kumpulan>
       </section>
 
       {helwa.senarai.length > 0 && (
@@ -149,7 +154,7 @@ export default function WangView(p) {
           <h2 style={h2}>Kuliah Muslimat</h2>
           <p style={{ margin: "2px 0 0", fontSize: 14, lineHeight: 1.45, color: C.txtMuted }}>HELWA membayar RM {KADAR_HELWA} setiap kuliah: {helwa.hadir} kuliah, RM {helwa.total}. Tidak dikira dalam wang di atas.</p>
           <button type="button" onClick={() => setHelwaBuka(v => !v)} aria-expanded={helwaBuka} style={pautan}>{helwaBuka ? "Tutup senarai" : `Lihat senarai (${helwa.senarai.length})`}</button>
-          {helwaBuka && kuliah.filter(x => x.slot.muslimat).map(barisKuliah)}
+          {helwaBuka && <Kumpulan>{kuliah.filter(x => x.slot.muslimat).map(barisKuliah)}</Kumpulan>}
         </section>
       )}
 
@@ -158,8 +163,8 @@ export default function WangView(p) {
           <h2 style={h2}>Paparan bendahari</h2>
           <p style={{ margin: "2px 0 10px", fontSize: 14, color: C.txtMuted }}>Bendahari boleh melihat laporan ini melalui pautan.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
-            <Butang varian="sekunder" ikon={Eye} onClick={() => setPratontonBendahari(true)} style={{ ...butang, color: C.navyTxt }}>Lihat</Butang>
-            <Butang varian="sekunder" ikon={Copy} onClick={salinPautan} style={{ ...butang, color: C.navyTxt }}>Salin pautan</Butang>
+            <Butang varian="sekunder" ikon={Eye} onClick={() => setPratontonBendahari(true)} style={{ ...butang, background: C.card, color: C.navyTxt }}>Lihat</Butang>
+            <Butang varian="sekunder" ikon={Copy} onClick={salinPautan} style={{ ...butang, background: C.card, color: C.navyTxt }}>Salin pautan</Butang>
           </div>
         </section>
       )}
