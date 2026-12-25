@@ -20,6 +20,7 @@ import RingkasanKewangan from "../components/kewangan/RingkasanKewangan.jsx"
 import RingkasanLejar from "../components/kewangan/RingkasanLejar.jsx"
 import { BULAN_MULA_LAPORAN, adaLejar, bulanLaporan, kiraLejar } from "../biro/lejar.js"
 import { teksSah } from "../biro/serahan.js"
+import { pengisianRekod } from "../biro/slot.js"
 import { janaPdfLejar } from "../biro/jana/laporanLejar.js"
 import { renderPdfKeImej } from "../biro/jana/pdfImej.js"
 import { hitungAgihanInfo, pecahBaki } from "../biro/agihan.js"
@@ -299,7 +300,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
       const tableRows = slotLaporan.map((s, i) => {
         const _sebenar = s.sebenar && (s.status === "Hadir" || s.status === "Ganti")
         const dibayar = _sebenar ? (s.kadar||0) + (s.sarapan||0) : 0
-        const pengRingkas = s.pengisian ? s.pengisian.split(" – ")[0] : "—"
+        const pengRingkas = pengisianRekod(s).split(" – ")[0] || "—"
         const _perinciStatus = s.ganti && s.ganti !== "Tiada Pengganti" ? namaPendek(s.ganti)
           : s.status === "Tangguh" ? "Tiada Pengganti"
           : "—"

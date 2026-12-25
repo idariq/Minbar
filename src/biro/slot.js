@@ -8,10 +8,20 @@ const normNama = s => (s || "").replace(/\./g, "").replace(/\s+/g, " ").trim().t
 /** Cari penceramah dengan nama (sokong perbezaan kecil: titik, spasi berganda). */
 export const cariPenceramahDalam = (senarai, nama) => senarai.find(p => p.nama === nama || normNama(p.nama) === normNama(nama))
 
-/** Teks pengisian slot: jika penceramah hanya ada satu pengisian dalam Rujukan, ikut Rujukan. */
+const teksPengisian = x => [x.pengisian, kitabTeks(x)].filter(Boolean).join(" – ")
+const pengisianPenceramah = (senarai, nama) => (cariPenceramahDalam(senarai, nama)?.pengisian_list || []).map(teksPengisian).filter(Boolean)
+
+/** Pengisian yang dibawa oleh pengganti; "" jika pengisian asal diteruskan. */
+const pengisianPengganti = s => (s.status === "Ganti" && s.ganti && s.pengisianGanti) || ""
+
+/** Pengisian seperti direkodkan dalam jadual (tanpa merujuk senarai penceramah), untuk laporan dan portal. */
+export const pengisianRekod = s => pengisianPengganti(s) || (typeof s.pengisian === "string" ? s.pengisian : "")
+
+/** Teks pengisian slot: pengisian pengganti jika dipilih; jika penceramah hanya ada satu pengisian dalam Rujukan, ikut Rujukan. */
 export function pengisianSlot(slot, penceramahAktif) {
-  const senarai = (cariPenceramahDalam(penceramahAktif, slot.penceramah)?.pengisian_list || []).filter(x => x.pengisian || kitabTeks(x))
-  if (senarai.length === 1 && !slot.programRasmi) return [senarai[0].pengisian, kitabTeks(senarai[0])].filter(Boolean).join(" – ")
+  if (pengisianPengganti(slot)) return pengisianPengganti(slot)
+  const senarai = pengisianPenceramah(penceramahAktif, slot.penceramah)
+  if (senarai.length === 1 && !slot.programRasmi) return senarai[0]
   return slot.pengisian || ""
 }
 
@@ -32,7 +42,7 @@ export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
 export function terapStatus(s, val) {
   const baru = s.hadirAuto && val === "Hadir" ? "Hadir" : s.status === val ? "" : val
   // Pengganti mesti dipilih setiap kali: nama/nota lama tidak dibawa masuk atau keluar daripada status Ganti
-  if ((s.status === "Ganti") !== (baru === "Ganti")) s.ganti = ""
+  if ((s.status === "Ganti") !== (baru === "Ganti")) { s.ganti = ""; s.pengisianGanti = "" }
   s.hadirAuto = false
   s.autoTutup = baru === "" // dikosongkan sendiri oleh pengguna → jangan ditanda auto semula
   s.status = baru
@@ -58,6 +68,21 @@ export const namaSebenar = s => (s.status === "Ganti" && s.ganti ? s.ganti : s.p
 
 /** Nama umum "Pegawai Bertugas", bukan seorang penceramah. */
 export const pegawaiBertugas = nama => /^pegawai bertugas$/i.test((nama || "").trim())
+
+/** Pilih pengganti (mengubah `s` terus). Pengisian asal diteruskan, kecuali Pegawai Bertugas yang membawa programnya sendiri jika hanya satu dalam Rujukan. */
+export function terapGanti(s, nama, penceramahAktif) {
+  s.ganti = nama
+  const senarai = pegawaiBertugas(nama) ? pengisianPenceramah(penceramahAktif, nama) : []
+  s.pengisianGanti = senarai.length === 1 ? senarai[0] : ""
+}
+
+/** Pilihan pengisian bagi kuliah yang diganti: pengisian asal, pengisian pengganti dalam Rujukan, kemudian pengisian lain. */
+export function pilihanPengisianGanti(slot, penceramahAktif) {
+  const asal = pengisianSlot({ ...slot, ganti: "" }, penceramahAktif)
+  const lain = penceramahAktif.flatMap(p => (p.pengisian_list || []).map(x => x.pengisian)).filter(Boolean).sort((a, b) => a.localeCompare(b))
+  const nilai = [...new Set([slot.pengisianGanti, ...pengisianPenceramah(penceramahAktif, slot.ganti), ...lain].filter(x => x && x !== asal))]
+  return [{ nilai: "", label: asal ? `Kekal: ${asal}` : "Kekal seperti asal" }, ...nilai]
+}
 
 /** "Kelas Pegawai" jika kelas itu ada pengajar sendiri (dipaparkan di sebelah waktu); selainnya "". */
 export const labelKelas = slot => (slot.jenisProgram === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : "")

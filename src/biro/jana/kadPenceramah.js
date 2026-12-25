@@ -17,6 +17,7 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const senarai = (data?.minggu || [])
     .flatMap(mg => mg.slots || [])
     .filter(s => s.penceramah === namaPenceramah && !s.ditangguhJadual)
+    .map(s => ({ ...s, ganti: "" })) // takwim penceramah asal: pengisiannya sendiri, bukan pengisian pengganti
     .sort((a, b) => iso(a).localeCompare(iso(b)))
   if (!senarai.length) return
 

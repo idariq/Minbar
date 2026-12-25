@@ -1,6 +1,7 @@
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { hitungAgihanInfo, pecahBaki } from "../agihan.js"
 import { adaLejar } from "../lejar.js"
+import { pengisianRekod } from "../slot.js"
 import { tambahBahagianHelwaPdf } from "../helwa.js"
 import { importSelamat } from "../../importSelamat.js"
 import { janaPdfLejar } from "./laporanLejar.js"
@@ -243,7 +244,7 @@ export async function janaLaporanPDF(ctx) {
     const tableRows = slotLaporan.map((s, i) => {
       const _sebenar = s.sebenar && (s.status === "Hadir" || s.status === "Ganti")
       const dibayar = _sebenar ? (s.kadar || 0) + (s.sarapan || 0) : 0
-      const pengRingkas = s.pengisian ? s.pengisian.split(" – ")[0] : "—"
+      const pengRingkas = pengisianRekod(s).split(" – ")[0] || "—"
       const _perinciStatus = s.ganti && s.ganti !== "Tiada Pengganti" ? namaPendek(s.ganti)
         : s.status === "Tangguh" ? "Tiada Pengganti"
         : "—"

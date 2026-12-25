@@ -647,7 +647,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   }
 
   async function janaPosterId(slot, mingguKe) {
-    const pengisian = getPengisian(slot) // tajuk asal kekal walaupun penceramah diganti
+    const pengisian = getPengisian(slot) // tajuk asal kekal melainkan pengganti membawa pengisian sendiri
     return janaPosterIdImpl({ bulanAktif, data, getMasaSlot, getPengisian: () => pengisian, semPenceramah, setPratontonPoster }, { ...slot, penceramah: namaSebenar(slot) }, mingguKe)
   }
 
