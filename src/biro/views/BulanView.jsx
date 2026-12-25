@@ -10,7 +10,7 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import LaporanBendahari from "../../pages/LaporanBendahari.jsx"
 import JadualView from "./JadualView.jsx"
-import { cariPenceramahDalam } from "../slot.js"
+import { cariPenceramahDalam, pegawaiBertugas } from "../slot.js"
 import Muka from "./Muka.jsx"
 import PengurusPenceramah from "./PengurusPenceramah.jsx"
 import PratontonPoster from "./PratontonPoster.jsx"
@@ -29,7 +29,7 @@ export default function BulanView(p) {
   }
   const teksSimpan = statusSimpan ? "Gagal simpan" : simpanLoading || adaUbah ? "Menyimpan…" : "Tersimpan"
   const kiraKad = {}
-  if (showSenaraiKad) data.minggu.flatMap(m => m.slots || []).forEach(s => { if (s.penceramah && !s.ditangguhJadual) kiraKad[s.penceramah] = (kiraKad[s.penceramah] || 0) + 1 })
+  if (showSenaraiKad) data.minggu.flatMap(m => m.slots || []).forEach(s => { if (s.penceramah && !pegawaiBertugas(s.penceramah) && !s.ditangguhJadual) kiraKad[s.penceramah] = (kiraKad[s.penceramah] || 0) + 1 })
   const kad = Object.entries(kiraKad).sort(([a], [b]) => a.localeCompare(b))
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>

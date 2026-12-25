@@ -56,8 +56,11 @@ export function terapHadirAuto(data, bulan, getMasa, sekarang) {
 /** Penceramah sebenar: pengganti jika slot berstatus Ganti dan namanya sudah dipilih. */
 export const namaSebenar = s => (s.status === "Ganti" && s.ganti ? s.ganti : s.penceramah)
 
+/** Nama umum "Pegawai Bertugas", bukan seorang penceramah. */
+export const pegawaiBertugas = nama => /^pegawai bertugas$/i.test((nama || "").trim())
+
 /** "Kelas Pegawai" jika kelas itu ada pengajar sendiri (dipaparkan di sebelah waktu); selainnya "". */
-export const labelKelas = slot => (slot.jenisProgram === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !/^pegawai bertugas$/i.test(namaSebenar(slot).trim()) ? "Kelas Pegawai" : "")
+export const labelKelas = slot => (slot.jenisProgram === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : "")
 
 /** Teks paparan satu slot: majlis/program rasmi (dan Kelas Pegawai tanpa pengajar) diketuai nama program, kuliah lain diketuai nama penceramah. */
 export function butiranSlot(slot, penceramahAktif) {
