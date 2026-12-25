@@ -1,4 +1,5 @@
 // Logik satu slot kuliah yang dikongsi antara halaman Hari Ini dan skrin bulan (Jadual/Laporan).
+import { PROGRAM_OPTS } from "./konstanta.js"
 import { getNamaProgram, kitabTeks, programTopikDariPengisian } from "./program.js"
 import { tarikhKeISO } from "./tarikh.js"
 import { majlisYasin, patutHadirAuto } from "./waktuSolat.js"
@@ -84,8 +85,12 @@ export function pilihanPengisianGanti(slot, penceramahAktif) {
   return [{ nilai: "", label: asal ? `Kekal: ${asal}` : "Kekal seperti asal" }, ...nilai]
 }
 
-/** "Kelas Pegawai" jika kelas itu ada pengajar sendiri (dipaparkan di sebelah waktu); selainnya "". */
-export const labelKelas = slot => (slot.jenisProgram === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : "")
+/** Nama program di sebelah waktu: "Kelas Pegawai" jika ada pengajar sendiri, atau program tambahan yang belum disebut oleh pengisiannya; selainnya "". */
+export function labelKelas(slot) {
+  const program = slot.jenisProgram
+  if (program && !PROGRAM_OPTS.includes(program)) return !slot.programRasmi && pengisianRekod(slot) && pengisianRekod(slot) !== program ? program : ""
+  return slot.jenisProgram === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : ""
+}
 
 /** Teks paparan satu slot: majlis/program rasmi (dan Kelas Pegawai tanpa pengajar) diketuai nama program, kuliah lain diketuai nama penceramah. */
 export function butiranSlot(slot, penceramahAktif) {

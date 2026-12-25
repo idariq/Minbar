@@ -42,7 +42,7 @@ function KepingTetap({ grup, gambar, terbuka, amaran, onTogol, children }) {
 }
 
 /** Templat mingguan: kuliah tetap ikut hari dan waktu. Tekan kuliah untuk lihat setiap minggu, tekan minggu untuk ubah. */
-export default function TemplatView({ samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, semPenceramah, setTemplFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templatData, templatExpandGrup, templatUbah }) {
+export default function TemplatView({ senaraiProgram, samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat, cariPenceramah, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, semPenceramah, setTemplFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templatData, templatExpandGrup, templatUbah }) {
   const { C } = useTheme()
   const [edit, setEdit] = useState(null)     // { g, m }: minggu yang sedang diubah
   const [helai, setHelai] = useState(null)   // "tambah" | "ganti"
@@ -108,7 +108,7 @@ export default function TemplatView({ samakanSemuaMinggu, gantiPenceramahTemplat
       </div>
       {templatUbah && <BarisTindakan onBatal={kembaliTemplat} batalLabel="Tutup" onSimpan={simpan} memuat={menyimpan} simpanLabel={menyimpan ? "Menyimpan…" : "Simpan templat"} />}
 
-      {minggu && <BorangTemplat {...{ grup, aktifNama, cariPenceramah }} m={minggu} onUbah={patch => Object.entries(patch).forEach(([k, v]) => kemasTemplatSlot(edit.g, edit.m, k, v))} onSamakan={samakan} onPadam={padamMinggu} onTutup={() => setEdit(null)} />}
+      {minggu && <BorangTemplat {...{ grup, aktifNama, cariPenceramah }} senaraiProgram={senaraiProgram} m={minggu} onUbah={patch => Object.entries(patch).forEach(([k, v]) => kemasTemplatSlot(edit.g, edit.m, k, v))} onSamakan={samakan} onPadam={padamMinggu} onTutup={() => setEdit(null)} />}
       {helai === "tambah" && (
         <Helaian tajuk="Tambah kuliah tetap" onTutup={() => setHelai(null)}>
           <Baris label="Hari"><Lungsur label="Hari" nilai={templFormGrup.hari} onUbah={v => setTemplFormGrup(x => ({ ...x, hari: v }))} pilihan={HARI} /></Baris>

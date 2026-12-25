@@ -7,7 +7,7 @@ import { adaPosterSlot, butiranAsal, labelKelas, pilihanPengisianGanti, terapGan
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
 
 /** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Jadual dan Wang. */
-export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, data, getMasaSlot, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, setHelai, setModalPenceramah, statusSimpan, teksSimpan }) {
+export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, data, getMasaSlot, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, senaraiProgram, setHelai, setModalPenceramah, statusSimpan, teksSimpan }) {
   const [menjana, setMenjana] = useState(false)
   const bulan = bulanAktif.bulan
   if (helai?.jenis === "serahan") return <SerahanWang {...{ data, bulan, bulanList, kemas, statusSimpan, teksSimpan }} mulaId={helai.slotId} terimaId={helai.terimaId} onTutup={() => setHelai(null)} />
@@ -42,7 +42,7 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
       onTutup={tutup} />
   )
   return (
-    <BorangSlot {...{ slot, bulan, penceramahList, cariPenceramah }} modLejar={adaLejar(data)} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...slot, masaKustom: "" })}
+    <BorangSlot {...{ slot, bulan, penceramahList, senaraiProgram, cariPenceramah }} modLejar={adaLejar(data)} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...slot, masaKustom: "" })}
       onUbah={patch => ubah(s => { Object.assign(s, patch) })} onTambahPenceramah={() => setModalPenceramah(true)}
       onSiap={tutup} onTutup={tutup} onPadam={padam} />
   )

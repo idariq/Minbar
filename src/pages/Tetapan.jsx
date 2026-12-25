@@ -87,7 +87,7 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       <h2 style={{ ...h2, marginTop: 0 }}>Jadual</h2>
       <Kumpulan>
       {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
-      {baris(Mic, "Penceramah dan kitab", "Nama, gambar, telefon, pengisian", () => onBuka("rujukan"))}
+      {baris(Mic, "Penceramah dan kitab", "Senarai nama, pengisian dan program", () => onBuka("rujukan"))}
       {baris(Users, "Imam dan bilal", "Isi jadual pegawai sebulan", () => onBuka("pegawai"))}
       </Kumpulan>
 

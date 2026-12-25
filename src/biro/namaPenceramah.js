@@ -5,6 +5,22 @@
  */
 const padan = (s, id, lama) => (s.idPenceramah ? s.idPenceramah === id : !!lama && s.penceramah === lama)
 
+/** Tukar nama program (`jenisProgram`) dalam templat dan dalam data satu bulan. Bentuk hasil sama seperti di bawah. */
+const tukarProgram = (senarai, lama, baru) => {
+  let n = 0
+  return { senarai: (senarai || []).map(x => (x.jenisProgram === lama ? (n++, { ...x, jenisProgram: baru }) : x)), kira: () => n }
+}
+export function tukarProgramDalamTemplat(templat, lama, baru) {
+  let n = 0
+  const data = (templat || []).map(g => { const h = tukarProgram(g.minggu, lama, baru); n += h.kira(); return { ...g, minggu: h.senarai } })
+  return { data, n }
+}
+export function tukarProgramDalamBulan(bulan, lama, baru) {
+  let n = 0
+  const minggu = (bulan?.minggu || []).map(w => { const h = tukarProgram(w.slots, lama, baru); n += h.kira(); return { ...w, slots: h.senarai } })
+  return { data: { ...bulan, minggu }, n }
+}
+
 /** Templat: [{ hari, waktu, minggu: [{ penceramah, idPenceramah }] }] → { data, n } (tak ubah asal). */
 export function tukarNamaDalamTemplat(templat, id, lama, baru) {
   let n = 0

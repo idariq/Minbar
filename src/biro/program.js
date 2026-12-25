@@ -1,4 +1,4 @@
-import { DEFAULT_PROGRAM } from "./konstanta.js"
+import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "./konstanta.js"
 
 export function kitabTeks(item) {
   const arr = Array.isArray(item?.kitab) ? item.kitab : (item?.kitab ? [item.kitab] : [])
@@ -12,6 +12,19 @@ export function programTopikDariPengisian(pengisian) {
 }
 
 export function getNamaProgram(slot) { return slot.jenisProgram || DEFAULT_PROGRAM[slot.waktu] || "Program" }
+
+/** Pilihan jenis program: program lalai waktu itu (nilai ""), program tambahan dalam Rujukan, kemudian program sedia ada.
+ *  Program semasa yang sudah dibuang daripada Rujukan kekal kelihatan. */
+export function pilihanProgram(waktu, semasa, tambahan) {
+  const lalai = DEFAULT_PROGRAM[waktu], nama = [...new Set([...tambahan, ...PROGRAM_OPTS])].filter(n => n !== lalai)
+  return [
+    { nilai: "", label: lalai || "Pilih program" },
+    ...(semasa && semasa !== lalai && !nama.includes(semasa) ? [{ nilai: semasa, label: `${semasa} (tiada dalam senarai)` }] : []),
+    ...nama,
+  ]
+}
+/** Nilai lungsur program: program lalai yang ditulis penuh dikira sama dengan "". */
+export const nilaiProgram = (waktu, semasa) => (semasa === DEFAULT_PROGRAM[waktu] ? "" : semasa || "")
 
 /** Pilihan lungsur daripada senarai Rujukan (Pengisian / Kitab): hanya nilai dalam Rujukan; nilai semasa yang tiada dalam Rujukan kekal kelihatan supaya tidak hilang. */
 export function pilihanRujukan(senarai, semasa) {
