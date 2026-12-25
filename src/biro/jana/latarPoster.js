@@ -1,15 +1,15 @@
-// Bahagian atas poster kuliah: ayat, tajuk, masjid di belakang, penceramah berbingkai di hadapan, dan kad maklumat.
+// Bahagian atas poster kuliah dan kad penceramah: ayat, tajuk, masjid di belakang, penceramah berbingkai di hadapan, dan kad maklumat.
 // Foto masjid (public/masjid-siang.webp, masjid-malam.webp) ialah potongan foto sebenar, sudut dan saiz yang sama.
 import {
   CX, FON, KERTAS, W, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisLangit, lukisMatahari, lukisPanel, muatTeks, penulis,
 } from "./kertas.js"
-import { lukisFotoDalam, muatImej, muatkanBaris } from "./posterMihrab.js"
+import { lukisFotoDalam, muatImej, muatkanBaris } from "./foto.js"
 
 const KAD_Y = 850, MAKS_ANGKAT = 220   // tepi atas kad, dan had ia boleh naik apabila maklumat banyak
 const BINGKAI = { x: W - 500, lebar: 440, tepi: 20 }
 const MASJID = { atas: 54, tinggi: 572, menara: 64 }   // ruang kosong atas, tinggi kandungan dan tepi kiri menara dalam foto
-const PAPAN = { tepi: 36, naik: 26, baris: 56, jarak: 30 }   // papan nama: `naik` = tindihan ke atas kad, `jarak` = ruang di bawahnya
-const MALAM = ["Subuh", "Maghrib", "Isyak"]
+const PAPAN = { tepi: 36, naik: 26, baris: 56, jarak: 30, saiz: 50 }   // papan nama: `naik` = tindihan ke atas kad, `jarak` = ruang di bawahnya
+export const MALAM = ["Subuh", "Maghrib", "Isyak"]
 
 /** Susun ayat Arab dan terjemahan di bahagian paling atas. */
 function susunAyat(ctx, { ayat, terjemah, src }) {
@@ -42,8 +42,18 @@ function lukisSuria(ctx, waktu, { separuh, atas, bawah }) {
   if (malam && sisi) for (const [bx, by, br] of [[84, 30, 12], [146, 80, 8]]) lukisBintang(ctx, bx, atas + by, br)
 }
 
-/** Lukis hingga papan nama penceramah dan pulangkan y permulaan maklumat. `tinggiIsi` = ruang yang diperlukan dari situ hingga `kakiY`. */
-export async function lukisLatarPoster(ctx, { H, kakiY, tinggiIsi, rona, waktu, tajuk, ayat, nama, gambarUrl }) {
+function susunPapan(ctx, nama) {
+  const nm = muatTeks(ctx, nama, 800, W - 120, PAPAN.saiz, PAPAN.saiz)
+  return { nm, tinggi: nm.baris.length * PAPAN.baris + 40 }
+}
+
+/** y permulaan maklumat bagi kad di `kadY`: untuk mengira tinggi kanvas sebelum melukis. */
+export const mulaMaklumat = (ctx, nama, kadY) => kadY - PAPAN.naik + susunPapan(ctx, nama).tinggi + PAPAN.jarak
+
+/** `ayat` di atas tajuk (poster) atau `bulan` di bawahnya (kad penceramah). `kadY` = tepi atas kad jika maklumat sedikit.
+ *  Lukis hingga papan nama penceramah dan pulangkan y permulaan maklumat. `tinggiIsi` = ruang yang diperlukan dari situ hingga `kakiY`;
+ *  tanpa kedua-duanya kad kekal di `kadY` (tinggi kanvas ikut kandungan). */
+export async function lukisLatarPoster(ctx, { H, kakiY = H, tinggiIsi = 0, rona, waktu, tajuk, ayat, bulan, kadY = KAD_Y, nama, gambarUrl }) {
   const { gelap, utama, cerah, pudar } = rona
   const malam = MALAM.includes(waktu)
   const [foto, masjid] = await Promise.all([gambarUrl ? muatImej(gambarUrl) : null, muatImej(malam ? "/masjid-malam.webp" : "/masjid-siang.webp")])
@@ -51,23 +61,22 @@ export async function lukisLatarPoster(ctx, { H, kakiY, tinggiIsi, rona, waktu, 
   const warnaKad = malam ? rona.kad || campur(pudar, cerah, 0.3) : KERTAS   // kad putih menyilau di atas langit gelap
 
   // ── Susun: ayat → tajuk → kad ──
-  const at = susunAyat(ctx, ayat)
+  const at = ayat ? susunAyat(ctx, ayat) : { bawah: 22 }, turun = KAD_Y - kadY
   let tj = muatTeks(ctx, tajuk, 800, W - 110, 98, 58)
   if (tj.baris.length > 1) tj = muatTeks(ctx, tajuk, 800, W - 110, Math.min(tj.saiz, 80), 58)
   const tajukY = at.bawah + (tj.baris.length > 1 ? tj.saiz + 2 : 100)
-  const bawah = tajukY + (tj.baris.length - 1) * tj.saiz
+  const bawah = tajukY + (tj.baris.length - 1) * tj.saiz + (bulan ? 58 : 0)
   ctx.font = `800 ${tj.saiz}px ${FON}`
   const separuh = Math.max(...tj.baris.map(b => ctx.measureText(b).width)) / 2
-  const nm = muatTeks(ctx, nama, 800, W - 120, 50, 50)
-  const tinggiPapan = nm.baris.length * PAPAN.baris + 40
-  const lebihan = KAD_Y - PAPAN.naik + tinggiPapan + PAPAN.jarak + tinggiIsi - kakiY
-  const py = KAD_Y - Math.min(MAKS_ANGKAT, Math.max(0, lebihan)), papanY = py - PAPAN.naik
+  const { nm, tinggi: tinggiPapan } = susunPapan(ctx, nama)
+  const lebihan = kadY - PAPAN.naik + tinggiPapan + PAPAN.jarak + tinggiIsi - kakiY
+  const py = kadY - Math.min(MAKS_ANGKAT, Math.max(0, lebihan)), papanY = py - PAPAN.naik
 
   // ── Langit ──
-  lukisLangit(ctx, rona, H, 650)
+  lukisLangit(ctx, rona, H, 650 - turun)
   const awan = p => rona.awan ? campur(utama, rona.awan, p + 0.3) : campur(utama, cerah, p)
-  for (const x of [20, 1062]) lukisAwan(ctx, x, Math.max(344, bawah + 60), 0.8, awan(0.42))
-  lukisAwan(ctx, 262, Math.max(470, bawah + 160), 0.72, awan(0.62))
+  for (const x of [20, 1062]) lukisAwan(ctx, x, Math.max(344 - turun, bawah + 60), 0.8, awan(0.42))
+  lukisAwan(ctx, 262, Math.max(470 - turun, bawah + 160), 0.72, awan(0.62))
   lukisSuria(ctx, waktu, { separuh, atas: tajukY - tj.saiz * 0.75, bawah })
 
   // ── Masjid: duduk di atas kad; jika kad tinggi, bahagian bawahnya terlindung ──
@@ -98,7 +107,8 @@ export async function lukisLatarPoster(ctx, { H, kakiY, tinggiIsi, rona, waktu, 
   }
   ctx.restore()
 
-  lukisAyat(ctx, at)
+  if (ayat) lukisAyat(ctx, at)
+  if (bulan) tulis(bulan, CX, bawah, 700, 42, cerah, "center")
   tj.baris.forEach((b, i) => tulis(b, CX, tajukY + i * tj.saiz, 800, tj.saiz, "#fff", "center"))
 
   // ── Papan nama: mengikat nama dengan gambar di atasnya ──

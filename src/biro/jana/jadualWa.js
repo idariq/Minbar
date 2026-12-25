@@ -5,12 +5,12 @@ import { isninAhad } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
 import { cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { formatTarikh, tambahHari, tarikhKeISO } from "../tarikh.js"
-import { BLN, CX, FON, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisCakerawala, lukisKepala, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
-import { lukisFotoDalam, muatImej } from "./posterMihrab.js"
+import { BLN, CX, FON, KAKI, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisKaki, lukisMatahari, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
+import { lukisFotoDalam, muatImej } from "./foto.js"
 import { ronaPoster } from "./ronaPoster.js"
 
-const PANEL_Y = 598, SENARAI_Y = PANEL_Y + 72, KAKI = 80
-const MASJID_Y = 206   // public/jadual-masjid.webp: menara dan bumbung penuh, dilukis penuh lebar bermula di sini
+const PANEL_Y = 600, SENARAI_Y = PANEL_Y + 72
+const MASJID_Y = 88   // foto masjid siang dilukis penuh lebar bermula di sini; bahagian bawahnya di belakang panel
 const LEBAR_TARIKH = 150, FOTO = 124
 const TEKS_X = TEPI + LEBAR_TARIKH + 26, FOTO_X = W - TEPI - 24 - FOTO, LEBAR_TEKS = FOTO_X - 20 - TEKS_X
 
@@ -44,7 +44,7 @@ export async function janaJadualWA(ruj, minggu) {
   const nama = [...new Set(slots.map(namaSebenar).filter(Boolean))]
   const foto = {}
   const [logo, masjidImg] = await Promise.all([
-    muatImej("/logo-masjid.jpg"), muatImej("/jadual-masjid.webp"), pastikanFon(),
+    muatImej("/logo-masjid.jpg"), muatImej("/masjid-siang.webp"), pastikanFon(),
     ...nama.map(async n => { const url = cariPenceramahDalam(semPenceramah, n)?.gambar_url; if (url) foto[n] = await muatImej(url) }),
   ])
 
@@ -64,11 +64,10 @@ export async function janaJadualWA(ruj, minggu) {
   const langit = ctx.createLinearGradient(0, 0, 0, PANEL_Y + 60)
   for (const [p, w] of rona.langit) langit.addColorStop(p, w)
   ctx.fillStyle = langit; ctx.fillRect(0, 0, W, canvas.height)
-  for (const [x, y, p] of [[20, 214, 0.72], [1062, 214, 0.72], [420, 372, 0.8], [985, 366, 0.8]]) lukisAwan(ctx, x, y, 0.7, campur(rona.utama, rona.awan, p))
-  lukisCakerawala(ctx, "Jumaat", { separuh: 0, atas: 130 })
-  if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, MASJID_Y), 18, 0.42)
-  lukisKepala(ctx, logo, data?.masjid || "Masjid Parit Setongkat", true)
-  tulis("Jadual Kuliah", CX, 206, 800, 92, "#fff", "center")
+  for (const [x, y, p] of [[20, 180, 0.72], [440, 300, 0.8], [1040, 330, 0.8]]) lukisAwan(ctx, x, y, 0.7, campur(rona.utama, rona.awan, p))
+  lukisMatahari(ctx, 978, 98)
+  if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, MASJID_Y, W, W * masjidImg.height / masjidImg.width), 18, 0.42)
+  tulis("Jadual Kuliah", CX, 122, 800, 98, "#fff", "center")
   lukisPanel(ctx, PANEL_Y, rona.cerah)
 
   // Label minggu di tepi atas panel, supaya bumbung tidak terlindung
@@ -87,8 +86,7 @@ export async function janaJadualWA(ruj, minggu) {
     y += b.tinggi + SELA
   }
 
-  ctx.fillStyle = rona.gelap; ctx.fillRect(0, canvas.height - KAKI, W, KAKI)
-  tulis("Jadual tertakluk kepada perubahan", CX, canvas.height - 29, 600, 30, "#fff", "center")
+  lukisKaki(ctx, logo, rona.gelap, data?.masjid || "Masjid Parit Setongkat", { nota: ["Jadual tertakluk", "kepada perubahan"] })
   setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename: `Jadual Kuliah Minggu ${ke} - ${bulanLabel}.png`, tajuk: "Jadual minggu" })
 }
 
