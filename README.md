@@ -17,6 +17,8 @@ daripada Sistem ALC (asalnya modul "tumpang" dalam sistem tuisyen tu).
 ## Portal Awam — Laporan Bendahari
 
 Token dijana automatik semasa migrasi (jadual `tetapan`, lajur `bendahari_token`).
+Laporan bermula Januari 2027 (`BULAN_MULA_LAPORAN` + migrasi `00000013_laporan_mula_januari_2027.sql`); bulan
+sebelumnya disorokkan daripada bendahari, bukan dipadam.
 Link kongsi: `https://<domain>/?bendahari=<token>`. Boleh dapatkan link ni dari
 dalam app (log masuk admin → Biro Pendidikan → pratonton Bendahari).
 

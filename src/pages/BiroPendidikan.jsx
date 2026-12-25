@@ -26,7 +26,7 @@ import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { tanpaHelwa, migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
-import { adaLejar, isninAhad, kiraLejar, terapkanLejar, bakiBawaHadapan } from "../biro/lejar.js"
+import { adaLejar, isninAhad, kiraLejar, terapkanLejar, bukaanBulan } from "../biro/lejar.js"
 
 // Skrin yang dibuka daripada Tetapan: tidak memerlukan bulan, dan pulang ke Tetapan bila ditutup
 const SKRIN_TETAPAN = { templat: "Templat mingguan", rujukan: "Penceramah dan kitab", masa: "Masa kuliah" }
@@ -362,7 +362,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
         .sort((a, b) => b.bulan.localeCompare(a.bulan))[0]
       if (prevRekod) {
         const { data: prev } = await supabase.from("biro_bulan").select("data,bulan").eq("id", prevRekod.id).single()
-        const segerak = segerakBakiLalu(dataFinal, prev)
+        const segerak = segerakBakiLalu(dataFinal, prev, d.bulan)
         if (segerak !== dataFinal) {
           dataFinal = segerak
           const r = await simpanBulan("biro_bulan", bulanSemasa, dataFinal)
@@ -550,7 +550,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     const { data: rek, error } = await supabase.from("biro_bulan").select("data,bulan").eq("id", lepas.id).single()
     if (error || !rek?.data) return null
     // bukaan = baki (RM, boleh negatif = tuntutan) yang dibawa ke bulan baharu untuk lejar tunai
-    return { ...warisanKewangan(rek.data), bukaan: bakiBawaHadapan(rek.data, rek.bulan, kiraBakiHadapan) }
+    return { ...warisanKewangan(rek.data), bukaan: bukaanBulan(yyyymm, rek, kiraBakiHadapan) }
   }
 
   async function buatBulanBaru() {

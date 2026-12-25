@@ -12,6 +12,19 @@ import { pecahBaki } from "./agihan.js"
  *    Kewujudan data.lejar menandakan bulan guna lejar (bulan lama tiada → enjin agihan lama).
  */
 
+/** Rekod kewangan rasmi untuk bendahari bermula bulan ini. Bulan sebelumnya disorokkan daripada laporan bendahari
+ *  (turut ditapis dalam pangkalan data: migrasi 00000013) dan bakinya tidak dibawa masuk. */
+export const BULAN_MULA_LAPORAN = "2027-01"
+
+/** Senarai bulan yang boleh dilihat bendahari. */
+export const bulanLaporan = senarai => (senarai || []).filter(b => b.bulan >= BULAN_MULA_LAPORAN)
+
+/** Baki pembukaan (RM, boleh negatif = tuntutan) bagi `bulan` daripada rekod bulan sebelum. Bulan permulaan sentiasa RM0. */
+export function bukaanBulan(bulan, lepas, kiraBakiLama) {
+  if (!lepas?.data || bulan === BULAN_MULA_LAPORAN) return 0
+  return bakiBawaHadapan(lepas.data, lepas.bulan, kiraBakiLama)
+}
+
 export const adaLejar = d => !!d?.lejar
 
 export const lejarBaharu = (bukaan = 0) => ({ versi: 1, bukaan: Math.round(Number(bukaan) || 0) })
