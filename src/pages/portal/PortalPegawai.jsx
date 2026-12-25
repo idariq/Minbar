@@ -11,7 +11,7 @@ import { isoHariIni } from "../../biro/ringkasan.js"
 import { Users2 } from "lucide-react"
 
 // Buka terus pada hari ini (kepala skrin melekat di atas)
-const keHariIni = el => { if (el) { el.style.scrollMarginTop = "96px"; el.scrollIntoView({ block: "start" }) } }
+const keHariIni = el => { if (el) { el.style.scrollMarginTop = "100px"; el.scrollIntoView({ block: "start" }) } }
 
 /** Jadual pegawai bertugas (imam/bilal) — baca sahaja, dikumpul mengikut hari. */
 export default function PortalPegawai({ token, pin }) {

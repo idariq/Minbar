@@ -1,4 +1,4 @@
-import { Kumpulan, LencanaStatus, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
+import { TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -6,6 +6,7 @@ import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
+import KepingKuliah from "../../biro/views/KepingKuliah.jsx"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
 import { formatTarikh, tarikhKeISO } from "../../biro/tarikh.js"
 import { getNamaProgram } from "../../biro/program.js"
@@ -13,7 +14,7 @@ import { isoHariIni } from "../../biro/ringkasan.js"
 import { BookOpen } from "lucide-react"
 
 // Buka terus pada hari ini (kepala skrin melekat di atas)
-const keHariIni = el => { if (el) { el.style.scrollMarginTop = "96px"; el.scrollIntoView({ block: "start" }) } }
+const keHariIni = el => { if (el) { el.style.scrollMarginTop = "100px"; el.scrollIntoView({ block: "start" }) } }
 
 /** Jadual kuliah — baca sahaja (tanpa kadar/agihan; data ditapis di pelayan). */
 export default function PortalJadual({ token, pin }) {
@@ -48,22 +49,12 @@ export default function PortalJadual({ token, pin }) {
         {hariKuliah.map(h => (
           <section key={h.kunci} ref={h.iso === hari ? keHariIni : undefined} style={{ marginTop: 20 }}>
             <TajukHari hariIni={h.iso === hari}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
-            <Kumpulan tonjol={h.iso === hari}>
-            {h.slots.map((s, i) => {
-              const status = s.status === "Tangguh" ? "Ditangguh" : s.status === "Ganti" ? "Ganti" : ""
-              const sub = s.programRasmi ? s.notaProgram : typeof s.pengisian === "string" ? s.pengisian : ""
-              return (
-                <div key={s.id || i} style={{ minHeight: 60, display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
-                  <LencanaWaktu waktu={s.waktu} />
-                  <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
-                    <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3 }}>{s.programRasmi ? getNamaProgram(s) : (s.penceramah || "Belum ditetapkan")}</span>
-                    {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
-                    {s.muslimat && <span style={{ display: "block", fontSize: 14, fontWeight: "600", color: C.rona.ungu[1], marginTop: 2 }}>Kuliah Muslimat</span>}
-                  </span>
-                  {status && <LencanaStatus status={s.status} label={status} />}
-                </div>
-              )
-            })}</Kumpulan>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>
+              {h.slots.map((s, i) => (
+                <KepingKuliah key={s.id || i} slot={["Tangguh", "Ganti"].includes(s.status) ? s : { ...s, status: "" }} foto={false} labelStatus={s.status === "Tangguh" ? "Ditangguh" : undefined}
+                  tajuk={s.programRasmi ? getNamaProgram(s) : s.penceramah || "Belum ditetapkan"} sub={s.programRasmi ? s.notaProgram : typeof s.pengisian === "string" ? s.pengisian : ""} />
+              ))}
+            </div>
           </section>
         ))}
       </div>

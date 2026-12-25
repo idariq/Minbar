@@ -8,7 +8,7 @@ export default function KadRingkasan({ label, nilai, nota, kira, dilapor, jumlah
   const { C } = useTheme()
   const [buka, setBuka] = useState(false)
   return (
-    <section aria-label={label} style={{ background: C.navy, color: "white", borderRadius: 24, padding: "20px 20px 8px" }}>
+    <section aria-label={label} style={{ background: C.navy, color: "white", margin: "0 -6px", border: "4px solid white", borderRadius: 26, padding: "18px 20px 8px", boxShadow: "0 6px 16px rgba(15,35,64,0.32)" }}>
       <div style={{ fontSize: 16, fontWeight: "600", color: "rgba(255,255,255,0.85)" }}>{label}</div>
       <div style={{ fontSize: 42, fontWeight: "800", letterSpacing: "-0.03em", lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{rm(nilai)}</div>
       {nota && <p style={{ marginTop: 6, fontSize: 15, lineHeight: 1.45, color: "#f0cf62" }}>{nota}</p>}
