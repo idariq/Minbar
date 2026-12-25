@@ -3,7 +3,7 @@
 import { importSelamat } from "../../importSelamat.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
-import { cariPenceramahDalam, namaSebenar, programUtama } from "../slot.js"
+import { cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import {
@@ -154,10 +154,9 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
     const iso = tarikhKeISO(slot.tarikh, bulan)
     if (!iso?.startsWith(bulan)) continue
     const program = getNamaProgram(slot), { topik, kitab } = pecahPengisian(getPengisian(slot), program), masa = getMasaSlot(slot) || ""
-    const nama = (namaSebenar(slot) || "").trim(), utama = programUtama(slot, getPengisian(slot)) // program besar, nama orang di bawahnya
     const sembunyi = masaJelas(slot, masa)
     if (sembunyi) jelas.add(slot.waktu)
-    ;(ikutHari[+iso.slice(8)] ||= []).push({ slot, rona: ronaPoster(slot), ...(utama ? { program: slot.waktu, nama: utama, isi: nama } : { program, nama, isi: [topik, kitab].filter(Boolean).join(" – ") }), masa: sembunyi ? "" : masa })
+    ;(ikutHari[+iso.slice(8)] ||= []).push({ slot, rona: ronaPoster(slot), program, nama: (namaSebenar(slot) || "").trim(), isi: [topik, kitab].filter(Boolean).join(" – "), masa: sembunyi ? "" : masa })
   }
   const semua = Object.values(ikutHari)
   semua.forEach(a => a.sort((p, q) => (WAKTU_SORT[p.slot.waktu] ?? 9) - (WAKTU_SORT[q.slot.waktu] ?? 9)))

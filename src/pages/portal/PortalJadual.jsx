@@ -10,7 +10,7 @@ import KepingKuliah from "../../biro/views/KepingKuliah.jsx"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
 import { formatTarikh, tarikhKeISO } from "../../biro/tarikh.js"
 import { getNamaProgram } from "../../biro/program.js"
-import { namaSebenar, pengisianRekod, programUtama } from "../../biro/slot.js"
+import { namaSebenar, pengisianRekod } from "../../biro/slot.js"
 import { isoHariIni } from "../../biro/ringkasan.js"
 import { BookOpen } from "lucide-react"
 
@@ -53,7 +53,7 @@ export default function PortalJadual({ token, pin }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>
               {h.slots.map((s, i) => (
                 <KepingKuliah key={s.id || i} slot={["Tangguh", "Ganti"].includes(s.status) ? s : { ...s, status: "" }} foto={false} labelStatus={s.status === "Tangguh" ? "Ditangguh" : undefined}
-                  tajuk={s.programRasmi ? getNamaProgram(s) : programUtama(s, pengisianRekod(s)) || namaSebenar(s) || "Belum ditetapkan"} sub={s.programRasmi ? s.notaProgram : programUtama(s, pengisianRekod(s)) ? namaSebenar(s) : pengisianRekod(s)} />
+                  tajuk={s.programRasmi ? getNamaProgram(s) : namaSebenar(s) || "Belum ditetapkan"} sub={s.programRasmi ? s.notaProgram : pengisianRekod(s)} />
               ))}
             </div>
           </section>

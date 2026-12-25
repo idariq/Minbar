@@ -87,22 +87,10 @@ export function pilihanPengisianGanti(slot, penceramahAktif) {
 /** "Kelas Pegawai" jika kelas itu ada pengajar sendiri (dipaparkan di sebelah waktu); selainnya "". */
 export const labelKelas = slot => (slot.jenisProgram === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : "")
 
-/** Program yang menjadi tajuk utama, dengan nama orang di bawahnya: Majlis Yasin dan Tahlil, atau program Pegawai Bertugas (cth. Budaya Al-Quran).
- *  "" jika nama penceramah ialah tajuknya. Kitab yang diteruskan oleh pegawai kekal di bawah nama. */
-export function programUtama(slot, pengisian) {
-  if (!namaSebenar(slot)) return ""
-  if (majlisYasin(slot)) return getNamaProgram(slot)
-  return !slot.programRasmi && pegawaiBertugas(namaSebenar(slot)) && pengisian && !pengisian.includes(" – ") ? pengisian : ""
-}
-
-/** Ikon Al-Quran menggantikan gambar orang: Majlis Yasin dan Tahlil, dan kuliah oleh Pegawai Bertugas. */
-export const ikonQuran = slot => majlisYasin(slot) || pegawaiBertugas(namaSebenar(slot))
-
 /** Teks paparan satu slot: majlis/program rasmi (dan Kelas Pegawai tanpa pengajar) diketuai nama program, kuliah lain diketuai nama penceramah. */
 export function butiranSlot(slot, penceramahAktif) {
   const pengisian = pengisianSlot(slot, penceramahAktif)
-  const nama = namaSebenar(slot), utama = programUtama(slot, pengisian)
-  if (utama) return { tajuk: utama, sub: nama }
+  const nama = namaSebenar(slot)
   const majlis = majlisYasin(slot) || slot.programRasmi || (slot.jenisProgram === "Kelas Pegawai" && !labelKelas(slot))
   return { tajuk: majlis ? getNamaProgram(slot) : nama || "Belum ada penceramah", sub: majlis ? nama : pengisian || getNamaProgram(slot) }
 }

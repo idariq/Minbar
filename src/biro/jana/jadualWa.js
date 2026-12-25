@@ -3,7 +3,7 @@
 import { WAKTU_SORT } from "../konstanta.js"
 import { isninAhad } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
-import { cariPenceramahDalam, namaSebenar, programUtama } from "../slot.js"
+import { cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { formatTarikh, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { BLN, CX, FON, KAKI, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisBulatSlot, lukisKaki, lukisMatahari, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
 import { muatImej } from "./foto.js"
@@ -55,9 +55,7 @@ export async function janaJadualWA(ruj, minggu) {
   const baris = slots.map(s => {
     const program = getNamaProgram(s), rona = ronaPoster(s), penceramah = (namaSebenar(s) || "").trim()
     const atas = penceramah ? [[program, 700, 30, 27, rona.utama], [penceramah, 800, 37, 33, TINTA]] : [[program, 800, 37, 33, TINTA]]
-    const utama = programUtama(s, getPengisian(s)) // program besar, nama orang di bawahnya
-    const teks = utama ? { atas: [[s.waktu, 700, 30, 27, rona.utama], [utama, 800, 37, 33, TINTA]], topik: penceramah, kitab: "" } : { atas, ...pecahPengisian(getPengisian(s), program) }
-    return { ...susunBaris(ctx, { slot: s, rona, ...teks, masa: getMasaSlot(s), lebar: LEBAR_TEKS, padat, minTinggi: 148 }), penceramah }
+    return { ...susunBaris(ctx, { slot: s, rona, atas, ...pecahPengisian(getPengisian(s), program), masa: getMasaSlot(s), lebar: LEBAR_TEKS, padat, minTinggi: 148 }), penceramah }
   })
   canvas.width = W; canvas.height = SENARAI_Y + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + 14 + KAKI
 
