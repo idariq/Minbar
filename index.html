@@ -2,10 +2,11 @@
 <html lang="ms">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/icon-192.png" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/ikon-192.png" />
+    <link rel="apple-touch-icon" href="/ikon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#1e3a5f" />
+    <meta name="theme-color" content="#07609a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -13,10 +14,13 @@
     <title>Minbar</title>
     <style>
       @keyframes spin { to { transform: rotate(360deg); } }
+      /* Skrin pembuka: kelihatan sementara aplikasi dimuat, digantikan oleh React */
+      .pembuka { position: fixed; inset: 0; display: grid; place-items: center; background: #07609a; }
+      .pembuka img { width: 128px; height: 128px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="pembuka"><img src="/ikon-192-bulat.png" alt="Minbar" width="128" height="128" /></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
