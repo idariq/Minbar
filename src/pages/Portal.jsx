@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { BookOpen, Users2, Wallet, Lock } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
+import { useLeretGelongsor } from "../hooks/useLeret.js"
 import { RUANG_NAV } from "../constants/layout.js"
 import KepalaMinbar from "../components/ui/KepalaMinbar.jsx"
 import BottomNav from "../components/layout/BottomNav.jsx"
@@ -74,6 +75,12 @@ export default function Portal({ token, onKeLogMasuk }) {
     return () => clearTimeout(t)
   }, [token, semak])
 
+  const tukar = t => { window.scrollTo(0, 0); setTab(t) }
+  const leret = useLeretGelongsor(tab, arah => {
+    const senarai = info?.paparan || [], sebelah = senarai[senarai.findIndex(p => p.kunci === tab) + arah]
+    return sebelah ? tukar(sebelah.kunci) : false
+  })
+
   if (fasa === "memuat") return <Skrin tajuk="Mengesahkan akses…" />
   if (fasa === "ralat") return <Skrin ikon={Lock} tajuk="Sambungan bermasalah" mesej="Tidak dapat menghubungi pelayan. Semak sambungan internet anda."><Butang penuh={false} onClick={() => { setFasa("memuat"); buka(pin || null) }}>Cuba lagi</Butang></Skrin>
   if (fasa === "tidak_sah") return <Skrin ikon={Lock} tajuk="Pautan tidak sah" mesej="Pautan ini tidak sah atau telah dibatalkan. Sila hubungi pentadbir untuk pautan baharu."><Butang varian="sekunder" penuh={false} onClick={onKeLogMasuk}>Log masuk pentadbir</Butang></Skrin>
@@ -92,11 +99,13 @@ export default function Portal({ token, onKeLogMasuk }) {
   if (!paparan.length) return <Skrin ikon={Lock} tajuk="Tiada paparan" mesej="Pautan ini belum diberi sebarang akses. Sila hubungi pentadbir." />
   const banyak = paparan.length > 1
   return (
-    <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: banyak ? RUANG_NAV : 0, maxWidth: 600, margin: "0 auto" }}>
+    <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: banyak ? RUANG_NAV : 0, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
+      <div {...leret} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
       {tab === "jadual" && <PortalJadual token={token} pin={pinSah} />}
       {tab === "pegawai" && <PortalPegawai token={token} pin={pinSah} />}
       {tab === "bendahari" && <LaporanBendahari token={token} pin={pinSah} portal onAdminLogin={onKeLogMasuk} />}
-      {banyak && <BottomNav aktif={tab} onTukar={t => { window.scrollTo(0, 0); setTab(t) }} senarai={paparan} label="Paparan portal" />}
+      </div>
+      {banyak && <BottomNav aktif={tab} onTukar={tukar} senarai={paparan} label="Paparan portal" />}
     </div>
   )
 }

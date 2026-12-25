@@ -9,6 +9,7 @@ import BiroPendidikan from "./pages/BiroPendidikan.jsx"
 import JadualPegawai from "./pages/JadualPegawai.jsx"
 import Portal from "./pages/Portal.jsx"
 import LaporanBendahari from "./pages/LaporanBendahari.jsx"
+import { useLeretGelongsor } from "./hooks/useLeret.js"
 import { useKembaliSistem } from "./hooks/useKembaliSistem.js"
 import BottomNav from "./components/layout/BottomNav.jsx"
 
@@ -23,6 +24,8 @@ function Termuat() {
 
 // Ketinggian bar navigasi bawah (58px + kawasan selamat) — ruang bawah kandungan supaya tak tertutup
 import { RUANG_NAV } from "./constants/layout.js"
+
+const URUTAN_TAB = ["utama", "kuliah", "wang"] // sama dengan bar bawah
 
 function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
@@ -54,11 +57,17 @@ function AppDalaman() {
   // Tekan tab yang sudah aktif = pulang ke skrin utamanya (kembali dari dalam bulan/templat dll.).
   async function tukarTab(t) {
     const ok = await penjagaRef.current?.(t === tab)
-    if (ok === false) return
+    if (ok === false) return false
     if (t === tab) return
     penjagaRef.current = null
     setTab(t)
   }
+
+  // Leret kiri/kanan antara tiga tab utama (tidak dalam Tetapan dan skrin di bawahnya)
+  const leret = useLeretGelongsor(tab, arah => {
+    const kini = URUTAN_TAB.indexOf(tab), t = URUTAN_TAB[kini + arah]
+    return kini >= 0 && t ? tukarTab(t) : false
+  })
 
   if (portalToken) return (
     <Portal token={portalToken} onKeLogMasuk={() => {
@@ -76,8 +85,8 @@ function AppDalaman() {
   if (!session) return <Login />
 
   return (
-    <div style={{ height: "100dvh", display: "flex", flexDirection: "column", boxSizing: "border-box", paddingBottom: RUANG_NAV }}>
-      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+    <div style={{ height: "100dvh", display: "flex", flexDirection: "column", boxSizing: "border-box", paddingBottom: RUANG_NAV, overflowX: "clip" }}>
+      <div {...leret} style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>
       {tab === "utama" && (
         <HariIni
           daftarPenjaga={daftarPenjaga}
