@@ -1,14 +1,15 @@
 import { kiraBakiHadapan } from "./agihan.js"
-import { adaLejar, bakiBawaHadapan } from "./lejar.js"
+import { BULAN_MULA_LAPORAN, adaLejar, bukaanBulan } from "./lejar.js"
 
-/** Segerakkan baki yang dibawa dari bulan sebelum. Mengembalikan data baharu, atau objek `data` yang sama jika tiada perubahan.
+/** Segerakkan baki yang dibawa dari bulan sebelum ke `bulan` (YYYY-MM). Mengembalikan data baharu, atau objek `data` yang sama jika tiada perubahan.
  *  `lepas` = rekod { bulan, data } bulan sebelum (atau null). */
-export function segerakBakiLalu(data, lepas) {
+export function segerakBakiLalu(data, lepas, bulan) {
   if (!data || !lepas?.data) return data
+  if (bulan < BULAN_MULA_LAPORAN) return data // rekod lama dibekukan: baki yang telah diselaraskan tidak dikira semula
   if (adaLejar(data)) {
     // Bulan lejar: bukaan (baki tunai/tuntutan dibawa) ikut bulan lalu, kecuali ditetapkan manual
     if (data.lejar.bukaanManual) return data
-    const bukaan = bakiBawaHadapan(lepas.data, lepas.bulan, kiraBakiHadapan)
+    const bukaan = bukaanBulan(bulan, lepas, kiraBakiHadapan)
     return bukaan === (Number(data.lejar.bukaan) || 0) ? data : { ...data, lejar: { ...data.lejar, bukaan } }
   }
   const c = kiraBakiHadapan(lepas.data, lepas.bulan)

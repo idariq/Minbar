@@ -14,10 +14,11 @@ import KeadaanKosong from "../components/ui/KeadaanKosong.jsx"
 import PilihBulan from "./portal/PilihBulan.jsx"
 import { bulanLalai } from "./portal/useBulanPortal.js"
 import { rm } from "../biro/ringkasan.js"
+import { labelDariBulan } from "../biro/kosong.js"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
 import RingkasanKewangan from "../components/kewangan/RingkasanKewangan.jsx"
 import RingkasanLejar from "../components/kewangan/RingkasanLejar.jsx"
-import { adaLejar, kiraLejar } from "../biro/lejar.js"
+import { BULAN_MULA_LAPORAN, adaLejar, bulanLaporan, kiraLejar } from "../biro/lejar.js"
 import { janaPdfLejar } from "../biro/jana/laporanLejar.js"
 import { renderPdfKeImej } from "../biro/jana/pdfImej.js"
 import { hitungAgihanInfo, pecahBaki } from "../biro/agihan.js"
@@ -54,9 +55,10 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
       try { ({ data: result, error } = await ambilLaporan(token, pin, portal)) }
       catch (e) { error = e }
       if (error || !result || !Array.isArray(result)) { setStatus("invalid"); return }
-      setBulanList(result)
+      const senarai = bulanLaporan(result)
+      setBulanList(senarai)
       setStatus("valid")
-      if (result.length > 0) setBulanAktifId(bulanLalai(result))
+      if (senarai.length > 0) setBulanAktifId(bulanLalai(senarai))
     }
     init()
   }, [token, pin, portal])
@@ -481,7 +483,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
   return rangka(
     <>
       {bulanList.length > 0 && <div style={{ marginBottom: 14 }}><PilihBulan senarai={bulanList} nilai={bulanAktifId} onUbah={setBulanAktifId} /></div>}
-      {!bulanList.length && <KeadaanKosong ikon={FileText} mesej="Belum ada laporan" petunjuk="Laporan akan dipaparkan di sini apabila disediakan." />}
+      {!bulanList.length && <KeadaanKosong ikon={FileText} mesej="Belum ada laporan" petunjuk={`Laporan bermula ${labelDariBulan(BULAN_MULA_LAPORAN)} dan akan dipaparkan di sini apabila disediakan.`} />}
       {muatData && memuat}
       {ralatMuat && (
         <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45 }}>
