@@ -53,7 +53,7 @@ export function lukisAwan(ctx, cx, cy, z, warna) {
   })
 }
 
-function lukisMatahari(ctx, x, y) {
+export function lukisMatahari(ctx, x, y) {
   berbayang(ctx, () => {
     ctx.fillStyle = "#ffd76a"; ctx.beginPath()
     for (let i = 0; i < 32; i++) { const t = i / 32 * Math.PI * 2, r = i % 2 ? 50 : 66; ctx.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r) }
@@ -62,7 +62,7 @@ function lukisMatahari(ctx, x, y) {
   })
 }
 
-function lukisBulan(ctx, x, y) {
+export function lukisBulan(ctx, x, y) {
   const c = document.createElement("canvas"); c.width = c.height = 120
   const q = c.getContext("2d")
   q.fillStyle = "#ffe9a8"; q.beginPath(); q.arc(60, 60, 48, 0, Math.PI * 2); q.fill()
@@ -70,7 +70,7 @@ function lukisBulan(ctx, x, y) {
   berbayang(ctx, () => ctx.drawImage(c, x - 60, y - 60))
 }
 
-function lukisBintang(ctx, x, y, r) {
+export function lukisBintang(ctx, x, y, r) {
   berbayang(ctx, () => {
     ctx.fillStyle = "#ffe9a8"; ctx.beginPath()
     for (let i = 0; i < 8; i++) { const t = i / 8 * Math.PI * 2, j = i % 2 ? r * 0.42 : r; ctx.lineTo(x + Math.cos(t) * j, y + Math.sin(t) * j) }
@@ -112,9 +112,9 @@ export function lukisKepala(ctx, logo, masjid, biro) {
 }
 
 /** Panel cerah dua lapis dari `py` hingga ke bawah kanvas. */
-export function lukisPanel(ctx, py, cerah) {
+export function lukisPanel(ctx, py, cerah, warna = KERTAS) {
   berbayang(ctx, () => { ctx.fillStyle = cerah; ctx.beginPath(); ctx.roundRect(0, py - 16, W, 200, [62, 62, 0, 0]); ctx.fill() }, 20)
-  berbayang(ctx, () => { ctx.fillStyle = KERTAS; ctx.beginPath(); ctx.roundRect(0, py, W, ctx.canvas.height, [56, 56, 0, 0]); ctx.fill() }, 24, 0.25)
+  berbayang(ctx, () => { ctx.fillStyle = warna; ctx.beginPath(); ctx.roundRect(0, py, W, ctx.canvas.height, [56, 56, 0, 0]); ctx.fill() }, 24, 0.25)
 }
 
 // ── Baris kuliah (kad penceramah dan jadual mingguan) ──
@@ -145,6 +145,17 @@ export function lukisBaris(ctx, { slot, rona, teks, tinggiTeks, tinggi }, y, leb
   tulis(formatTarikh(slot.tarikh).replace(/\s.*$/, "") || "–", tx, tengah + (kecil ? 42 : 46), 800, kecil ? 68 : 78, "#fff", "center")
   let ty = tengah - tinggiTeks / 2
   for (const [t, berat, saiz, warna] of teks) { tulis(t, teksX, ty + saiz, berat, saiz, warna); ty += saiz * JARAK }
+}
+
+/** Latar langit (gradien rona), sinar lembut dan dua busur di belakang masjid. */
+export function lukisLangit(ctx, { gelap, utama, cerah, langit: warnaLangit, busur = utama }, H, yBusur) {
+  const langit = warnaLangit ? ctx.createLinearGradient(0, 0, 0, 880) : ctx.createLinearGradient(0, 0, W, 900)
+  for (const [p, w] of warnaLangit || [[0, gelap], [1, utama]]) langit.addColorStop(p, w)
+  ctx.fillStyle = langit; ctx.fillRect(0, 0, W, H)
+  const sinar = ctx.createRadialGradient(CX, 620, 60, CX, 620, 560)
+  sinar.addColorStop(0, cerah + "59"); sinar.addColorStop(1, cerah + "00")
+  ctx.fillStyle = sinar; ctx.fillRect(0, 0, W, 900)
+  for (const [r, p] of [[418, 0.08], [345, 0.18]]) berbayang(ctx, () => { ctx.fillStyle = campur(busur, cerah, p); ctx.beginPath(); ctx.arc(CX, yBusur, r, 0, Math.PI * 2); ctx.fill() })
 }
 
 /** Sediakan kanvas W×H dan lukis hingga nama penceramah. `H` boleh fungsi(ctx, y bawah nama) jika tinggi ikut kandungan. */
@@ -181,13 +192,7 @@ export async function lukisKertas({ H, rona, waktu, tajuk, topik, kitab, masjid,
   const AW = 476, AX = CX - AW / 2, AY = 356 + Math.max(0, ty - 309)
 
   // ── Langit ──
-  const langit = rona.langit ? ctx.createLinearGradient(0, 0, 0, 880) : ctx.createLinearGradient(0, 0, W, 900)
-  for (const [p, w] of rona.langit || [[0, gelap], [1, utama]]) langit.addColorStop(p, w)
-  ctx.fillStyle = langit; ctx.fillRect(0, 0, W, H)
-  const sinar = ctx.createRadialGradient(CX, 620, 60, CX, 620, 560)
-  sinar.addColorStop(0, cerah + "59"); sinar.addColorStop(1, cerah + "00")
-  ctx.fillStyle = sinar; ctx.fillRect(0, 0, W, 900)
-  for (const [r, p] of [[418, 0.08], [345, 0.18]]) berbayang(ctx, () => { ctx.fillStyle = campur(utama, cerah, p); ctx.beginPath(); ctx.arc(CX, 692, r, 0, Math.PI * 2); ctx.fill() })
+  lukisLangit(ctx, rona, H, 692)
   lukisCakerawala(ctx, waktu, letakTajuk)
   const awan = p => rona.awan ? campur(utama, rona.awan, p + 0.3) : campur(utama, cerah, p)
   lukisAwan(ctx, 20, 344, 0.8, awan(0.42)); lukisAwan(ctx, 1062, 344, 0.8, awan(0.42))

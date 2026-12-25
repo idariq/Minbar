@@ -1,13 +1,13 @@
-// Waktu kuliah → rona (sepadan dengan warna pada jadual cetak)
-const WAKTU_RONA = { Subuh: "nila", Duha: "kuning", Zohor: "teal", Asar: "jingga", Jumaat: "hijau", Maghrib: "merah", Isyak: "ungu" }
+// Waktu kuliah → rona (serona dengan poster, lihat biro/jana/ronaPoster.js)
+const WAKTU_RONA = { Subuh: "nila", Duha: "kuning", Zohor: "teal", Asar: "jingga", Jumaat: "langit", Maghrib: "merah", Isyak: "ungu" }
 
 const lightTheme = {
   // Titik kecil bagi setiap rona (petunjuk kuliah pada jalur hari)
-  titik: { nila: "#4338ca", kuning: "#d97706", teal: "#0d9488", jingga: "#ea580c", hijau: "#16a34a", merah: "#be123c", ungu: "#9333ea" },
+  titik: { nila: "#4338ca", kuning: "#d97706", teal: "#0d9488", jingga: "#ea580c", hijau: "#16a34a", merah: "#be123c", ungu: "#9333ea", langit: "#0284c7" },
   // Rona [latar, teks] untuk lencana waktu, status dan petak ikon
   rona: {
     biru: ["#dbeafe", "#1e40af"], nila: ["#e0e7ff", "#3730a3"], kuning: ["#fef0b8", "#854d0e"], teal: ["#ccfbf1", "#115e59"],
-    jingga: ["#ffe0c2", "#9a3412"], hijau: ["#d3f8df", "#166534"], merah: ["#ffe0e3", "#9f1239"], ungu: ["#efe4ff", "#6b21a8"],
+    jingga: ["#ffe0c2", "#9a3412"], hijau: ["#d3f8df", "#166534"], merah: ["#ffe0e3", "#9f1239"], ungu: ["#efe4ff", "#6b21a8"], langit: ["#cdeefe", "#075985"],
   },
   primary: "#2563eb",
   primaryDk: "#1d4ed8",
@@ -55,10 +55,10 @@ const lightTheme = {
 }
 
 const darkTheme = {
-  titik: { nila: "#a5b4fc", kuning: "#fbbf24", teal: "#2dd4bf", jingga: "#fb923c", hijau: "#4ade80", merah: "#fb7185", ungu: "#c084fc" },
+  titik: { nila: "#a5b4fc", kuning: "#fbbf24", teal: "#2dd4bf", jingga: "#fb923c", hijau: "#4ade80", merah: "#fb7185", ungu: "#c084fc", langit: "#38bdf8" },
   rona: {
     biru: ["#1e3f73", "#bfdbfe"], nila: ["#34318a", "#d5dcff"], kuning: ["#5c3b05", "#fde68a"], teal: ["#0f4f4a", "#99f6e4"],
-    jingga: ["#6d2a0c", "#fed7aa"], hijau: ["#14532d", "#bbf7d0"], merah: ["#7a1733", "#fecdd3"], ungu: ["#522585", "#e9d5ff"],
+    jingga: ["#6d2a0c", "#fed7aa"], hijau: ["#14532d", "#bbf7d0"], merah: ["#7a1733", "#fecdd3"], ungu: ["#522585", "#e9d5ff"], langit: ["#075478", "#bae6fd"],
   },
   primary: "#60a5fa",
   primaryDk: "#3b82f6",

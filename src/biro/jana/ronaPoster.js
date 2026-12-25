@@ -1,14 +1,16 @@
 // Rona poster setiap program. Setiap satu mesti mudah dibezakan sekali pandang di WhatsApp.
 // gelap = kaki & bingkai, utama = petak tarikh (teks putih di atasnya), cerah = topik & mihrab, pudar = tona lembut.
 // langit (pilihan) = gradien menegak khas; awan (pilihan) = warna awan jika bukan daripada `cerah`.
+// kad (pilihan) = warna kad poster malam jika campuran pudar dan cerah tidak serona.
+// busur (pilihan) = warna busur di belakang masjid jika `utama` terlalu terang untuk langitnya.
 // terang (pilihan) = warna langit siang jika `cerah` tidak serona dengan `utama`.
 import { MAJLIS_BESAR_DATA } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
 import { campur } from "./kertas.js"
 
 const RONA_WAKTU = {
-  Subuh: { gelap: "#14205c", utama: "#2b4bb5", cerah: "#d5dfff", pudar: "#fff0e2", awan: "#ffe1cf",
-    langit: [[0, "#1c3384"], [0.36, "#3a5dbd"], [0.58, "#8c93d2"], [0.78, "#f0ae98"], [1, "#ffd79a"]] },
+  Subuh: { gelap: "#14205c", utama: "#2b4bb5", cerah: "#d5dfff", pudar: "#fff0e2", awan: "#cfc3dc", kad: "#e4ebff", busur: "#1d3589",
+    langit: [[0, "#0d1740"], [0.34, "#1f357f"], [0.5, "#4a549f"], [0.62, "#a77c9c"], [0.74, "#eba386"]] },
   Duha: { gelap: "#5f4000", utama: "#a06e00", cerah: "#fff0b8", pudar: "#fff9e3", awan: "#ffffff",
     langit: [[0, "#8a5c00"], [0.36, "#ad7800"], [0.6, "#dba21f"], [0.8, "#f6cb57"], [1, "#ffeaa3"]] },
   Zohor: { gelap: "#0b4a55", utama: "#0e7490", cerah: "#b5eefa", pudar: "#e2f8fd" },
@@ -31,7 +33,7 @@ const RONA_PROGRAM = {
 // Kelas dan majlis boleh diadakan pada mana-mana waktu: warna program kekal, langitnya cerah atau gelap ikut waktu.
 const SIANG = { langit: r => [[0, campur(r.gelap, r.utama, 0.8)], [0.36, campur(r.utama, r.terang, 0.08)], [0.6, campur(r.utama, r.terang, 0.42)], [0.8, campur(r.utama, r.terang, 0.78)], [1, r.pudar]], awan: "#ffffff" }
 const LANGIT_WAKTU = {
-  Subuh: { langit: r => [[0, campur(r.gelap, r.utama, 0.5)], [0.36, r.utama], [0.58, campur(r.utama, "#f0ae98", 0.55)], [0.78, "#f0ae98"], [1, "#ffd79a"]], awan: "#ffe1cf" },
+  Subuh: { langit: r => [[0, campur(r.gelap, "#000000", 0.3)], [0.34, campur(r.gelap, r.utama, 0.7)], [0.5, campur(r.utama, "#a77c9c", 0.45)], [0.62, "#a77c9c"], [0.74, "#eba386"]], awan: "#cfc3dc" },
   Duha: SIANG, Zohor: SIANG, Jumaat: SIANG, Asar: SIANG,
   Maghrib: { langit: r => [[0, campur(r.gelap, "#000000", 0.3)], [0.45, campur(r.gelap, r.utama, 0.6)], [0.8, campur(r.utama, "#f08a3c", 0.4)], [1, "#f0a050"]] },
   Isyak: { langit: r => [[0, campur(r.gelap, "#000000", 0.4)], [0.5, r.gelap], [1, r.utama]] },
