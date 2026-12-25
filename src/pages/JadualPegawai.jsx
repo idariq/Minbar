@@ -4,6 +4,7 @@ import { supabase } from "../supabase.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { useUi } from "../context/UiContext.jsx"
+import { Kumpulan, LencanaWaktu, TajukHari } from "../components/ui/Kumpulan.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import BannerSimpan from "../components/BannerSimpan.jsx"
 import SenaraiBulan from "../components/SenaraiBulan.jsx"
@@ -252,17 +253,17 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
       <div key={mingguKe} style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}>
         {hari.map(h => (
           <section key={h.tarikh} ref={h.tarikh === hariIni ? keHariIni : undefined} style={{ marginTop: 18, scrollMarginTop: 0 }}>
-            <h2 style={{ fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, marginBottom: 6 }}>{h.hari}, {formatTarikh(h.tarikh)}{h.tarikh === hariIni ? " (hari ini)" : ""}</h2>
-            {h.slots.map(s => (
+            <TajukHari hariIni={h.tarikh === hariIni}>{h.hari}, {formatTarikh(h.tarikh)}</TajukHari>
+            <Kumpulan tonjol={h.tarikh === hariIni}>{h.slots.map(s => (
               <button key={s.id} type="button" onClick={() => setPilih(s.id)} style={{ width: "100%", minHeight: 56, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", fontSize: 15, lineHeight: 1.35, textAlign: "left", cursor: "pointer" }}>
-                <span style={{ width: 66, flexShrink: 0, fontWeight: "700", color: C.navyTxt }}>{s.waktu}</span>
+                <LencanaWaktu waktu={s.waktu} />
                 {s.imam || s.bilal ? <>
                   <span style={{ flex: 1, minWidth: 0, fontWeight: "600", overflowWrap: "anywhere" }}><span className="sr-only">Imam </span>{s.imam || "—"}</span>
                   <span style={{ flex: 1, minWidth: 0, color: C.txtMuted, overflowWrap: "anywhere" }}><span className="sr-only">Bilal </span>{s.bilal || "—"}</span>
                 </> : <span style={{ flex: 1, color: C.txtMuted }}>Belum diisi</span>}
                 <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />
               </button>
-            ))}
+            ))}</Kumpulan>
           </section>
         ))}
         {!hari.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, color: C.txtMuted }}>Tiada tarikh dalam minggu ini.</p>}

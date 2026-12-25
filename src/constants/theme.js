@@ -1,25 +1,37 @@
+// Waktu kuliah → rona (sepadan dengan warna pada jadual cetak)
+const WAKTU_RONA = { Subuh: "nila", Duha: "kuning", Zohor: "teal", Asar: "jingga", Jumaat: "hijau", Maghrib: "merah", Isyak: "ungu" }
+
 const lightTheme = {
+  // Titik kecil bagi setiap rona (petunjuk kuliah pada jalur hari)
+  titik: { nila: "#4338ca", kuning: "#d97706", teal: "#0d9488", jingga: "#ea580c", hijau: "#16a34a", merah: "#be123c", ungu: "#9333ea" },
+  // Rona [latar, teks] untuk lencana waktu, status dan petak ikon
+  rona: {
+    biru: ["#dbeafe", "#1e40af"], nila: ["#e0e7ff", "#3730a3"], kuning: ["#fef0b8", "#854d0e"], teal: ["#ccfbf1", "#115e59"],
+    jingga: ["#ffe0c2", "#9a3412"], hijau: ["#d3f8df", "#166534"], merah: ["#ffe0e3", "#9f1239"], ungu: ["#efe4ff", "#6b21a8"],
+  },
   primary: "#2563eb",
   primaryDk: "#1d4ed8",
   primaryLt: "#eff6ff",
   primaryGrad: "linear-gradient(135deg, #60a5fa 0%, #2563eb 60%, #1d4ed8 100%)",
   primaryShadow: "0 2px 10px rgba(37,99,235,0.35)",
   accent: "#3b82f6",
-  danger: "#ef4444",
+  danger: "#c81e1e",
   dangerLt: "#fef2f2",
   warning: "#f59e0b",
-  warningLt: "#fffbeb",
+  warningLt: "#fff3cd",
   purple: "#8b5cf6",
   purpleLt: "#f5f3ff",
   green: "#10b981",
   greenLt: "#ecfdf5",
   blue: "#3b82f6",
   blueLt: "#eff6ff",
-  bg: "#f8fafc",
+  bg: "#e9eef5",
+  medan: "#fbfcfe",        // latar medan borang
+  medanTepi: "#a9b7ca",
   card: "#ffffff",
   txt: "#0f172a",
-  txtMuted: "#64748b",
-  border: "#e2e8f0",
+  txtMuted: "#4b5a6e",
+  border: "#d3dce8",
   shadow: "0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04)",
   shadowMd: "0 4px 20px rgba(15,23,42,0.10)",
   gold: "#c9a227",
@@ -43,6 +55,11 @@ const lightTheme = {
 }
 
 const darkTheme = {
+  titik: { nila: "#a5b4fc", kuning: "#fbbf24", teal: "#2dd4bf", jingga: "#fb923c", hijau: "#4ade80", merah: "#fb7185", ungu: "#c084fc" },
+  rona: {
+    biru: ["#1e3f73", "#bfdbfe"], nila: ["#34318a", "#d5dcff"], kuning: ["#5c3b05", "#fde68a"], teal: ["#0f4f4a", "#99f6e4"],
+    jingga: ["#6d2a0c", "#fed7aa"], hijau: ["#14532d", "#bbf7d0"], merah: ["#7a1733", "#fecdd3"], ungu: ["#522585", "#e9d5ff"],
+  },
   primary: "#60a5fa",
   primaryDk: "#3b82f6",
   primaryLt: "#1e3a5f",
@@ -59,15 +76,17 @@ const darkTheme = {
   greenLt: "#064e3b",
   blue: "#60a5fa",
   blueLt: "#1e3a5f",
-  bg: "#0f172a",
+  bg: "#0b1220",
+  medan: "#0b1220",
+  medanTepi: "#4d607c",
   card: "#1e293b",
   txt: "#f1f5f9",
-  txtMuted: "#94a3b8",
-  border: "#334155",
+  txtMuted: "#a9b6c9",
+  border: "#3a4a62",
   shadow: "0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2)",
   shadowMd: "0 4px 20px rgba(0,0,0,0.4)",
   gold: "#c9a227",
-  navy: "#1e3a5f",
+  navy: "#27548c",
   navyDk: "#0f2340",
   navyTxt: "#93c5fd",
   orange: "#fb923c",
@@ -108,4 +127,4 @@ const SASARAN_SENTUH = 44
  *  awam (LaporanBendahari) yang tiada ThemeProvider. */
 const C = lightTheme
 
-export { C, lightTheme, darkTheme, TIPO, IKON, SASARAN_SENTUH }
+export { WAKTU_RONA, C, lightTheme, darkTheme, TIPO, IKON, SASARAN_SENTUH }

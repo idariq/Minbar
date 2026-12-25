@@ -7,6 +7,7 @@ import { useUi } from "../context/UiContext.jsx"
 import { FileText, Lock } from "lucide-react"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import PratontonPdf from "../components/PratontonPdf.jsx"
+import { Kumpulan } from "../components/ui/Kumpulan.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import Butang from "../components/ui/Butang.jsx"
 import KeadaanKosong from "../components/ui/KeadaanKosong.jsx"
@@ -529,7 +530,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
           <section style={{ marginTop: 26 }}>
             <h2 style={h2}>{modLejar ? "Diterima daripada bendahari" : "Agihan bendahari"}</h2>
             <p style={nota}>Jumlah RM {totalAgihan}</p>
-            {modLejar ? <>
+            <Kumpulan>{modLejar ? <>
               {lejar.bukaan !== 0 && baris("bukaan", null, lejar.bukaan < 0 ? "Tuntutan dari bulan lalu" : "Baki dari bulan lalu", [], [], rm(lejar.bukaan))}
               {[...(data.terimaan || [])].sort((a, b) => (a.tarikh || "").localeCompare(b.tarikh || "")).map((t, i) => baris(t.id || i, null, formatTarikh(t.tarikh) || "Tiada tarikh", [lejar.perTerima[t.id]?.ganti > 0 && `RM ${lejar.perTerima[t.id].ganti} untuk ganti wang sendiri`, t.nota], [], `+${t.jumlah}`, true))}
               {!(data.terimaan || []).length && <p style={{ fontSize: 16, color: C.txtMuted, padding: "8px 0" }}>Belum ada wang diterima.</p>}
@@ -537,7 +538,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
               {(data.agihan || []).map((a, i) => baris(a.id || i, null, `Agihan ${i + 1}`, [], [], `+${a.jumlah || 0}`, true))}
               {!(data.agihan || []).length && <p style={{ fontSize: 16, color: C.txtMuted, padding: "8px 0" }}>Belum ada agihan.</p>}
               {bakiLaluTotal > 0 && baris("lalu", null, "Baki dari bulan lalu", [`Subuh: ${_pb.subuhSlot} kuliah × RM ${_pb.kadarSubuh} = RM ${_pb.subuhTotal}`, `Selain Subuh: ${data.bakiLalu?.selainSubuhSet || 0} kuliah × RM ${_pb.kadarSelain} = RM ${_pb.selainTotal}`, data.bakiLalu?.catatan], [], `+${bakiLaluTotal}`, true)}
-            </>}
+            </>}</Kumpulan>
           </section>
 
           {data.minggu.map((minggu, mIdx) => {
@@ -547,11 +548,11 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
               <section key={minggu.id || mIdx} style={{ marginTop: 26 }}>
                 <h2 style={h2}>Minggu {mIdx + 1}</h2>
                 <p style={nota}>Dibayar RM {slots.reduce((a, s) => (s.sebenar ? a + kos(s) : a), 0)}</p>
-                {slots.map(s => baris(s.id, bila(s), s.penceramah || "Belum ditetapkan", [], [
+                <Kumpulan>{slots.map(s => baris(s.id, bila(s), s.penceramah || "Belum ditetapkan", [], [
                   s.status && s.status !== "Hadir" && [s.status === "Tangguh" ? "Ditangguh" : s.status, s.ganti].filter(Boolean).join(": "),
                   modLejar && lejar.perSlot[s.id]?.dahulu > 0 && `RM ${lejar.perSlot[s.id].dahulu} didahulukan dengan wang sendiri`,
                   s.anjakanDari && `Dianjak dari ${s.anjakanDari}`, s.anjakanKe && `Dianjak ke ${s.anjakanKe}`,
-                ], s.sebenar && kos(s) > 0 ? `RM ${kos(s)}` : "—"))}
+                ], s.sebenar && kos(s) > 0 ? `RM ${kos(s)}` : "—"))}</Kumpulan>
               </section>
             )
           })}
@@ -560,7 +561,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
             <section style={{ marginTop: 26 }}>
               <h2 style={h2}>Kuliah Muslimat</h2>
               <p style={nota}>Saguhati diuruskan HELWA: {helwa.hadir} kuliah, RM {helwa.total}. Tidak dikira dalam laporan ini.</p>
-              {helwa.senarai.map(({ slot }) => baris(slot.id, bila(slot), slot.penceramah || "Belum ditetapkan", [], [slot.status && slot.status !== "Hadir" && slot.status], helwaBerlangsung(slot) ? `RM ${KADAR_HELWA}` : "—"))}
+              <Kumpulan>{helwa.senarai.map(({ slot }) => baris(slot.id, bila(slot), slot.penceramah || "Belum ditetapkan", [], [slot.status && slot.status !== "Hadir" && slot.status], helwaBerlangsung(slot) ? `RM ${KADAR_HELWA}` : "—"))}</Kumpulan>
             </section>
           )}
 

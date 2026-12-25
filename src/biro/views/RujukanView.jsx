@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { BookOpen, Trash2, Users } from "lucide-react"
+import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import { BarisPilih } from "../../components/ui/Borang.jsx"
@@ -30,7 +31,7 @@ export default function RujukanView(p) {
               <div style={{ flex: 1, minWidth: 0 }}><Medan aria-label={`${label} baharu`} placeholder={contoh} value={inputSenarai[jenis]} onChange={e => setInputSenarai(x => ({ ...x, [jenis]: e.target.value }))} style={{ background: C.card }} /></div>
               <Butang type="submit" penuh={false} disabled={!inputSenarai[jenis].trim()} style={{ borderRadius: 14, height: 50 }}>Tambah</Butang>
             </form>
-            {senarai.map(x => <BarisPilih key={x.id} tajuk={x.nilai} onClick={() => setEdit({ id: x.id, jenis, asal: x.nilai, nilai: x.nilai })} />)}
+            {senarai.length > 0 && <Kumpulan style={{ marginTop: 12 }}>{senarai.map(x => <BarisPilih key={x.id} tajuk={x.nilai} onClick={() => setEdit({ id: x.id, jenis, asal: x.nilai, nilai: x.nilai })} />)}</Kumpulan>}
           </section>
         ))}
       </div>

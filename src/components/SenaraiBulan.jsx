@@ -2,6 +2,7 @@ import { useState } from "react"
 import { MoreVertical, Trash2 } from "lucide-react"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
+import { Kumpulan } from "./ui/Kumpulan.jsx"
 import { BarisPilih } from "./ui/Borang.jsx"
 import Butang from "./ui/Butang.jsx"
 import Helaian from "./ui/Helaian.jsx"
@@ -20,15 +21,15 @@ export default function SenaraiBulan({ bulanList, onBuka, onPadam, amaranPadam }
 
   return (
     <>
-      {bulanList.map(b => (
+      {bulanList.length > 0 && <Kumpulan>{bulanList.map(b => (
         <div key={b.id} style={{ display: "flex", alignItems: "center", borderTop: `1px solid ${C.border}` }}>
-          <div style={{ flex: 1, minWidth: 0, marginTop: -1 }}>
+          <div className="kumpulan" style={{ flex: 1, minWidth: 0, marginTop: -1 }}>
             <BarisPilih tajuk={b.label} sub={`Dikemas ${new Date(b.dikemas_pada).toLocaleDateString("ms-MY", { day: "numeric", month: "long" })}`} onClick={() => onBuka(b)}
               kanan={b.bulan === kini ? <span style={{ fontSize: 13, fontWeight: "700", padding: "4px 10px", borderRadius: 12, background: C.primaryLt, color: C.navyTxt, flexShrink: 0 }}>Bulan ini</span> : undefined} />
           </div>
           <button type="button" aria-label={`Tindakan ${b.label}`} onClick={() => setPilih(b)} style={{ width: 48, height: 48, marginRight: -14, border: "none", background: "none", color: C.txtMuted, cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}><MoreVertical size={20} aria-hidden="true" /></button>
         </div>
-      ))}
+      ))}</Kumpulan>}
       {pilih && (
         <Helaian tajuk={pilih.label} sub={amaranPadam} onTutup={() => setPilih(null)}>
           <Butang varian="bahaya" ikon={Trash2} disabled={memadam} onClick={padam}>{memadam ? "Memadam…" : "Padam bulan ini"}</Butang>

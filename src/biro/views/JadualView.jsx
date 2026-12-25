@@ -1,10 +1,12 @@
 import { useState } from "react"
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileText, Image, MessageCircle, Plus, Share2, Users } from "lucide-react"
+import { Kumpulan, PetakIkon, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import BarisKuliah from "./BarisKuliah.jsx"
 import BorangSlot from "./BorangSlot.jsx"
 import HelaianKuliah from "./HelaianKuliah.jsx"
+import { WAKTU_RONA } from "../../constants/theme.js"
 import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { isninAhad } from "../lejar.js"
@@ -67,7 +69,7 @@ export default function JadualView(p) {
   const senarai = item => item.map(x => <BarisKuliah key={x.slot.id} slot={x.slot} {...butiranSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)
   const barisKongsi = (kunci, Ikon, tajuk, huraian, klik) => (
     <button key={kunci} type="button" onClick={klik} disabled={!!menjana} style={{ width: "100%", minHeight: 68, display: "flex", alignItems: "center", gap: 14, padding: "10px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer", opacity: menjana && menjana !== kunci ? 0.45 : 1 }}>
-      <Ikon size={24} color={C.navyTxt} aria-hidden="true" />
+      <PetakIkon ikon={Ikon} rona={{ wa: "hijau", a2: "biru", kad: "ungu", pdf: "kuning" }[kunci]} />
       <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, fontWeight: "700" }}>{tajuk}</span><span style={{ display: "block", fontSize: 14, color: C.txtMuted }}>{menjana === kunci ? "Sedang dijana…" : huraian}</span></span>
       <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
     </button>
@@ -98,14 +100,14 @@ export default function JadualView(p) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, margin: "12px 0 8px" }}>
         {minggu.map(iso => {
-          const ada = dalamBulan(iso), pilih = iso === hariPilih, kini = iso === hariIni, bil = ada ? pada(iso).length : 0
+          const ada = dalamBulan(iso), pilih = iso === hariPilih, kini = iso === hariIni, hariItu = ada ? pada(iso) : [], bil = hariItu.length
           return (
             <button key={iso} type="button" disabled={!ada} onClick={() => setHariPilih(iso)} aria-pressed={pilih}
               aria-label={`${hariDari(iso)} ${formatTarikh(iso)}${kini ? ", hari ini" : ""}, ${bil} kuliah`}
-              style={{ height: 72, padding: 0, borderRadius: 16, border: `2px solid ${kini ? C.gold : "transparent"}`, background: pilih ? C.navy : C.card, color: pilih ? "white" : C.txt, opacity: ada ? 1 : 0.35, fontFamily: "inherit", cursor: ada ? "pointer" : "default", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2 }}>
+              style={{ height: 72, padding: 0, borderRadius: 16, border: `2px solid ${kini ? C.gold : pilih ? C.navy : C.border}`, background: pilih ? C.navy : C.card, color: pilih ? "white" : C.txt, opacity: ada ? 1 : 0.35, fontFamily: "inherit", cursor: ada ? "pointer" : "default", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2 }}>
               <span style={{ fontSize: 13, fontWeight: "600", lineHeight: 1.2 }}>{PENDEK[hariDari(iso)]}</span>
               <span style={{ fontSize: 18, fontWeight: "800", lineHeight: 1.2 }}>{+iso.slice(8)}</span>
-              <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: 3, background: bil ? "currentColor" : "transparent" }} />
+              <span aria-hidden="true" style={{ height: 7, display: "flex", gap: 3 }}>{hariItu.slice(0, 3).map(x => <span key={x.slot.id} style={{ width: 7, height: 7, borderRadius: 4, background: pilih ? "white" : C.titik[WAKTU_RONA[x.slot.waktu]] || C.txtMuted }} />)}</span>
             </button>
           )
         })}
@@ -127,8 +129,8 @@ export default function JadualView(p) {
 
       {agenda.map(({ iso, item }) => (
         <section key={iso} style={{ marginTop: 20 }}>
-          <h2 style={{ fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, marginBottom: 8 }}>{hariDari(iso)}, {formatTarikh(iso)}{iso === hariIni ? " (hari ini)" : ""}</h2>
-          {senarai(item)}
+          <TajukHari hariIni={iso === hariIni}>{hariDari(iso)}, {formatTarikh(iso)}</TajukHari>
+          <Kumpulan tonjol={iso === hariIni}>{senarai(item)}</Kumpulan>
         </section>
       ))}
       {!agenda.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, color: C.txtMuted }}>Tiada kuliah dari {hariDari(hariPilih)} hingga hujung minggu ini.</p>}

@@ -7,7 +7,7 @@ const TAB_UTAMA = [
   { kunci: "wang", label: "Wang", ikon: Wallet },
 ]
 
-/** Bar navigasi bawah (corak Idariq): 3 tab, tab aktif ditanda penunjuk emas + warna navyTxt. */
+/** Bar navigasi bawah (corak Idariq): 3 tab, ikon tab aktif dalam pil navy. */
 export default function BottomNav({ aktif, onTukar, senarai = TAB_UTAMA, label: labelNav = "Navigasi utama" }) {
   const { C } = useTheme()
   return (
@@ -22,11 +22,10 @@ export default function BottomNav({ aktif, onTukar, senarai = TAB_UTAMA, label: 
           <button key={kunci} type="button" onClick={() => onTukar(kunci)} aria-current={on ? "page" : undefined}
             style={{
               flex: 1, minHeight: 66, border: "none", background: "none", cursor: "pointer", position: "relative",
-              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3,
-              color: on ? C.navyTxt : C.txtMuted, fontSize: 14, lineHeight: "18px", fontWeight: on ? "700" : "600",
+              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
+              color: on ? C.navyTxt : C.txtMuted, fontSize: 14, lineHeight: "18px", fontWeight: on ? "800" : "600",
             }}>
-            {on && <span aria-hidden="true" style={{ position: "absolute", top: 0, width: 28, height: 3, borderRadius: "0 0 3px 3px", background: C.gold }} />}
-            <Ikon size={24} strokeWidth={on ? 2.4 : 2} aria-hidden="true" />
+            <span aria-hidden="true" style={{ width: 58, height: 30, borderRadius: 15, display: "grid", placeItems: "center", background: on ? C.navy : "transparent", color: on ? "white" : "inherit" }}><Ikon size={22} strokeWidth={on ? 2.4 : 2} /></span>
             {label}
           </button>
         )

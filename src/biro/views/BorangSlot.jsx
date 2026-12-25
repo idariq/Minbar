@@ -15,7 +15,7 @@ const teksPengisian = x => [x.pengisian, kitabTeks(x)].filter(Boolean).join(" â€
  *  `baharu` = draf: hanya ditambah ke jadual bila `onSiap` ditekan. */
 export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat, modLejar, penceramahList, cariPenceramah, onUbah, onTambahPenceramah, onSiap, onTutup, onPadam }) {
   const { C } = useTheme()
-  const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.bg, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
+  const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
   const dua = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }
   const profil = cariPenceramah(slot.penceramah)
   const pilihanPengisian = slot.programRasmi ? [] : (profil?.pengisian_list || []).filter(teksPengisian)
