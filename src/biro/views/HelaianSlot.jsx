@@ -14,7 +14,7 @@ function teksWang(slot, data) {
 }
 
 /** Semua tindakan satu kuliah: kehadiran, pengganti, poster, ubah butiran. */
-export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahList, pilihanPengisian, onStatus, onGanti, onPengisianGanti, onPoster, posterSedia, onSerahan, onUbah, onTutup }) {
+export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahList, pilihanPengisian, pilihanProgram, onStatus, onGanti, onPengisianGanti, onProgramGanti, onPoster, posterSedia, onSerahan, onUbah, onTutup }) {
   const { C } = useTheme()
   const kedua = { minHeight: 52, borderRadius: 16, border: `1px solid ${C.border}`, background: C.bg, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const pengganti = penceramahList.map(p => p.nama)
@@ -44,6 +44,9 @@ export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahLi
             pilihan={slot.ganti && !pengganti.includes(slot.ganti) ? [slot.ganti, ...pengganti] : pengganti}
             style={{ minHeight: 52, borderRadius: 14, fontSize: 16 }} />
           {slot.ganti && <>
+            <div style={{ fontSize: 15, fontWeight: "700", margin: "14px 0 6px" }}>Program</div>
+            <Lungsur label="Program pengganti" tajuk="Pilih program" nilai={slot.programGanti || ""} onUbah={onProgramGanti} pilihan={pilihanProgram}
+              style={{ minHeight: 52, borderRadius: 14, fontSize: 16 }} />
             <div style={{ fontSize: 15, fontWeight: "700", margin: "14px 0 6px" }}>Pengisian</div>
             <Lungsur label="Pengisian pengganti" tajuk="Pilih pengisian" cari nilai={slot.pengisianGanti || ""} onUbah={onPengisianGanti} pilihan={pilihanPengisian}
               style={{ minHeight: 52, borderRadius: 14, fontSize: 16 }} />

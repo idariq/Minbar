@@ -17,7 +17,8 @@ import { janaPosterId } from "../biro/jana/poster.js"
 import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
-import { adaPosterSlot, butiranAsal, butiranSlot, cariPenceramahDalam, labelKelas, masaSlot, namaSebenar, pengisianSlot, pilihanPengisianGanti, terapGanti, terapHadirAuto, terapStatus } from "../biro/slot.js"
+import { adaPosterSlot, butiranAsal, butiranSlot, cariPenceramahDalam, labelKelas, masaSlot, namaSebenar, pengisianSlot, pilihanPengisianGanti, terapGanti, terapHadirAuto, terapProgramGanti, terapStatus } from "../biro/slot.js"
+import { pilihanProgramGanti } from "../biro/program.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { majlisYasin, sekarangMalaysia } from "../biro/waktuSolat.js"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
@@ -42,6 +43,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   const [bulanList, setBulanList] = useState([]) // hingga 3 bulan: bulan esok, bulan ini, bulan lepas
   const [penceramah, setPenceramah] = useState([])
   const [masa, setMasa] = useState({ masaWaktu: WAKTU_MASA_DEFAULT, masaProgram: PROGRAM_MASA_DEFAULT })
+  const [senaraiProgram, setSenaraiProgram] = useState([]) // program tambahan dalam Rujukan
   const [pegawai, setPegawai] = useState(null)
   const [pilih, setPilih] = useState(null) // { rekodId, slotId } slot dalam helaian
   const [poster, setPoster] = useState(null)
@@ -55,11 +57,12 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   const muatData = useCallback(async () => {
     const k = sekarangMalaysia()
     const bulanIni = k.iso.slice(0, 7), bulanEsok = tambahHari(k.iso, 1).slice(0, 7), bulanSemalam = tambahHari(k.iso, -1).slice(0, 7)
-    const [b, g, p, m] = await Promise.all([
+    const [b, g, p, m, pr] = await Promise.all([
       supabase.from("biro_bulan").select("id,bulan,label,data").lte("bulan", bulanEsok).order("bulan", { ascending: false }).limit(3),
       supabase.from("biro_penceramah").select("*").order("nama"),
       supabase.from("pegawai_bulan").select("data").eq("bulan", bulanIni).maybeSingle(),
       muatMasa(),
+      supabase.from("biro_senarai").select("jenis,nilai").eq("jenis", "program").order("nilai"),
     ])
     const guru = g.data || []
     const guruAktif = guru.filter(x => x.aktif)
@@ -71,11 +74,11 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
       const h = await ubahBulan("biro_bulan", r.id, tandaAuto(r))
       if (h.ok) r.data = h.rekod.data
     }
-    return { k, m, guru, senarai, pegawai: p.data ? pegawaiHariIni(p.data.data, k.iso) : null, ralat: (b.error || g.error || p.error)?.message || "" }
+    return { k, m, program: (pr.data || []).filter(x => x.jenis === "program").map(x => x.nilai), guru, senarai, pegawai: p.data ? pegawaiHariIni(p.data.data, k.iso) : null, ralat: (b.error || g.error || p.error)?.message || "" }
   }, [])
 
   const terapkan = useCallback(h => {
-    setKini(h.k); setMasa(h.m); setPenceramah(h.guru); setBulanList(h.senarai); setPegawai(h.pegawai); setRalat(h.ralat); setMuat(false)
+    setKini(h.k); setMasa(h.m); setSenaraiProgram(h.program); setPenceramah(h.guru); setBulanList(h.senarai); setPegawai(h.pegawai); setRalat(h.ralat); setMuat(false)
   }, [])
 
   // Muat pada mulanya, dan semula bila aplikasi dibuka kembali (tarikh mungkin sudah bertukar)
@@ -270,11 +273,12 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
 
       {dipilih && (
         <HelaianSlot slot={dipilih.slot} data={rekodPilih.data} {...butiranAsal(dipilih.slot, aktif)}
-          atas={[...new Set([hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu, labelKelas(dipilih.slot)].filter(Boolean))].join(", ")}
+          atas={[...new Set([hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu, labelKelas({ ...dipilih.slot, ganti: "" })].filter(Boolean))].join(", ")}
           penceramahList={aktif.filter(p => p.nama !== dipilih.slot.penceramah)} posterSedia={!menjana}
           onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v) })}
           onGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapGanti(s, v, aktif) })}
           pilihanPengisian={pilihanPengisianGanti(dipilih.slot, aktif)} onPengisianGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { s.pengisianGanti = v })}
+          pilihanProgram={pilihanProgramGanti(dipilih.slot, senaraiProgram)} onProgramGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapProgramGanti(s, v, aktif) })}
           onPoster={adaPoster(dipilih) ? () => janaPoster(dipilih) : null}
           onSerahan={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId, jenis: "serahan" })}
           onUbah={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId })}

@@ -11,7 +11,11 @@ export function programTopikDariPengisian(pengisian) {
   return (i >= 0 ? pengisian.slice(0, i) : pengisian).trim()
 }
 
-export function getNamaProgram(slot) { return slot.jenisProgram || DEFAULT_PROGRAM[slot.waktu] || "Program" }
+/** Program yang ditukar untuk kuliah yang diganti; "" jika program asal diteruskan. */
+export const programPengganti = slot => (slot.status === "Ganti" && slot.ganti && slot.programGanti) || ""
+/** Jenis program yang berlangsung ("" = program lalai waktu itu). */
+export const programSlot = slot => programPengganti(slot) || slot.jenisProgram || ""
+export function getNamaProgram(slot) { return programSlot(slot) || DEFAULT_PROGRAM[slot.waktu] || "Program" }
 
 /** Pilihan jenis program: program lalai waktu itu (nilai ""), program tambahan dalam Rujukan, kemudian program sedia ada.
  *  Program semasa yang sudah dibuang daripada Rujukan kekal kelihatan. */
@@ -22,6 +26,11 @@ export function pilihanProgram(waktu, semasa, tambahan) {
     ...(semasa && semasa !== lalai && !nama.includes(semasa) ? [{ nilai: semasa, label: `${semasa} (tiada dalam senarai)` }] : []),
     ...nama,
   ]
+}
+/** Pilihan program bagi kuliah yang diganti: program asal dahulu (nilai ""), kemudian yang lain. */
+export function pilihanProgramGanti(slot, tambahan) {
+  const asal = getNamaProgram({ ...slot, ganti: "" })
+  return [{ nilai: "", label: `Kekal: ${asal}` }, ...[...new Set([slot.programGanti, ...tambahan, ...PROGRAM_OPTS])].filter(n => n && n !== asal)]
 }
 /** Nilai lungsur program: program lalai yang ditulis penuh dikira sama dengan "". */
 export const nilaiProgram = (waktu, semasa) => (semasa === DEFAULT_PROGRAM[waktu] ? "" : semasa || "")

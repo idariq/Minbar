@@ -1,6 +1,6 @@
 // Logik satu slot kuliah yang dikongsi antara halaman Hari Ini dan skrin bulan (Jadual/Laporan).
 import { PROGRAM_OPTS } from "./konstanta.js"
-import { getNamaProgram, kitabTeks, programTopikDariPengisian } from "./program.js"
+import { getNamaProgram, kitabTeks, programPengganti, programSlot, programTopikDariPengisian } from "./program.js"
 import { tarikhKeISO } from "./tarikh.js"
 import { majlisYasin, patutHadirAuto } from "./waktuSolat.js"
 
@@ -15,12 +15,12 @@ const pengisianPenceramah = (senarai, nama) => (cariPenceramahDalam(senarai, nam
 /** Pengisian yang dibawa oleh pengganti; "" jika pengisian asal diteruskan. */
 const pengisianPengganti = s => (s.status === "Ganti" && s.ganti && s.pengisianGanti) || ""
 
-/** Pengisian seperti direkodkan dalam jadual (tanpa merujuk senarai penceramah), untuk laporan dan portal. */
-export const pengisianRekod = s => pengisianPengganti(s) || (typeof s.pengisian === "string" ? s.pengisian : "")
+/** Pengisian seperti direkodkan dalam jadual (tanpa merujuk senarai penceramah; nama program jika programnya ditukar), untuk laporan dan portal. */
+export const pengisianRekod = s => pengisianPengganti(s) || programPengganti(s) || (typeof s.pengisian === "string" ? s.pengisian : "")
 
-/** Teks pengisian slot: pengisian pengganti jika dipilih; jika penceramah hanya ada satu pengisian dalam Rujukan, ikut Rujukan. */
+/** Teks pengisian slot: pengisian pengganti jika dipilih; kosong jika programnya ditukar (pengisian asal tidak diteruskan); jika penceramah hanya ada satu pengisian dalam Rujukan, ikut Rujukan. */
 export function pengisianSlot(slot, penceramahAktif) {
-  if (pengisianPengganti(slot)) return pengisianPengganti(slot)
+  if (pengisianPengganti(slot) || programPengganti(slot)) return pengisianPengganti(slot)
   const senarai = pengisianPenceramah(penceramahAktif, slot.penceramah)
   if (senarai.length === 1 && !slot.programRasmi) return senarai[0]
   return slot.pengisian || ""
@@ -43,7 +43,7 @@ export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
 export function terapStatus(s, val) {
   const baru = s.hadirAuto && val === "Hadir" ? "Hadir" : s.status === val ? "" : val
   // Pengganti mesti dipilih setiap kali: nama/nota lama tidak dibawa masuk atau keluar daripada status Ganti
-  if ((s.status === "Ganti") !== (baru === "Ganti")) { s.ganti = ""; s.pengisianGanti = "" }
+  if ((s.status === "Ganti") !== (baru === "Ganti")) { s.ganti = ""; s.pengisianGanti = ""; s.programGanti = "" }
   s.hadirAuto = false
   s.autoTutup = baru === "" // dikosongkan sendiri oleh pengguna → jangan ditanda auto semula
   s.status = baru
@@ -75,28 +75,37 @@ export function terapGanti(s, nama, penceramahAktif) {
   s.ganti = nama
   const senarai = pegawaiBertugas(nama) ? pengisianPenceramah(penceramahAktif, nama) : []
   s.pengisianGanti = senarai.length === 1 ? senarai[0] : ""
+  s.programGanti = ""
 }
 
-/** Pilihan pengisian bagi kuliah yang diganti: pengisian asal, pengisian pengganti dalam Rujukan, kemudian pengisian lain. */
+/** Tukar program bagi kuliah yang diganti (mengubah `s` terus); "" = program asal. Pengisian yang sama dengan nama program tidak diulang. */
+export function terapProgramGanti(s, program, penceramahAktif) {
+  if (!program && !s.pengisianGanti) return terapGanti(s, s.ganti, penceramahAktif)
+  s.programGanti = program
+  if (s.pengisianGanti === program) s.pengisianGanti = ""
+}
+
+/** Pilihan pengisian bagi kuliah yang diganti: pengisian asal (atau tiada, jika programnya ditukar), pengisian pengganti dalam Rujukan, kemudian pengisian lain. */
 export function pilihanPengisianGanti(slot, penceramahAktif) {
   const asal = pengisianSlot({ ...slot, ganti: "" }, penceramahAktif)
   const lain = penceramahAktif.flatMap(p => (p.pengisian_list || []).map(x => x.pengisian)).filter(Boolean).sort((a, b) => a.localeCompare(b))
-  const nilai = [...new Set([slot.pengisianGanti, ...pengisianPenceramah(penceramahAktif, slot.ganti), ...lain].filter(x => x && x !== asal))]
+  const nilai = [...new Set([slot.pengisianGanti, ...pengisianPenceramah(penceramahAktif, slot.ganti), ...lain, slot.programGanti && asal].filter(x => x && (slot.programGanti || x !== asal)))]
+  if (slot.programGanti) return [{ nilai: "", label: "Tiada" }, ...nilai]
   return [{ nilai: "", label: asal ? `Kekal: ${asal}` : "Kekal seperti asal" }, ...nilai]
 }
 
 /** Nama program di sebelah waktu: "Kelas Pegawai" jika ada pengajar sendiri, atau program tambahan yang belum disebut oleh pengisiannya; selainnya "". */
 export function labelKelas(slot) {
-  const program = slot.jenisProgram
+  const program = programSlot(slot)
   if (program && !PROGRAM_OPTS.includes(program)) return !slot.programRasmi && pengisianRekod(slot) && pengisianRekod(slot) !== program ? program : ""
-  return slot.jenisProgram === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : ""
+  return program === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : ""
 }
 
 /** Teks paparan satu slot: majlis/program rasmi (dan Kelas Pegawai tanpa pengajar) diketuai nama program, kuliah lain diketuai nama penceramah. */
 export function butiranSlot(slot, penceramahAktif) {
   const pengisian = pengisianSlot(slot, penceramahAktif)
   const nama = namaSebenar(slot)
-  const majlis = majlisYasin(slot) || slot.programRasmi || (slot.jenisProgram === "Kelas Pegawai" && !labelKelas(slot))
+  const majlis = majlisYasin(slot) || slot.programRasmi || (programSlot(slot) === "Kelas Pegawai" && !labelKelas(slot))
   return { tajuk: majlis ? getNamaProgram(slot) : nama || "Belum ada penceramah", sub: majlis ? nama : pengisian || getNamaProgram(slot) }
 }
 
