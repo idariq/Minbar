@@ -3,14 +3,14 @@ import { formatTarikh, hariDari, tambahHari } from "../tarikh.js"
 
 const SINGKAT = ["Isn", "Sel", "Rab", "Kha", "Jum", "Sab", "Ahd"]
 
-/** Kalendar kecil (Isnin–Ahad) untuk memilih satu hari dengan sekali tekan; hari `mula`–`hingga` ditanda sebagai satu jalur.
+/** Kalendar kecil (Isnin–Ahad) untuk memilih satu hari dengan sekali tekan; hari `mula`–`hingga` ditanda sebagai satu jalur (boleh merentas bulan).
  *  `minggu` = senarai ISO Isnin. `kos` = { iso: RM }. `boleh(iso)` = hari itu boleh ditekan. */
 export default function PilihHari({ minggu, mula, hingga, kos, boleh, onPilih }) {
   const { C } = useTheme()
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", rowGap: 6 }}>
       {minggu.flatMap(isnin => SINGKAT.map((h, i) => {
-        const iso = tambahHari(isnin, i), aktif = boleh(iso), dalam = !!hingga && iso >= mula && iso <= hingga && iso.slice(0, 7) === mula.slice(0, 7)
+        const iso = tambahHari(isnin, i), aktif = boleh(iso), dalam = !!hingga && iso >= mula && iso <= hingga
         const awal = iso === mula, akhir = iso === hingga, hujung = dalam && (awal || akhir)
         const kiri = awal || i === 0, kanan = akhir || i === 6
         return (

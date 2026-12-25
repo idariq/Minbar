@@ -1,25 +1,32 @@
-import { adaLejar, isninAhad, kiraLejar, kosSlot, slotLayak } from "./lejar.js"
+import { BULAN_MULA_LAPORAN, adaLejar, isninAhad, kiraLejar, kosSlot, slotLayak } from "./lejar.js"
 import { WAKTU_SORT } from "./konstanta.js"
 import { formatTarikh, tarikhKeISO } from "./tarikh.js"
 
 /**
  * Serahan wang bendahari: jumlah dikira daripada jadual (slot mula → tarikh hingga) + wang sendiri yang belum diganti.
+ * Serahan boleh merentas ke bulan seterusnya: ia direkod sekali dalam bulan yang dibuka, dan lebihannya masuk ke bulan
+ * seterusnya sebagai baki bawaan (segerakBakiLalu).
  * Rekodnya ialah satu terimaan biasa dalam lejar dengan medan tambahan { mula, hingga (ISO), disahkan (masa ISO) }.
  */
 
 /** Slot yang boleh dimulakan dengan serahan. */
 export const bolehSerahan = (slot, data) => adaLejar(data) && slotLayak(slot) && kosSlot(slot) > 0 && slot.status !== "Tangguh"
 
-/** Semua kuliah bersaguhati dalam bulan, ikut kronologi: [{ slot, iso, kos }]. */
-export function slotSerahan(data, bulan) {
+/** Adakah baki bulan sebelumnya dibawa masuk secara automatik ke bulan ini? */
+export const terimaBawaan = (data, bulan) => adaLejar(data) && !data.lejar.bukaanManual && bulan > BULAN_MULA_LAPORAN
+
+/** Semua kuliah bersaguhati, ikut kronologi: [{ slot, iso, kos }]. `hadapan` = { data, bulan } bulan seterusnya (pilihan). */
+export function slotSerahan(data, bulan, hadapan) {
+  if (hadapan) return [...slotSerahan(data, bulan), ...slotSerahan(hadapan.data, hadapan.bulan)]
   return (data?.minggu || []).flatMap(m => m.slots || []).filter(s => bolehSerahan(s, data))
     .map(slot => ({ slot, iso: tarikhKeISO(slot.tarikh, bulan), kos: kosSlot(slot) })).filter(x => x.iso)
     .sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9))
 }
 
-/** Slot mula cadangan (tanpa memilih slot): kuliah pertama dari hari ini yang belum diliputi serahan terdahulu. */
-export function mulaCadangan(data, senarai, hariIni) {
-  const liputi = (data.terimaan || []).map(t => t.hingga || "").sort().at(-1) || ""
+/** Slot mula cadangan (tanpa memilih slot): kuliah pertama dari hari ini yang belum diliputi serahan terdahulu.
+ *  `terimaan` = serahan bulan ini serta serahan bulan lalu yang merentas ke bulan ini. */
+export function mulaCadangan(terimaan, senarai, hariIni) {
+  const liputi = (terimaan || []).map(t => t.hingga || "").sort().at(-1) || ""
   return senarai.find(x => x.iso >= hariIni && x.iso > liputi)?.slot.id ?? null
 }
 
@@ -36,9 +43,10 @@ export function hinggaLalai(senarai, mulaId) {
  *  ganti     = wang sendiri untuk kuliah di LUAR julat (kuliah dalam julat yang sudah dibayar tidak dikira dua kali)
  *  bakiBebas = duit di tangan yang tiada kuliah menunggunya (cth. kuliah ditangguh); dimaklumkan, tidak ditolak
  *  bertindih = serahan terdahulu yang turut meliputi slot mula
+ * Pilihan: `hadapan` = { data, bulan } bulan seterusnya; `lalu` = terimaan bulan sebelumnya.
  */
-export function kiraSerahan(data, bulan, mulaId, hingga) {
-  const senarai = slotSerahan(data, bulan)
+export function kiraSerahan(data, bulan, mulaId, hingga, { hadapan, lalu = [] } = {}) {
+  const senarai = slotSerahan(data, bulan, hadapan)
   const i = senarai.findIndex(x => x.slot.id === mulaId)
   const dalam = i < 0 ? [] : senarai.slice(i).filter(x => x.iso <= hingga)
   const id = new Set(dalam.map(x => x.slot.id))
@@ -52,7 +60,7 @@ export function kiraSerahan(data, bulan, mulaId, hingga) {
   }
   return {
     dalam, hari, kos, ganti: luar.tuntutanAkhir, jumlah: kos + luar.tuntutanAkhir, bakiBebas: Math.max(0, luar.bakiAkhir - menunggu),
-    bertindih: i < 0 ? null : (data.terimaan || []).find(t => t.mula && t.hingga && t.mula <= senarai[i].iso && t.hingga >= senarai[i].iso) || null,
+    bertindih: i < 0 ? null : [...lalu, ...(data.terimaan || [])].find(t => t.mula && t.hingga && t.mula <= senarai[i].iso && t.hingga >= senarai[i].iso) || null,
   }
 }
 
