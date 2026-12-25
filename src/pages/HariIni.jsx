@@ -17,9 +17,9 @@ import { janaPosterId } from "../biro/jana/poster.js"
 import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
-import { adaPosterSlot, butiranAsal, butiranSlot, cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
+import { adaPosterSlot, butiranAsal, butiranSlot, cariPenceramahDalam, labelKelas, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto, terapStatus } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
-import { kelasPegawai, sekarangMalaysia } from "../biro/waktuSolat.js"
+import { majlisYasin, sekarangMalaysia } from "../biro/waktuSolat.js"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
 
 /** Masa waktu/program: tetapan dikongsi (DB) → salinan peranti → lalai. */
@@ -197,9 +197,9 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           {utama ? (
             <section aria-label="Kuliah seterusnya" style={{ margin: "0 -6px", background: ronaUtama.utama, color: "white", border: "4px solid white", borderRadius: 26, padding: 16, display: "flex", flexDirection: "column", gap: 14, boxShadow: "0 6px 16px rgba(15,35,64,0.32)" }}>
               <button type="button" onClick={() => buka(utama)} style={{ background: "none", border: "none", padding: 0, color: "inherit", fontFamily: "inherit", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
-                <FotoBulat url={gambar(utama)} rona={ronaUtama} saiz={86} logo={kelasPegawai(utama.slot)} />
+                <FotoBulat url={gambar(utama)} rona={ronaUtama} saiz={86} quran={majlisYasin(utama.slot)} />
                 <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span style={{ fontSize: 15, fontWeight: "700", color: ronaUtama.cerah }}>{bila(utama)}</span>
+                  <span style={{ fontSize: 15, fontWeight: "700", color: ronaUtama.cerah }}>{[bila(utama), labelKelas(utama.slot)].filter(Boolean).join(", ")}</span>
                   <span style={{ fontSize: 21, fontWeight: "800", lineHeight: 1.25, overflowWrap: "anywhere" }}>{butiran(utama).tajuk}</span>
                   <span style={{ fontSize: 16, lineHeight: 1.4, color: "rgba(255,255,255,0.94)" }}>{butiran(utama).sub}</span>
                 </span>
@@ -270,7 +270,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
 
       {dipilih && (
         <HelaianSlot slot={dipilih.slot} data={rekodPilih.data} {...butiranAsal(dipilih.slot, aktif)}
-          atas={[...new Set([hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu])].join(", ")}
+          atas={[...new Set([hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu, labelKelas(dipilih.slot)].filter(Boolean))].join(", ")}
           penceramahList={aktif.filter(p => p.nama !== dipilih.slot.penceramah)} posterSedia={!menjana}
           onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v) })}
           onGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { s.ganti = v })}
