@@ -162,7 +162,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   lukisCakerawala(ctx, slot.waktu, tajuk)
   const awan = p => rona.awan ? campur(utama, rona.awan, p + 0.3) : campur(utama, cerah, p)
   lukisAwan(ctx, 20, 344, 0.8, awan(0.42)); lukisAwan(ctx, 1062, 344, 0.8, awan(0.42))
-  if (AY < 390) { lukisAwan(ctx, 262, 470, 0.72, awan(0.62)); lukisAwan(ctx, 836, 462, 0.72, awan(0.62)) }   // teks panjang: jangan letak awan di belakangnya
+  if (AY < 390) { lukisAwan(ctx, 262, 470, 0.72, awan(0.62)); lukisAwan(ctx, 792, 432, 0.66, awan(0.62)) }   // teks panjang: jangan letak awan di belakangnya
 
   // ── Masjid ──
   if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, MASJID_Y), 18, 0.42)
