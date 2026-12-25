@@ -5,8 +5,8 @@ import { isninAhad } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
 import { cariPenceramahDalam, namaSebenar } from "../slot.js"
 import { formatTarikh, tambahHari, tarikhKeISO } from "../tarikh.js"
-import { BLN, CX, FON, KAKI, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisKaki, lukisMatahari, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
-import { lukisFotoDalam, muatImej } from "./foto.js"
+import { BLN, CX, FON, KAKI, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisFotoBulat, lukisKaki, lukisMatahari, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
+import { muatImej } from "./foto.js"
 import { ronaPoster } from "./ronaPoster.js"
 
 const PANEL_Y = 600, SENARAI_Y = PANEL_Y + 72
@@ -82,24 +82,10 @@ export async function janaJadualWA(ruj, minggu) {
   let y = SENARAI_Y
   for (const b of baris) {
     lukisBaris(ctx, b, y, LEBAR_TARIKH, TEKS_X)
-    if (b.penceramah) lukisFotoBulat(ctx, foto[b.penceramah], y + b.tinggi / 2, b.rona)
+    if (b.penceramah) lukisFotoBulat(ctx, foto[b.penceramah], FOTO_X + FOTO / 2, y + b.tinggi / 2, FOTO / 2, b.rona)
     y += b.tinggi + SELA
   }
 
   lukisKaki(ctx, logo, rona.gelap, data?.masjid || "Masjid Parit Setongkat", { nota: ["Jadual tertakluk", "kepada perubahan"] })
   setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename: `Jadual Kuliah Minggu ${ke} - ${bulanLabel}.png`, tajuk: "Jadual minggu" })
-}
-
-function lukisFotoBulat(ctx, foto, cy, rona) {
-  const cx = FOTO_X + FOTO / 2, atas = cy - FOTO / 2
-  const bulatan = () => { ctx.beginPath(); ctx.arc(cx, cy, FOTO / 2, 0, Math.PI * 2) }
-  ctx.save(); bulatan(); ctx.fillStyle = rona.cerah; ctx.fill(); ctx.clip()
-  if (foto) lukisFotoDalam(ctx, foto, FOTO_X - 8, atas + 2, FOTO + 16, FOTO * 1.3)
-  else {
-    ctx.fillStyle = rona.utama; ctx.globalAlpha = 0.4
-    ctx.beginPath(); ctx.arc(cx, atas + 48, 23, 0, Math.PI * 2); ctx.fill()
-    ctx.beginPath(); ctx.ellipse(cx, atas + FOTO + 4, 43, 44, 0, Math.PI, Math.PI * 2); ctx.fill()
-  }
-  ctx.restore()
-  ctx.strokeStyle = "#fff"; ctx.lineWidth = 6; bulatan(); ctx.stroke()
 }

@@ -5,43 +5,6 @@ export function kitabTeks(item) {
   return arr.filter(Boolean).join(" & ")
 }
 
-// Fon web yang dikongsi semua penjana poster/kad canvas (Kuliah, Kad Penceramah,
-// Jadual WA). Dimuat sekali sahaja setiap sesi (promise dicache) supaya setiap
-// penjana tunggu gaya/berat fon yang SAMA sebelum lukis teks — fon yang tak
-// dimuat sebelum lukis akan senyap-senyap fallback ke fon sistem lalai, punca
-// biasa poster nampak guna 2 jenis tulisan berbeza antara satu jana ke jana lain.
-let _fontPosterPromise = null
-
-export function pastikanFontPoster() {
-  if (!_fontPosterPromise) {
-    _fontPosterPromise = (async () => {
-      if (!document.getElementById("_gf_poster")) {
-        const lnk = document.createElement("link")
-        lnk.id = "_gf_poster"
-        lnk.rel = "stylesheet"
-        lnk.href = "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Great+Vibes&family=Lato:ital,wght@0,300;0,400;0,700;1,400;1,700&family=Amiri&display=swap"
-        document.head.appendChild(lnk)
-        await new Promise(r => setTimeout(r, 900))
-      }
-      await Promise.allSettled([
-        document.fonts.load("300 16px Lato"),
-        document.fonts.load("400 16px Lato"),
-        document.fonts.load("600 16px Lato"),
-        document.fonts.load("700 16px Lato"),
-        document.fonts.load("900 16px Lato"),
-        document.fonts.load("italic 400 16px Lato"),
-        document.fonts.load("italic 700 16px Lato"),
-        document.fonts.load("700 16px 'Playfair Display'"),
-        document.fonts.load("900 16px 'Playfair Display'"),
-        document.fonts.load("italic 700 16px 'Playfair Display'"),
-        document.fonts.load("16px 'Great Vibes'"),
-        document.fonts.load("16px Amiri"),
-      ])
-    })()
-  }
-  return _fontPosterPromise
-}
-
 export function programTopikDariPengisian(pengisian) {
   if (!pengisian) return ""
   const i = pengisian.indexOf(" – ")
