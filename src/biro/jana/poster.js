@@ -13,13 +13,15 @@ const H = 1440, KAKI_Y = H - KAKI
 const PETAK = 212   // tinggi minimum petak tarikh
 const TASBIH = { sela: 26, tinggi: 76, r: 53, ruang: 112, warna: "#0b5a43" }   // jalur solat tasbih: `r` = jejari bulatan ikon, `ruang` = jumlah tinggi diperlukan
 const MAKLUMAT_X = 366
-const PELEKAT = { x: 934, naik: 34, lebar: 230, kiri: 796 }   // `kiri` = had kanan bagi tempat dan jalur tasbih
+// `naik` = jarak pusat pelekat dari bar kaki (diturunkan hingga `min` jika teks panjang di atasnya), `kiri` = had kanan bagi tempat dan jalur tasbih
+const PELEKAT = { x: 934, naik: 82, min: 34, lebar: 230, kiri: 796 }
 
-/** Jemputan sebagai pelekat bergaris putus di sudut kanan bawah, menindih bar kaki. */
-function lukisPelekat(ctx, baris, warna) {
+/** Jemputan sebagai pelekat bergaris putus di sudut kanan bawah, di atas bar kaki. `teksY` = bawah teks terakhir yang melepasi ruang pelekat. */
+function lukisPelekat(ctx, baris, warna, teksY) {
   const tulis = penulis(ctx), dua = baris.length > 1, w = PELEKAT.lebar, h = dua ? 144 : 112
   const kotak = (d, r) => { ctx.beginPath(); ctx.roundRect(d - w / 2, d - h / 2, w - d * 2, h - d * 2, r) }
-  ctx.save(); ctx.translate(PELEKAT.x, KAKI_Y - PELEKAT.naik); ctx.rotate(-6 * Math.PI / 180)
+  const naik = Math.max(PELEKAT.min, Math.min(PELEKAT.naik, KAKI_Y - teksY - h / 2 - 22))   // 22 = senget, tepi putih dan jarak
+  ctx.save(); ctx.translate(PELEKAT.x, KAKI_Y - naik); ctx.rotate(-6 * Math.PI / 180)
   berbayang(ctx, () => { ctx.fillStyle = KERTAS; kotak(-6, 28); ctx.fill() }, 15, 0.38)
   ctx.fillStyle = warna; kotak(0, 22); ctx.fill()
   ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.setLineDash([10, 7]); kotak(9, 15); ctx.stroke()
@@ -112,17 +114,17 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     tulis(`${BLN[dt.getMonth()]} ${dt.getFullYear()}`, 195, ty + 189, 700, 30, "#fff", "center")
   } else tulis(slot.tarikh || "", 195, ty + 118, 800, 40, "#fff", "center")
 
-  let my = PY + (PH - tinggiBlok) / 2
+  let my = PY + (PH - tinggiBlok) / 2, teksY = 0
   for (const { label, baris, saiz, berat, warna, sela } of blok) {
     my += sela
     if (label) { tulis(label, MAKLUMAT_X, my + 23, 600, 27, KELABU); my += 32 }
-    for (const b of baris) { tulis(b, MAKLUMAT_X, my + saiz * 0.84, berat, saiz, warna); my += saiz * 1.12 }
+    for (const b of baris) { tulis(b, MAKLUMAT_X, my + saiz * 0.84, berat, saiz, warna); if (MAKLUMAT_X + ctx.measureText(b).width > PELEKAT.kiri) teksY = my + saiz * 1.05; my += saiz * 1.12 }
   }
   if (tasbih) lukisTasbih(ctx, 60, PY + PH + TASBIH.sela, PELEKAT.kiri - 76)
 
   // ── Kaki dan jemputan ──
   lukisKaki(ctx, logo, gelap, masjid, { biro: !majlis })
-  lukisPelekat(ctx, jemputan, utama)
+  lukisPelekat(ctx, jemputan, utama, teksY)
 
   // ── Pratonton ──
   const [fy, fm] = (bulanAktif?.bulan || "").split("-")
