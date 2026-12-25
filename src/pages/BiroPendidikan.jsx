@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import { supabase } from "../supabase.js"
-import { tukarNamaDalamBulan, tukarNamaDalamTemplat } from "../biro/namaPenceramah.js"
+import { tukarNamaDalamBulan, tukarNamaDalamTemplat, tukarProgramDalamBulan, tukarProgramDalamTemplat } from "../biro/namaPenceramah.js"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useUi } from "../context/UiContext.jsx"
@@ -13,7 +13,7 @@ import { janaLaporanPDF as janaLaporanPDFImpl } from "../biro/jana/laporanPdf.js
 import { janaJadualCetak as janaJadualCetakImpl } from "../biro/jana/jadualCetak.js"
 import { janaJadualWA as janaJadualWAImpl } from "../biro/jana/jadualWa.js"
 
-import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_BUKAN_HELWA } from "../biro/konstanta.js"
+import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_OPTS, PROGRAM_BUKAN_HELWA } from "../biro/konstanta.js"
 import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
 import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
@@ -55,7 +55,9 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   const [notisAutoJana, setNotisAutoJana] = useState(null)
   const [senaraiPengisian, setSenaraiPengisian] = useState([])
   const [senaraiKitab, setSenaraiKitab] = useState([])
-  const [inputSenarai, setInputSenarai] = useState({ pengisian: "", kitab: "" })
+  const [senaraiProgramRow, setSenaraiProgramRow] = useState([]) // program tambahan: baris biro_senarai
+  const senaraiProgram = senaraiProgramRow.map(x => x.nilai)
+  const [inputSenarai, setInputSenarai] = useState({ pengisian: "", kitab: "", program: "" })
   const [tabRujukan, setTabRujukan] = useState("penceramah")
   const [templatData, setTemplatData] = useState(() => {
     try { const s = localStorage.getItem("alc_biro_templat"); return migrasiTemplat(s ? JSON.parse(s) : TEMPLATE_JADUAL.map(g => ({ ...g, minggu: g.minggu.map(m => ({ ...m })) }))) }
@@ -598,16 +600,16 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     setSemPenceramah(semua)
     setPenceramahList(semua.filter(x => x.aktif))
     setEditPenceramah(null)
-    if (lama && baru && baru !== lama) await rebakNamaPenceramah(id, lama, baru)
+    if (lama && baru && baru !== lama) await rebakNama(lama, baru, t => tukarNamaDalamTemplat(t, id, lama, baru), b => tukarNamaDalamBulan(b, id, lama, baru))
   }
 
-  // Selepas nama penceramah ditukar di Rujukan: tawar kemas nama yang sama dalam Templat & semua bulan jadual.
-  async function rebakNamaPenceramah(id, lama, baru) {
-    const nTmpl = tukarNamaDalamTemplat(templatData, id, lama, baru).n
+  // Selepas nama penceramah atau program ditukar di Rujukan: tawar kemas nama yang sama dalam Templat & semua bulan jadual.
+  async function rebakNama(lama, baru, dalamTemplat, dalamBulan) {
+    const nTmpl = dalamTemplat(templatData).n
     const { data: senaraiBulan, error: eb } = await supabase.from("biro_bulan").select("id,bulan,label,data,dikemas_pada")
     if (eb) { notis("Nama ditukar, tetapi gagal menyemak jadual: " + eb.message); return }
     const aktifId = bulanRef.current?.id
-    const bulanTerkesan = (senaraiBulan || []).filter(b => tukarNamaDalamBulan(b.data, id, lama, baru).n > 0)
+    const bulanTerkesan = (senaraiBulan || []).filter(b => dalamBulan(b.data).n > 0)
     if (!nTmpl && !bulanTerkesan.length) return
     const ya = await sahkan({
       tajuk: "Kemas nama di jadual juga?",
@@ -617,17 +619,17 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     if (!ya) return
     let gagal = 0
     if (nTmpl) {
-      const { data: tn } = tukarNamaDalamTemplat(templatData, id, lama, baru)
+      const { data: tn } = dalamTemplat(templatData)
       setTemplatData(tn)
       try { localStorage.setItem("alc_biro_templat", JSON.stringify(tn)) } catch { /* abaikan */ }
       if (!(await simpanTetapanBiro({ templat_jadual: tn }))) { gagal++; setTemplatUbah(true) }
     }
     for (const b of bulanTerkesan) {
       if (b.id === aktifId) { // bulan yang sedang dibuka: kemas dalam memori, simpan automatik
-        kemas(d => { Object.assign(d, tukarNamaDalamBulan(d, id, lama, baru).data) })
+        kemas(d => { Object.assign(d, dalamBulan(d).data) })
         continue
       }
-      const r = await simpanBulan("biro_bulan", b, tukarNamaDalamBulan(b.data, id, lama, baru).data)
+      const r = await simpanBulan("biro_bulan", b, dalamBulan(b.data).data)
       if (!r.ok) gagal++
     }
     notis(gagal ? `Sebahagian gagal dikemas (${gagal}). Buka bulan itu semula dan cuba tukar nama sekali lagi.` : `Nama dikemas pada Templat dan ${bulanTerkesan.length} bulan jadual.`)
@@ -733,37 +735,45 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     }
     setSenaraiPengisian(s.filter(x => x.jenis === "pengisian"))
     setSenaraiKitab(s.filter(x => x.jenis === "kitab"))
+    setSenaraiProgramRow(s.filter(x => x.jenis === "program"))
   }
+
+  const rujukan = { pengisian: [senaraiPengisian, setSenaraiPengisian], kitab: [senaraiKitab, setSenaraiKitab], program: [senaraiProgramRow, setSenaraiProgramRow] }
+  const programWujud = (nilai, id) => [...PROGRAM_OPTS, ...senaraiProgramRow.filter(x => x.id !== id).map(x => x.nilai)].some(n => n.toLowerCase() === nilai.toLowerCase())
 
   async function tambahSenarai(jenis) {
     const nilai = inputSenarai[jenis].trim()
     if (!nilai) return
-    const senaraiSemasa = jenis === "pengisian" ? senaraiPengisian : senaraiKitab
+    if (jenis === "program" && programWujud(nilai)) { notis(`${nilai} sudah ada dalam senarai.`); return }
+    const [senaraiSemasa, setSenarai] = rujukan[jenis]
     if (senaraiSemasa.some(x => x.nilai.toLowerCase() === nilai.toLowerCase())) { setInputSenarai(p => ({ ...p, [jenis]: "" })); return }
     const modeLokal = senaraiSemasa.some(x => isLocalId(x.id))
     if (modeLokal) {
       const baru = [...senaraiSemasa, { id: `_L_${Date.now()}`, jenis, nilai }].sort((a, b) => a.nilai.localeCompare(b.nilai))
-      if (jenis === "pengisian") setSenaraiPengisian(baru); else setSenaraiKitab(baru)
+      setSenarai(baru)
       setInputSenarai(p => ({ ...p, [jenis]: "" }))
       return
     }
     const { data: row, error } = await supabase.from("biro_senarai").insert({ jenis, nilai }).select().single()
-    if (error) { notis("Gagal tambah: " + error.message); return }
+    if (error) { notis(error.code === "23514" ? "Program belum boleh ditambah. Jalankan SQL 00000014_senarai_program.sql dahulu." : "Gagal tambah: " + error.message); return }
     const baru = [...senaraiSemasa, row].sort((a, b) => a.nilai.localeCompare(b.nilai))
-    if (jenis === "pengisian") setSenaraiPengisian(baru); else setSenaraiKitab(baru)
+    setSenarai(baru)
     setInputSenarai(p => ({ ...p, [jenis]: "" }))
   }
 
   async function kemasSenarai(id, jenis, nilai) {
     const v = nilai.trim()
     if (!v) return
-    const senaraiSemasa = jenis === "pengisian" ? senaraiPengisian : senaraiKitab
+    if (jenis === "program" && programWujud(v, id)) { notis(`${v} sudah ada dalam senarai.`); return }
+    const [senaraiSemasa, setSenarai] = rujukan[jenis]
     if (!isLocalId(id)) {
       const { error } = await supabase.from("biro_senarai").update({ nilai: v }).eq("id", id)
       if (error) { notis("Gagal kemas kini: " + error.message); return }
     }
     const baru = senaraiSemasa.map(x => x.id === id ? { ...x, nilai: v } : x).sort((a, b) => a.nilai.localeCompare(b.nilai))
-    if (jenis === "pengisian") setSenaraiPengisian(baru); else setSenaraiKitab(baru)
+    setSenarai(baru)
+    const lama = senaraiSemasa.find(x => x.id === id)?.nilai
+    if (jenis === "program" && lama && lama !== v) await rebakNama(lama, v, t => tukarProgramDalamTemplat(t, lama, v), b => tukarProgramDalamBulan(b, lama, v))
     return true
   }
 
@@ -772,9 +782,9 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
       const { error } = await supabase.from("biro_senarai").delete().eq("id", id)
       if (error) { notis("Gagal padam: " + error.message); return }
     }
-    const senaraiSemasa = jenis === "pengisian" ? senaraiPengisian : senaraiKitab
+    const [senaraiSemasa, setSenarai] = rujukan[jenis]
     const baru = senaraiSemasa.filter(x => x.id !== id)
-    if (jenis === "pengisian") setSenaraiPengisian(baru); else setSenaraiKitab(baru)
+    setSenarai(baru)
     return true
   }
 
@@ -887,16 +897,13 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   if (view === "senarai") return <SenaraiView {...{ onKembali: data ? keAkar : undefined, buatBulanBaru, bukaBulan: tukarBulan, bulanList, formBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setModalBulanBaru, setNotisAutoJana, simpanLoading }} />
 
   // ── RUJUKAN ────────────────────────────────────────────────────────────────
-  if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setInputSenarai, setPenceramahBaru, setTabRujukan, onKembali: keAkar, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />
+  if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiRujukan: { pengisian: senaraiPengisian, kitab: senaraiKitab, program: senaraiProgramRow }, setEditPenceramah, setInputSenarai, setPenceramahBaru, setTabRujukan, onKembali: keAkar, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />
 
   // ── TEMPLAT JADUAL ─────────────────────────────────────────────────────────
-  if (view === "templat") return <TemplatView {...{ samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat: kembaliDalam, cariPenceramah, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, semPenceramah, setTemplFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templatData, templatExpandGrup, templatUbah }} />
-
-  // ── MASA KULIAH ────────────────────────────────────────────────────────────
-
+  if (view === "templat") return <TemplatView {...{ samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat: kembaliDalam, cariPenceramah, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, semPenceramah, senaraiProgram, setTemplFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templatData, templatExpandGrup, templatUbah }} />
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
-  if (view === "bulan" && data) return <BulanView {...{ mod, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />
+  if (view === "bulan" && data) return <BulanView {...{ mod, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiProgram, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />
 
 
   return null

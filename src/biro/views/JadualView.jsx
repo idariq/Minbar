@@ -148,7 +148,7 @@ export default function JadualView(p) {
 
       <HelaianKuliah {...p} />
       {draf && (
-        <BorangSlot baharu slot={draf} bulan={bulan} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...draf, masaKustom: "" })} {...{ penceramahList, cariPenceramah }}
+        <BorangSlot baharu slot={draf} bulan={bulan} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...draf, masaKustom: "" })} {...{ penceramahList, cariPenceramah }} senaraiProgram={p.senaraiProgram}
           onUbah={patch => setDraf(s => ({ ...s, ...patch }))} onTambahPenceramah={() => setModalPenceramah(true)}
           onSiap={tambah} onTutup={() => setDraf(null)} />
       )}

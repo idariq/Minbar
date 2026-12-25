@@ -4,8 +4,8 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import { Baris, Tanda } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
-import { DEFAULT_PROGRAM, PROGRAM_OPTS, WAKTU_OPTS } from "../konstanta.js"
-import { kitabTeks } from "../program.js"
+import { WAKTU_OPTS } from "../konstanta.js"
+import { kitabTeks, nilaiProgram, pilihanProgram } from "../program.js"
 import { hariDari, tarikhKeISO } from "../tarikh.js"
 import { bolehSarapan, bolehTasbih, ubahanProgram } from "../templat.js"
 
@@ -13,7 +13,7 @@ const teksPengisian = x => [x.pengisian, kitabTeks(x)].filter(Boolean).join(" â€
 
 /** Borang butiran satu kuliah. `onUbah(patch)` dipanggil setiap perubahan (kuliah sedia ada disimpan automatik).
  *  `baharu` = draf: hanya ditambah ke jadual bila `onSiap` ditekan. */
-export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat, modLejar, penceramahList, cariPenceramah, onUbah, onTambahPenceramah, onSiap, onTutup, onPadam }) {
+export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat, modLejar, penceramahList, senaraiProgram, cariPenceramah, onUbah, onTambahPenceramah, onSiap, onTutup, onPadam }) {
   const { C } = useTheme()
   const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
   const dua = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }
@@ -42,8 +42,8 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
         <Baris label="Waktu"><Lungsur label="Waktu" nilai={slot.waktu} onUbah={v => onUbah({ waktu: v, jenisProgram: "" })} pilihan={WAKTU_OPTS} style={medan} /></Baris>
       </div>
       <Baris label="Program">
-        <Lungsur label="Program" nilai={slot.jenisProgram || ""} onUbah={v => onUbah({ jenisProgram: v, ...ubahanProgram(v) })} style={medan}
-          pilihan={[{ nilai: "", label: DEFAULT_PROGRAM[slot.waktu] || "Pilih program" }, ...PROGRAM_OPTS.filter(o => (o?.nilai ?? o) !== DEFAULT_PROGRAM[slot.waktu] || o === slot.jenisProgram)]} />
+        <Lungsur label="Program" nilai={nilaiProgram(slot.waktu, slot.jenisProgram)} onUbah={v => onUbah({ jenisProgram: v, ...ubahanProgram(v) })} style={medan}
+          pilihan={pilihanProgram(slot.waktu, slot.jenisProgram, senaraiProgram)} />
       </Baris>
       <Baris label="Penceramah">
         <Lungsur cari label="Penceramah" tajuk="Pilih penceramah" kosong="Belum ada penceramah" nilai={profil?.nama ?? slot.penceramah} onUbah={pilihPenceramah} style={medan}

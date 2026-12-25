@@ -53,7 +53,7 @@ export default function PortalJadual({ token, pin }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>
               {h.slots.map((s, i) => (
                 <KepingKuliah key={s.id || i} slot={["Tangguh", "Ganti"].includes(s.status) ? s : { ...s, status: "" }} foto={false} labelStatus={s.status === "Tangguh" ? "Ditangguh" : undefined}
-                  tajuk={s.programRasmi ? getNamaProgram(s) : namaSebenar(s) || "Belum ditetapkan"} sub={s.programRasmi ? s.notaProgram : pengisianRekod(s)} />
+                  tajuk={s.programRasmi ? getNamaProgram(s) : namaSebenar(s) || "Belum ditetapkan"} sub={s.programRasmi ? s.notaProgram : pengisianRekod(s) || getNamaProgram(s)} />
               ))}
             </div>
           </section>

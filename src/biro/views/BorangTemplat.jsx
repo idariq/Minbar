@@ -5,14 +5,13 @@ import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import Medan from "../../components/ui/Medan.jsx"
-import { DEFAULT_PROGRAM, PROGRAM_OPTS } from "../konstanta.js"
-import { kitabTeks } from "../program.js"
+import { kitabTeks, nilaiProgram, pilihanProgram } from "../program.js"
 import { bolehSarapan, bolehTasbih, ubahanProgram } from "../templat.js"
 
 const teksPengisian = x => [x.pengisian, kitabTeks(x)].filter(Boolean).join(" – ")
 
 /** Borang satu minggu dalam templat. `onUbah(patch)` mengubah templat serta-merta; templat disimpan melalui bar Simpan. */
-export default function BorangTemplat({ grup, m, aktifNama, cariPenceramah, onUbah, onSamakan, onPadam, onTutup }) {
+export default function BorangTemplat({ grup, m, aktifNama, senaraiProgram, cariPenceramah, onUbah, onSamakan, onPadam, onTutup }) {
   const { C } = useTheme()
   const profil = cariPenceramah(m.penceramah)
   const senarai = (profil?.pengisian_list || []).filter(teksPengisian).map(teksPengisian)
@@ -33,7 +32,7 @@ export default function BorangTemplat({ grup, m, aktifNama, cariPenceramah, onUb
           pilihan={[{ nilai: "", label: "Belum dipilih" }, ...(asing ? [{ nilai: m.penceramah, label: m.penceramah }] : []), ...aktifNama]} />
       </Baris>
       <Baris label="Jenis program">
-        <Lungsur label="Jenis program" nilai={m.jenisProgram || ""} onUbah={v => onUbah({ jenisProgram: v, ...ubahanProgram(v) })} pilihan={[{ nilai: "", label: DEFAULT_PROGRAM[grup.waktu] || "Program biasa" }, ...PROGRAM_OPTS]} />
+        <Lungsur label="Jenis program" nilai={nilaiProgram(grup.waktu, m.jenisProgram)} onUbah={v => onUbah({ jenisProgram: v, ...ubahanProgram(v) })} pilihan={pilihanProgram(grup.waktu, m.jenisProgram, senaraiProgram)} />
       </Baris>
       {senarai.length === 1 ? <Baris label="Pengisian"><div style={{ fontSize: 16, lineHeight: 1.45, color: C.txt }}>{senarai[0]}</div></Baris>
         : senarai.length > 1 ? <Baris label="Pengisian"><Lungsur label="Pengisian" tajuk="Pilih pengisian" nilai={m.pengisian} onUbah={v => onUbah({ pengisian: v })} pilihan={[{ nilai: "", label: "Belum dipilih" }, ...senarai]} /></Baris>
