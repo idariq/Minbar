@@ -1,8 +1,9 @@
-import { Image, Pencil } from "lucide-react"
+import { HandCoins, Image, Pencil } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { adaLejar } from "../lejar.js"
+import { bolehSerahan } from "../serahan.js"
 
 function teksWang(slot, data) {
   if (slot.muslimat) return "Saguhati diuruskan HELWA."
@@ -13,7 +14,7 @@ function teksWang(slot, data) {
 }
 
 /** Semua tindakan satu kuliah: kehadiran, pengganti, poster, ubah butiran. */
-export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahList, onStatus, onGanti, onPoster, posterSedia, onUbah, onTutup }) {
+export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahList, onStatus, onGanti, onPoster, posterSedia, onSerahan, onUbah, onTutup }) {
   const { C } = useTheme()
   const kedua = { minHeight: 52, borderRadius: 16, border: `1px solid ${C.border}`, background: C.bg, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const pengganti = penceramahList.map(p => p.nama)
@@ -48,6 +49,7 @@ export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahLi
         {teksWang(slot, data)}
         {slot.hadirAuto && <div style={{ fontWeight: "500", color: C.txtMuted }}>Ditanda Hadir secara automatik.</div>}
       </div>
+      {bolehSerahan(slot, data) && <button type="button" onClick={onSerahan} style={{ ...kedua, background: C.rona.hijau[0], color: C.rona.hijau[1], border: "none" }}><HandCoins size={20} aria-hidden="true" /> Bendahari beri mulai sini</button>}
       </>)}
       {onPoster && <button type="button" onClick={onPoster} disabled={!posterSedia} style={{ ...kedua, opacity: posterSedia ? 1 : 0.6 }}><Image size={20} aria-hidden="true" /> {posterSedia ? "Poster" : "Menjana…"}</button>}
       <button type="button" onClick={onUbah} style={{ minHeight: 46, border: "none", background: "none", color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>

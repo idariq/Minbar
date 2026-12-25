@@ -1,6 +1,7 @@
 // Laporan kewangan bulan lejar (A4 menegak): muka 1 = jumlah besar, terimaan dan bayaran mingguan; muka seterusnya = senarai kuliah.
 // Dikongsi aplikasi pentadbir dan pautan bendahari. Bulan agihan lama kekal dalam laporanPdf.js / LaporanBendahari.jsx.
 import { importSelamat } from "../../importSelamat.js"
+import { teksSah } from "../serahan.js"
 import fon500 from "../../assets/fonts/PlusJakartaSans-500.ttf?url"
 import fon700 from "../../assets/fonts/PlusJakartaSans-700.ttf?url"
 import fon800 from "../../assets/fonts/PlusJakartaSans-800.ttf?url"
@@ -149,7 +150,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
   kotak("Diterima daripada bendahari", terimaan.length ? [
     ...terimaan.map(t => {
       const ganti = lejar.perTerima[t.id]?.ganti
-      return { kiri: formatTarikh(t.tarikh) || "Tiada tarikh", sub: [ganti > 0 && `${rm(ganti)} daripadanya mengganti wang sendiri`, t.nota].filter(Boolean).join(". "), kanan: rm(t.jumlah || 0) }
+      return { kiri: formatTarikh(t.tarikh) || "Tiada tarikh", sub: [ganti > 0 && `${rm(ganti)} daripadanya mengganti wang sendiri`, teksSah(t), t.nota].filter(Boolean).join(". "), kanan: rm(t.jumlah || 0) }
     }),
     { kiri: "Jumlah diterima", kanan: rm(lejar.totalTerima), tebal: true },
   ] : [{ kiri: "Belum ada terimaan bulan ini", kanan: "–" }])

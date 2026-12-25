@@ -145,7 +145,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   const rekodIni = bulanList.find(r => r.bulan === bulan)
   const { utama, hariIni, semalam, esok } = susunHariIni(bulanList.filter(r => r.bulan >= tambahHari(hariISO, -1).slice(0, 7)), kini)
   const lepas = bulanList.find(r => r.bulan < bulan)
-  const wang = rekodIni && ringkasWang(segerakBakiLalu(rekodIni.data, lepas), bulan)
+  const wang = rekodIni && ringkasWang(segerakBakiLalu(rekodIni.data, lepas, bulan), bulan)
   const kosong = rekodIni ? perluPenceramah(rekodIni.data, bulan, hariISO) : 0
   const ronaUtama = utama && ronaPoster(utama.slot)
   const adaPoster = x => adaPosterSlot(x.slot, penceramah)
@@ -275,6 +275,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v) })}
           onGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { s.ganti = v })}
           onPoster={adaPoster(dipilih) ? () => janaPoster(dipilih) : null}
+          onSerahan={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId, jenis: "serahan" })}
           onUbah={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId })}
           onTutup={() => setPilih(null)} />
       )}

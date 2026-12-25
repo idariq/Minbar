@@ -384,7 +384,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     const _mula = `${_bulanYM}-01`
     setHariPilih((_slotIso && _slotIso.startsWith(_bulanYM) && _slotIso) || sasaran?.hari
       || (sasaran?.posisi === "akhir" ? [isninAhad(_akhir).isnin, _mula].sort()[1] : _kini.startsWith(_bulanYM) ? _kini : _mula))
-    setHelai(slotId ? { jenis: "borang", slotId } : null)
+    setHelai(slotId ? { jenis: sasaran.jenis || "borang", slotId } : null)
     setAdaUbah(anjakGagal) // anjakan baki gagal disimpan → cuba semula melalui auto-simpan
     setView("bulan")
     setLoading(false)

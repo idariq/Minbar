@@ -19,6 +19,7 @@ import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
 import RingkasanKewangan from "../components/kewangan/RingkasanKewangan.jsx"
 import RingkasanLejar from "../components/kewangan/RingkasanLejar.jsx"
 import { BULAN_MULA_LAPORAN, adaLejar, bulanLaporan, kiraLejar } from "../biro/lejar.js"
+import { teksSah } from "../biro/serahan.js"
 import { janaPdfLejar } from "../biro/jana/laporanLejar.js"
 import { renderPdfKeImej } from "../biro/jana/pdfImej.js"
 import { hitungAgihanInfo, pecahBaki } from "../biro/agihan.js"
@@ -501,7 +502,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
             <p style={nota}>Jumlah RM {totalAgihan}</p>
             <Kumpulan>{modLejar ? <>
               {lejar.bukaan !== 0 && baris("bukaan", null, lejar.bukaan < 0 ? "Tuntutan dari bulan lalu" : "Baki dari bulan lalu", [], [], rm(lejar.bukaan))}
-              {[...(data.terimaan || [])].sort((a, b) => (a.tarikh || "").localeCompare(b.tarikh || "")).map((t, i) => baris(t.id || i, null, formatTarikh(t.tarikh) || "Tiada tarikh", [lejar.perTerima[t.id]?.ganti > 0 && `RM ${lejar.perTerima[t.id].ganti} untuk ganti wang sendiri`, t.nota], [], `+${t.jumlah}`, true))}
+              {[...(data.terimaan || [])].sort((a, b) => (a.tarikh || "").localeCompare(b.tarikh || "")).map((t, i) => baris(t.id || i, null, formatTarikh(t.tarikh) || "Tiada tarikh", [lejar.perTerima[t.id]?.ganti > 0 && `RM ${lejar.perTerima[t.id].ganti} untuk ganti wang sendiri`, teksSah(t), t.nota], [], `+${t.jumlah}`, true))}
               {!(data.terimaan || []).length && <p style={{ fontSize: 16, color: C.txtMuted, padding: "8px 0" }}>Belum ada wang diterima.</p>}
             </> : <>
               {(data.agihan || []).map((a, i) => baris(a.id || i, null, `Agihan ${i + 1}`, [], [], `+${a.jumlah || 0}`, true))}
