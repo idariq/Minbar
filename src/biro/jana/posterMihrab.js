@@ -1,9 +1,5 @@
-// Alat lukisan canvas yang dikongsi poster (poster.js) dan kad penceramah: bentuk mihrab,
-// pembungkus teks, ikon, dan peletakan gambar penceramah.
-const GOLD = "#c9a227"
-
-export const hexRgba = (hex, a) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return `rgba(${r},${g},${b},${a})` }
-const goldRgba = a => `rgba(201,162,39,${a})`
+// Alat lukisan canvas yang dikongsi poster (kertas.js) dan kad penceramah: bentuk mihrab,
+// pembungkus teks, dan peletakan gambar penceramah.
 
 export const muatImej = url => new Promise(resolve => {
   const img = new Image(); img.crossOrigin = "anonymous"
@@ -50,31 +46,8 @@ export function muatkanBaris(ctx, teks, fontFn, maxW, saizMula, saizMin) {
   return { baris, saiz: saizMin }
 }
 
-export function teksSpasi(ctx, teks, x, y, spasi) {
-  if ("letterSpacing" in ctx) {
-    ctx.save(); ctx.letterSpacing = `${spasi}px`; ctx.fillText(teks, x + spasi / 2, y); ctx.restore()
-  } else ctx.fillText(teks, x, y)
-}
-
-export function ikon(ctx, jenis, cx, cy, s) {
-  ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
-  const r = s / 2
-  ctx.beginPath()
-  if (jenis === "kalendar") {
-    ctx.roundRect(cx - r, cy - r + 4, s, s - 4, 4); ctx.moveTo(cx - r, cy - r + 14); ctx.lineTo(cx + r, cy - r + 14)
-    ctx.moveTo(cx - r / 2, cy - r); ctx.lineTo(cx - r / 2, cy - r + 8); ctx.moveTo(cx + r / 2, cy - r); ctx.lineTo(cx + r / 2, cy - r + 8)
-  } else if (jenis === "jam") {
-    ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.moveTo(cx, cy - r * 0.55); ctx.lineTo(cx, cy); ctx.lineTo(cx + r * 0.45, cy + r * 0.3)
-  } else {
-    ctx.moveTo(cx, cy + r); ctx.bezierCurveTo(cx - r * 1.3, cy - r * 0.1, cx - r * 0.8, cy - r, cx, cy - r)
-    ctx.bezierCurveTo(cx + r * 0.8, cy - r, cx + r * 1.3, cy - r * 0.1, cx, cy + r)
-    ctx.moveTo(cx + r * 0.3, cy - r * 0.15); ctx.arc(cx, cy - r * 0.15, r * 0.3, 0, Math.PI * 2)
-  }
-  ctx.stroke(); ctx.restore()
-}
-
 // Kesan PNG tanpa latar: kedua-dua penjuru atas lutsinar.
-export function adaLutsinarAtas(img) {
+function adaLutsinarAtas(img) {
   try {
     const c = document.createElement("canvas"); c.width = 32; c.height = 32
     const x = c.getContext("2d", { willReadFrequently: true })
@@ -85,7 +58,7 @@ export function adaLutsinarAtas(img) {
 
 // Anggar kotak subjek (orang) dalam gambar tanpa PNG lutsinar: piksel yang jauh daripada warna latar
 // (purata tepi kiri/kanan/atas). Pecahan 0..1 {x,y,w,h}; null jika tak yakin. Dicache pada objek gambar.
-export function kotakSubjek(img) {
+function kotakSubjek(img) {
   if (img._kotak !== undefined) return img._kotak
   img._kotak = null
   try {
@@ -159,48 +132,4 @@ export function lukisFotoDalam(ctx, fotoImg, ax, ay, aw, ah) {
     }
     ctx.drawImage(fotoImg, dx, dy, dw, dh)
   }
-}
-
-// Lengkung mihrab + gambar penceramah (dikongsi poster & kad penceramah)
-export function lukisLengkungFoto(ctx, { W, H, ax, ay, aw, ah, fotoImg, bgImg, bgRect, ACC }) {
-  const CX = ax + aw / 2
-  const glow = ctx.createRadialGradient(CX, ay + ah * 0.5, 40, CX, ay + ah * 0.5, 460)
-  glow.addColorStop(0, hexRgba(ACC, 0.5)); glow.addColorStop(1, hexRgba(ACC, 0))
-  ctx.fillStyle = glow; ctx.fillRect(0, ay - 120, W, ah + 300)
-
-  ctx.save()
-  laluanMihrab(ctx, ax, ay, aw, ah); ctx.clip()
-  const fill = ctx.createLinearGradient(0, ay, 0, ay + ah)
-  if (fotoImg) {
-    // Gambar PNG tanpa latar: biar gambar masjid kelihatan menerusi kawasan lutsinar (hanya tona nipis).
-    if (bgImg) {
-      if (bgRect) ctx.drawImage(bgImg, bgRect.x, bgRect.y, bgRect.w, bgRect.h)
-      else {
-        const a = bgImg.naturalWidth / bgImg.naturalHeight
-        let dw = W, dh = W / a
-        if (dh < H) { dh = H; dw = H * a }
-        ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh)
-      }
-    }
-    fill.addColorStop(0, hexRgba(ACC, 0.18)); fill.addColorStop(1, hexRgba(ACC, 0.32))
-  } else {
-    fill.addColorStop(0, hexRgba(ACC, 0.9)); fill.addColorStop(1, hexRgba(ACC, 0.35))
-  }
-  ctx.fillStyle = fill; ctx.fillRect(ax, ay, aw, ah)
-  if (fotoImg) {
-    lukisFotoDalam(ctx, fotoImg, ax, ay, aw, ah)
-  } else {
-    ctx.fillStyle = "rgba(255,255,255,0.22)"
-    ctx.beginPath(); ctx.arc(CX, ay + ah * 0.42, aw * 0.17, 0, Math.PI * 2); ctx.fill()
-    ctx.beginPath(); ctx.ellipse(CX, ay + ah + 10, aw * 0.36, ah * 0.36, 0, Math.PI, Math.PI * 2); ctx.fill()
-  }
-  const lindung = ctx.createLinearGradient(0, ay + ah - 160, 0, ay + ah)
-  lindung.addColorStop(0, "rgba(0,0,0,0)"); lindung.addColorStop(1, "rgba(0,0,0,0.55)")
-  ctx.fillStyle = lindung; ctx.fillRect(ax, ay + ah - 160, aw, 160)
-  ctx.restore()
-  // Garis emas lengkung (luar tebal, dalam nipis)
-  ctx.save(); ctx.shadowColor = hexRgba(ACC, 0.8); ctx.shadowBlur = 18
-  ctx.strokeStyle = GOLD; ctx.lineWidth = 3.5; laluanMihrab(ctx, ax, ay, aw, ah); ctx.stroke(); ctx.restore()
-  ctx.strokeStyle = goldRgba(0.4); ctx.lineWidth = 1.2; laluanMihrab(ctx, ax - 14, ay - 14, aw + 28, ah + 14); ctx.stroke()
-
 }

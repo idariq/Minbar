@@ -69,32 +69,19 @@ export const PROGRAM_OPTS = [
 
 export const DEFAULT_PROGRAM = { Subuh:"Kuliah Subuh",Duha:"Kuliah Duha",Asar:"Kuliah Asar",Maghrib:"Kuliah Maghrib",Isyak:"Kuliah Isyak",Jumaat:"Tazkirah Jumaat" }
 
-export const POSTER_THEMES = {
-  "Kuliah Subuh":    { bg:[4,14,40],  acc:"#3b82f6", acl:"#93c5fd" },
-  "Kuliah Duha":     { bg:[28,14,2],  acc:"#d97706", acl:"#fbbf24" },
-  "Kuliah Asar":     { bg:[30,10,2],  acc:"#ea580c", acl:"#fb923c" },
-  "Kuliah Maghrib":  { bg:[18,4,28],  acc:"#9333ea", acl:"#c084fc" },
-  "Kuliah Isyak":    { bg:[6,4,24],   acc:"#8b5cf6", acl:"#a78bfa" },
-  "Tazkirah Jumaat": { bg:[4,18,8],   acc:"#16a34a", acl:"#4ade80" },
-  "Kelas Muslimat":  { bg:[28,4,14],  acc:"#db2777", acl:"#f472b6" },
-  "Majlis Zikir":    { bg:[2,20,18],  acc:"#0d9488", acl:"#2dd4bf" },
-  "Kelas Pegawai":   { bg:[8,12,20],  acc:"#475569", acl:"#94a3b8" },
-  "Majlis Yasin dan Tahlil":    { bg:[6,16,18],  acc:"#0f766e", acl:"#5eead4" },
-}
-
 /** Program yang BUKAN kuliah muslimat (tiada saguhati diuruskan HELWA). */
 export const PROGRAM_BUKAN_HELWA = ["Kelas Pegawai", "Majlis Yasin dan Tahlil"]
 /** Program yang tiada saguhati/sarapan secara lalai. */
 export const PROGRAM_TIADA_SAGUHATI = ["Majlis Yasin dan Tahlil"]
 
 export const MAJLIS_BESAR_DATA = {
-  "Ceramah Perdana Maal Hijrah 1448 H":  { bg:[20,4,8],  acc:"#c9a227", acl:"#fcd34d", masa:"Bermula 7.00 mlm sehingga selesai jamuan", ayat:"وَمَن يُهَاجِرْ فِى سَبِيلِ ٱللَّهِ يَجِدْ فِى ٱلْأَرْضِ مُرَٰغَمًا كَثِيرًا وَسَعَةً", terjemah:"Dan sesiapa yang berhijrah pada jalan Allah (untuk membela dan menegakkan Islam), nescaya ia akan dapati di muka bumi ini tempat berhijrah yang banyak dan rezeki yang makmur.", src:"Surah An-Nisa': 100" },
-  "Majlis Khatam Al-Quran":       { bg:[2,16,8],  acc:"#16a34a", acl:"#4ade80", ayat:"إِنَّ هَـٰذَا ٱلْقُرْءَانَ يَهْدِى لِلَّتِى هِىَ أَقْوَمُ", terjemah:"Sesungguhnya Al-Quran ini memberi petunjuk ke jalan yang paling lurus.", src:"Surah Al-Isra': 9" },
-  "Sambutan Maulidurasul":        { bg:[2,14,4],  acc:"#16a34a", acl:"#86efac", ayat:"لَّقَدْ كَانَ لَكُمْ فِى رَسُولِ ٱللَّهِ أُسْوَةٌ حَسَنَةٌ", terjemah:"Sesungguhnya pada diri Rasulullah terdapat contoh teladan yang terbaik bagi kamu.", src:"Surah Al-Ahzab: 21" },
-  "Program Tahlil Perdana":       { bg:[6,4,24],  acc:"#8b5cf6", acl:"#a78bfa", ayat:"كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ وَإِنَّمَا تُوَفَّوْنَ أُجُورَكُمْ يَوْمَ ٱلْقِيَـٰمَةِ", terjemah:"Setiap jiwa pasti merasai mati. Sesungguhnya akan disempurnakan pahala kamu pada Hari Kiamat.", src:"Surah Ali 'Imran: 185" },
-  "Ceramah Israk Mikraj":         { bg:[10,4,28], acc:"#7c3aed", acl:"#c084fc", ayat:"سُبْحَـٰنَ ٱلَّذِىٓ أَسْرَىٰ بِعَبْدِهِۦ لَيْلًا مِّنَ ٱلْمَسْجِدِ ٱلْحَرَامِ إِلَى ٱلْمَسْجِدِ ٱلْأَقْصَا", terjemah:"Maha Suci Allah yang telah memperjalankan hamba-Nya pada suatu malam dari Masjidil Haram ke Masjidil Aqsa.", src:"Surah Al-Isra': 1" },
-  "Program Semarak Subuh":        { bg:[20,8,2],  acc:"#f59e0b", acl:"#fcd34d", ayat:"وَقُرْءَانَ ٱلْفَجْرِ ۖ إِنَّ قُرْءَانَ ٱلْفَجْرِ كَانَ مَشْهُودًا", terjemah:"Dan (dirikanlah) bacaan Subuh. Sesungguhnya bacaan Subuh itu disaksikan oleh para malaikat.", src:"Surah Al-Isra': 78" },
-  "Sambutan Malam Nisfu Syaaban": { bg:[2,12,20], acc:"#0ea5e9", acl:"#7dd3fc", ayat:"تَنَزَّلُ ٱلْمَلَـٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ", terjemah:"Para malaikat dan Ruh turun pada malam itu dengan izin Tuhan mereka untuk mengurus semua urusan.", src:"Surah Al-Qadr: 4" },
+  "Ceramah Perdana Maal Hijrah 1448 H":  { masa:"Bermula 7.00 mlm sehingga selesai jamuan", ayat:"وَمَن يُهَاجِرْ فِى سَبِيلِ ٱللَّهِ يَجِدْ فِى ٱلْأَرْضِ مُرَٰغَمًا كَثِيرًا وَسَعَةً", terjemah:"Dan sesiapa yang berhijrah pada jalan Allah (untuk membela dan menegakkan Islam), nescaya ia akan dapati di muka bumi ini tempat berhijrah yang banyak dan rezeki yang makmur.", src:"Surah An-Nisa': 100" },
+  "Majlis Khatam Al-Quran":       { ayat:"إِنَّ هَـٰذَا ٱلْقُرْءَانَ يَهْدِى لِلَّتِى هِىَ أَقْوَمُ", terjemah:"Sesungguhnya Al-Quran ini memberi petunjuk ke jalan yang paling lurus.", src:"Surah Al-Isra': 9" },
+  "Sambutan Maulidurasul":        { ayat:"لَّقَدْ كَانَ لَكُمْ فِى رَسُولِ ٱللَّهِ أُسْوَةٌ حَسَنَةٌ", terjemah:"Sesungguhnya pada diri Rasulullah terdapat contoh teladan yang terbaik bagi kamu.", src:"Surah Al-Ahzab: 21" },
+  "Program Tahlil Perdana":       { ayat:"كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ وَإِنَّمَا تُوَفَّوْنَ أُجُورَكُمْ يَوْمَ ٱلْقِيَـٰمَةِ", terjemah:"Setiap jiwa pasti merasai mati. Sesungguhnya akan disempurnakan pahala kamu pada Hari Kiamat.", src:"Surah Ali 'Imran: 185" },
+  "Ceramah Israk Mikraj":         { ayat:"سُبْحَـٰنَ ٱلَّذِىٓ أَسْرَىٰ بِعَبْدِهِۦ لَيْلًا مِّنَ ٱلْمَسْجِدِ ٱلْحَرَامِ إِلَى ٱلْمَسْجِدِ ٱلْأَقْصَا", terjemah:"Maha Suci Allah yang telah memperjalankan hamba-Nya pada suatu malam dari Masjidil Haram ke Masjidil Aqsa.", src:"Surah Al-Isra': 1" },
+  "Program Semarak Subuh":        { ayat:"وَقُرْءَانَ ٱلْفَجْرِ ۖ إِنَّ قُرْءَانَ ٱلْفَجْرِ كَانَ مَشْهُودًا", terjemah:"Dan (dirikanlah) bacaan Subuh. Sesungguhnya bacaan Subuh itu disaksikan oleh para malaikat.", src:"Surah Al-Isra': 78" },
+  "Sambutan Malam Nisfu Syaaban": { ayat:"تَنَزَّلُ ٱلْمَلَـٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ", terjemah:"Para malaikat dan Ruh turun pada malam itu dengan izin Tuhan mereka untuk mengurus semua urusan.", src:"Surah Al-Qadr: 4" },
 }
 
 // DOW: Ahad=0, Isnin=1, Selasa=2, Rabu=3, Khamis=4, Jumaat=5, Sabtu=6
