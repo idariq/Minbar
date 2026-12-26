@@ -1,13 +1,14 @@
-import { Sun, CalendarDays, Wallet } from "lucide-react"
+import { Sun, CalendarDays, Users2, Wallet } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 
 const TAB_UTAMA = [
   { kunci: "utama", label: "Hari ini", ikon: Sun },
   { kunci: "kuliah", label: "Jadual", ikon: CalendarDays },
+  { kunci: "pegawai", label: "Pegawai", ikon: Users2 },
   { kunci: "wang", label: "Wang", ikon: Wallet },
 ]
 
-/** Bar navigasi bawah (corak Idariq): 3 tab, ikon tab aktif dalam pil navy. */
+/** Bar navigasi bawah (corak Idariq): 4 tab, ikon tab aktif dalam pil navy. */
 export default function BottomNav({ aktif, onTukar, senarai = TAB_UTAMA, label: labelNav = "Navigasi utama" }) {
   const { C } = useTheme()
   return (

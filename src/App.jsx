@@ -26,7 +26,7 @@ function Termuat() {
 // Ketinggian bar navigasi bawah (58px + kawasan selamat) — ruang bawah kandungan supaya tak tertutup
 import { RUANG_NAV } from "./constants/layout.js"
 
-const URUTAN_TAB = ["utama", "kuliah", "wang"] // sama dengan bar bawah
+const URUTAN_TAB = ["utama", "kuliah", "pegawai", "wang"] // sama dengan bar bawah
 
 function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
@@ -46,13 +46,9 @@ function AppDalaman() {
   // Butang kembali sistem pada tab selain Utama → pulang ke Utama (bukan keluar apl)
   useKembaliSistem(!!session && !bendahariToken && !portalToken && tab !== "utama", () => setTab("utama"))
 
-  // Jadual pegawai dibuka dari Tetapan atau Hari ini; kembali ke tempat asalnya.
   // (Templat dan rujukan mendaftarkan butang kembalinya sendiri dalam BiroPendidikan.)
-  const [asalPegawai, setAsalPegawai] = useState("utama")
-  const bukaPegawai = dari => { setAsalPegawai(dari); setTab("pegawai") }
-  useKembaliSistem(!!session && tab === "pegawai" && asalPegawai === "tetapan", () => setTab("tetapan"))
   const dalamBulan = tab === "kuliah" || tab === "wang"
-  const tabBar = dalamBulan ? tab : "utama" // Tetapan dan skrin di bawahnya berada di bawah "Hari ini"
+  const tabBar = URUTAN_TAB.includes(tab) ? tab : "utama" // Tetapan dan skrin di bawahnya berada di bawah "Hari ini"
 
   // Tukar tab melalui bar bawah: minta halaman semasa sahkan perubahan belum simpan dahulu.
   // Tekan tab yang sudah aktif = pulang ke skrin utamanya (kembali dari dalam bulan/templat dll.).
@@ -64,7 +60,7 @@ function AppDalaman() {
     setTab(t)
   }
 
-  // Leret kiri/kanan antara tiga tab utama (tidak dalam Tetapan dan skrin di bawahnya)
+  // Leret kiri/kanan antara empat tab utama (tidak dalam Tetapan dan skrin di bawahnya)
   const leret = useLeretGelongsor(tab, arah => {
     const kini = URUTAN_TAB.indexOf(tab), t = URUTAN_TAB[kini + arah]
     return kini >= 0 && t ? tukarTab(t) : false
@@ -93,13 +89,13 @@ function AppDalaman() {
           daftarPenjaga={daftarPenjaga}
           onBukaBulan={(id, sasaran) => { setBuka({ id, ...sasaran }); setTab(sasaran?.tab === "kewangan" ? "wang" : "kuliah") }}
           onKeKuliah={() => setTab("kuliah")}
-          onKePegawai={() => bukaPegawai("utama")}
+          onKePegawai={() => setTab("pegawai")}
           onKeTetapan={() => setTab("tetapan")}
         />
       )}
       {(dalamBulan || ["templat", "musim", "rujukan"].includes(tab)) && <BiroPendidikan key={dalamBulan ? "bulan" : tab} mod={tab} onPulang={() => setTab("tetapan")} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
-      {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} onPulang={() => setTab(asalPegawai)} />}
-      {tab === "tetapan" && <Tetapan onPulang={() => setTab("utama")} onBuka={t => (t === "pegawai" ? bukaPegawai("tetapan") : setTab(t))} onLogKeluar={() => supabase.auth.signOut()} />}
+      {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} />}
+      {tab === "tetapan" && <Tetapan onPulang={() => setTab("utama")} onBuka={setTab} onLogKeluar={() => supabase.auth.signOut()} />}
       </div>
       <BottomNav aktif={tabBar} onTukar={tukarTab} />
     </div>

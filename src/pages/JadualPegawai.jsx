@@ -81,7 +81,7 @@ function dataKosongPegawai(yyyymm) {
   return { minggu: minggu.filter(m => m.slots.length > 0) }
 }
 
-export default function JadualPegawai({ daftarPenjaga, onPulang }) {
+export default function JadualPegawai({ daftarPenjaga }) {
   const { C } = useTheme()
   const [view, setView] = useState("senarai") // senarai | bulan
   const [bulanList, setBulanList] = useState([])
@@ -105,7 +105,9 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   const { notis, sahkan } = useUi()
   const hariIni = sekarangMalaysia().iso
 
-  useEffect(() => { muatSemua() }, [])
+  // Tab ini dibuka terus pada bulan semasa; senarai bulan dicapai melalui butang kembali
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- sekali sahaja semasa tab dibuka
+  useEffect(() => { muatSemua(true) }, [])
 
   // Daftar penjaga kepada shell (App): tekan tab bar bawah → sahkan perubahan belum simpan dahulu
   useEffect(() => { daftarPenjaga?.(view === "senarai" ? null : kembaliDariBulan) })
@@ -119,7 +121,7 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   useKembaliSistem(!!papan, () => setPapan(null))
   useKembaliSistem(!!laporan, () => setLaporan(null))
 
-  async function muatSemua() {
+  async function muatSemua(keBulanIni = false) {
     setLoading(true)
     const [{ data: b }, { data: p }] = await Promise.all([
       supabase.from("pegawai_bulan").select("id,bulan,label,dikemas_pada").order("bulan", { ascending: false }),
@@ -127,6 +129,8 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
     ])
     setBulanList(b || [])
     setPegawaiList(p || [])
+    const kini = keBulanIni && b?.find(x => x.bulan === hariIni.slice(0, 7))
+    if (kini) return bukaBulan(kini)
     setLoading(false)
   }
 
@@ -268,7 +272,7 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   // ── MEMUAT ──
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
-      <BarTajuk tajuk="Imam dan bilal" onKembali={onPulang} />
+      <BarTajuk tajuk="Imam dan bilal" sub="Jadual setiap bulan" />
       <SkeSenarai />
     </div>
   )
@@ -276,7 +280,7 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   // ── SENARAI BULAN ──
   if (view === "senarai") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <BarTajuk tajuk="Imam dan bilal" sub="Jadual setiap bulan" onKembali={onPulang} />
+      <BarTajuk tajuk="Imam dan bilal" sub="Jadual setiap bulan" />
       <div style={{ flex: 1, overflowY: "auto", padding: "8px 20px 32px" }}>
         <Butang varian="sekunder" ikon={Plus} onClick={() => { setFormBulan({ bulan: bulanDepan(hariIni) }); setModalBulanBaru(true) }} style={{ background: C.card, color: C.navyTxt, marginBottom: 16 }}>Bulan baharu</Butang>
         {bulanList.length === 0
