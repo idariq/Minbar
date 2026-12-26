@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { Calendar, ChevronRight, Lock, Plus } from "lucide-react"
+import { Calendar, CalendarDays, ChevronRight, Lock, Plus } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
@@ -25,6 +25,8 @@ import { PilNama } from "./pegawai/NamaPegawai.jsx"
 import RancangHari from "./pegawai/RancangHari.jsx"
 import GantiWaktu from "./pegawai/GantiWaktu.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
+import PratontonPoster from "../biro/views/PratontonPoster.jsx"
+import { janaPapanPegawai } from "../biro/jana/papanPegawai.js"
 
 // Bulan semasa dibuka pada hari ini, bukan 1 hb
 // (hanya bekas senarai ditatal: scrollIntoView turut menolak kepala skrin keluar)
@@ -54,12 +56,14 @@ function dataKosongPegawai(yyyymm) {
   const [tahun, bulan] = yyyymm.split("-").map(Number)
   const jumlahHari = new Date(tahun, bulan, 0).getDate()
   const HARI_NAMA = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
-  const jumlahMinggu = jumlahHari > 28 ? 5 : 4
+  // Satu tab = satu baris papan fizikal (Ahad–Sabtu)
+  const mula = new Date(tahun, bulan - 1, 1).getDay()
+  const jumlahMinggu = Math.ceil((mula + jumlahHari) / 7)
   const minggu = Array.from({ length: jumlahMinggu }, (_, i) => mingguKosong(i + 1))
 
   for (let h = 1; h <= jumlahHari; h++) {
     const dow = new Date(tahun, bulan - 1, h).getDay()
-    const idx = Math.min(Math.ceil(h / 7) - 1, jumlahMinggu - 1)
+    const idx = Math.floor((mula + h - 1) / 7)
     for (const waktu of NAMA_WAKTU) {
       minggu[idx].slots.push({
         id: crypto.randomUUID(),
@@ -90,6 +94,8 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   const [modalBulanBaru, setModalBulanBaru] = useState(false)
   const [formBulan, setFormBulan] = useState({ bulan: "" })
   const [pegawaiList, setPegawaiList] = useState([])
+  const [papan, setPapan] = useState(null) // gambar papan yang sedang dilihat
+  const [menjana, setMenjana] = useState(false)
   useEffect(() => { dataTerkini.current = data }, [data])
   const [statusSimpan, setStatusSimpan] = useState(null) // null | { jenis: "ralat" | "konflik", mesej? }
   const { notis, sahkan } = useUi()
@@ -106,6 +112,7 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
     setView("senarai")
   }
   useKembaliSistem(view !== "senarai", kembaliDariBulan)
+  useKembaliSistem(!!papan, () => setPapan(null))
 
   async function muatSemua() {
     setLoading(true)
@@ -173,6 +180,13 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
 
   function kemasSlot(mIdx, id, field, val) {
     kemas(d => { const s = d.minggu[mIdx].slots.find(s => s.id === id); if (s) s[field] = val })
+  }
+
+  async function lihatPapan() {
+    setMenjana(true)
+    try { setPapan(await janaPapanPegawai({ bulan: bulanAktif.bulan, data, draf: adaRancangan(bulanAktif.bulan) && !data.dikunci })) }
+    catch { notis("Papan tidak dapat dipaparkan. Cuba lagi.") }
+    finally { setMenjana(false) }
   }
 
   // Kunci/buka rancangan disimpan terus, supaya jadual asal tidak tergantung pada butang Simpan
@@ -288,17 +302,18 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
 
       {dikunci && <TabBaris label="Paparan" aktif={tab} onTukar={setTab} tab={[{ kunci: "jadual", label: "Jadual" }, { kunci: "rekod", label: "Rekod" }]} />}
       {dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} onBukaRancangan={bukaSemula} /></div> : <>
-      <div role="tablist" aria-label="Tarikh" style={{ display: "flex", gap: 6, padding: "4px 20px 8px", flexShrink: 0 }}>
+      <div role="tablist" aria-label="Tarikh" style={{ display: "flex", gap: data.minggu.length > 5 ? 4 : 6, padding: "4px 20px 8px", flexShrink: 0 }}>
         {data.minggu.map((m, i) => (
-          <button key={m.id || i} type="button" role="tab" aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 48, padding: 0, borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }}>{julat(m)}</button>
+          <button key={m.id || i} type="button" role="tab" aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 48, padding: 0, whiteSpace: "nowrap", letterSpacing: "-0.02em", borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: data.minggu.length > 5 ? 14 : 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }}>{julat(m)}</button>
         ))}
       </div>
+      <div style={{ padding: "0 20px 6px", flexShrink: 0 }}><Butang varian="sekunder" saiz="sm" ikon={CalendarDays} disabled={menjana} onClick={lihatPapan} style={{ background: C.card, color: C.navyTxt, fontSize: 16 }}>{menjana ? "Sedang disediakan…" : "Lihat papan"}</Butang></div>
       <div key={mingguKe} style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}>
         {merancang && <>
           <Kumpulan style={{ marginTop: 8 }}>{PERANAN.map(([p, l]) => (
             <div key={p} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
               <span style={{ width: 42, flexShrink: 0, fontSize: 15, fontWeight: "700" }}>{l}</span>
-              <span style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6 }}>{kuota(data, p).map(x => <PilNama key={x.nama} nama={x.nama} peranan={l} nota={`${x.waktu} waktu`} style={{ flex: "1 1 74px", padding: "5px 8px", fontSize: 15 }} />)}</span>
+              <span style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6 }}>{kuota(data, p).map(x => <PilNama key={x.nama} nama={x.nama} peranan={l} nota={`${x.waktu} waktu`} style={{ flex: "1 1 74px", padding: "5px 6px", fontSize: 15, letterSpacing: "-0.02em" }} />)}</span>
             </div>
           ))}</Kumpulan>
           <p style={{ margin: "8px 2px 14px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>{semuaHari.filter(h => h.slots.every(s => s.imam && s.bilal)).length} daripada {semuaHari.length} hari siap. Sasaran: {ayatSasaran(data)}.</p>
@@ -331,6 +346,7 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
       </>}
       {adaUbah && <BarisTindakan onBatal={kembaliDariBulan} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
 
+      {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
       {hariDipilih && <RancangHari data={data} hari={hariDipilih} seterusnya={semuaHari[iHari + 1]} onIsi={isiHari} onTutup={() => setPilih(null)}
         onSeterusnya={() => { const h = semuaHari[iHari + 1]; setMingguKe(h.mIdx); setPilih(h.tarikh) }} />}
       {dikunci && dipilih && <GantiWaktu slot={dipilih.slot} onGanti={(p, n) => kemasSlot(dipilih.mIdx, dipilih.slot.id, p, n)} onTutup={() => setPilih(null)} />}
