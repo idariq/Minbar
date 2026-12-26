@@ -6,7 +6,7 @@ import { adaLejar } from "../lejar.js"
 import { LABEL_POSTER, butiranAsal, jenisPoster, labelKelas, pilihanPengisianGanti, terapGanti, terapProgramGanti, terapStatus } from "../slot.js"
 import { pilihanProgramGanti } from "../program.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
-import { sekarangMalaysia } from "../waktuSolat.js"
+import { sekarangMalaysia, sudahBerlangsung } from "../waktuSolat.js"
 
 /** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Kuliah dan Bendahari. */
 export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, data, getMasaSlot, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, senaraiProgram, setHelai, setModalPenceramah, statusSimpan, teksSimpan }) {
@@ -36,7 +36,7 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
     <HelaianSlot {...{ slot, data, tajuk, sub }}
       atas={[...new Set([iso && hariDari(iso), formatTarikh(iso), slot.waktu, labelKelas({ ...slot, ganti: "" })].filter(Boolean))].join(", ")}
       penceramahList={penceramahList.filter(x => x.nama !== slot.penceramah)} posterSedia={!menjana}
-      onStatus={v => ubah(s => { terapStatus(s, v) })}
+      onStatus={v => ubah(s => { terapStatus(s, v, sudahBerlangsung(s, iso, getMasaSlot(s), sekarangMalaysia())) })}
       onGanti={v => ubah(s => { terapGanti(s, v, penceramahList) })}
       pilihanPengisian={pilihanPengisianGanti(slot, penceramahList)} onPengisianGanti={v => ubah(s => { s.pengisianGanti = v })}
       pilihanProgram={pilihanProgramGanti(slot, senaraiProgram)} onProgramGanti={v => ubah(s => { terapProgramGanti(s, v, penceramahList) })}

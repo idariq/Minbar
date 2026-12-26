@@ -20,7 +20,7 @@ import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
 import { LABEL_POSTER, butiranAsal, butiranSlot, cariPenceramahDalam, ikonSlot, jenisPoster, labelKelas, masaSlot, namaSebenar, pengisianSlot, pilihanPengisianGanti, terapGanti, terapHadirAuto, terapProgramGanti, terapStatus } from "../biro/slot.js"
 import { pilihanProgramGanti } from "../biro/program.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
-import { sekarangMalaysia } from "../biro/waktuSolat.js"
+import { sekarangMalaysia, sudahBerlangsung } from "../biro/waktuSolat.js"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
 
 /** Masa waktu/program: tetapan dikongsi (DB) → salinan peranti → lalai. */
@@ -68,7 +68,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
     const guruAktif = guru.filter(x => x.aktif)
     const senarai = b.data || []
     // Hadir automatik (peraturan sama dengan skrin bulan) supaya rekod semalam lengkap tanpa membuka bulan itu
-    const tandaAuto = r => d => terapHadirAuto(d, r.bulan, s => masaSlot(s, { data: d, pengisian: pengisianSlot(s, guruAktif), ...m }), k) > 0
+    const tandaAuto = r => d => terapHadirAuto(d, r.bulan, s => masaSlot(s, { data: d, pengisian: pengisianSlot(s, guruAktif), ...m }), k).ubah > 0
     if (!g.error) for (const r of senarai) {
       if ((r.bulan !== bulanIni && r.bulan !== bulanSemalam) || !tandaAuto(r)(structuredClone(r.data))) continue
       const h = await ubahBulan("biro_bulan", r.id, tandaAuto(r))
@@ -275,7 +275,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
         <HelaianSlot slot={dipilih.slot} data={rekodPilih.data} {...butiranAsal(dipilih.slot, aktif)}
           atas={[...new Set([hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu, labelKelas({ ...dipilih.slot, ganti: "" })].filter(Boolean))].join(", ")}
           penceramahList={aktif.filter(p => p.nama !== dipilih.slot.penceramah)} posterSedia={!menjana}
-          onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v) })}
+          onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v, sudahBerlangsung(s, dipilih.iso, masaSlot(s, { data: rekodPilih.data, pengisian: pengisianSlot(s, aktif), ...masa }), sekarangMalaysia())) })}
           onGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapGanti(s, v, aktif) })}
           pilihanPengisian={pilihanPengisianGanti(dipilih.slot, aktif)} onPengisianGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { s.pengisianGanti = v })}
           pilihanProgram={pilihanProgramGanti(dipilih.slot, senaraiProgram)} onProgramGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapProgramGanti(s, v, aktif) })}

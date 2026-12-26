@@ -2,7 +2,7 @@
 import { PROGRAM_OPTS } from "./konstanta.js"
 import { getNamaProgram, kitabTeks, programPengganti, programSlot, programTopikDariPengisian } from "./program.js"
 import { tarikhKeISO } from "./tarikh.js"
-import { majlisYasin, patutHadirAuto } from "./waktuSolat.js"
+import { majlisYasin, patutHadirAuto, sudahBerlangsung } from "./waktuSolat.js"
 
 const normNama = s => (s || "").replace(/\./g, "").replace(/\s+/g, " ").trim().toLowerCase()
 
@@ -39,13 +39,14 @@ export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
 }
 
 /** Tetapkan status kehadiran (mengubah `s` terus). Ketuk status yang sama = kosongkan;
- *  Hadir (auto) yang diketuk Hadir semula = disahkan. Mengembalikan status baharu. */
-export function terapStatus(s, val) {
+ *  Hadir (auto) yang diketuk Hadir semula = disahkan. `berlangsung` = kuliah sudah lepas. Mengembalikan status baharu. */
+export function terapStatus(s, val, berlangsung) {
   const baru = s.hadirAuto && val === "Hadir" ? "Hadir" : s.status === val ? "" : val
   // Pengganti mesti dipilih setiap kali: nama/nota lama tidak dibawa masuk atau keluar daripada status Ganti
   if ((s.status === "Ganti") !== (baru === "Ganti")) { s.ganti = ""; s.pengisianGanti = ""; s.programGanti = "" }
   s.hadirAuto = false
-  s.autoTutup = baru === "" // dikosongkan sendiri oleh pengguna → jangan ditanda auto semula
+  // Dikosongkan selepas kuliah → jangan ditanda auto semula. Sebelum kuliah (cth. Ganti dibatalkan), auto kekal berfungsi.
+  s.autoTutup = baru === "" && berlangsung
   s.status = baru
   s.sebenar = baru === "Hadir" || baru === "Ganti"
   if (baru === "Tangguh") s.ganti = "Tiada Pengganti"
@@ -53,15 +54,18 @@ export function terapStatus(s, val) {
   return baru
 }
 
-/** Tanda Hadir (auto) pada slot yang masanya sudah lepas (mengubah `data` terus). Mengembalikan bilangan slot ditanda. */
+/** Tanda Hadir (auto) pada slot yang masanya sudah lepas (mengubah `data` terus), dan pulihkan auto yang termati
+ *  sebelum kuliahnya berlangsung. Mengembalikan { tanda, ubah }: bilangan ditanda Hadir, dan bilangan slot yang berubah. */
 export function terapHadirAuto(data, bulan, getMasa, sekarang) {
-  let n = 0
+  let tanda = 0, ubah = 0
   for (const m of data?.minggu || []) for (const s of m.slots || []) {
-    if (!patutHadirAuto(s, tarikhKeISO(s.tarikh, bulan), getMasa(s), sekarang)) continue
+    const iso = tarikhKeISO(s.tarikh, bulan)
+    if (s.autoTutup && iso && !sudahBerlangsung(s, iso, getMasa(s), sekarang)) { s.autoTutup = false; ubah++ }
+    if (!patutHadirAuto(s, iso, getMasa(s), sekarang)) continue
     s.status = "Hadir"; s.sebenar = true; s.hadirAuto = true
-    n++
+    tanda++; ubah++
   }
-  return n
+  return { tanda, ubah }
 }
 
 /** Penceramah sebenar: pengganti jika slot berstatus Ganti dan namanya sudah dipilih. */
