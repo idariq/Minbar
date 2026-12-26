@@ -26,7 +26,10 @@ import RancangHari from "./pegawai/RancangHari.jsx"
 import GantiWaktu from "./pegawai/GantiWaktu.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
 import PratontonPoster from "../biro/views/PratontonPoster.jsx"
+import PratontonPdf from "../components/PratontonPdf.jsx"
 import { janaPapanPegawai } from "../biro/jana/papanPegawai.js"
+import { janaPdfPegawai } from "../biro/jana/laporanPegawai.js"
+import { renderPdfKeImej } from "../biro/jana/pdfImej.js"
 
 // Bulan semasa dibuka pada hari ini, bukan 1 hb
 // (hanya bekas senarai ditatal: scrollIntoView turut menolak kepala skrin keluar)
@@ -78,7 +81,7 @@ function dataKosongPegawai(yyyymm) {
   return { minggu: minggu.filter(m => m.slots.length > 0) }
 }
 
-export default function JadualPegawai({ daftarPenjaga, onPulang }) {
+export default function JadualPegawai({ daftarPenjaga }) {
   const { C } = useTheme()
   const [view, setView] = useState("senarai") // senarai | bulan
   const [bulanList, setBulanList] = useState([])
@@ -95,13 +98,16 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   const [formBulan, setFormBulan] = useState({ bulan: "" })
   const [pegawaiList, setPegawaiList] = useState([])
   const [papan, setPapan] = useState(null) // gambar papan yang sedang dilihat
+  const [laporan, setLaporan] = useState(null) // laporan PDF yang sedang dilihat
   const [menjana, setMenjana] = useState(false)
   useEffect(() => { dataTerkini.current = data }, [data])
   const [statusSimpan, setStatusSimpan] = useState(null) // null | { jenis: "ralat" | "konflik", mesej? }
   const { notis, sahkan } = useUi()
   const hariIni = sekarangMalaysia().iso
 
-  useEffect(() => { muatSemua() }, [])
+  // Tab ini dibuka terus pada bulan semasa; senarai bulan dicapai melalui butang kembali
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- sekali sahaja semasa tab dibuka
+  useEffect(() => { muatSemua(true) }, [])
 
   // Daftar penjaga kepada shell (App): tekan tab bar bawah → sahkan perubahan belum simpan dahulu
   useEffect(() => { daftarPenjaga?.(view === "senarai" ? null : kembaliDariBulan) })
@@ -113,8 +119,9 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   }
   useKembaliSistem(view !== "senarai", kembaliDariBulan)
   useKembaliSistem(!!papan, () => setPapan(null))
+  useKembaliSistem(!!laporan, () => setLaporan(null))
 
-  async function muatSemua() {
+  async function muatSemua(keBulanIni = false) {
     setLoading(true)
     const [{ data: b }, { data: p }] = await Promise.all([
       supabase.from("pegawai_bulan").select("id,bulan,label,dikemas_pada").order("bulan", { ascending: false }),
@@ -122,6 +129,8 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
     ])
     setBulanList(b || [])
     setPegawaiList(p || [])
+    const kini = keBulanIni && b?.find(x => x.bulan === hariIni.slice(0, 7))
+    if (kini) return bukaBulan(kini)
     setLoading(false)
   }
 
@@ -189,6 +198,19 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
     finally { setMenjana(false) }
   }
 
+  async function lihatLaporan() {
+    // Laporan mesti sepadan dengan jadual yang tersimpan
+    if (adaUbah && !((await sahkan({ tajuk: "Simpan dahulu?", mesej: "Ada perubahan yang belum disimpan. Laporan dibuat selepas jadual disimpan.", labelYa: "Simpan" })) && (await simpan()))) return
+    setMenjana(true)
+    try {
+      const doc = await janaPdfPegawai({ data, bulan: bulanAktif.bulan, label: bulanAktif.label, hariIni })
+      const dok = { url: doc.output("bloburl"), namaFail: `Laporan_Imam_Bilal_${bulanAktif.label.replace(/\s+/g, "_")}.pdf` }
+      try { dok.pages = await renderPdfKeImej(doc.output("arraybuffer")) } catch { dok.ralatPratonton = true }
+      setLaporan(dok)
+    } catch { notis("Laporan tidak dapat disediakan. Semak talian internet, kemudian cuba lagi.") }
+    finally { setMenjana(false) }
+  }
+
   // Kunci/buka rancangan disimpan terus, supaya jadual asal tidak tergantung pada butang Simpan
   function ubahKunci(fn) {
     const baru = structuredClone(data)
@@ -222,11 +244,12 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
     try { r = await simpanBulan("pegawai_bulan", rekod, snap) }
     catch (e) { r = { ok: false, jenis: "ralat", mesej: e?.message } }
     setSimpanLoading(false)
-    if (!r.ok) { setStatusSimpan(r); return }
+    if (!r.ok) { setStatusSimpan(r); return false }
     setStatusSimpan(null)
     setBulanAktif(b => ({ ...b, dikemas_pada: r.dikemas_pada }))
     // jangan tandakan "tersimpan" jika pengguna mengedit lagi semasa menyimpan
     setAdaUbah(dataTerkini.current !== snap)
+    return true
   }
 
   async function muatSemulaBulanAktif() {
@@ -249,7 +272,7 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   // ── MEMUAT ──
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
-      <BarTajuk tajuk="Imam dan bilal" onKembali={onPulang} />
+      <BarTajuk tajuk="Imam dan bilal" sub="Jadual setiap bulan" />
       <SkeSenarai />
     </div>
   )
@@ -257,7 +280,7 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   // ── SENARAI BULAN ──
   if (view === "senarai") return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <BarTajuk tajuk="Imam dan bilal" sub="Jadual setiap bulan" onKembali={onPulang} />
+      <BarTajuk tajuk="Imam dan bilal" sub="Jadual setiap bulan" />
       <div style={{ flex: 1, overflowY: "auto", padding: "8px 20px 32px" }}>
         <Butang varian="sekunder" ikon={Plus} onClick={() => { setFormBulan({ bulan: bulanDepan(hariIni) }); setModalBulanBaru(true) }} style={{ background: C.card, color: C.navyTxt, marginBottom: 16 }}>Bulan baharu</Butang>
         {bulanList.length === 0
@@ -301,7 +324,7 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
       {dikunci && <TabBaris label="Paparan" aktif={tab} onTukar={setTab} tab={[{ kunci: "jadual", label: "Jadual" }, { kunci: "rekod", label: "Rekod" }]} />}
-      {dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} onBukaRancangan={bukaSemula} /></div> : <>
+      {dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} /></div> : <>
       <div role="tablist" aria-label="Tarikh" style={{ display: "flex", gap: data.minggu.length > 5 ? 4 : 6, padding: "4px 20px 8px", flexShrink: 0 }}>
         {data.minggu.map((m, i) => (
           <button key={m.id || i} type="button" role="tab" aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 48, padding: 0, whiteSpace: "nowrap", letterSpacing: "-0.02em", borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: data.minggu.length > 5 ? 14 : 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }}>{julat(m)}</button>
@@ -346,6 +369,7 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
       </>}
       {adaUbah && <BarisTindakan onBatal={kembaliDariBulan} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
 
+      {laporan && <PratontonPdf dok={laporan} tajuk="Laporan" onTutup={() => setLaporan(null)} />}
       {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
       {hariDipilih && <RancangHari data={data} hari={hariDipilih} seterusnya={semuaHari[iHari + 1]} onIsi={isiHari} onTutup={() => setPilih(null)}
         onSeterusnya={() => { const h = semuaHari[iHari + 1]; setMingguKe(h.mIdx); setPilih(h.tarikh) }} />}

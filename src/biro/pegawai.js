@@ -95,3 +95,16 @@ export function prestasi(data, peranan, hingga) {
     return { nama: n, waktu, hadir: waktu - hutang, menggantikan: tukar.filter(s => s[peranan] === n).length, peratus: waktu ? Math.round(1000 * (waktu - hutang) / waktu) / 10 : null }
   })
 }
+
+/** Senarai penggantian dengan kiraannya: `kira` = "hadir" (sudah dibalas dalam bulan sama), "tidak" atau "belum" (selepas `hingga`).
+ *  Jumlah "tidak" setiap pegawai sama dengan waktu − hadir dalam `prestasi`. */
+export function gantiBerkira(data, hingga) {
+  const senarai = senaraiGanti(data), dikira = senarai.filter(x => x.tarikh <= hingga), guna = {}
+  return senarai.map(x => {
+    if (x.tarikh > hingga) return { ...x, kira: "belum" }
+    const kunci = `${x.peranan}|${x.asal}|${x.pengganti}`
+    const balas = dikira.filter(y => y.peranan === x.peranan && y.asal === x.pengganti && y.pengganti === x.asal).length
+    guna[kunci] = (guna[kunci] || 0) + 1
+    return { ...x, kira: guna[kunci] <= balas ? "hadir" : "tidak" }
+  })
+}

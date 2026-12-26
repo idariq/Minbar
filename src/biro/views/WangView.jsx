@@ -29,7 +29,7 @@ function ayatRamalan(data, bulan, hariIni, lejar) {
   return s ? { teks: `Cukup hingga ${s.hari}, ${formatTarikh(s.tarikh)}.` } : { teks: "Tidak cukup untuk kuliah seterusnya.", amaran: true }
 }
 
-/** Tab Wang satu bulan: duit di tangan / tuntutan, terima wang, laporan, dan semua keluar masuk. */
+/** Tab Bendahari satu bulan: duit di tangan / tuntutan, terima wang, laporan, dan semua keluar masuk. */
 export default function WangView(p) {
   const { C } = useTheme()
   const { baki, bakiLaluTotal, bendahariLink, bukaSenarai, bulanAktif, bulanSebelah, data, helai, janaLaporanPDF, kemas, laporanLoading, lejar, notis, penceramahList, sahkan, setHelai, setPratontonBendahari, slotPermulaan, statusSimpan, teksSimpan, totalAgihan, totalDibayar, totalGanjak, tukarBulan } = p
@@ -102,7 +102,7 @@ export default function WangView(p) {
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-      <BarTajuk tajuk="Wang" sub={teksSimpan} amaran={!!statusSimpan} />
+      <BarTajuk tajuk="Bendahari" sub={teksSimpan} amaran={!!statusSimpan} />
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 20px 28px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "2px 0 14px" }}>
         {anak(-1)}

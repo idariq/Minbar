@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { ChevronRight, Mic, MoonStar, Repeat, Smartphone, Users, Sun, Moon, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
+import { ChevronRight, Mic, MoonStar, Repeat, Smartphone, Sun, Moon, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
@@ -14,7 +14,7 @@ import AksesPortal from "../components/AksesPortal.jsx"
 // Setiap skrin bermula di atas (bekas tatal dikongsi dalam App)
 const keAtas = el => el?.scrollIntoView({ block: "start" })
 
-/** Tetapan: jadual (templat, penceramah, pegawai), pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
+/** Tetapan: kuliah (templat, musim, penceramah), pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const { C, mode, setMode } = useTheme()
   const { notis } = useUi()
@@ -84,12 +84,11 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
     <div key="utama" ref={keAtas}>
       <BarTajuk tajuk="Tetapan" onKembali={onPulang} />
       <div style={{ padding: "4px 20px 32px" }}>
-      <h2 style={{ ...h2, marginTop: 0 }}>Jadual</h2>
+      <h2 style={{ ...h2, marginTop: 0 }}>Kuliah</h2>
       <Kumpulan>
       {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
       {baris(MoonStar, "Ramadan dan raya", "Tarikh, cuti dan Kuliah Asar", () => onBuka("musim"))}
       {baris(Mic, "Penceramah dan kitab", "Senarai nama, pengisian dan program", () => onBuka("rujukan"))}
-      {baris(Users, "Imam dan bilal", "Isi jadual pegawai sebulan", () => onBuka("pegawai"))}
       </Kumpulan>
 
       <h2 style={h2}>Akses</h2>

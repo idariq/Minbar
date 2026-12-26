@@ -1,0 +1,82 @@
+// Laporan imam dan bilal sebulan untuk rekod dan audit: prestasi kehadiran, rekod penggantian dan ruang pengesahan (A4 menegak),
+// kemudian Jadual Asal dan jadual sebenar berbentuk papan (A4 melintang).
+import { PERANAN, gantiBerkira, prestasi, semuaSlot } from "../pegawai.js"
+import { formatTarikh } from "../tarikh.js"
+import { KANAN, KELABU, TEPI, TINGGI, TINTA, bukaPdf } from "./kertasPdf.js"
+import { lukisPapan } from "./papanPegawai.js"
+
+const ATAS = 14, BAWAH = TINGGI - 17, KEPALA_JADUAL = "#e7eef8"
+const KIRAAN = { hadir: "Sudah dibalas", tidak: "Dikira tidak hadir", belum: "Belum dikira" }
+
+/** `hariIni` = tarikh ISO; penggantian selepasnya belum dikira. */
+export async function janaPdfPegawai({ data, bulan, label, hariIni, masjid = "Masjid Parit Setongkat" }) {
+  const [{ doc, tulis, pecah, petak, garis, kepala, kaki }, asal, sebenar] = await Promise.all([
+    bukaPdf(),
+    lukisPapan({ bulan, data, masjid, asal: true, tajuk: "Jadual Asal Imam dan Bilal" }),
+    lukisPapan({ bulan, data, masjid, tajuk: "Jadual Sebenar Imam dan Bilal" }),
+  ])
+  const akhir = semuaSlot(data).reduce((a, s) => (s.tarikh > a ? s.tarikh : a), ""), belumTamat = hariIni < akhir
+  let y = ATAS
+
+  /** Jadual bergaris; tajuk lajur diulang pada muka baharu. `lajur` = [[tajuk, x, jajar, berat]]. */
+  function jadual(tajuk, lajur, baris) {
+    const T = 8
+    const kepalaJadual = () => {
+      petak(TEPI, y, KANAN - TEPI, T, 2, KEPALA_JADUAL)
+      lajur.forEach(([t, x, jajar]) => tulis(t, x, y + 5.4, 700, 10, TINTA, jajar))
+      y += T
+    }
+    if (y + 8 + T * 3 > BAWAH) { doc.addPage(); y = ATAS }
+    tulis(tajuk, TEPI, y + 4.5, 800, 14)
+    y += 8; kepalaJadual()
+    baris.forEach((b, i) => {
+      if (y + T > BAWAH) { doc.addPage(); y = ATAS; kepalaJadual() }
+      else if (i) garis(TEPI, KANAN, y)
+      b.forEach((t, k) => { const [, x, jajar, berat = 500] = lajur[k]; tulis(String(t), x, y + 5.5, berat, 11, TINTA, jajar) })
+      y += T
+    })
+    garis(TEPI, KANAN, y); y += 8
+  }
+  const perenggan = teks => {
+    const b = pecah(teks, 500, 10, KANAN - TEPI)
+    if (y + b.length * 4.8 > BAWAH) { doc.addPage(); y = ATAS }
+    b.forEach(t => { tulis(t, TEPI, y + 3, 500, 10, KELABU); y += 4.8 })
+    y += 5
+  }
+
+  kepala({ unit: null, masjid, tajuk: "Laporan imam dan bilal", label })
+  y = 58
+  if (belumTamat) {
+    petak(TEPI, y, KANAN - TEPI, 10, 3, "#fff3cd", "#e6cf8c")
+    tulis(`Bulan ini belum tamat. Penggantian dikira setakat ${formatTarikh(hariIni)}.`, TEPI + 5, y + 6.5, 700, 10.5, "#6b4500")
+    y += 16
+  }
+  for (const [p, l] of PERANAN) {
+    jadual(`Kehadiran ${l.toLowerCase()}`, [["Pegawai", TEPI + 4, "left", 700], ["Jadual asal", 92, "right"], ["Hadir", 122, "right"], ["Menggantikan", 160, "right"], ["Peratus hadir", KANAN - 4, "right", 700]],
+      prestasi(data, p, hariIni).map(x => [x.nama, x.waktu || "–", x.waktu ? x.hadir : "–", x.menggantikan || "–", x.peratus === null ? "–" : `${x.peratus}%`]))
+  }
+  perenggan("Kiraan dibuat mengikut waktu solat. Jika pegawai membalas waktu kepada penggantinya dalam bulan yang sama, waktu itu dikira hadir. Lajur Menggantikan ialah bilangan waktu bertugas bagi pihak pegawai lain.")
+
+  const ganti = gantiBerkira(data, hariIni)
+  if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],
+    ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, x.pengganti, KIRAAN[x.kira]]))
+  else { tulis("Rekod penggantian", TEPI, y + 4.5, 800, 14); y += 9; perenggan("Tiada penggantian direkodkan.") }
+
+  // ── Pengesahan ──
+  const T = 44
+  if (y + T > BAWAH) { doc.addPage(); y = ATAS }
+  const lebar = (KANAN - TEPI - 10) / 2
+  ;["Disediakan oleh", "Disahkan oleh"].forEach((t, i) => {
+    const x = TEPI + i * (lebar + 10)
+    tulis(t, x, y + 5, 800, 12)
+    garis(x, x + lebar, y + 22, TINTA, 0.3)
+    ;["Nama:", "Jawatan:", "Tarikh:"].forEach((n, k) => tulis(n, x, y + 28 + k * 6.5, 500, 10.5, KELABU))
+  })
+
+  for (const papan of [asal, sebenar]) {
+    doc.addPage("a4", "landscape")
+    doc.addImage(papan.toDataURL("image/jpeg", 0.92), "JPEG", 17.5, 8, 262, 262 * papan.height / papan.width, undefined, "FAST")
+  }
+  kaki(`Laporan imam dan bilal ${label}`, masjid)
+  return doc
+}
