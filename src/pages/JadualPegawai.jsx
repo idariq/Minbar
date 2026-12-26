@@ -349,11 +349,15 @@ export default function JadualPegawai({ daftarPenjaga }) {
       {dikunci && <TabBaris label="Paparan" aktif={tab} onTukar={setTab} tab={[{ kunci: "jadual", label: "Jadual" }, { kunci: "rekod", label: "Rekod" }]} />}
       {dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} /></div> : <>
       {papanIsi ? (
-        <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={tabMinggu}>
-          {merancang && <p style={{ margin: "0 2px 12px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>{hariSiap} daripada {jumlahHari} hari siap. Sasaran: {ayatSasaran(data)}.</p>}
-          {tindih.length > 0 && <p role="status" style={{ margin: "0 0 12px", padding: "10px 14px", borderRadius: 14, background: C.warningLt, color: C.warningTxt, fontSize: 15, lineHeight: 1.45 }}>Nama imam dan bilal sama: {tindih.slice(0, 5).join("; ")}{tindih.length > 5 && `; dan ${tindih.length - 5} hari lagi`}.</p>}
-          <Butang varian="sekunder" saiz="sm" ikon={CalendarDays} disabled={menjana} onClick={lihatPapan} style={{ background: C.card, color: C.navyTxt, fontSize: 16 }}>{menjana ? "Sedang disediakan…" : "Lihat papan"}</Butang>
-          {merancang && <Butang ikon={Lock} disabled={simpanLoading} onClick={kunci} style={{ marginTop: 10 }}>Kunci sebagai Jadual Asal</Butang>}
+        <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={tabMinggu}
+          butangPapan={<Butang varian="sekunder" ikon={CalendarDays} penuh={false} aria-label="Lihat papan" disabled={menjana} onClick={lihatPapan} style={{ flexShrink: 0, minHeight: 56, padding: "0 14px", background: C.card, color: C.navyTxt, fontSize: 15, borderRadius: 19 }}>Papan</Butang>}>
+          {merancang && (
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <p style={{ flex: 1, margin: 0, fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}><strong style={{ color: C.txt }}>{hariSiap} daripada {jumlahHari} hari siap</strong><br />{ayatSasaran(data)}</p>
+              <Butang varian={hariSiap === jumlahHari ? "utama" : "sekunder"} saiz="sm" ikon={Lock} penuh={false} aria-label="Kunci sebagai Jadual Asal" disabled={simpanLoading} onClick={kunci} style={{ flexShrink: 0, fontSize: 15 }}>Kunci</Butang>
+            </div>
+          )}
+          {tindih.length > 0 && <p role="status" style={{ margin: "8px 0 0", padding: "8px 12px", borderRadius: 14, background: C.warningLt, color: C.warningTxt, fontSize: 15, lineHeight: 1.45 }}>Nama imam dan bilal sama: {tindih.slice(0, 5).join("; ")}{tindih.length > 5 && `; dan ${tindih.length - 5} hari lagi`}.</p>}
         </PapanIsi>
       ) : <>
       {tabMinggu}

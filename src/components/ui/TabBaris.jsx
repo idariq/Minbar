@@ -1,10 +1,10 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 
 /** Pilihan tab atas (pil penuh pada tab aktif). `tab` = [{ kunci, label, ikon }], `aktif` = kunci semasa. */
-export default function TabBaris({ tab, aktif, onTukar, label = "Tab" }) {
+export default function TabBaris({ tab, aktif, onTukar, label = "Tab", style }) {
   const { C } = useTheme()
   return (
-    <div role="tablist" aria-label={label} style={{ display: "flex", gap: 5, margin: "4px 20px 6px", padding: 5, borderRadius: 19, background: C.card, border: `1px solid ${C.border}`, flexShrink: 0 }}>
+    <div role="tablist" aria-label={label} style={{ display: "flex", gap: 5, margin: "4px 20px 6px", padding: 5, borderRadius: 19, background: C.card, border: `1px solid ${C.border}`, flexShrink: 0, ...style }}>
       {tab.map(({ kunci, label: teks, ikon }) => {
         const pilih = aktif === kunci
         return (
