@@ -1,0 +1,89 @@
+// Jadual imam dan bilal: rancangan sebulan → dikunci sebagai Jadual Asal → penggantian direkod.
+// Setiap waktu: { imam, bilal } = yang bertugas; { imamAsal, bilalAsal } = rancangan (diisi semasa dikunci).
+
+export const PERANAN = [["imam", "Imam"], ["bilal", "Bilal"]]
+export const NAMA_WAKTU = ["Subuh", "Zohor", "Asar", "Maghrib", "Isyak"]
+/** Pegawai yang mempunyai giliran (kuota) sendiri. Hazim ada dua kuota: imam dan bilal. */
+export const GILIRAN = { imam: ["Firdaus", "Haziq", "Hazim"], bilal: ["Yusof", "Tussin", "Hazim"] }
+/** Pengganti tanpa giliran: noja dan pengerusi. */
+const PENGGANTI = { imam: ["Asri"], bilal: ["Adris", "Asri"] }
+// Warna sama dengan magnet di papan masjid
+const RONA = { Firdaus: "jingga", Haziq: "kuning", Hazim: "langit", Yusof: "hijau", Tussin: "ungu", Asri: "merah" }
+export const ronaPegawai = nama => RONA[nama] || null
+
+/** Rancangan dan rekod penggantian bermula Januari 2027; bulan sebelumnya kekal diisi waktu demi waktu. */
+export const adaRancangan = bulan => (bulan || "") >= "2027-01"
+
+export const semuaSlot = data => (data?.minggu || []).flatMap(m => m.slots)
+const kira = (senarai, ambil) => senarai.reduce((k, x) => { const n = ambil(x); if (n) k[n] = (k[n] || 0) + 1; return k }, {})
+
+/** Bilangan waktu setiap pegawai dalam rancangan; tiga pegawai bergiliran sentiasa disenaraikan. */
+export function kuota(data, peranan) {
+  const k = kira(semuaSlot(data), s => s[peranan])
+  return [...new Set([...GILIRAN[peranan], ...Object.keys(k)])].map(nama => ({ nama, waktu: k[nama] || 0 }))
+}
+
+/** Sasaran pembahagian sama rata ikut bilangan hari, cth. 31 hari → 50 waktu, seorang 55. */
+export function ayatSasaran(data) {
+  const hari = semuaSlot(data).length / NAMA_WAKTU.length, asas = Math.floor(hari / 3) * 5, lebih = hari % 3
+  return lebih === 0 ? `${asas} waktu setiap orang` : `${asas} waktu seorang, ${lebih === 1 ? "seorang" : "dua orang"} ${asas + 5}`
+}
+
+/** Nama paling banyak pada satu hari, dan waktu yang berbeza daripadanya. */
+export function ringkasHari(slots, peranan) {
+  const k = kira(slots, s => s[peranan])
+  const utama = Object.keys(k).sort((a, b) => k[b] - k[a])[0] || ""
+  return { utama, lain: utama ? slots.filter(s => s[peranan] !== utama).map(s => ({ waktu: s.waktu, nama: s[peranan] })) : [] }
+}
+
+export const belumDiisi = data => semuaSlot(data).filter(s => !s.imam || !s.bilal).length
+
+export function kunciRancangan(data, bila) {
+  data.dikunci = bila
+  for (const s of semuaSlot(data)) { s.imamAsal = s.imam; s.bilalAsal = s.bilal }
+}
+
+/** Kembali kepada rancangan: semua penggantian dibuang. */
+export function bukaRancangan(data) {
+  delete data.dikunci
+  for (const s of semuaSlot(data)) {
+    s.imam = s.imamAsal; s.bilal = s.bilalAsal
+    delete s.imamAsal; delete s.bilalAsal
+  }
+}
+
+export const diganti = (slot, peranan) => !!slot[`${peranan}Asal`] && slot[peranan] !== slot[`${peranan}Asal`]
+
+/** Pengganti yang tiada giliran sendiri tidak boleh membalas waktu, jadi saguhati digalakkan. */
+export const jenisGanti = nama => (GILIRAN.imam.includes(nama) || GILIRAN.bilal.includes(nama) ? "ganti" : "saguhati")
+
+/** Pilihan pengganti satu waktu, yang biasa dahulu: imam diganti Hazim jika dia bilal waktu itu, jika tidak Pengerusi. */
+export function pilihanGanti(slot, peranan) {
+  const asal = slot[`${peranan}Asal`]
+  const biasa = peranan === "imam" ? (slot.bilalAsal === "Hazim" && asal !== "Hazim" ? "Hazim" : "Asri") : null
+  const senarai = [...new Set([biasa, ...GILIRAN[peranan], ...PENGGANTI[peranan]])].filter(n => n && n !== asal)
+  return { biasa, senarai }
+}
+
+/** Semua nama, untuk pilihan "Nama lain". */
+export const SEMUA_PEGAWAI = [...new Set([...GILIRAN.imam, ...GILIRAN.bilal, ...PENGGANTI.bilal])]
+
+/** Senarai penggantian ikut tarikh dan waktu. */
+export const senaraiGanti = data => semuaSlot(data).flatMap(s => PERANAN.filter(([p]) => diganti(s, p))
+  .map(([p, label]) => ({ id: s.id + p, tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, peranan: label, asal: s[`${p}Asal`], pengganti: s[p], jenis: jenisGanti(s[p]) })))
+
+/** Prestasi setiap pegawai, ikut kiraan e-Jadual: waktu yang sudah dibalas kepada penggantinya
+ *  dalam bulan sama tidak dikira tidak hadir. Penggantian selepas `hingga` belum dikira. */
+export function prestasi(data, peranan, hingga) {
+  const semua = semuaSlot(data), asal = `${peranan}Asal`
+  const rancang = kira(semua, s => s[asal])
+  const tukar = semua.filter(s => diganti(s, peranan) && s.tarikh <= hingga)
+  const ambil = (dari, oleh) => tukar.filter(s => s[asal] === dari && s[peranan] === oleh).length
+  const nama = [...new Set([...GILIRAN[peranan], ...Object.keys(rancang), ...tukar.map(s => s[peranan])])]
+  return nama.map(n => {
+    const oleh = [...new Set(tukar.filter(s => s[asal] === n).map(s => s[peranan]))]
+    const hutang = oleh.reduce((j, o) => j + Math.max(0, ambil(n, o) - ambil(o, n)), 0)
+    const waktu = rancang[n] || 0
+    return { nama: n, waktu, hadir: waktu - hutang, menggantikan: tukar.filter(s => s[peranan] === n).length, peratus: waktu ? Math.round(1000 * (waktu - hutang) / waktu) / 10 : null }
+  })
+}
