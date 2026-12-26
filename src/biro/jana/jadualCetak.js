@@ -3,18 +3,18 @@
 import { importSelamat } from "../../importSelamat.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
-import { cariPenceramahDalam, namaSebenar } from "../slot.js"
+import { cariPenceramahDalam, ditangguh, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import {
-  FON, KELABU, KERTAS, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisBulatSlot, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
+  FON, KELABU, KERTAS, MERAH, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisBulatSlot, lukisCop, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
 } from "./kertas.js"
 import { ronaPoster } from "./ronaPoster.js"
 
 const W = 2245, H = 1587, SKALA = 1.75   // A2 melintang pada 96dpi; kanvas ~11 juta piksel (had iPhone ~16 juta)
 const TEPI = 36, SELA = 8, SELA_SLOT = 5, PANEL_Y = 240, HARI_Y = PANEL_Y + 22, HARI_T = 44, KAKI = 78
 const GRID_Y = HARI_Y + HARI_T + SELA, GRID_T = H - KAKI - 18 - GRID_Y
-const BIRU = "#0874ad", GELAP = "#0b4a6f", MERAH = "#b3261e"
+const BIRU = "#0874ad", GELAP = "#0b4a6f", PUDAR = "#5b6573"
 const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const JARAK = 1.22   // jarak baris berbanding saiz fon
 
@@ -54,7 +54,6 @@ export function bungkus(ctx, teks, berat, saiz, had) {
   return baris
 }
 
-const ditangguh = s => s.ditangguhJadual || s.status === "Tangguh"
 /** Masa yang sudah jelas daripada nama program ("Kuliah Subuh" → selepas solat Subuh) hanya dinyatakan sekali di kaki. */
 const masaJelas = (s, masa) => masa.trim().toLowerCase() === `selepas solat ${s.waktu}`.toLowerCase() && getNamaProgram(s) === `Kuliah ${s.waktu}`
 
@@ -71,15 +70,19 @@ function susunSlot(ctx, x, lebar, f, elak) {
     const baris = bungkus(ctx, t, berat, z, hadBaris)
     ctx.font = `${berat} ${z}px ${FON}`
     if (baris.some((b, i) => ctx.measureText(b).width > hadBaris(i) + 1)) melimpah = true
-    baris.forEach(b => teks.push({ b, berat, z, warna, coret: jenis === "nama" && ditangguh(slot) }))
+    baris.forEach(b => teks.push({ b, berat, z, warna: ditangguh(slot) && jenis !== "sebab" ? PUDAR : warna }))
     bilangan[jenis] = baris.length
     tinggiTeks += baris.length * z * JARAK
   }
-  if (ditangguh(slot)) tambah("DITANGGUHKAN", 800, 18, MERAH, "tangguh")
   if (nama) { tambah(program, 700, 19, rona.utama, "program"); tambah(nama, 800, 25, TINTA, "nama") }
   else tambah(program, 800, 24, TINTA, "nama")
-  tambah(isi, 600, 18, rona.gelap, "isi")
-  tambah(masa, 600, 18, KELABU, "masa")
+  if (ditangguh(slot)) { // cop menggantikan pengisian dan masa, supaya nama tidak tertutup
+    teks.push({ cop: 20 * f, z: 48 * f / JARAK })
+    tinggiTeks += 48 * f
+  } else {
+    tambah(isi, 600, 18, rona.gelap, "isi")
+    tambah(masa, 600, 18, KELABU, "masa")
+  }
   tambah(slot.notaProgram, 600, 18, KELABU, "nota")
   if (slot.ditangguhJadual && slot.ganti !== "Tiada Pengganti") tambah(slot.ganti, 600, 18, MERAH, "sebab")
   return { ...x, teks, tinggiTeks, foto, teksX, f, melimpah, banyakBaris: bilangan.nama > 3 || bilangan.program > 1, tinggi: Math.max(tinggiTeks, foto) + 16 * f }
@@ -133,10 +136,10 @@ function lukisPetak(ctx, hari, senarai, { x, y, lebar, tinggi, jumaat, saizTarik
     ctx.fillStyle = warna; ctx.fillRect(x, sy, 9, t)
     if (s.nama) lukisBulatSlot(ctx, s.slot, foto[s.nama], x + 22 * s.f + s.foto / 2, tengah, s.foto / 2, s.rona)
     let ty = tengah - s.tinggiTeks / 2
-    for (const { b, berat, z, warna: w, coret } of s.teks) {
+    for (const { b, berat, z, warna: w, cop } of s.teks) {
+      if (cop) { lukisCop(ctx, x + s.teksX, ty + z * JARAK / 2, lebar - s.teksX - 8, cop); ty += z * JARAK; continue }
       const dasar = ty + z * 0.95
       tulis(b, x + s.teksX, dasar, berat, z, w)
-      if (coret) ctx.fillRect(x + s.teksX, dasar - z * 0.32, ctx.measureText(b).width, Math.max(2, z * 0.08))
       ty += z * JARAK
     }
     sy += t + SELA_SLOT

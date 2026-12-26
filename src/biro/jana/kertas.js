@@ -6,7 +6,7 @@ import { lukisKepalaDalam, muatkanBaris } from "./foto.js"
 
 export const W = 1080, CX = W / 2
 export const FON = "'Plus Jakarta Sans'"
-export const TINTA = "#141a24", KELABU = "#4a5564"
+export const TINTA = "#141a24", KELABU = "#4a5564", MERAH = "#b3261e"
 export const BLN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
 export const KERTAS = "#fffdf9"
 export const KAKI = 92   // tinggi bar kaki
@@ -82,6 +82,22 @@ export const muatTeks = (ctx, teks, berat, lebar, mula, min) => muatkanBaris(ctx
 
 /** Penulis teks fon poster: tulis(teks, x, y, berat, saiz, warna, jajar). */
 export const penulis = ctx => (teks, x, y, berat, saiz, warna, jajar = "left") => { ctx.font = `${berat} ${saiz}px ${FON}`; ctx.fillStyle = warna; ctx.textAlign = jajar; ctx.fillText(teks, x, y) }
+
+/** Cop getah "DITANGGUHKAN" senget: tepi kiri di `x`, tengah di `cy`; dikecilkan jika lebih lebar daripada `had`. `bayang` = timbul di atas foto. */
+export function lukisCop(ctx, x, cy, had, saiz, bayang) {
+  const teks = "DITANGGUHKAN"
+  ctx.save()
+  ctx.font = `800 ${saiz}px ${FON}`
+  const l = ctx.measureText(teks).width + saiz * 1.2, t = saiz * 1.7, k = Math.min(1, had / l)
+  ctx.translate(x + l * k / 2, cy); ctx.rotate(-0.06); ctx.scale(k, k)
+  const kotak = j => { ctx.beginPath(); ctx.roundRect(-l / 2 + j, -t / 2 + j, l - j * 2, t - j * 2, saiz * 0.25) }
+  const dasar = () => { ctx.fillStyle = "#fff"; kotak(0); ctx.fill() }
+  if (bayang) berbayang(ctx, dasar, 18, 0.4); else dasar()
+  ctx.strokeStyle = MERAH; ctx.lineWidth = saiz * 0.13; kotak(0); ctx.stroke()
+  ctx.lineWidth = saiz * 0.05; kotak(saiz * 0.2); ctx.stroke()
+  penulis(ctx)(teks, 0, saiz * 0.36, 800, saiz, MERAH, "center")
+  ctx.restore()
+}
 
 /** Panel cerah dua lapis dari `py` hingga ke bawah kanvas. */
 export function lukisPanel(ctx, py, cerah, warna = KERTAS) {

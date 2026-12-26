@@ -52,8 +52,8 @@ export const mulaMaklumat = (ctx, nama, kadY) => kadY - PAPAN.naik + susunPapan(
 
 /** `ayat` di atas tajuk (poster) atau `bulan` di bawahnya (kad penceramah). `kadY` = tepi atas kad jika maklumat sedikit.
  *  Lukis hingga papan nama penceramah dan pulangkan y permulaan maklumat. `tinggiIsi` = ruang yang diperlukan dari situ hingga `kakiY`;
- *  tanpa kedua-duanya kad kekal di `kadY` (tinggi kanvas ikut kandungan). */
-export async function lukisLatarPoster(ctx, { H, kakiY = H, tinggiIsi = 0, rona, waktu, tajuk, ayat, bulan, kadY = KAD_Y, nama, gambarUrl }) {
+ *  `ikon` = pelukis ikon yang menggantikan gambar orang (lihat LUKIS_IKON); tanpa kedua-dua ukuran itu kad kekal di `kadY` (tinggi kanvas ikut kandungan). */
+export async function lukisLatarPoster(ctx, { H, kakiY = H, tinggiIsi = 0, rona, waktu, tajuk, ayat, bulan, kadY = KAD_Y, nama, gambarUrl, ikon }) {
   const { gelap, utama, cerah, pudar } = rona
   const malam = MALAM.includes(waktu)
   const [foto, masjid] = await Promise.all([gambarUrl ? muatImej(gambarUrl) : null, muatImej(malam ? "/masjid-malam.webp" : "/masjid-siang.webp")])
@@ -99,6 +99,7 @@ export async function lukisLatarPoster(ctx, { H, kakiY = H, tinggiIsi = 0, rona,
   dalam.addColorStop(0, cerah); dalam.addColorStop(1, campur(utama, cerah, 0.62))
   ctx.fillStyle = dalam; ctx.fillRect(x, y, lebar, tinggi)
   if (foto) lukisFotoDalam(ctx, foto, x, y, lebar, tinggiFoto)
+  else if (ikon) ikon(ctx, x + lebar / 2, y + tinggiFoto * 0.52, 150, rona)
   else {
     const cx = x + lebar / 2, r = tinggiFoto * 0.17
     ctx.fillStyle = campur(gelap, utama, 0.6); ctx.globalAlpha = 0.45

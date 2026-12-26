@@ -17,7 +17,7 @@ import { janaPosterId } from "../biro/jana/poster.js"
 import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
-import { adaPosterSlot, butiranAsal, butiranSlot, cariPenceramahDalam, ikonSlot, labelKelas, masaSlot, namaSebenar, pengisianSlot, pilihanPengisianGanti, terapGanti, terapHadirAuto, terapProgramGanti, terapStatus } from "../biro/slot.js"
+import { LABEL_POSTER, butiranAsal, butiranSlot, cariPenceramahDalam, ikonSlot, jenisPoster, labelKelas, masaSlot, namaSebenar, pengisianSlot, pilihanPengisianGanti, terapGanti, terapHadirAuto, terapProgramGanti, terapStatus } from "../biro/slot.js"
 import { pilihanProgramGanti } from "../biro/program.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
@@ -151,7 +151,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   const wang = rekodIni && ringkasWang(segerakBakiLalu(rekodIni.data, lepas, bulan), bulan)
   const kosong = rekodIni ? perluPenceramah(rekodIni.data, bulan, hariISO) : 0
   const ronaUtama = utama && ronaPoster(utama.slot)
-  const adaPoster = x => adaPosterSlot(x.slot, penceramah)
+  const posterBagi = x => jenisPoster(x.slot, x.iso, hariISO, penceramah)
 
   const rekodPilih = pilih && bulanList.find(r => r.id === pilih.rekodId)
   const dipilih = rekodPilih && susunSatu(rekodPilih, pilih)
@@ -207,7 +207,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
                   <span style={{ fontSize: 16, lineHeight: 1.4, color: "rgba(255,255,255,0.94)" }}>{butiran(utama).sub}</span>
                 </span>
               </button>
-              {adaPoster(utama) && <button type="button" onClick={() => janaPoster(utama)} disabled={menjana} style={{ ...butangUtama, opacity: menjana ? 0.7 : 1 }}><Image size={20} aria-hidden="true" /> {menjana ? "Menjana…" : "Poster"}</button>}
+              {posterBagi(utama) && <button type="button" onClick={() => janaPoster(utama)} disabled={menjana} style={{ ...butangUtama, opacity: menjana ? 0.7 : 1 }}><Image size={20} aria-hidden="true" /> {menjana ? "Menjana…" : LABEL_POSTER[posterBagi(utama)]}</button>}
             </section>
           ) : (rekodIni && <div style={{ fontSize: 16, color: C.txtMuted }}>Tiada lagi kuliah berjadual bulan ini.</div>)}
 
@@ -279,7 +279,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           onGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapGanti(s, v, aktif) })}
           pilihanPengisian={pilihanPengisianGanti(dipilih.slot, aktif)} onPengisianGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { s.pengisianGanti = v })}
           pilihanProgram={pilihanProgramGanti(dipilih.slot, senaraiProgram)} onProgramGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapProgramGanti(s, v, aktif) })}
-          onPoster={adaPoster(dipilih) ? () => janaPoster(dipilih) : null}
+          onPoster={posterBagi(dipilih) ? () => janaPoster(dipilih) : null} posterLabel={LABEL_POSTER[posterBagi(dipilih)]}
           onSerahan={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId, jenis: "serahan" })}
           onUbah={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId })}
           onTutup={() => setPilih(null)} />

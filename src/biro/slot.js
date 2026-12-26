@@ -123,6 +123,14 @@ export const butiranAsal = (slot, penceramahAktif) => butiranSlot({ ...slot, gan
 /** Penceramah asal yang digantikan; "" jika tiada (atau pengganti belum dipilih). */
 export const digantikan = s => (s.status === "Ganti" && s.ganti && s.ganti !== s.penceramah && s.penceramah) || ""
 
-/** Poster hanya untuk kuliah yang berlangsung dan penceramah bergambar. */
-export const adaPosterSlot = (slot, semPenceramah) =>
-  !slot.programRasmi && !slot.ditangguhJadual && slot.status !== "Tangguh" && !(slot.status === "Ganti" && !slot.ganti) && !!semPenceramah.find(p => p.nama === namaSebenar(slot))?.gambar_url
+export const LABEL_POSTER = { poster: "Poster", makluman: "Poster makluman" }
+export const ditangguh = s => s.ditangguhJadual || s.status === "Tangguh"
+
+/** Poster yang boleh dijana: "makluman" bagi kuliah yang ditangguhkan (hari ini dan akan datang sahaja),
+ *  "poster" bagi kuliah yang berlangsung dan penceramahnya bergambar; "" jika tiada. */
+export function jenisPoster(slot, iso, hariIni, semPenceramah) {
+  if (ditangguh(slot)) return iso >= hariIni && namaSebenar(slot) ? "makluman" : ""
+  return adaPosterSlot(slot, semPenceramah) ? "poster" : ""
+}
+const adaPosterSlot = (slot, semPenceramah) =>
+  !slot.programRasmi && !(slot.status === "Ganti" && !slot.ganti) && !!semPenceramah.find(p => p.nama === namaSebenar(slot))?.gambar_url

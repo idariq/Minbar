@@ -43,6 +43,16 @@ function ikutWaktu(rona, waktu) {
   return w ? { ...rona, langit: w.langit({ terang: rona.cerah, ...rona }), awan: w.awan } : rona
 }
 
+/** Rona yang sama tetapi redup, untuk poster makluman. Kecerahan setiap warna dikekalkan supaya teks tetap jelas. */
+export function redupkan(rona) {
+  const w = c => {
+    const [r, g, b] = c[0] === "#" ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+/g).map(Number)
+    const kelabu = 0.299 * r + 0.587 * g + 0.114 * b
+    return "#" + [r, g, b].map(x => Math.round(x * 0.35 + kelabu * 0.65).toString(16).padStart(2, "0")).join("")
+  }
+  return Object.fromEntries(Object.entries(rona).map(([k, v]) => [k, Array.isArray(v) ? v.map(([p, c]) => [p, w(c)]) : v && w(v)]))
+}
+
 export function ronaPoster(slot) {
   const nama = getNamaProgram(slot)
   if (RONA_PROGRAM[nama]) return ikutWaktu(RONA_PROGRAM[nama], slot.waktu)
