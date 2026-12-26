@@ -3,6 +3,7 @@ import { BookOpen, Users2, Wallet, Lock } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useLeretGelongsor } from "../hooks/useLeret.js"
+import PratontonTab from "../components/layout/PratontonTab.jsx"
 import { RUANG_NAV } from "../constants/layout.js"
 import KepalaMinbar from "../components/ui/KepalaMinbar.jsx"
 import BottomNav from "../components/layout/BottomNav.jsx"
@@ -12,6 +13,8 @@ import PortalJadual from "./portal/PortalJadual.jsx"
 import PortalPegawai from "./portal/PortalPegawai.jsx"
 import LaporanBendahari from "./LaporanBendahari.jsx"
 
+// Tajuk kepala setiap paparan, untuk pratonton semasa dileret
+const TAJUK_PORTAL = { jadual: "Jadual kuliah", pegawai: "Imam dan bilal", bendahari: "Laporan kewangan" }
 const PAPARAN = [
   { kunci: "jadual", label: "Kuliah", ikon: BookOpen },
   { kunci: "pegawai", label: "Pegawai", ikon: Users2 },
@@ -76,10 +79,8 @@ export default function Portal({ token, onKeLogMasuk }) {
   }, [token, semak])
 
   const tukar = t => { window.scrollTo(0, 0); setTab(t) }
-  const leret = useLeretGelongsor(tab, arah => {
-    const senarai = info?.paparan || [], sebelah = senarai[senarai.findIndex(p => p.kunci === tab) + arah]
-    return sebelah ? tukar(sebelah.kunci) : false
-  })
+  const tabSebelah = arah => info?.paparan?.[info.paparan.findIndex(p => p.kunci === tab) + arah]
+  const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!tabSebelah(arah), pindah: arah => tukar(tabSebelah(arah).kunci) })
 
   if (fasa === "memuat") return <Skrin tajuk="Mengesahkan akses…" />
   if (fasa === "ralat") return <Skrin ikon={Lock} tajuk="Sambungan bermasalah" mesej="Tidak dapat menghubungi pelayan. Semak sambungan internet anda."><Butang penuh={false} onClick={() => { setFasa("memuat"); buka(pin || null) }}>Cuba lagi</Butang></Skrin>
@@ -100,10 +101,13 @@ export default function Portal({ token, onKeLogMasuk }) {
   const banyak = paparan.length > 1
   return (
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: banyak ? RUANG_NAV : 0, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
-      <div {...leret} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+      <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+      <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
       {tab === "jadual" && <PortalJadual token={token} pin={pinSah} />}
       {tab === "pegawai" && <PortalPegawai token={token} pin={pinSah} />}
       {tab === "bendahari" && <LaporanBendahari token={token} pin={pinSah} portal onAdminLogin={onKeLogMasuk} />}
+      {jiran && <PratontonTab gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK_PORTAL[tabSebelah(jiran.arah).kunci]} sub="Masjid Parit Setongkat" />}
+      </div>
       </div>
       {banyak && <BottomNav aktif={tab} onTukar={tukar} senarai={paparan} label="Paparan portal" />}
     </div>

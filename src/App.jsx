@@ -10,6 +10,7 @@ import JadualPegawai from "./pages/JadualPegawai.jsx"
 import Portal from "./pages/Portal.jsx"
 import LaporanBendahari from "./pages/LaporanBendahari.jsx"
 import { useLeretGelongsor } from "./hooks/useLeret.js"
+import PratontonTab from "./components/layout/PratontonTab.jsx"
 import { useKembaliSistem } from "./hooks/useKembaliSistem.js"
 import VersiBaharu from "./components/layout/VersiBaharu.jsx"
 import BottomNav from "./components/layout/BottomNav.jsx"
@@ -27,6 +28,7 @@ function Termuat() {
 import { RUANG_NAV } from "./constants/layout.js"
 
 const URUTAN_TAB = ["utama", "kuliah", "pegawai", "wang"] // sama dengan bar bawah
+const TAJUK_TAB = { kuliah: { tajuk: "Kuliah", sub: "Masjid Parit Setongkat" }, pegawai: { tajuk: "Imam dan bilal", sub: "Jadual setiap bulan" }, wang: { tajuk: "Bendahari", sub: "Masjid Parit Setongkat" } }
 
 function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
@@ -61,10 +63,8 @@ function AppDalaman() {
   }
 
   // Leret kiri/kanan antara empat tab utama (tidak dalam Tetapan dan skrin di bawahnya)
-  const leret = useLeretGelongsor(tab, arah => {
-    const kini = URUTAN_TAB.indexOf(tab), t = URUTAN_TAB[kini + arah]
-    return kini >= 0 && t ? tukarTab(t) : false
-  })
+  const tabSebelah = arah => (URUTAN_TAB.includes(tab) ? URUTAN_TAB[URUTAN_TAB.indexOf(tab) + arah] : undefined)
+  const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!tabSebelah(arah), pindah: arah => tukarTab(tabSebelah(arah)) })
 
   if (portalToken) return (
     <Portal token={portalToken} onKeLogMasuk={() => {
@@ -83,7 +83,9 @@ function AppDalaman() {
 
   return (
     <div style={{ height: "100dvh", display: "flex", flexDirection: "column", boxSizing: "border-box", paddingBottom: RUANG_NAV, overflowX: "clip" }}>
-      <div {...leret} style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+      <div ref={bekas} style={{ flex: 1, minHeight: 0, overflow: "clip", display: "flex", flexDirection: "column" }}>
+      <div ref={landasan} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>
       {tab === "utama" && (
         <HariIni
           daftarPenjaga={daftarPenjaga}
@@ -96,6 +98,9 @@ function AppDalaman() {
       {(dalamBulan || ["templat", "musim", "rujukan"].includes(tab)) && <BiroPendidikan key={dalamBulan ? "bulan" : tab} mod={tab} onPulang={() => setTab("tetapan")} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
       {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} />}
       {tab === "tetapan" && <Tetapan onPulang={() => setTab("utama")} onBuka={setTab} onLogKeluar={() => supabase.auth.signOut()} />}
+      </div>
+      {jiran && <PratontonTab gaya={jiran.gaya} utama={tabSebelah(jiran.arah) === "utama"} {...TAJUK_TAB[tabSebelah(jiran.arah)]} />}
+      </div>
       </div>
       <BottomNav aktif={tabBar} onTukar={tukarTab} />
     </div>
