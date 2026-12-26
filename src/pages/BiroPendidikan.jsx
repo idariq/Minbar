@@ -82,8 +82,8 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   const [pratontonBendahari, setPratontonBendahari] = useState(false)
   const [pratontonPoster, setPratontonPoster] = useState(null)
   const [showSenaraiKad, setShowSenaraiKad] = useState(false)
-  const [hariPilih, setHariPilih] = useState("")  // ISO: hari (dan minggu) yang dipapar dalam Jadual
-  const [helai, setHelai] = useState(null)        // helaian terbuka dalam Jadual: { jenis: "slot" | "borang" | "kongsi" | "wa", slotId? }
+  const [hariPilih, setHariPilih] = useState("")  // ISO: hari (dan minggu) yang dipapar dalam Kuliah
+  const [helai, setHelai] = useState(null)        // helaian terbuka dalam Kuliah: { jenis: "slot" | "borang" | "kongsi" | "wa", slotId? }
   const [templatExpandGrup, setTemplatExpandGrup] = useState({})
   const [templFormGrup, setTemplFormGrup] = useState({ hari: "Isnin", waktu: "Maghrib" })
   const autoJanaRan = useRef(false)
@@ -204,10 +204,10 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     if (mod in SKRIN_TETAPAN) return bolehTutupTemplat()
     if (!tabSama) {
       if (!(await simpanDahulu())) return false
-      keAkar() // Jadual dan Wang berkongsi halaman ini: tab lain bermula di skrin utamanya
+      keAkar() // Kuliah dan Bendahari berkongsi halaman ini: tab lain bermula di skrin utamanya
       return true
     }
-    const kini = sekarangMalaysia().iso // tekan "Jadual" sekali lagi = pulang ke jadual, pada hari ini
+    const kini = sekarangMalaysia().iso // tekan "Kuliah" sekali lagi = pulang ke jadual, pada hari ini
     if (bulanAktif && kini.startsWith(bulanAktif.bulan)) setHariPilih(kini)
     keAkar()
   }
@@ -929,7 +929,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
       if (kira.tambah || kira.buang || kira.ubah || kira.kekal) kerja.push({ r, salinan, ...kira })
     }
     const boleh = kerja.filter(k => k.tambah || k.buang || k.ubah), kekal = kerja.reduce((n, k) => n + k.kekal, 0)
-    const teksKekal = kekal ? ` ${kekal} kuliah yang sudah direkod atau diubah tidak disentuh. Semak sendiri dalam Jadual.` : ""
+    const teksKekal = kekal ? ` ${kekal} kuliah yang sudah direkod atau diubah tidak disentuh. Semak sendiri dalam tab Kuliah.` : ""
     if (!boleh.length) { notis(`Tetapan disimpan.${teksKekal}`, "ok"); return }
     const huraian = k => `${k.r.label}: ${[k.tambah && `${k.tambah} ditambah`, k.buang && `${k.buang} dikeluarkan`, k.ubah && `${k.ubah} dikemas`].filter(Boolean).join(", ")}.`
     if (!(await sahkan({ tajuk: "Susun semula jadual?", mesej: `Tetapan disimpan. Jadual ini sudah dijana dan boleh disusun semula. ${boleh.map(huraian).join(" ")}${teksKekal}`, labelYa: "Susun semula", labelBatal: "Biarkan" }))) return
@@ -942,7 +942,7 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   // ── LOADING ────────────────────────────────────────────────────────────────
   if (loading || (view === "senarai" && !data && bulanList.length > 0 && !mulaSiap)) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
-      <BarTajuk tajuk={SKRIN_TETAPAN[mod] || (mod === "wang" ? "Wang" : "Jadual")} sub="Masjid Parit Setongkat" />
+      <BarTajuk tajuk={SKRIN_TETAPAN[mod] || (mod === "wang" ? "Bendahari" : "Kuliah")} sub="Masjid Parit Setongkat" />
       <SkeSenarai />
     </div>
   )

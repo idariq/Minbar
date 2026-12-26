@@ -78,7 +78,7 @@ function BorangPenceramah({ addPgKitab, addPgList, editPenceramah: e, editPgKita
   )
 }
 
-/** Senarai penceramah: cari, tambah, dan buka borang. Dikongsi skrin Rujukan dan helaian dalam Jadual. */
+/** Senarai penceramah: cari, tambah, dan buka borang. Dikongsi skrin Rujukan dan helaian dalam Kuliah. */
 export default function PengurusPenceramah(p) {
   const { C } = useTheme()
   const { editPenceramah, muatPenceramahSediaAda, penceramahBaru, semPenceramah, setEditPenceramah, setPenceramahBaru, tambahPenceramah } = p

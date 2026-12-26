@@ -14,7 +14,7 @@ import AksesPortal from "../components/AksesPortal.jsx"
 // Setiap skrin bermula di atas (bekas tatal dikongsi dalam App)
 const keAtas = el => el?.scrollIntoView({ block: "start" })
 
-/** Tetapan: jadual (templat, penceramah, pegawai), pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
+/** Tetapan: kuliah (templat, musim, penceramah), pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const { C, mode, setMode } = useTheme()
   const { notis } = useUi()
@@ -84,7 +84,7 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
     <div key="utama" ref={keAtas}>
       <BarTajuk tajuk="Tetapan" onKembali={onPulang} />
       <div style={{ padding: "4px 20px 32px" }}>
-      <h2 style={{ ...h2, marginTop: 0 }}>Jadual</h2>
+      <h2 style={{ ...h2, marginTop: 0 }}>Kuliah</h2>
       <Kumpulan>
       {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
       {baris(MoonStar, "Ramadan dan raya", "Tarikh, cuti dan Kuliah Asar", () => onBuka("musim"))}

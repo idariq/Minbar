@@ -35,7 +35,7 @@ function AppDalaman() {
   const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | musim | rujukan
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
   const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
-  const [buka, setBuka] = useState(null) // { id?, tab?, slotId? } — apa yang diminta dibuka dalam tab Jadual/Wang
+  const [buka, setBuka] = useState(null) // { id?, tab?, slotId? } — apa yang diminta dibuka dalam tab Kuliah/Bendahari
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))

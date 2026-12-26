@@ -14,7 +14,7 @@ const HARI = { Isnin: "Isn", Selasa: "Sel", Rabu: "Rab", Khamis: "Kha", Jumaat: 
 const rm = n => `RM ${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`
 const hariBulan = iso => Number(iso.slice(8))
 
-/** Kandungan laporan (tanpa lukisan). Semua jumlah datang daripada kiraLejar, sama seperti skrin Wang. */
+/** Kandungan laporan (tanpa lukisan). Semua jumlah datang daripada kiraLejar, sama seperti tab Bendahari. */
 export function susunLaporan(data, bulan) {
   const lejar = kiraLejar(data, bulan)
   const kos = s => lejar.perSlot[s.id]?.kos || 0

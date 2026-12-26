@@ -3,9 +3,9 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 
 const TAB_UTAMA = [
   { kunci: "utama", label: "Hari ini", ikon: Sun },
-  { kunci: "kuliah", label: "Jadual", ikon: CalendarDays },
+  { kunci: "kuliah", label: "Kuliah", ikon: CalendarDays },
   { kunci: "pegawai", label: "Pegawai", ikon: Users2 },
-  { kunci: "wang", label: "Wang", ikon: Wallet },
+  { kunci: "wang", label: "Bendahari", ikon: Wallet },
 ]
 
 /** Bar navigasi bawah (corak Idariq): 4 tab, ikon tab aktif dalam pil navy. */
