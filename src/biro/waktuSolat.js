@@ -57,9 +57,9 @@ export const mulaMasaMinit = teks => bacaMasa(teks)?.mula ?? null
 const MAS_AMBANG_JAM = 2
 const MULA_DUHA_LALAI = 9 * 60 // jika masa Duha tak boleh dibaca: anggap bermula 9.00 pagi
 
-/** Kelas Pegawai / Majlis Yasin dan Tahlil (ada penceramah/guru/pegawai bertugas): dikira Hadir tepat 12.00 tengah malam hari itu (iaitu bila hari itu sudah berlalu). */
 export const majlisYasin = slot => programSlot(slot) === "Majlis Yasin dan Tahlil"
-export const kelasPegawai = slot => ["Kelas Pegawai", "Majlis Yasin dan Tahlil"].includes(programSlot(slot))
+/** Kelas Pegawai (sahaja): dikira Hadir tepat 12.00 tengah malam hari itu (iaitu bila hari itu sudah berlalu). */
+export const kelasPegawai = slot => programSlot(slot) === "Kelas Pegawai"
 
 /** Minit (waktu Malaysia) selepas itu slot ditanda Hadir secara automatik (kelas pegawai: lihat patutHadirAuto). */
 export function ambangHadirAuto(slot, iso, teksMasa) {
@@ -80,7 +80,7 @@ export function sekarangMalaysia(now = new Date()) {
   return { iso: `${p.year}-${p.month}-${p.day}`, minit: Number(p.hour) * 60 + Number(p.minute) }
 }
 
-/** Sudahkah kuliah ini berlangsung? (Kelas Pegawai dan Majlis Yasin: bila hari itu berlalu) */
+/** Sudahkah kuliah ini berlangsung? (Kelas Pegawai: bila hari itu berlalu; Majlis Yasin ikut masa biasa) */
 export function sudahBerlangsung(slot, iso, teksMasa, sekarang) {
   if (!iso || iso > sekarang.iso) return false
   if (iso < sekarang.iso) return true
