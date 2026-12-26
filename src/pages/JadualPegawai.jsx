@@ -20,7 +20,7 @@ import TabBaris from "../components/ui/TabBaris.jsx"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
 import { formatTarikh } from "../biro/tarikh.js"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
-import { NAMA_WAKTU, PERANAN, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, diganti, kunciRancangan, kuota, ringkasHari, semuaSlot, senaraiGanti } from "../biro/pegawai.js"
+import { NAMA_WAKTU, PERANAN, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, diganti, kunciRancangan, kuota, ringkasHari, semuaSlot, senaraiBertindih, senaraiGanti } from "../biro/pegawai.js"
 import { PilNama } from "./pegawai/NamaPegawai.jsx"
 import RancangHari from "./pegawai/RancangHari.jsx"
 import GantiWaktu from "./pegawai/GantiWaktu.jsx"
@@ -189,8 +189,9 @@ export default function JadualPegawai({ daftarPenjaga, onPulang }) {
   async function kunci() {
     const kosong = belumDiisi(data)
     if (kosong) { notis(`Rancangan belum lengkap: ${kosong} waktu belum diisi.`); return }
-    const tembung = semuaSlot(data).filter(s => s.imam === s.bilal).length
-    if (await sahkan({ tajuk: "Kunci rancangan?", mesej: `${tembung ? `Ada ${tembung} waktu dengan nama imam dan bilal yang sama. ` : ""}Rancangan ini disimpan sebagai Jadual Asal. Perubahan selepas ini direkod sebagai penggantian.`, labelYa: "Kunci" })) ubahKunci(d => kunciRancangan(d, hariIni))
+    const tindih = senaraiBertindih(data), lebih = tindih.length - 5
+    const amaran = tindih.length ? `Nama imam dan bilal sama pada ${tindih.slice(0, 5).join("; ")}${lebih > 0 ? `; dan ${lebih} hari lagi` : ""}. Semak dengan papan dahulu. ` : ""
+    if (await sahkan({ tajuk: "Kunci rancangan?", mesej: `${amaran}Rancangan ini disimpan sebagai Jadual Asal. Perubahan selepas ini direkod sebagai penggantian.`, labelYa: "Kunci" })) ubahKunci(d => kunciRancangan(d, hariIni))
   }
 
   async function bukaSemula() {
