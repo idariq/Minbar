@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { ChevronRight, Mic, Repeat, Smartphone, Users, Sun, Moon, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
+import { ChevronRight, Mic, MoonStar, Repeat, Smartphone, Users, Sun, Moon, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
@@ -87,6 +87,7 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       <h2 style={{ ...h2, marginTop: 0 }}>Jadual</h2>
       <Kumpulan>
       {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
+      {baris(MoonStar, "Ramadan dan raya", "Tarikh, cuti dan Kuliah Asar", () => onBuka("musim"))}
       {baris(Mic, "Penceramah dan kitab", "Senarai nama, pengisian dan program", () => onBuka("rujukan"))}
       {baris(Users, "Imam dan bilal", "Isi jadual pegawai sebulan", () => onBuka("pegawai"))}
       </Kumpulan>

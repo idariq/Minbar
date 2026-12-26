@@ -20,6 +20,8 @@ import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
 import { cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import SenaraiView from "../biro/views/SenaraiView.jsx"
+import MusimView from "../biro/views/MusimView.jsx"
+import { bulanDalamMusim, musimLalai, segarkanMusim, susunSemula, tarikhLalai } from "../biro/musim.js"
 import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
@@ -28,7 +30,7 @@ import { tanpaHelwa, migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJ
 import { adaLejar, isninAhad, kiraLejar, terapkanLejar, bukaanBulan } from "../biro/lejar.js"
 
 // Skrin yang dibuka daripada Tetapan: tidak memerlukan bulan, dan pulang ke Tetapan bila ditutup
-const SKRIN_TETAPAN = { templat: "Templat mingguan", rujukan: "Penceramah dan kitab" }
+const SKRIN_TETAPAN = { templat: "Templat mingguan", musim: "Ramadan dan raya", rujukan: "Penceramah dan kitab" }
 
 /** `mod`: "kuliah" (Jadual) | "wang" | kunci SKRIN_TETAPAN. */
 export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onBukaDiguna }) {
@@ -64,6 +66,8 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     catch { return migrasiTemplat(TEMPLATE_JADUAL.map(g => ({ ...g, minggu: g.minggu.map(m => ({ ...m })) }))) }
   })
   const [templatUbah, setTemplatUbah] = useState(false)
+  const [musim, setMusim] = useState(null) // tetapan Ramadan dan raya yang tersimpan; null = belum ditetapkan
+  const [musimDraf, setMusimDraf] = useState(null) // perubahan yang belum disimpan dalam MusimView
   const [masaWaktu, setMasaWaktu] = useState(() => {
     try { const s = localStorage.getItem("alc_biro_masa_waktu"); return { ...WAKTU_MASA_DEFAULT, ...(s ? JSON.parse(s) : {}) } }
     catch { return { ...WAKTU_MASA_DEFAULT } }
@@ -190,9 +194,9 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     return i < 0 ? undefined : bulanList[i - arah] // senarai: terbaharu dahulu
   }
   const keAkar = () => { if (mod in SKRIN_TETAPAN) onPulang(); else setView(dataRef.current ? "bulan" : "senarai") }
-  const bolehTutupTemplat = async () => !templatUbah || await sahkan({ tajuk: "Tutup tanpa simpan?", mesej: "Perubahan pada templat belum disimpan dan akan hilang.", labelYa: "Tutup", bahaya: true })
+  const bolehTutupTemplat = async () => !(templatUbah || musimDraf) || await sahkan({ tajuk: "Tutup tanpa simpan?", mesej: "Perubahan belum disimpan dan akan hilang.", labelYa: "Tutup", bahaya: true })
   async function kembaliDalam() {
-    if (view === "templat" && !(await bolehTutupTemplat())) return false
+    if (["templat", "musim"].includes(view) && !(await bolehTutupTemplat())) return false
     keAkar()
   }
   async function sebelumTukarTab(tabSama) {
@@ -236,6 +240,11 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     const asas = await supabase.from("tetapan").select("bendahari_token").maybeSingle()
     return { data: { ...asas.data, _dbSedia: false } }
   }
+  /** Tetapan Ramadan dan raya. Lajur belum wujud (migration 00000015) = belum ditetapkan; ralat lain dilaporkan supaya jadual tidak dijana tanpanya. */
+  async function muatMusim() {
+    const { data: t, error } = await supabase.from("tetapan").select("musim_ramadan").maybeSingle()
+    return { nilai: t?.musim_ramadan?.mula ? t.musim_ramadan : null, gagal: !!error && !/column|schema cache/i.test(error.message) }
+  }
   // Terapkan nilai DB ke state. Jika DB masih kosong tetapi peranti ini ada nilai lama dalam localStorage,
   // hantar sekali ke DB (migrasi automatik) supaya peranti lain turut menerimanya. Mengembalikan templat semasa.
   function terapkanTetapanBiro(t) {
@@ -266,22 +275,25 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
       ? await supabase.from("tetapan").update(patch).eq("id", true)
       : await supabase.from("tetapan").insert({ id: true, ...patch })
     if (error) {
-      notis(/column|schema cache/i.test(error.message) ? "Tetapan belum boleh dikongsi — jalankan migration 00000012_tetapan_biro.sql dahulu." : "Gagal menyimpan tetapan: " + error.message)
+      notis(/column|schema cache/i.test(error.message) ? `Tetapan belum boleh disimpan. Jalankan SQL ${"musim_ramadan" in patch ? "00000015_ramadan_raya.sql" : "00000012_tetapan_biro.sql"} dahulu.` : "Gagal menyimpan tetapan: " + error.message)
       return false
     }
     return true
   }
   async function muatSemua() {
     setLoading(true)
-    const [{ data: b, error: ralatB }, { data: p }, { data: s }, { data: tetapan }] = await Promise.all([
+    const [{ data: b, error: ralatB }, { data: p }, { data: s }, { data: tetapan }, musimDb] = await Promise.all([
       supabase.from("biro_bulan").select("id,bulan,label,dikemas_pada").order("bulan", { ascending: false }),
       supabase.from("biro_penceramah").select("*").order("nama"),
       supabase.from("biro_senarai").select("*").order("nilai"),
       muatTetapanBiro(),
+      muatMusim(),
     ])
     if (ralatB) notis("Gagal memuat senarai bulan: " + ralatB.message)
     if (tetapan?.bendahari_token) setBendahariLink(`${window.location.origin}/?bendahari=${tetapan.bendahari_token}`)
     const templatSemasa = terapkanTetapanBiro(tetapan)
+    const musimSemasa = segarkanMusim(musimDb.nilai, p || [])
+    setMusim(musimSemasa)
     let senaraiBulan = b || []
     setBulanList(senaraiBulan)
     setSemPenceramah(p || [])
@@ -291,13 +303,13 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     if (!autoJanaRan.current) {
       autoJanaRan.current = true
       const today = new Date()
-      if (today.getDate() >= 27) {
+      if (today.getDate() >= 27 && !musimDb.gagal) {
         const nextDate = new Date(today.getFullYear(), today.getMonth() + 1, 1)
         const nextYYYYMM = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`
         const sudahAda = senaraiBulan.some(x => x.bulan === nextYYYYMM)
         if (!sudahAda) {
           const warisan = await muatWarisanKewangan(nextYYYYMM, senaraiBulan)
-          const newData = terapkanLejar(terapkanWarisan(janaJadualDariTemplate(nextYYYYMM, templatSemasa), warisan), warisan)
+          const newData = terapkanLejar(terapkanWarisan(janaJadualDariTemplate(nextYYYYMM, templatSemasa, musimSemasa), warisan), warisan)
           const lbl = labelDariBulan(nextYYYYMM)
           const { error: ralatJana } = await supabase.from("biro_bulan").insert({ bulan: nextYYYYMM, label: lbl, data: newData })
           // 23505 = bulan itu sudah dijana serentak oleh pengguna lain — bukan ralat sebenar
@@ -513,9 +525,9 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
       if (!lepas) { setSimpanLoading(false); notis("Tiada bulan sebelum ini untuk disalin."); return }
       const { data: rek, error: ralatLepas } = await supabase.from("biro_bulan").select("data,bulan").eq("id", lepas.id).single()
       if (ralatLepas || !rek?.data) { setSimpanLoading(false); notis("Gagal membaca bulan lepas: " + (ralatLepas?.message || "tiada data")); return }
-      newData = janaJadualDariBulanLepas(formBulan.bulan, rek.data, rek.bulan)
+      newData = janaJadualDariBulanLepas(formBulan.bulan, rek.data, rek.bulan, musimKini)
     } else {
-      newData = formBulan.kaedah === "template" ? janaJadualDariTemplate(formBulan.bulan, templatData) : dataKosong(formBulan.bulan)
+      newData = formBulan.kaedah === "template" ? janaJadualDariTemplate(formBulan.bulan, templatData, musimKini) : dataKosong(formBulan.bulan)
     }
     const warisan = await muatWarisanKewangan(formBulan.bulan, bulanList)
     newData = terapkanLejar(terapkanWarisan(newData, warisan), warisan)
@@ -885,6 +897,38 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
     notis("Templat disimpan dan dikongsi ke semua peranti.", "ok")
   }
 
+  // ── Ramadan dan raya ──
+  const hariIniISO = sekarangMalaysia().iso
+  const musimKini = segarkanMusim(musim, semPenceramah)
+  // Tetapan tahun lepas: kekalkan penceramah dan pilihan, cadangkan tarikh tahun baharu
+  const musimSkrin = musimDraf || (musimKini && musimKini.sambung > hariIniISO ? musimKini : { ...musimLalai(hariIniISO, penceramahList), ...musimKini, ...tarikhLalai(hariIniISO) })
+  const musimBelumSimpan = !!musimDraf || musimSkrin !== musimKini
+
+  async function simpanMusim() {
+    const baru = musimSkrin, lama = musimKini
+    if (!(await simpanTetapanBiro({ musim_ramadan: baru }))) return
+    setMusim(baru); setMusimDraf(null)
+    // Bulan yang sudah dijana: tawar susun semula hari yang terlibat sahaja
+    const { data: senarai, error } = await supabase.from("biro_bulan").select("id,bulan,label,data,dikemas_pada").gte("bulan", hariIniISO.slice(0, 7)).order("bulan")
+    if (error) { notis("Tetapan disimpan, tetapi gagal menyemak jadual yang sudah dijana: " + error.message); return }
+    const kerja = []
+    for (const r of senarai || []) {
+      if (!bulanDalamMusim(r.bulan, baru) && !bulanDalamMusim(r.bulan, lama)) continue
+      const salinan = structuredClone(r.data)
+      const kira = susunSemula(salinan, { bulan: r.bulan, hariIni: hariIniISO, lama, musim: baru, biasa: janaJadualDariTemplate(r.bulan, templatData), baru: janaJadualDariTemplate(r.bulan, templatData, baru) })
+      if (kira.tambah || kira.buang || kira.ubah || kira.kekal) kerja.push({ r, salinan, ...kira })
+    }
+    const boleh = kerja.filter(k => k.tambah || k.buang || k.ubah), kekal = kerja.reduce((n, k) => n + k.kekal, 0)
+    const teksKekal = kekal ? ` ${kekal} kuliah yang sudah direkod atau diubah tidak disentuh. Semak sendiri dalam Jadual.` : ""
+    if (!boleh.length) { notis(`Tetapan disimpan.${teksKekal}`, "ok"); return }
+    const huraian = k => `${k.r.label}: ${[k.tambah && `${k.tambah} ditambah`, k.buang && `${k.buang} dikeluarkan`, k.ubah && `${k.ubah} dikemas`].filter(Boolean).join(", ")}.`
+    if (!(await sahkan({ tajuk: "Susun semula jadual?", mesej: `Tetapan disimpan. Jadual ini sudah dijana dan boleh disusun semula. ${boleh.map(huraian).join(" ")}${teksKekal}`, labelYa: "Susun semula", labelBatal: "Biarkan" }))) return
+    let gagal = 0
+    for (const k of boleh) if (!(await simpanBulan("biro_bulan", k.r, k.salinan)).ok) gagal++
+    if (gagal) { setMusimDraf(baru); notis("Sebahagian jadual gagal disusun semula. Semak sambungan, kemudian tekan Simpan sekali lagi.") }
+    else notis("Tetapan disimpan dan jadual disusun semula.", "ok")
+  }
+
   // ── LOADING ────────────────────────────────────────────────────────────────
   if (loading || (view === "senarai" && !data && bulanList.length > 0 && !mulaSiap)) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
@@ -901,6 +945,9 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
 
   // ── TEMPLAT JADUAL ─────────────────────────────────────────────────────────
   if (view === "templat") return <TemplatView {...{ samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat: kembaliDalam, cariPenceramah, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, semPenceramah, senaraiProgram, setTemplFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templatData, templatExpandGrup, templatUbah }} />
+
+  // ── RAMADAN DAN RAYA ──
+  if (view === "musim") return <MusimView musim={musimSkrin} belumSimpan={musimBelumSimpan} onUbah={patch => setMusimDraf({ ...musimSkrin, ...patch })} onSimpan={simpanMusim} onKembali={kembaliDalam} {...{ penceramahList, templatData }} />
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
   if (view === "bulan" && data) return <BulanView {...{ mod, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariLink, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiProgram, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />

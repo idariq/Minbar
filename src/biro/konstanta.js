@@ -11,7 +11,7 @@ export const PENCERAMAH_SEDIA_ADA = [
   "Ustaz Omar bin Abu Bakar",
   "Ustaz Hj. Ilham bin Imam",
   "Ustazah Hajah Maryamah binti Kamijan",
-  "Ustaz Hafizul Izani bin Lufti Amir",
+  "Ustaz Hafizul Izani bin Lutfi Amir",
   "Ustaz Jamingan bin Sukran",
   "Ustaz Fadhil bin Muhammad Amin",
   "Ustaz Hj. Paruddin bin Md. Naroh",
@@ -93,7 +93,7 @@ export const NAMA_BULAN_SINGKAT = ["", "Jan", "Feb", "Mac", "Apr", "Mei", "Jun",
 
 export const BULAN_SINGKAT_MAP = { Jan:1, Feb:2, Mac:3, Apr:4, Mei:5, Jun:6, Jul:7, Ogos:8, Sep:9, Okt:10, Nov:11, Dis:12 }
 
-export const WAKTU_SORT = { Subuh: 0, Duha: 1, Asar: 1.5, Jumaat: 2, Maghrib: 3, Isyak: 4 }
+export const WAKTU_SORT = { Subuh: 0, Duha: 1, Jumaat: 2, Asar: 2.5, Maghrib: 3, Isyak: 4 }
 
 // Jam anggaran slot tamat (untuk tentukan "dah lepas" secara auto)
 export const WAKTU_CUTOFF_HOUR = { Subuh: 8, Duha: 11, Asar: 17, Jumaat: 15, Maghrib: 20, Isyak: 22 }
@@ -102,7 +102,7 @@ export const TEMPLATE_JADUAL = [
   // AHAD Subuh
   { hari: "Ahad", waktu: "Subuh", minggu: [
     { ke: 1, penceramah: "Ustaz Hj. Mohamad bin Abdullah", pengisian: "Pengajian Am", kadar: 100, sarapan: 50 },
-    { ke: 2, penceramah: "Ustaz Hafizul Izani bin Lufti Amir", pengisian: "Pengajian Am", kadar: 100, sarapan: 50 },
+    { ke: 2, penceramah: "Ustaz Hafizul Izani bin Lutfi Amir", pengisian: "Pengajian Am", kadar: 100, sarapan: 50 },
     { ke: 3, penceramah: "Ustaz Jumat bin Jamil", pengisian: "Pengajian Am", kadar: 100, sarapan: 50 },
     { ke: 4, penceramah: "Ustaz Che Nur Azizi Aizuddin bin Che Abd Kadir", pengisian: "Tafsir – Kitab Tafsir Nurul Ehsan", kadar: 100, sarapan: 50 },
     { ke: 5, penceramah: "Ustaz Che Nur Azizi Aizuddin bin Che Abd Kadir", pengisian: "Tafsir – Kitab Tafsir Nurul Ehsan", kadar: 100, sarapan: 50 },
@@ -170,7 +170,7 @@ export const TEMPLATE_JADUAL = [
   { hari: "Jumaat", waktu: "Jumaat", minggu: [
     { ke: 1, penceramah: "Ustaz Iskandar bin Hamzah", pengisian: "Tazkirah Jumaat", kadar: 100, sarapan: 0 },
     { ke: 2, penceramah: "Ustaz Omar bin Abu Bakar", pengisian: "Tazkirah Jumaat", kadar: 100, sarapan: 0 },
-    { ke: 3, penceramah: "Ustaz Hafizul Izani bin Lufti Amir", pengisian: "Tazkirah Jumaat", kadar: 100, sarapan: 0 },
+    { ke: 3, penceramah: "Ustaz Hafizul Izani bin Lutfi Amir", pengisian: "Tazkirah Jumaat", kadar: 100, sarapan: 0 },
     { ke: 4, penceramah: "Ustaz Norhisham bin Jaliman", pengisian: "Tazkirah Jumaat", kadar: 100, sarapan: 0 },
     { ke: 5, penceramah: "Ustaz Lutfi bin Abdul Latif", pengisian: "Tazkirah Jumaat", kadar: 100, sarapan: 0 },
   ]},

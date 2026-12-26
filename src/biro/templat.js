@@ -1,6 +1,7 @@
 import { tarikhKeISO } from "./tarikh.js"
 import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL, PROGRAM_BUKAN_HELWA, PROGRAM_TIADA_SAGUHATI } from "./konstanta.js"
 import { mingguKosong } from "./kosong.js"
+import { bulanDalamMusim, kuliahAsar, slotMusim } from "./musim.js"
 
 /** Susun slot tetap ikut hari (Ahad→Sabtu) kemudian waktu (Subuh→Isyak); slot tak dikenali ke hujung. */
 /** Solat Tasbih khas untuk Kuliah Duha sahaja (bukan program lain yang kebetulan pada waktu Duha). */
@@ -52,22 +53,22 @@ export function cariTarikhMingguKe(tahun, bulan, hariDOW, mingguKe) {
   return null
 }
 
-export function janaJadualDariTemplate(yyyymm, sumberTemplat) {
+export function janaJadualDariTemplate(yyyymm, sumberTemplat, musim) {
   // sumberTemplat = templat dikongsi (Supabase) yang dihantar pemanggil; jika tiada, guna lalai dalam kod
   return binaDariTemplat(yyyymm, migrasiTemplat(Array.isArray(sumberTemplat) && sumberTemplat.length
     ? sumberTemplat
-    : TEMPLATE_JADUAL.map(g => ({ ...g, minggu: g.minggu.map(m => ({ ...m })) }))))
+    : TEMPLATE_JADUAL.map(g => ({ ...g, minggu: g.minggu.map(m => ({ ...m })) }))), musim)
 }
 
 /**
  * Salin susunan bulan lepas ke bulan baharu: setiap slot dipadankan ke hari yang sama dalam minggu
  * ke-n bulan baharu (cth. Rabu minggu ke-2 → Rabu ke-2). Hanya slot kuliah biasa disalin; program
- * rasmi, status/tangguh/ganti dan kewangan (agihan/baki) TIDAK disalin.
+ * rasmi, Kuliah Asar Ramadan, status/tangguh/ganti dan kewangan (agihan/baki) TIDAK disalin.
  */
-export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
+export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas, musim) {
   const kumpulan = []
   for (const m of dataLepas?.minggu || []) for (const s of m.slots || []) {
-    if (s.programRasmi || (s.jenisProgram || "").startsWith("Program ")) continue
+    if (s.musim || s.programRasmi || (s.jenisProgram || "").startsWith("Program ")) continue
     const iso = tarikhKeISO(s.tarikh, bulanLepas)
     if (!iso) continue
     const d = new Date(iso + "T00:00:00")
@@ -81,10 +82,11 @@ export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas) {
       }]
     })
   }
-  return binaDariTemplat(yyyymm, kumpulan)
+  return binaDariTemplat(yyyymm, kumpulan, musim)
 }
 
-function binaDariTemplat(yyyymm, tmplSource) {
+/** `musim` = tetapan Ramadan dan raya (lihat musim.js); null = templat biasa sepanjang bulan. */
+function binaDariTemplat(yyyymm, tmplSource, musim) {
   const [tahun, bulan] = yyyymm.split("-").map(Number)
   const label = NAMA_BULAN_SINGKAT[bulan]
   const LABEL_MINGGU = [
@@ -92,16 +94,16 @@ function binaDariTemplat(yyyymm, tmplSource) {
     "Minggu 4 (22-28)", "Minggu 5 (29+)"
   ]
   const kumpulan = [[], [], [], [], []]
+  const kosong = { status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", anjakanKe: "", anjakanDari: "" }
+  const letak = (hariNum, slot) => { if (slot) kumpulan[Math.floor((hariNum - 1) / 7)].push({ id: crypto.randomUUID(), tarikh: `${hariNum} ${label}`, ...slot, ...kosong, _h: hariNum }) }
+  const iso = hariNum => `${yyyymm}-${String(hariNum).padStart(2, "0")}`
 
   for (const tmpl of tmplSource) {
     const dow = HARI_DOW_MAP[tmpl.hari]
     for (const m of tmpl.minggu) {
       const hariNum = cariTarikhMingguKe(tahun, bulan, dow, m.ke)
       if (!hariNum) continue
-      const idx = hariNum <= 7 ? 0 : hariNum <= 14 ? 1 : hariNum <= 21 ? 2 : hariNum <= 28 ? 3 : 4
-      kumpulan[idx].push({
-        id: crypto.randomUUID(),
-        tarikh: `${hariNum} ${label}`,
+      letak(hariNum, slotMusim({
         hari: tmpl.hari,
         waktu: tmpl.waktu,
         pengisian: m.pengisian,
@@ -110,10 +112,13 @@ function binaDariTemplat(yyyymm, tmplSource) {
         kadar: m.kadar,
         sarapan: bolehSarapan(tmpl.waktu, m.jenisProgram) ? (Number(m.sarapan) || 0) : 0,
         muslimat: !!m.muslimat, solatTasbih: bolehTasbih(tmpl.waktu, m.jenisProgram) && !!m.solatTasbih, masaKustom: m.masaKustom || "",
-        status: "", ganti: "", sebenar: false, dariGanjak: false, ditangguhJadual: false, programRasmi: false, notaProgram: "", anjakanKe: "", anjakanDari: "",
-        _h: hariNum
-      })
+      }, iso(hariNum), musim))
     }
+  }
+
+  for (let h = 1; h <= new Date(tahun, bulan, 0).getDate(); h++) {
+    const a = kuliahAsar(iso(h), musim)
+    letak(h, a && { ...a, pengisian: "", jenisProgram: "", sarapan: 0, muslimat: false, solatTasbih: false })
   }
 
   for (const k of kumpulan) {
@@ -122,8 +127,10 @@ function binaDariTemplat(yyyymm, tmplSource) {
   }
 
   const minggu = kumpulan
+    .slice(0, Math.ceil(new Date(tahun, bulan, 0).getDate() / 7))
     .map((slots, i) => ({ id: crypto.randomUUID(), label: LABEL_MINGGU[i], agihan: 0, slots }))
-    .filter(m => m.slots.length > 0)
+    // Semasa cuti raya satu minggu penuh boleh kosong: kekalkan supaya minggu ke-n sentiasa sepadan dengan tarikhnya
+    .filter(m => m.slots.length > 0 || bulanDalamMusim(yyyymm, musim))
 
   return {
     masjid: "Masjid Parit Setongkat",
