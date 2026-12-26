@@ -96,7 +96,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
                   return (
                     <span key={w + h} style={{ minWidth: 0, display: "flex", paddingInline: lebar ? 3 : 0 }}>
                       {kolum.map(([p, l]) => {
-                        const nama = s[p] || "", rona = ronaPegawai(nama), [latar, teks] = rona ? C.rona[rona] : [nama ? C.card : "transparent", C.txt]
+                        const nama = s[p] || "", rona = ronaPegawai(nama, p), [latar, teks] = rona ? C.rona[rona] : [nama ? C.card : "transparent", C.txt]
                         const ganti = diganti(s, p), sama = !dikunci && nama && s.imam === s.bilal
                         return (
                           <button key={p} type="button" className="kotak-papan" onClick={() => tekan([s], p)}
@@ -131,7 +131,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
                 {lebar && <span style={{ fontSize: 15, fontWeight: "700" }}>{l}</span>}
                 <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(62px, 1fr))", gap: 7 }}>
                   {[...senarai, ...baharu].map(n => {
-                    const pilih = kuas?.p === p && kuas.nama === n, [latar, teks] = ronaPegawai(n) ? C.rona[ronaPegawai(n)] : [C.bg, C.txt]
+                    const pilih = kuas?.p === p && kuas.nama === n, [latar, teks] = ronaPegawai(n, p) ? C.rona[ronaPegawai(n, p)] : [C.bg, C.txt]
                     return (
                       <button key={n} type="button" aria-pressed={pilih} onClick={() => setKuas(pilih ? null : { p, nama: n })} style={{ minWidth: 0, minHeight: 50, padding: "4px 2px", borderRadius: 13, border: `1px solid ${C.border}`, background: latar, color: teks, fontSize: 15, lineHeight: 1.2, fontWeight: "700", letterSpacing: "-0.02em", cursor: "pointer", overflowWrap: "anywhere", ...(pilih && terpilih) }}>
                         {n}{!dikunci && <span style={{ display: "block", fontSize: 13, fontWeight: "600" }}>{k[n] || 0}</span>}
