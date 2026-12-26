@@ -10,7 +10,7 @@ export const GILIRAN = { imam: ["Firdaus", "Haziq", "Hazim"], bilal: ["Yusof", "
 const PENGGANTI = { imam: ["Asri"], bilal: ["Adris", "Asri"] }
 // Warna sama dengan magnet di papan masjid
 const RONA = { Firdaus: "jingga", Haziq: "kuning", Hazim: "langit", Yusof: "hijau", Tussin: "ungu", Asri: "merah" }
-/** Hazim ada dua tugas: biru pekat sebagai imam, biru muda sebagai bilal (seperti e-Jadual). */
+/** Hazim ada dua tugas: biru lembut sebagai imam, biru langit sebagai bilal (seperti e-Jadual). */
 export const ronaPegawai = (nama, peranan) => (nama === "Hazim" && peranan === "imam" ? "pekat" : RONA[nama] || null)
 
 /** Rancangan dan rekod penggantian bermula Januari 2027; bulan sebelumnya kekal diisi waktu demi waktu. */
