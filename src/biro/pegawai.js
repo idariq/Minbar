@@ -30,13 +30,6 @@ export function ayatSasaran(data) {
   return lebih === 0 ? `${asas} waktu setiap orang` : `${asas} waktu seorang, ${lebih === 1 ? "seorang" : "dua orang"} ${asas + 5}`
 }
 
-/** Nama paling banyak pada satu hari, dan waktu yang berbeza daripadanya. */
-export function ringkasHari(slots, peranan) {
-  const k = kira(slots, s => s[peranan])
-  const utama = Object.keys(k).sort((a, b) => k[b] - k[a])[0] || ""
-  return { utama, lain: utama ? slots.filter(s => s[peranan] !== utama).map(s => ({ waktu: s.waktu, nama: s[peranan] })) : [] }
-}
-
 export const belumDiisi = data => semuaSlot(data).filter(s => !s.imam || !s.bilal).length
 
 /** Hari dan waktu yang nama imam dan bilalnya sama, cth. ["Ahad 3 Jan: Subuh, Isyak", "Isnin 4 Jan: sehari"]. */
@@ -72,6 +65,9 @@ export function pilihanGanti(slot, peranan) {
   const senarai = [...new Set([biasa, ...GILIRAN[peranan], ...PENGGANTI[peranan]])].filter(n => n && n !== asal)
   return { biasa, senarai }
 }
+
+/** Nama di bawah papan: giliran, pengganti biasa (selepas dikunci), dan nama lain yang sudah ada dalam jadual. */
+export const namaPapan = (data, peranan, dikunci) => [...new Set([...GILIRAN[peranan], ...(dikunci ? PENGGANTI[peranan] : []), ...kuota(data, peranan).map(x => x.nama)])]
 
 /** Semua nama, untuk pilihan "Nama lain". */
 export const SEMUA_PEGAWAI = [...new Set([...GILIRAN.imam, ...GILIRAN.bilal, ...PENGGANTI.bilal])]

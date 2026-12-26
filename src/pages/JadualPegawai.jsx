@@ -20,9 +20,8 @@ import TabBaris from "../components/ui/TabBaris.jsx"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
 import { formatTarikh } from "../biro/tarikh.js"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
-import { NAMA_WAKTU, PERANAN, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, diganti, kunciRancangan, kuota, ringkasHari, semuaSlot, senaraiBertindih, senaraiGanti } from "../biro/pegawai.js"
-import { PilNama } from "./pegawai/NamaPegawai.jsx"
-import RancangHari from "./pegawai/RancangHari.jsx"
+import { NAMA_WAKTU, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, kunciRancangan, semuaSlot, senaraiBertindih, senaraiGanti } from "../biro/pegawai.js"
+import PapanIsi from "./pegawai/PapanIsi.jsx"
 import GantiWaktu from "./pegawai/GantiWaktu.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
 import PratontonPoster from "../biro/views/PratontonPoster.jsx"
@@ -100,6 +99,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
   const [papan, setPapan] = useState(null) // gambar papan yang sedang dilihat
   const [laporan, setLaporan] = useState(null) // laporan PDF yang sedang dilihat
   const [menjana, setMenjana] = useState(false)
+  const [lalu, setLalu] = useState([]) // keadaan sebelum setiap isian papan, untuk Undur
   useEffect(() => { dataTerkini.current = data }, [data])
   const [statusSimpan, setStatusSimpan] = useState(null) // null | { jenis: "ralat" | "konflik", mesej? }
   const { notis, sahkan } = useUi()
@@ -147,6 +147,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
     setData(d.data)
     setAdaUbah(false)
     setPilih(null)
+    setLalu([])
     setTab("jadual")
     if (bulanAktif?.id !== rekod.id) setMingguKe(Math.max(0, d.data.minggu.findIndex(m => m.slots.some(s => s.tarikh === hariIni))))
     setView("bulan")
@@ -178,6 +179,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
   }
 
   function kemas(fn) {
+    setLalu(l => [...l.slice(-49), data])
     setData(prev => {
       const next = JSON.parse(JSON.stringify(prev))
       fn(next)
@@ -189,6 +191,16 @@ export default function JadualPegawai({ daftarPenjaga }) {
 
   function kemasSlot(mIdx, id, field, val) {
     kemas(d => { const s = d.minggu[mIdx].slots.find(s => s.id === id); if (s) s[field] = val })
+  }
+
+  function isiPapan(ids, peranan, nama) {
+    kemas(d => { for (const s of semuaSlot(d)) if (ids.includes(s.id)) s[peranan] = nama || s[`${peranan}Asal`] || "" })
+  }
+
+  function undur() {
+    setData(lalu[lalu.length - 1])
+    setLalu(l => l.slice(0, -1))
+    setAdaUbah(true)
   }
 
   async function lihatPapan() {
@@ -218,6 +230,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
     dataTerkini.current = baru
     setData(baru)
     setAdaUbah(true)
+    setLalu([])
     setTab("jadual")
     simpan(null, baru)
   }
@@ -288,7 +301,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
           : <SenaraiBulan bulanList={bulanList} onBuka={bukaBulan} onPadam={padamBulan} amaranPadam="Jika dipadam, jadual imam dan bilal bulan ini hilang dan tidak boleh dikembalikan." />}
       </div>
       {modalBulanBaru && (
-        <Helaian tajuk="Bulan baharu" sub={adaRancangan(formBulan.bulan) ? "Pilih imam dan bilal setiap hari, kemudian kunci rancangan." : "Jadual bermula kosong. Isi imam dan bilal bagi setiap waktu."} onTutup={() => setModalBulanBaru(false)}>
+        <Helaian tajuk="Bulan baharu" sub={adaRancangan(formBulan.bulan) ? "Isi papan ikut papan magnet, kemudian kunci rancangan." : "Jadual bermula kosong. Isi imam dan bilal bagi setiap waktu."} onTutup={() => setModalBulanBaru(false)}>
           <Medan label="Bulan" type="month" jarak={0} value={formBulan.bulan} onChange={e => setFormBulan({ bulan: e.target.value })} />
           <Butang disabled={!formBulan.bulan || simpanLoading} onClick={buatBulanBaru}>{simpanLoading ? "Sedang dibuat…" : "Buat jadual"}</Butang>
         </Helaian>
@@ -313,9 +326,18 @@ export default function JadualPegawai({ daftarPenjaga }) {
   }
   const sudahIsi = semua.filter(x => x.slot.imam && x.slot.bilal).length
   const dikunci = !!data.dikunci, merancang = adaRancangan(bulanAktif?.bulan) && !dikunci
-  const semuaHari = [...new Set(semua.map(x => x.slot.tarikh))].map(t => { const isi = semua.filter(x => x.slot.tarikh === t); return { tarikh: t, hari: isi[0].slot.hari, mIdx: isi[0].mIdx, slots: isi.map(x => x.slot) } })
-  const iHari = merancang ? semuaHari.findIndex(h => h.tarikh === pilih) : -1, hariDipilih = semuaHari[iHari]
-  const isiHari = (waktu, peranan, nama) => kemas(d => { for (const s of semuaSlot(d)) if (s.tarikh === pilih && (!waktu || s.waktu === waktu)) s[peranan] = nama })
+  const papanIsi = merancang || dikunci
+  const tindih = merancang ? senaraiBertindih(data) : []
+  const jumlahHari = new Set(semuaSlot(data).map(s => s.tarikh)).size
+  const hariSiap = jumlahHari - new Set(semuaSlot(data).filter(s => !s.imam || !s.bilal).map(s => s.tarikh)).size
+
+  const tabMinggu = (
+    <div role="tablist" aria-label="Tarikh" style={{ display: "flex", gap: data.minggu.length > 5 ? 4 : 6, padding: "4px 20px 8px", flexShrink: 0 }}>
+      {data.minggu.map((m, i) => (
+        <button key={m.id || i} type="button" role="tab" aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 48, padding: 0, whiteSpace: "nowrap", letterSpacing: "-0.02em", borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: data.minggu.length > 5 ? 14 : 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }}>{julat(m)}</button>
+      ))}
+    </div>
+  )
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
@@ -325,37 +347,24 @@ export default function JadualPegawai({ daftarPenjaga }) {
 
       {dikunci && <TabBaris label="Paparan" aktif={tab} onTukar={setTab} tab={[{ kunci: "jadual", label: "Jadual" }, { kunci: "rekod", label: "Rekod" }]} />}
       {dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} /></div> : <>
-      <div role="tablist" aria-label="Tarikh" style={{ display: "flex", gap: data.minggu.length > 5 ? 4 : 6, padding: "4px 20px 8px", flexShrink: 0 }}>
-        {data.minggu.map((m, i) => (
-          <button key={m.id || i} type="button" role="tab" aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 48, padding: 0, whiteSpace: "nowrap", letterSpacing: "-0.02em", borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: data.minggu.length > 5 ? 14 : 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }}>{julat(m)}</button>
-        ))}
-      </div>
+      {papanIsi ? (
+        <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={tabMinggu}>
+          {merancang && <p style={{ margin: "0 2px 12px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>{hariSiap} daripada {jumlahHari} hari siap. Sasaran: {ayatSasaran(data)}.</p>}
+          {tindih.length > 0 && <p role="status" style={{ margin: "0 0 12px", padding: "10px 14px", borderRadius: 14, background: C.warningLt, color: C.warningTxt, fontSize: 15, lineHeight: 1.45 }}>Nama imam dan bilal sama: {tindih.slice(0, 5).join("; ")}{tindih.length > 5 && `; dan ${tindih.length - 5} hari lagi`}.</p>}
+          <Butang varian="sekunder" saiz="sm" ikon={CalendarDays} disabled={menjana} onClick={lihatPapan} style={{ background: C.card, color: C.navyTxt, fontSize: 16 }}>{menjana ? "Sedang disediakan…" : "Lihat papan"}</Butang>
+          {merancang && <Butang ikon={Lock} disabled={simpanLoading} onClick={kunci} style={{ marginTop: 10 }}>Kunci sebagai Jadual Asal</Butang>}
+        </PapanIsi>
+      ) : <>
+      {tabMinggu}
       <div style={{ padding: "0 20px 6px", flexShrink: 0 }}><Butang varian="sekunder" saiz="sm" ikon={CalendarDays} disabled={menjana} onClick={lihatPapan} style={{ background: C.card, color: C.navyTxt, fontSize: 16 }}>{menjana ? "Sedang disediakan…" : "Lihat papan"}</Butang></div>
       <div key={mingguKe} style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}>
-        {merancang && <>
-          <Kumpulan style={{ marginTop: 8 }}>{PERANAN.map(([p, l]) => (
-            <div key={p} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
-              <span style={{ width: 42, flexShrink: 0, fontSize: 15, fontWeight: "700" }}>{l}</span>
-              <span style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6 }}>{kuota(data, p).map(x => <PilNama key={x.nama} nama={x.nama} peranan={l} nota={`${x.waktu} waktu`} style={{ flex: "1 1 74px", padding: "5px 6px", fontSize: 15, letterSpacing: "-0.02em" }} />)}</span>
-            </div>
-          ))}</Kumpulan>
-          <p style={{ margin: "8px 2px 14px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>{semuaHari.filter(h => h.slots.every(s => s.imam && s.bilal)).length} daripada {semuaHari.length} hari siap. Sasaran: {ayatSasaran(data)}.</p>
-          <Kumpulan>{hari.map(h => (
-            <button key={h.tarikh} type="button" onClick={() => setPilih(h.tarikh)} style={{ width: "100%", minHeight: 64, display: "flex", alignItems: "center", gap: 8, padding: "9px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
-              <span style={{ width: 58, flexShrink: 0 }}><span style={{ display: "block", fontSize: 19, fontWeight: "800", lineHeight: 1.2 }}>{+h.tarikh.slice(8)}</span><span style={{ fontSize: 14, color: C.txtMuted }}>{h.hari}</span></span>
-              {PERANAN.map(([p, l]) => { const { utama, lain } = ringkasHari(h.slots, p); return <PilNama key={p} nama={utama} peranan={l} nota={lain.map(x => `${x.waktu}: ${x.nama || "belum"}`).join(", ")} /> })}
-            </button>
-          ))}</Kumpulan>
-          {!hari.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, color: C.txtMuted }}>Tiada tarikh dalam minggu ini.</p>}
-          <Butang ikon={Lock} disabled={simpanLoading} onClick={kunci} style={{ marginTop: 18 }}>Kunci sebagai Jadual Asal</Butang>
-        </>}
-        {!merancang && hari.map(h => (
+        {hari.map(h => (
           <section key={h.tarikh} ref={h.tarikh === hariIni ? keHariIni : undefined} style={{ marginTop: 18, scrollMarginTop: 0 }}>
             <TajukHari hariIni={h.tarikh === hariIni}>{h.hari}, {formatTarikh(h.tarikh)}</TajukHari>
             <Kumpulan tonjol={h.tarikh === hariIni}>{h.slots.map(s => (
               <button key={s.id} type="button" onClick={() => setPilih(s.id)} style={{ width: "100%", minHeight: 56, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", fontSize: 15, lineHeight: 1.35, textAlign: "left", cursor: "pointer" }}>
                 <LencanaWaktu waktu={s.waktu} />
-                {dikunci ? PERANAN.map(([p, l]) => <PilNama key={p} nama={s[p]} peranan={l} nota={diganti(s, p) ? `Ganti ${s[`${p}Asal`]}` : ""} />) : s.imam || s.bilal ? <>
+                {s.imam || s.bilal ? <>
                   <span style={{ flex: 1, minWidth: 0, fontWeight: "600", overflowWrap: "anywhere" }}><span className="sr-only">Imam </span>{s.imam || "—"}</span>
                   <span style={{ flex: 1, minWidth: 0, color: C.txtMuted, overflowWrap: "anywhere" }}><span className="sr-only">Bilal </span>{s.bilal || "—"}</span>
                 </> : <span style={{ flex: 1, color: C.txtMuted }}>Belum diisi</span>}
@@ -364,17 +373,16 @@ export default function JadualPegawai({ daftarPenjaga }) {
             ))}</Kumpulan>
           </section>
         ))}
-        {!merancang && !hari.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, color: C.txtMuted }}>Tiada tarikh dalam minggu ini.</p>}
+        {!hari.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, color: C.txtMuted }}>Tiada tarikh dalam minggu ini.</p>}
       </div>
       </>}
-      {adaUbah && <BarisTindakan onBatal={kembaliDariBulan} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
+      </>}
+      {adaUbah && !(papanIsi && tab !== "rekod") && <BarisTindakan onBatal={kembaliDariBulan} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
 
       {laporan && <PratontonPdf dok={laporan} tajuk="Laporan" onTutup={() => setLaporan(null)} />}
       {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
-      {hariDipilih && <RancangHari data={data} hari={hariDipilih} seterusnya={semuaHari[iHari + 1]} onIsi={isiHari} onTutup={() => setPilih(null)}
-        onSeterusnya={() => { const h = semuaHari[iHari + 1]; setMingguKe(h.mIdx); setPilih(h.tarikh) }} />}
       {dikunci && dipilih && <GantiWaktu slot={dipilih.slot} onGanti={(p, n) => kemasSlot(dipilih.mIdx, dipilih.slot.id, p, n)} onTutup={() => setPilih(null)} />}
-      {!dikunci && dipilih && (
+      {!papanIsi && dipilih && (
         <Helaian atas={`${dipilih.slot.hari}, ${formatTarikh(dipilih.slot.tarikh)}`} tajuk={dipilih.slot.waktu} onTutup={() => setPilih(null)}>
           {[["imam", "Imam"], ["bilal", "Bilal"]].map(([k, l]) => (
             <Baris key={k} label={l}><Lungsur bebas label={l} tajuk={l} nilai={dipilih.slot[k]} onUbah={v => kemasSlot(dipilih.mIdx, dipilih.slot.id, k, v)} kosong="Pilih atau taip nama" pilihan={namaCadangan} /></Baris>
