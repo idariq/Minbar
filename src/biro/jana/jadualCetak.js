@@ -14,7 +14,7 @@ import { ronaPoster } from "./ronaPoster.js"
 const W = 2245, H = 1587, SKALA = 1.75   // A2 melintang pada 96dpi; kanvas ~11 juta piksel (had iPhone ~16 juta)
 const TEPI = 36, SELA = 8, SELA_SLOT = 5, PANEL_Y = 240, HARI_Y = PANEL_Y + 22, HARI_T = 44, KAKI = 78
 const GRID_Y = HARI_Y + HARI_T + SELA, GRID_T = H - KAKI - 18 - GRID_Y
-const BIRU = "#0874ad", GELAP = "#0b4a6f", MERAH = "#b3261e"
+const BIRU = "#0874ad", GELAP = "#0b4a6f", MERAH = "#b3261e", PUDAR = "#5b6573"
 const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const JARAK = 1.22   // jarak baris berbanding saiz fon
 
@@ -71,15 +71,19 @@ function susunSlot(ctx, x, lebar, f, elak) {
     const baris = bungkus(ctx, t, berat, z, hadBaris)
     ctx.font = `${berat} ${z}px ${FON}`
     if (baris.some((b, i) => ctx.measureText(b).width > hadBaris(i) + 1)) melimpah = true
-    baris.forEach(b => teks.push({ b, berat, z, warna, coret: jenis === "nama" && ditangguh(slot) }))
+    baris.forEach(b => teks.push({ b, berat, z, warna: ditangguh(slot) && jenis !== "sebab" ? PUDAR : warna }))
     bilangan[jenis] = baris.length
     tinggiTeks += baris.length * z * JARAK
   }
-  if (ditangguh(slot)) tambah("DITANGGUHKAN", 800, 18, MERAH, "tangguh")
   if (nama) { tambah(program, 700, 19, rona.utama, "program"); tambah(nama, 800, 25, TINTA, "nama") }
   else tambah(program, 800, 24, TINTA, "nama")
-  tambah(isi, 600, 18, rona.gelap, "isi")
-  tambah(masa, 600, 18, KELABU, "masa")
+  if (ditangguh(slot)) { // cop menggantikan pengisian dan masa, supaya nama tidak tertutup
+    teks.push({ cop: 20 * f, z: 48 * f / JARAK })
+    tinggiTeks += 48 * f
+  } else {
+    tambah(isi, 600, 18, rona.gelap, "isi")
+    tambah(masa, 600, 18, KELABU, "masa")
+  }
   tambah(slot.notaProgram, 600, 18, KELABU, "nota")
   if (slot.ditangguhJadual && slot.ganti !== "Tiada Pengganti") tambah(slot.ganti, 600, 18, MERAH, "sebab")
   return { ...x, teks, tinggiTeks, foto, teksX, f, melimpah, banyakBaris: bilangan.nama > 3 || bilangan.program > 1, tinggi: Math.max(tinggiTeks, foto) + 16 * f }
@@ -118,6 +122,21 @@ function lukisKepalaA2(ctx, siang, malam, bulanLabel) {
   tulis(bulanLabel, W / 2, PANEL_Y - 30, 800, 50, "#fff", "center")
 }
 
+/** Cop getah "DITANGGUHKAN" senget: tepi kiri di `x`, tengah di `cy`; dikecilkan jika lebih lebar daripada `had`. */
+function lukisCop(ctx, x, cy, had, saiz) {
+  const teks = "DITANGGUHKAN"
+  ctx.save()
+  ctx.font = `800 ${saiz}px ${FON}`
+  const l = ctx.measureText(teks).width + saiz * 1.2, t = saiz * 1.7, k = Math.min(1, had / l)
+  ctx.translate(x + l * k / 2, cy); ctx.rotate(-0.06); ctx.scale(k, k)
+  const kotak = j => { ctx.beginPath(); ctx.roundRect(-l / 2 + j, -t / 2 + j, l - j * 2, t - j * 2, saiz * 0.25) }
+  ctx.fillStyle = "#fff"; kotak(0); ctx.fill()
+  ctx.strokeStyle = MERAH; ctx.lineWidth = saiz * 0.13; kotak(0); ctx.stroke()
+  ctx.lineWidth = saiz * 0.05; kotak(saiz * 0.2); ctx.stroke()
+  penulis(ctx)(teks, 0, saiz * 0.36, 800, saiz, MERAH, "center")
+  ctx.restore()
+}
+
 /** Lukis satu petak hari: kuliah memenuhi petak, nombor tarikh di penjuru kanan atas. */
 function lukisPetak(ctx, hari, senarai, { x, y, lebar, tinggi, jumaat, saizTarikh }, foto) {
   const tulis = penulis(ctx), petak = () => { ctx.beginPath(); ctx.roundRect(x, y, lebar, tinggi, 18) }
@@ -133,10 +152,10 @@ function lukisPetak(ctx, hari, senarai, { x, y, lebar, tinggi, jumaat, saizTarik
     ctx.fillStyle = warna; ctx.fillRect(x, sy, 9, t)
     if (s.nama) lukisBulatSlot(ctx, s.slot, foto[s.nama], x + 22 * s.f + s.foto / 2, tengah, s.foto / 2, s.rona)
     let ty = tengah - s.tinggiTeks / 2
-    for (const { b, berat, z, warna: w, coret } of s.teks) {
+    for (const { b, berat, z, warna: w, cop } of s.teks) {
+      if (cop) { lukisCop(ctx, x + s.teksX, ty + z * JARAK / 2, lebar - s.teksX - 8, cop); ty += z * JARAK; continue }
       const dasar = ty + z * 0.95
       tulis(b, x + s.teksX, dasar, berat, z, w)
-      if (coret) ctx.fillRect(x + s.teksX, dasar - z * 0.32, ctx.measureText(b).width, Math.max(2, z * 0.08))
       ty += z * JARAK
     }
     sy += t + SELA_SLOT
