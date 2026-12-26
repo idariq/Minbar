@@ -34,6 +34,7 @@ export default function JadualView(p) {
   const dalamBulan = iso => iso.startsWith(bulan)
   const minggu = [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(isnin, n))
   const hariMinggu = minggu.filter(dalamBulan)
+  const ke = Math.ceil((+hariMinggu[0].slice(8) - 1) / 7) + 1 // minggu Isnin–Ahad ke berapa dalam bulan, sama dengan gambar jadual minggu
 
   const semua = data.minggu.flatMap((m, mIdx) => m.slots.map(slot => ({ slot, mIdx, iso: tarikhKeISO(slot.tarikh, bulan) })))
     .sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9))
@@ -101,7 +102,10 @@ export default function JadualView(p) {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <button type="button" onClick={() => pindah(-1)} disabled={!bolehUndur} aria-label="Minggu sebelum" style={bulat(bolehUndur)}><ChevronLeft size={22} aria-hidden="true" /></button>
         <div style={{ flex: 1, textAlign: "center" }}>
-          <div aria-live="polite" style={{ fontSize: 16, fontWeight: "700", color: C.txt }}>{+hariMinggu[0].slice(8)}{hariMinggu.length > 1 ? " – " : " "}{hariMinggu.length > 1 ? formatTarikh(hariMinggu[hariMinggu.length - 1]) : formatTarikh(hariMinggu[0]).split(" ")[1]}</div>
+          <div aria-live="polite" style={{ color: C.txt }}>
+            <div style={{ fontSize: 18, lineHeight: 1.3, fontWeight: "800" }}>Minggu {ke}</div>
+            <div style={{ fontSize: 15, lineHeight: 1.3, fontWeight: "600" }}>{+hariMinggu[0].slice(8)}{hariMinggu.length > 1 ? " – " : " "}{hariMinggu.length > 1 ? formatTarikh(hariMinggu[hariMinggu.length - 1]) : formatTarikh(hariMinggu[0]).split(" ")[1]}</div>
+          </div>
         </div>
         <button type="button" onClick={() => pindah(1)} disabled={!bolehMaju} aria-label="Minggu berikut" style={bulat(bolehMaju)}><ChevronRight size={22} aria-hidden="true" /></button>
       </div>

@@ -77,7 +77,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
           const hari = HARI.map((_, h) => m.slots.filter(s => new Date(`${s.tarikh}T00:00:00`).getDay() === h))
           return (
             <section key={m.id || i} aria-label={m.label} style={{ display: "grid", gridTemplateColumns: garis, padding: lebar ? "4px 14px 14px" : "4px 3px 0", color: C.txt }}>
-              <span />
+              {lebar ? <h2 aria-label={`Minggu ${i + 1}`} style={{ alignSelf: "center", textAlign: "center", fontSize: 17, fontWeight: "800" }}>M{i + 1}</h2> : <span />}
               {hari.map((slots, h) => {
                 const s = slots[0], kini = s?.tarikh === hariIni
                 return s ? (
