@@ -7,7 +7,7 @@ const lightTheme = {
   // Rona [latar, teks] untuk lencana waktu, status dan petak ikon
   rona: {
     biru: ["#dbeafe", "#1e40af"], nila: ["#e0e7ff", "#3730a3"], kuning: ["#fef0b8", "#854d0e"], teal: ["#ccfbf1", "#115e59"],
-    jingga: ["#ffe0c2", "#9a3412"], hijau: ["#d3f8df", "#166534"], merah: ["#ffe0e3", "#9f1239"], ungu: ["#efe4ff", "#6b21a8"], langit: ["#cdeefe", "#075985"],
+    jingga: ["#ffe0c2", "#9a3412"], hijau: ["#d3f8df", "#166534"], merah: ["#ffe0e3", "#9f1239"], ungu: ["#efe4ff", "#6b21a8"], langit: ["#cdeefe", "#075985"], pekat: ["#2563eb", "#ffffff"],
   },
   primary: "#2563eb",
   primaryDk: "#1d4ed8",
@@ -58,7 +58,7 @@ const darkTheme = {
   titik: { nila: "#a5b4fc", kuning: "#fbbf24", teal: "#2dd4bf", jingga: "#fb923c", hijau: "#4ade80", merah: "#fb7185", ungu: "#c084fc", langit: "#38bdf8" },
   rona: {
     biru: ["#1e3f73", "#bfdbfe"], nila: ["#34318a", "#d5dcff"], kuning: ["#5c3b05", "#fde68a"], teal: ["#0f4f4a", "#99f6e4"],
-    jingga: ["#6d2a0c", "#fed7aa"], hijau: ["#14532d", "#bbf7d0"], merah: ["#7a1733", "#fecdd3"], ungu: ["#522585", "#e9d5ff"], langit: ["#075478", "#bae6fd"],
+    jingga: ["#6d2a0c", "#fed7aa"], hijau: ["#14532d", "#bbf7d0"], merah: ["#7a1733", "#fecdd3"], ungu: ["#522585", "#e9d5ff"], langit: ["#075478", "#bae6fd"], pekat: ["#2563eb", "#ffffff"],
   },
   primary: "#60a5fa",
   primaryDk: "#3b82f6",

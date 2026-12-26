@@ -193,8 +193,9 @@ export default function JadualPegawai({ daftarPenjaga }) {
     kemas(d => { const s = d.minggu[mIdx].slots.find(s => s.id === id); if (s) s[field] = val })
   }
 
-  function isiPapan(ids, peranan, nama) {
-    kemas(d => { for (const s of semuaSlot(d)) if (ids.includes(s.id)) s[peranan] = nama || s[`${peranan}Asal`] || "" })
+  function isiPapan(isi, peranan) {
+    const nama = new Map(isi.map(x => [x.id, x.nama]))
+    kemas(d => { for (const s of semuaSlot(d)) if (nama.has(s.id)) s[peranan] = nama.get(s.id) })
   }
 
   function undur() {
@@ -334,7 +335,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
   const tabMinggu = (
     <div role="tablist" aria-label="Tarikh" style={{ display: "flex", gap: data.minggu.length > 5 ? 4 : 6, padding: "4px 20px 8px", flexShrink: 0 }}>
       {data.minggu.map((m, i) => (
-        <button key={m.id || i} type="button" role="tab" aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 48, padding: 0, whiteSpace: "nowrap", letterSpacing: "-0.02em", borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: data.minggu.length > 5 ? 14 : 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }}>{julat(m)}</button>
+        <button key={m.id || i} type="button" role="tab" aria-label={`Minggu ${i + 1}, ${julat(m)}`} aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 54, padding: 0, lineHeight: 1.25, whiteSpace: "nowrap", letterSpacing: "-0.02em", borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: 17, fontWeight: "800", fontFamily: "inherit", cursor: "pointer" }}>M{i + 1}<span style={{ display: "block", fontSize: 13, fontWeight: "600" }}>{julat(m)}</span></button>
       ))}
     </div>
   )

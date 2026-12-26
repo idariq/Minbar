@@ -7,8 +7,8 @@ import { BLN, FON, KELABU, MERAH, TINTA, lukisLogo, pastikanFon, penulis } from 
 const L = 2400, T = 1697, TEPI = 40, HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const KEPALA = 122, BAR_HARI = 78, KAKI = 104, LAJUR_WAKTU = 150
 // Kod warna dalam "Panduan Warna" jadual asal masjid
-const MAGNET = { Firdaus: "#FFA93A", Haziq: "#FFE77A", Hazim: "#7AC6FF", Yusof: "#B9EABF", Tussin: "#CABDFF", Adris: "#F3F6F8", Asri: "#F0705F" }
-const warnaMagnet = (nama, peranan) => (nama === "Hazim" && peranan === "bilal" ? "#AFCBFF" : MAGNET[nama] || "#ffffff")
+const MAGNET = { Firdaus: "#FFA93A", Haziq: "#FFE77A", Hazim: "#C4E6FF", Yusof: "#B9EABF", Tussin: "#CABDFF", Adris: "#F3F6F8", Asri: "#F0705F" }
+const warnaMagnet = (nama, peranan) => (nama === "Hazim" && peranan === "imam" ? "#5B9BF5" : MAGNET[nama] || "#ffffff")
 
 const labelBulan = bulan => { const [t, b] = bulan.split("-"); return `${BLN[+b - 1]} ${t}` }
 
