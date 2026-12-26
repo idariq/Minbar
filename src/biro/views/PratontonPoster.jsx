@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Download, MessageCircle, Share2, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { LatarLangit } from "../../components/ui/Langit.jsx"
@@ -11,10 +12,12 @@ function keFail({ dataUrl, filename }) {
 const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.png", { type: "image/png" })] })
 
 /** Pratonton skrin penuh poster / jadual mingguan / kad penceramah: poster dan jadual dikongsi sebagai gambar melalui menu kongsi telefon
+ *  Gambar melintang (`poster.lebar`) dibuka setinggi skrin dan dileret ke sisi; tekan gambar untuk melihat semuanya.
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp. */
 export default function PratontonPoster({ poster, onTutup }) {
   const { C } = useTheme()
   const { notis } = useUi()
+  const [penuh, setPenuh] = useState(false)
   if (!poster) return null
   const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9, boxShadow: "0 3px 10px rgba(0,0,0,0.3)" }
 
@@ -45,9 +48,16 @@ export default function PratontonPoster({ poster, onTutup }) {
       <div style={{ position: "relative", display: "flex", justifyContent: "flex-end", padding: "8px 12px 4px", flexShrink: 0 }}>
         <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: 48, height: 48, border: "none", background: "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
       </div>
-      <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
+      {poster.lebar && !penuh ? (
+        <div role="region" aria-label="Leret untuk melihat hari lain" tabIndex={0} style={{ position: "relative", flex: 1, minHeight: 0, overflowX: "auto", overflowY: "hidden", padding: "0 16px" }}>
+          <button type="button" aria-label="Lihat keseluruhan gambar" onClick={() => setPenuh(true)} style={{ height: "100%", padding: 0, border: "none", background: "none", cursor: "zoom-out", display: "block" }}>
+            <img src={poster.dataUrl} alt={poster.filename} style={{ height: "100%", maxWidth: "none", boxSizing: "border-box", border: "4px solid white", borderRadius: 16, display: "block" }} />
+          </button>
+        </div>
+      ) : <div onClick={poster.lebar ? () => setPenuh(false) : undefined} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
         <img src={poster.dataUrl} alt={poster.filename} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", boxSizing: "border-box", border: "4px solid white", borderRadius: 16, boxShadow: "0 8px 22px rgba(0,0,0,0.4)", display: "block" }} />
-      </div>
+      </div>}
+      {poster.lebar && <p style={{ position: "relative", margin: "10px 20px 0", padding: "8px 14px", borderRadius: 14, background: C.navyDk, textAlign: "center", fontSize: 15, lineHeight: 1.4 }}>{penuh ? "Tekan gambar untuk besarkan." : "Leret ke sisi untuk hari lain. Tekan gambar untuk lihat semua."}</p>}
       <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
         <a href={poster.dataUrl} download={poster.filename} onClick={() => onTutup()} style={{ ...butang, background: "white", color: C.navy }}><Download size={20} aria-hidden="true" /> Muat turun</a>
         {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
