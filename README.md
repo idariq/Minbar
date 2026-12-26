@@ -35,7 +35,7 @@ Pautan Bendahari lama (`?bendahari=`) kekal berfungsi.
 
 `src/biro/musim.js` mengubah templat biasa antara dua tarikh Masihi yang ditetapkan di **Tetapan → Ramadan dan raya**
 (program yang diteruskan, Kuliah Asar mengikut hari, cuti raya). Disimpan dalam `tetapan.musim_ramadan`; migrasi
-`supabase/migrations/00000015_ramadan_raya.sql` (jalankan manual).
+`supabase/migrations/00000015_ramadan_raya.sql` (jalankan manual). Gambar kalendar Kuliah Asar: `src/biro/jana/jadualAsar.js`.
 
 ## Struktur
 

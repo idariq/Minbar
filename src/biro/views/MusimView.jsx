@@ -13,12 +13,14 @@ import { getNamaProgram } from "../program.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari } from "../tarikh.js"
 import Muka from "./Muka.jsx"
+import PratontonPoster from "./PratontonPoster.jsx"
 
 /** Tetapan Ramadan dan raya: tarikh, kuliah yang diteruskan, dan penceramah Kuliah Asar setiap hari. */
-export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKembali, penceramahList, templatData }) {
+export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKembali, janaJadualAsar, penceramahList, pratontonPoster, setPratontonPoster, templatData }) {
   const { C } = useTheme()
   const [edit, setEdit] = useState(null) // indeks hari Kuliah Asar yang sedang diubah
   const [menyimpan, setMenyimpan] = useState(false)
+  const [menjana, setMenjana] = useState(false)
   const ralat = ralatMusim(musim)
   const program = [...new Set([...templatData.flatMap(g => g.minggu.map(m => getNamaProgram({ waktu: g.waktu, jenisProgram: m.jenisProgram }))), ...musim.terus])].filter(n => n !== "Kuliah Asar")
   const perluSemak = asarPerluSemak(musim, penceramahList).length
@@ -33,6 +35,10 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
     setMenyimpan(true)
     try { await onSimpan() } finally { setMenyimpan(false) }
   }
+  async function jana() {
+    setMenjana(true)
+    try { await janaJadualAsar() } finally { setMenjana(false) }
+  }
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <BarTajuk tajuk="Ramadan dan raya" sub={belumSimpan ? "Belum disimpan" : "Tersimpan"} onKembali={onKembali} />
@@ -45,6 +51,8 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
         <div role="status" style={{ padding: "11px 14px", borderRadius: 14, fontSize: 15, fontWeight: "600", lineHeight: 1.45, background: ralat ? C.warningLt : C.rona.biru[0], color: ralat ? C.warningTxt : C.rona.biru[1] }}>
           {ralat || `Ramadan ${kiraHari(musim).puasa} hari, kemudian cuti ${kiraHari(musim).cuti} hari.`}
         </div>
+
+        {!belumSimpan && <div style={{ marginTop: 14 }}><Butang disabled={menjana} onClick={jana}>{menjana ? "Sedang dijana…" : "Gambar jadual Kuliah Asar"}</Butang></div>}
 
         <h2 style={h2}>Diteruskan pada Ramadan</h2>
         <p style={nota}>Yang tidak ditanda akan ditangguhkan. Sarapan Kuliah Subuh menjadi RM 0.</p>
@@ -60,6 +68,7 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
         <div style={{ marginTop: 16 }}><Medan label="Masa Kuliah Asar" jarak={0} value={musim.masaAsar} placeholder="cth: 5.00 – 5.45 petang" petunjuk="Jika kosong, masa tidak dipaparkan." onChange={e => onUbah({ masaAsar: e.target.value })} style={{ background: C.card }} /></div>
       </div>
       {belumSimpan && <BarisTindakan onBatal={onKembali} batalLabel="Tutup" onSimpan={simpan} memuat={menyimpan || !!ralat} simpanLabel={menyimpan ? "Menyimpan…" : "Simpan"} />}
+      <PratontonPoster poster={pratontonPoster} onTutup={() => setPratontonPoster(null)} />
       {a && (
         <Helaian atas="Kuliah Asar Ramadan" tajuk={a.hari} onTutup={() => setEdit(null)}>
           <Baris label="Penceramah">
