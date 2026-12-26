@@ -59,13 +59,16 @@ export const diganti = (slot, peranan) => !!slot[`${peranan}Asal`] && slot[peran
 /** Pengganti yang tiada giliran sendiri tidak boleh membalas waktu, jadi saguhati digalakkan. */
 export const jenisGanti = nama => (GILIRAN.imam.includes(nama) || GILIRAN.bilal.includes(nama) ? "ganti" : "saguhati")
 
-/** Pilihan pengganti satu waktu, yang biasa dahulu: imam diganti Hazim jika dia bilal waktu itu, jika tidak Pengerusi. */
-export function pilihanGanti(slot, peranan) {
+/** Pengganti yang dipilih terus apabila pegawai asal tidak hadir; "" jika perlu dipilih sendiri.
+ *  Imam: Hazim jika dia bilal waktu itu (dia kekal bilal juga), jika tidak Asri. Bilal: Asri untuk Subuh, Adris untuk waktu lain. */
+export function gantiAuto(slot, peranan) {
   const asal = slot[`${peranan}Asal`]
-  const biasa = peranan === "imam" ? (slot.bilalAsal === "Hazim" && asal !== "Hazim" ? "Hazim" : "Asri") : null
-  const senarai = [...new Set([biasa, ...GILIRAN[peranan], ...PENGGANTI[peranan]])].filter(n => n && n !== asal)
-  return { biasa, senarai }
+  const nama = peranan === "imam" ? (slot.bilal === "Hazim" && asal !== "Hazim" ? "Hazim" : "Asri") : slot.waktu === "Subuh" ? "Asri" : "Adris"
+  return nama === asal ? "" : nama
 }
+
+/** Pilihan pengganti satu waktu, tanpa pegawai asal. */
+export const pilihanGanti = (slot, peranan) => [...new Set([gantiAuto(slot, peranan), ...PENGGANTI[peranan], ...GILIRAN[peranan]])].filter(n => n && n !== slot[`${peranan}Asal`])
 
 /** Nama di bawah papan: giliran, pengganti biasa (selepas dikunci), dan nama lain yang sudah ada dalam jadual. */
 export const namaPapan = (data, peranan, dikunci) => [...new Set([...GILIRAN[peranan], ...(dikunci ? PENGGANTI[peranan] : []), ...kuota(data, peranan).map(x => x.nama)])]

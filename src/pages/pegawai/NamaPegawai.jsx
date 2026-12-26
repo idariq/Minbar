@@ -15,20 +15,20 @@ export function PilNama({ nama, peranan, nota, style }) {
   )
 }
 
-/** Butang nama untuk dipilih, diikuti "Nama lain". `nota(nama)` = baris kecil di bawah nama. */
-export function PilihNama({ label, peranan, senarai, nilai, nota, onPilih }) {
+/** Butang nama untuk dipilih, diikuti "Nama lain". */
+export function PilihNama({ label, peranan, senarai, nilai, onPilih }) {
   const { C } = useTheme()
   const lain = nilai && !senarai.includes(nilai) ? nilai : ""
   return (
     <div role="group" aria-label={label}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
         {senarai.map(n => {
-          const [latar, teks] = ronaPegawai(n, peranan) ? C.rona[ronaPegawai(n, peranan)] : [C.bg, C.txt], pilih = n === nilai, kecil = nota?.(n)
+          const [latar, teks] = ronaPegawai(n, peranan) ? C.rona[ronaPegawai(n, peranan)] : [C.bg, C.txt], pilih = n === nilai
           return (
             <button key={n} type="button" aria-pressed={pilih} onClick={() => onPilih(n)} style={{
               minHeight: 58, minWidth: 0, padding: "6px 4px", borderRadius: 14, border: `1px solid ${pilih ? C.navyTxt : C.border}`, boxShadow: pilih ? `0 0 0 2px ${C.navyTxt}` : "none",
               background: latar, color: teks, fontFamily: "inherit", fontSize: 16, lineHeight: 1.25, fontWeight: "700", cursor: "pointer", overflowWrap: "anywhere",
-            }}>{n}{kecil && <span style={{ display: "block", fontSize: 14, fontWeight: "500" }}>{kecil}</span>}</button>
+            }}>{n}</button>
           )
         })}
       </div>

@@ -193,8 +193,9 @@ export default function JadualPegawai({ daftarPenjaga }) {
     kemas(d => { const s = d.minggu[mIdx].slots.find(s => s.id === id); if (s) s[field] = val })
   }
 
-  function isiPapan(ids, peranan, nama) {
-    kemas(d => { for (const s of semuaSlot(d)) if (ids.includes(s.id)) s[peranan] = nama || s[`${peranan}Asal`] || "" })
+  function isiPapan(isi, peranan) {
+    const nama = new Map(isi.map(x => [x.id, x.nama]))
+    kemas(d => { for (const s of semuaSlot(d)) if (nama.has(s.id)) s[peranan] = nama.get(s.id) })
   }
 
   function undur() {
