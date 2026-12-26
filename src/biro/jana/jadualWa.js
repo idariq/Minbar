@@ -3,7 +3,7 @@
 import { WAKTU_SORT } from "../konstanta.js"
 import { isninAhad } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
-import { cariPenceramahDalam, namaSebenar } from "../slot.js"
+import { cariPenceramahDalam, ditangguh, namaSebenar } from "../slot.js"
 import { formatTarikh, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { BLN, CX, FON, KAKI, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisBulatSlot, lukisKaki, lukisMatahari, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
 import { muatImej } from "./foto.js"
@@ -17,7 +17,7 @@ const TEKS_X = TEPI + LEBAR_TARIKH + 26, FOTO_X = W - TEPI - 24 - FOTO, LEBAR_TE
 /** Kuliah yang berlangsung bulan ini, dikumpul ikut minggu Isnin–Ahad: [{ ke, dari, hingga, slots }]. Minggu tanpa kuliah tiada dalam senarai. */
 export function mingguJadual(data, bulan) {
   const semua = (data?.minggu || []).flatMap(m => m.slots || [])
-    .filter(s => (namaSebenar(s) || s.programRasmi) && !s.ditangguhJadual && s.status !== "Tangguh")
+    .filter(s => (namaSebenar(s) || s.programRasmi) && !ditangguh(s))
     .map(slot => ({ slot, iso: tarikhKeISO(slot.tarikh, bulan) }))
     .filter(x => x.iso.startsWith(bulan))
     .sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9))

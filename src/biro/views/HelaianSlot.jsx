@@ -14,7 +14,7 @@ function teksWang(slot, data) {
 }
 
 /** Semua tindakan satu kuliah: kehadiran, pengganti, poster, ubah butiran. */
-export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahList, pilihanPengisian, pilihanProgram, onStatus, onGanti, onPengisianGanti, onProgramGanti, onPoster, posterSedia, onSerahan, onUbah, onTutup }) {
+export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahList, pilihanPengisian, pilihanProgram, onStatus, onGanti, onPengisianGanti, onProgramGanti, onPoster, posterLabel = "Poster", posterSedia, onSerahan, onUbah, onTutup }) {
   const { C } = useTheme()
   const kedua = { minHeight: 52, borderRadius: 16, border: `1px solid ${C.border}`, background: C.bg, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const pengganti = penceramahList.map(p => p.nama)
@@ -59,7 +59,7 @@ export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahLi
       </div>
       {bolehSerahan(slot, data) && <button type="button" onClick={onSerahan} style={{ ...kedua, background: C.rona.hijau[0], color: C.rona.hijau[1], border: "none" }}><HandCoins size={20} aria-hidden="true" /> Bendahari beri mulai sini</button>}
       </>)}
-      {onPoster && <button type="button" onClick={onPoster} disabled={!posterSedia} style={{ ...kedua, opacity: posterSedia ? 1 : 0.6 }}><Image size={20} aria-hidden="true" /> {posterSedia ? "Poster" : "Menjana…"}</button>}
+      {onPoster && <button type="button" onClick={onPoster} disabled={!posterSedia} style={{ ...kedua, opacity: posterSedia ? 1 : 0.6 }}><Image size={20} aria-hidden="true" /> {posterSedia ? posterLabel : "Menjana…"}</button>}
       <button type="button" onClick={onUbah} style={{ minHeight: 46, border: "none", background: "none", color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
         <Pencil size={18} aria-hidden="true" /> Ubah butiran
       </button>

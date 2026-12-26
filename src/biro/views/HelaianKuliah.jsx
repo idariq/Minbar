@@ -3,9 +3,10 @@ import BorangSlot from "./BorangSlot.jsx"
 import SerahanWang from "./SerahanWang.jsx"
 import HelaianSlot from "./HelaianSlot.jsx"
 import { adaLejar } from "../lejar.js"
-import { adaPosterSlot, butiranAsal, labelKelas, pilihanPengisianGanti, terapGanti, terapProgramGanti, terapStatus } from "../slot.js"
+import { LABEL_POSTER, butiranAsal, jenisPoster, labelKelas, pilihanPengisianGanti, terapGanti, terapProgramGanti, terapStatus } from "../slot.js"
 import { pilihanProgramGanti } from "../program.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
+import { sekarangMalaysia } from "../waktuSolat.js"
 
 /** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Jadual dan Wang. */
 export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, data, getMasaSlot, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, senaraiProgram, setHelai, setModalPenceramah, statusSimpan, teksSimpan }) {
@@ -17,6 +18,7 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
   const slot = data.minggu[mIdx].slots.find(s => s.id === helai.slotId)
   const iso = tarikhKeISO(slot.tarikh, bulan)
   const { tajuk, sub } = butiranAsal(slot, penceramahList)
+  const jenis = jenisPoster(slot, iso, sekarangMalaysia().iso, semPenceramah)
   const tutup = () => setHelai(null)
   const ubah = fn => kemas(d => { const s = d.minggu.flatMap(m => m.slots).find(x => x.id === slot.id); if (s) fn(s) })
 
@@ -38,7 +40,7 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
       onGanti={v => ubah(s => { terapGanti(s, v, penceramahList) })}
       pilihanPengisian={pilihanPengisianGanti(slot, penceramahList)} onPengisianGanti={v => ubah(s => { s.pengisianGanti = v })}
       pilihanProgram={pilihanProgramGanti(slot, senaraiProgram)} onProgramGanti={v => ubah(s => { terapProgramGanti(s, v, penceramahList) })}
-      onPoster={adaPosterSlot(slot, semPenceramah) ? poster : null}
+      onPoster={jenis ? poster : null} posterLabel={LABEL_POSTER[jenis]}
       onSerahan={() => setHelai({ jenis: "serahan", slotId: slot.id })}
       onUbah={() => setHelai({ jenis: "borang", slotId: slot.id })}
       onTutup={tutup} />

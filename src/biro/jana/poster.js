@@ -3,11 +3,12 @@
 import { MAJLIS_BESAR_DATA } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
 import { tarikhKeISO } from "../tarikh.js"
+import { ditangguh, ikonSlot } from "../slot.js"
 import { bolehTasbih } from "../templat.js"
-import { BLN, KAKI, KELABU, KERTAS, TINTA, W, berbayang, lukisKaki, muatTeks, pastikanFon, pecahPengisian, penulis } from "./kertas.js"
+import { BLN, KAKI, KELABU, KERTAS, LUKIS_IKON, MERAH, TINTA, W, berbayang, lukisCop, lukisKaki, muatTeks, pastikanFon, pecahPengisian, penulis } from "./kertas.js"
 import { lukisLatarPoster } from "./latarPoster.js"
 import { muatImej } from "./foto.js"
-import { ronaPoster } from "./ronaPoster.js"
+import { redupkan, ronaPoster } from "./ronaPoster.js"
 
 const H = 1440, KAKI_Y = H - KAKI
 const PETAK = 212   // tinggi minimum petak tarikh
@@ -64,13 +65,14 @@ const AYAT_ZIKIR = {
   terjemah: "Ketahuilah, dengan zikrullah itu, tenang tenteramlah hati manusia.", src: "Surah Ar-Ra'd: 28",
 }
 
+/** Poster kuliah; bagi kuliah yang ditangguhkan, poster makluman: warna redup, cop, tanpa ayat, masa dan jemputan. */
 export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster } = ruj
 
   // ── Data ──
   const program = getNamaProgram(slot)
   const majlis = MAJLIS_BESAR_DATA[program]
-  const rona = ronaPoster(slot)
+  const makluman = ditangguh(slot), rona = makluman ? redupkan(ronaPoster(slot)) : ronaPoster(slot)
   const { gelap, utama } = rona
   const masjid = data?.masjid || "Masjid Parit Setongkat"
   const penceramah = (slot.penceramah || "").trim()
@@ -78,7 +80,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const dt = iso ? new Date(iso + "T00:00:00") : null
   const masa = majlis?.masa || getMasaSlot(slot) || ""   // kosong = tidak dipaparkan
   const { topik, kitab } = pecahPengisian(getPengisian(slot), program)
-  const tasbih = slot.solatTasbih && bolehTasbih(slot.waktu, program)
+  const tasbih = !makluman && slot.solatTasbih && bolehTasbih(slot.waktu, program)
   const jemputan = program === "Kelas Muslimat" ? ["Muslimat"] : program === "Tazkirah Jumaat" ? ["Muslimin"] : program === "Kelas Pegawai" ? ["Pegawai", "masjid"] : ["Muslimin", "dan Muslimat"]
 
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
@@ -88,21 +90,24 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const tulis = penulis(ctx)
 
   // ── Maklumat di sebelah petak tarikh; yang kosong tidak dipaparkan ──
-  const blok = [
+  const jenis = ["Kuliah", "Kelas", "Majlis", "Tazkirah"].find(j => program.startsWith(j)) || "Program"
+  const blok = (makluman ? [["", `${jenis} ini ditangguhkan`, 800, 50, 44, MERAH], ["", "Mohon maaf atas kesulitan.", 600, 40, 36, TINTA]] : [
     ["Masa", masa, 800, 48, 38, TINTA], ["Pengisian", topik, 800, 44, 36, utama],
     ["", kitab, 600, 34, 30, TINTA], ["Tempat", masjid, 800, 38, 32, TINTA],
-  ].filter(([, teks]) => teks).map(([label, teks, berat, mula, min, warna], i) => {
+  ]).filter(([, teks]) => teks).map(([label, teks, berat, mula, min, warna], i) => {
     const { baris, saiz } = muatTeks(ctx, teks, berat, (label === "Tempat" ? PELEKAT.kiri : W - 60) - MAKLUMAT_X, mula, min)
-    return { label, baris, saiz, berat, warna, sela: !i ? 0 : label ? 16 : 4 }
+    return { label, baris, saiz, berat, warna, sela: !i ? 0 : label || makluman ? 16 : 4 }
   })
   const tinggiBlok = blok.reduce((n, b) => n + b.sela + (b.label ? 32 : 0) + b.baris.length * b.saiz * 1.12, 0)
   const PH = Math.max(PETAK, tinggiBlok + 8), tinggiSemua = PH + (tasbih ? TASBIH.ruang : 0)
 
   const mula = await lukisLatarPoster(ctx, {
     H, kakiY: KAKI_Y, tinggiIsi: tinggiSemua + 26, rona, waktu: slot.waktu, tajuk: program,
-    ayat: majlis || (program === "Majlis Zikir" ? AYAT_ZIKIR : AYAT_LALAI), nama: penceramah,
+    ayat: makluman ? null : majlis || (program === "Majlis Zikir" ? AYAT_ZIKIR : AYAT_LALAI), nama: penceramah,
     gambarUrl: semPenceramah.find(p => p.nama === slot.penceramah)?.gambar_url,
+    ikon: LUKIS_IKON[ikonSlot(slot)],
   })
+  if (makluman) lukisCop(ctx, 34, 690, 520, 58, true)
   const PY = Math.round(mula + Math.max(0, Math.min(40, (KAKI_Y - 26 - mula - tinggiSemua) / 2)))
 
   // ── Petak tarikh ──
@@ -124,11 +129,11 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
 
   // ── Kaki dan jemputan ──
   lukisKaki(ctx, logo, gelap, masjid, { biro: !majlis })
-  lukisPelekat(ctx, jemputan, utama, teksY)
+  if (!makluman) lukisPelekat(ctx, jemputan, utama, teksY)
 
   // ── Pratonton ──
   const [fy, fm] = (bulanAktif?.bulan || "").split("-")
   const bulanLabel = `${BLN[parseInt(fm) - 1] || ""} ${fy || ""}`.trim()
-  const filename = `${program} (${slot.hari || ""}, Minggu ${mingguKe}) - ${slot.penceramah || ""}${bulanLabel ? ` - ${bulanLabel}` : ""}.png`.replace(/\s+/g, " ").trim()
-  setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename })
+  const filename = `${makluman ? "Ditangguhkan - " : ""}${program} (${slot.hari || ""}, Minggu ${mingguKe}) - ${slot.penceramah || ""}${bulanLabel ? ` - ${bulanLabel}` : ""}.png`.replace(/\s+/g, " ").trim()
+  setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename, tajuk: makluman ? "Poster makluman" : undefined })
 }

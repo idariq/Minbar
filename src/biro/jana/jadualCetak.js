@@ -3,18 +3,18 @@
 import { importSelamat } from "../../importSelamat.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
-import { cariPenceramahDalam, namaSebenar } from "../slot.js"
+import { cariPenceramahDalam, ditangguh, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import {
-  FON, KELABU, KERTAS, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisBulatSlot, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
+  FON, KELABU, KERTAS, MERAH, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisBulatSlot, lukisCop, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
 } from "./kertas.js"
 import { ronaPoster } from "./ronaPoster.js"
 
 const W = 2245, H = 1587, SKALA = 1.75   // A2 melintang pada 96dpi; kanvas ~11 juta piksel (had iPhone ~16 juta)
 const TEPI = 36, SELA = 8, SELA_SLOT = 5, PANEL_Y = 240, HARI_Y = PANEL_Y + 22, HARI_T = 44, KAKI = 78
 const GRID_Y = HARI_Y + HARI_T + SELA, GRID_T = H - KAKI - 18 - GRID_Y
-const BIRU = "#0874ad", GELAP = "#0b4a6f", MERAH = "#b3261e", PUDAR = "#5b6573"
+const BIRU = "#0874ad", GELAP = "#0b4a6f", PUDAR = "#5b6573"
 const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const JARAK = 1.22   // jarak baris berbanding saiz fon
 
@@ -54,7 +54,6 @@ export function bungkus(ctx, teks, berat, saiz, had) {
   return baris
 }
 
-const ditangguh = s => s.ditangguhJadual || s.status === "Tangguh"
 /** Masa yang sudah jelas daripada nama program ("Kuliah Subuh" → selepas solat Subuh) hanya dinyatakan sekali di kaki. */
 const masaJelas = (s, masa) => masa.trim().toLowerCase() === `selepas solat ${s.waktu}`.toLowerCase() && getNamaProgram(s) === `Kuliah ${s.waktu}`
 
@@ -120,21 +119,6 @@ function lukisKepalaA2(ctx, siang, malam, bulanLabel) {
   const lebar = ctx.measureText(bulanLabel).width + 110
   berbayang(ctx, () => { ctx.fillStyle = GELAP; ctx.beginPath(); ctx.roundRect((W - lebar) / 2, PANEL_Y - 88, lebar, 80, 40); ctx.fill() }, 16, 0.35)
   tulis(bulanLabel, W / 2, PANEL_Y - 30, 800, 50, "#fff", "center")
-}
-
-/** Cop getah "DITANGGUHKAN" senget: tepi kiri di `x`, tengah di `cy`; dikecilkan jika lebih lebar daripada `had`. */
-function lukisCop(ctx, x, cy, had, saiz) {
-  const teks = "DITANGGUHKAN"
-  ctx.save()
-  ctx.font = `800 ${saiz}px ${FON}`
-  const l = ctx.measureText(teks).width + saiz * 1.2, t = saiz * 1.7, k = Math.min(1, had / l)
-  ctx.translate(x + l * k / 2, cy); ctx.rotate(-0.06); ctx.scale(k, k)
-  const kotak = j => { ctx.beginPath(); ctx.roundRect(-l / 2 + j, -t / 2 + j, l - j * 2, t - j * 2, saiz * 0.25) }
-  ctx.fillStyle = "#fff"; kotak(0); ctx.fill()
-  ctx.strokeStyle = MERAH; ctx.lineWidth = saiz * 0.13; kotak(0); ctx.stroke()
-  ctx.lineWidth = saiz * 0.05; kotak(saiz * 0.2); ctx.stroke()
-  penulis(ctx)(teks, 0, saiz * 0.36, 800, saiz, MERAH, "center")
-  ctx.restore()
 }
 
 /** Lukis satu petak hari: kuliah memenuhi petak, nombor tarikh di penjuru kanan atas. */
