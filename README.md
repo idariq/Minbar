@@ -31,6 +31,12 @@ fungsi baca-sahaja `portal_*` (security definer) yang menapis kewangan daripada 
 Migrasi: `supabase/migrations/00000011_akses_portal.sql` (jalankan manual di Supabase SQL Editor).
 Pautan Bendahari lama (`?bendahari=`) kekal berfungsi.
 
+## Ramadan dan raya
+
+`src/biro/musim.js` mengubah templat biasa antara dua tarikh Masihi yang ditetapkan di **Tetapan → Ramadan dan raya**
+(program yang diteruskan, Kuliah Asar mengikut hari, cuti raya). Disimpan dalam `tetapan.musim_ramadan`; migrasi
+`supabase/migrations/00000015_ramadan_raya.sql` (jalankan manual).
+
 ## Struktur
 
 - `src/pages/BiroPendidikan.jsx` — skrin utama (jadual bulanan, penceramah, pengisian/kitab)

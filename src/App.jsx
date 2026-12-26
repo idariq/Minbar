@@ -32,7 +32,7 @@ function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
   const [bendahariToken] = useState(() => new URLSearchParams(window.location.search).get("bendahari"))
   const [portalToken] = useState(() => new URLSearchParams(window.location.search).get("portal"))
-  const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | rujukan
+  const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | musim | rujukan
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
   const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
   const [buka, setBuka] = useState(null) // { id?, tab?, slotId? } — apa yang diminta dibuka dalam tab Jadual/Wang
@@ -97,7 +97,7 @@ function AppDalaman() {
           onKeTetapan={() => setTab("tetapan")}
         />
       )}
-      {(dalamBulan || ["templat", "rujukan"].includes(tab)) && <BiroPendidikan key={dalamBulan ? "bulan" : tab} mod={tab} onPulang={() => setTab("tetapan")} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
+      {(dalamBulan || ["templat", "musim", "rujukan"].includes(tab)) && <BiroPendidikan key={dalamBulan ? "bulan" : tab} mod={tab} onPulang={() => setTab("tetapan")} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
       {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} onPulang={() => setTab(asalPegawai)} />}
       {tab === "tetapan" && <Tetapan onPulang={() => setTab("utama")} onBuka={t => (t === "pegawai" ? bukaPegawai("tetapan") : setTab(t))} onLogKeluar={() => supabase.auth.signOut()} />}
       </div>
