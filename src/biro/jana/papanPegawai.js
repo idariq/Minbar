@@ -10,6 +10,8 @@ const KEPALA = 122, BAR_HARI = 78, KAKI = 104, LAJUR_WAKTU = 150
 const MAGNET = { Firdaus: "#FFA93A", Haziq: "#FFE77A", Hazim: "#7AC6FF", Yusof: "#B9EABF", Tussin: "#CABDFF", Adris: "#F3F6F8", Asri: "#F0705F" }
 const warnaMagnet = (nama, peranan) => (nama === "Hazim" && peranan === "bilal" ? "#AFCBFF" : MAGNET[nama] || "#ffffff")
 
+const labelBulan = bulan => { const [t, b] = bulan.split("-"); return `${BLN[+b - 1]} ${t}` }
+
 /** Baris papan (lima baris): hari yang melebihi baris kelima diletakkan di petak kosong baris pertama, seperti papan sebenar. */
 export function barisPapan(bulan) {
   const [t, b] = bulan.split("-").map(Number), mula = new Date(t, b - 1, 1).getDay(), jumlah = new Date(t, b, 0).getDate()
@@ -18,11 +20,13 @@ export function barisPapan(bulan) {
   return Array.from({ length: 5 }, (_, i) => petak.slice(i * 7, i * 7 + 7)).filter(m => m.some(Boolean))
 }
 
-export async function janaPapanPegawai({ bulan, data, masjid = "Masjid Parit Setongkat", draf = false }) {
+/** Lukis papan sebulan. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
+export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, tajuk = "Jadual Imam dan Bilal" }) {
+  const data = asal ? { minggu: [{ slots: semuaSlot(semasa).map(s => ({ ...s, imam: s.imamAsal, bilal: s.bilalAsal })) }] } : semasa
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), tulis = penulis(ctx)
   canvas.width = L; canvas.height = T
-  const [tahun, b] = bulan.split("-"), label = `${BLN[+b - 1]} ${tahun}`
+  const label = labelBulan(bulan)
   const cari = new Map(semuaSlot(data).map(s => [`${s.tarikh} ${s.waktu}`, s]))
   const kotak = (x, y, l, t, warna, garis, tebal = 2, j = 8) => { ctx.beginPath(); ctx.roundRect(x, y, l, t, j); ctx.fillStyle = warna; ctx.fill(); if (garis) { ctx.strokeStyle = garis; ctx.lineWidth = tebal; ctx.stroke() } }
   // Nama dikecilkan hingga muat sebaris; nama yang masih panjang dipotong dengan "…"
@@ -36,7 +40,7 @@ export async function janaPapanPegawai({ bulan, data, masjid = "Masjid Parit Set
 
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, L, T)
   lukisLogo(ctx, logo, TEPI, KEPALA / 2 + 6, 44)
-  tulis(`Jadual Imam dan Bilal ${label}`, TEPI + 112, 66, 800, 54, TINTA)
+  tulis(`${tajuk} ${label}`, TEPI + 112, 66, 800, 54, TINTA)
   tulis(masjid, TEPI + 112, 106, 600, 30, KELABU)
   if (draf) { kotak(L - TEPI - 300, 28, 300, 72, "#fff3cd", "#8a5a00", 3, 36); tulis("Belum muktamad", L - TEPI - 150, 75, 800, 32, "#6b4500", "center") }
 
@@ -91,5 +95,11 @@ export async function janaPapanPegawai({ bulan, data, masjid = "Masjid Parit Set
   const nota = tindih.length ? ["Nama imam dan bilal sama", MERAH] : semuaSlot(data).some(s => PERANAN.some(([p]) => diganti(s, p))) ? ["Pengganti", TINTA] : null
   if (nota) { tulis(nota[0], L - TEPI, ky + 35, 700, 28, nota[1], "right"); const lb = ctx.measureText(nota[0]).width; kotak(L - TEPI - lb - 66, ky + 6, 50, 38, "#fff", nota[1], 6) }
 
+  return canvas
+}
+
+/** Gambar papan untuk pratonton, muat turun dan kongsi. */
+export async function janaPapanPegawai(butiran) {
+  const canvas = await lukisPapan(butiran), label = labelBulan(butiran.bulan)
   return { dataUrl: canvas.toDataURL("image/png"), filename: `Jadual Imam dan Bilal ${label}.png`, tajuk: `Jadual imam dan bilal ${label}`, lebar: true }
 }

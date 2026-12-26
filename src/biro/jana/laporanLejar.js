@@ -1,21 +1,15 @@
 // Laporan kewangan bulan lejar (A4 menegak): muka 1 = jumlah besar, terimaan dan bayaran mingguan; muka seterusnya = senarai kuliah.
 // Dikongsi aplikasi pentadbir dan pautan bendahari. Bulan agihan lama kekal dalam laporanPdf.js / LaporanBendahari.jsx.
-import { importSelamat } from "../../importSelamat.js"
 import { teksSah } from "../serahan.js"
-import fon500 from "../../assets/fonts/PlusJakartaSans-500.ttf?url"
-import fon700 from "../../assets/fonts/PlusJakartaSans-700.ttf?url"
-import fon800 from "../../assets/fonts/PlusJakartaSans-800.ttf?url"
 import { KADAR_HELWA, helwaBerlangsung, ringkasHelwa } from "../helwa.js"
 import { kiraLejar } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
 import { namaSebenar, pengisianRekod } from "../slot.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
-import { muatImej } from "./foto.js"
-import { lukisLogo } from "./kertas.js"
+import { GARIS, KANAN, KELABU, TEPI, TINGGI, TINTA, bukaPdf } from "./kertasPdf.js"
 import { ronaPoster } from "./ronaPoster.js"
 
-const LEBAR = 210, TINGGI = 297, TEPI = 12, KANAN = LEBAR - TEPI, ATAS = 12, BAWAH = TINGGI - 15, KEPALA = 60
-const TINTA = "#141a24", KELABU = "#4a5564", GARIS = "#dde3ec", BIRU = "#0b4a6f", JINGGA = "#8a4b00"
+const ATAS = 12, BAWAH = TINGGI - 15, BIRU = "#0b4a6f", JINGGA = "#8a4b00"
 const HARI = { Isnin: "Isn", Selasa: "Sel", Rabu: "Rab", Khamis: "Kha", Jumaat: "Jum", Sabtu: "Sab", Ahad: "Ahd" }
 const rm = n => `RM ${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`
 const hariBulan = iso => Number(iso.slice(8))
@@ -43,47 +37,11 @@ function julat(senarai) {
   return a === z ? formatTarikh(a) : a.slice(0, 7) === z.slice(0, 7) ? `${hariBulan(a)}–${formatTarikh(z)}` : `${formatTarikh(a)} – ${formatTarikh(z)}`
 }
 
-/** Langit dan masjid untuk kepala muka pertama. */
-async function lukisKepala() {
-  const [logo, masjid] = await Promise.all([muatImej("/logo-masjid.jpg"), muatImej("/masjid-siang.webp")])
-  const z = 8, kanvas = document.createElement("canvas")
-  kanvas.width = LEBAR * z; kanvas.height = KEPALA * z
-  const ctx = kanvas.getContext("2d"); ctx.scale(z, z)
-  const g = ctx.createLinearGradient(0, 0, 0, KEPALA)
-  for (const [p, w] of [[0, "#07609a"], [0.6, "#0f7ab8"], [1, "#4db5e6"]]) g.addColorStop(p, w)
-  ctx.fillStyle = g; ctx.fillRect(0, 0, LEBAR, KEPALA)
-  if (masjid) { const t = 50, l = t * masjid.width / masjid.height; ctx.drawImage(masjid, LEBAR - l + 2, 6, l, t) }
-  for (const [y, w] of [[47.4, "#d6f0ff"], [49, "#ffffff"]]) { ctx.fillStyle = w; ctx.beginPath(); ctx.roundRect(0, y, LEBAR, 30, [7, 7, 0, 0]); ctx.fill() }
-  lukisLogo(ctx, logo, 14, 17.5, 6.5)
-  return kanvas.toDataURL("image/jpeg", 0.92)
-}
-
-const keBase64 = async url => {
-  const r = await fetch(url)
-  if (!r.ok) throw new Error(`Fon tidak dapat dimuat (${r.status})`)
-  let teks = ""
-  for (const b of new Uint8Array(await r.arrayBuffer())) teks += String.fromCharCode(b)
-  return btoa(teks)
-}
-
 /** Jana dokumen jsPDF. `bulan` = "YYYY-MM", `label` = "Disember 2026". */
 export async function janaPdfLejar({ data, bulan, label }) {
-  const [{ jsPDF }, kepala, ...fon] = await Promise.all([importSelamat(() => import("jspdf")), lukisKepala(), ...[fon500, fon700, fon800].map(keBase64)])
-  const doc = new jsPDF({ unit: "mm", format: "a4", compress: true })
-  ;[500, 700, 800].forEach((b, i) => { doc.addFileToVFS(`J${b}.ttf`, fon[i]); doc.addFont(`J${b}.ttf`, `J${b}`, "normal") })
+  const { doc, tulis, pecah, lebarTeks, petak, garis, kepala, kaki } = await bukaPdf()
   const { lejar, minggu, terimaan, belum, iso } = susunLaporan(data, bulan)
 
-  // ── Alat lukisan (y teks = garis dasar) ──
-  const guna = (berat, saiz) => { doc.setFont(`J${berat}`, "normal"); doc.setFontSize(saiz) }
-  const tulis = (teks, x, y, berat, saiz, warna = TINTA, align = "left") => { guna(berat, saiz); doc.setTextColor(warna); doc.text(teks, x, y, { align }) }
-  const pecah = (teks, berat, saiz, lebar) => { guna(berat, saiz); return doc.splitTextToSize(teks || "", lebar) }
-  const lebarTeks = (teks, berat, saiz) => { guna(berat, saiz); return doc.getTextWidth(teks) }
-  const petak = (x, y, l, t, r, isi, tepi, tebal = 0.3) => {
-    if (isi) doc.setFillColor(isi)
-    if (tepi) { doc.setDrawColor(tepi); doc.setLineWidth(tebal) }
-    doc.roundedRect(x, y, l, t, r, r, isi && tepi ? "FD" : isi ? "F" : "S")
-  }
-  const garis = (x1, x2, y, warna = GARIS, tebal = 0.25) => { doc.setDrawColor(warna); doc.setLineWidth(tebal); doc.line(x1, y, x2, y) }
   let y = ATAS
   const mukaBaru = () => { doc.addPage(); y = ATAS }
 
@@ -118,11 +76,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
   }
 
   // ── Muka pertama ──
-  doc.addImage(kepala, "JPEG", 0, 0, LEBAR, KEPALA)
-  tulis("Biro Pendidikan dan Dakwah", 30, 16.6, 700, 10.5, "#ffffff")
-  tulis(data.masjid || "", 30, 21.5, 500, 10.5, "#ffffff")
-  tulis("Laporan kewangan", 14, 36, 800, 26, "#ffffff")
-  tulis(label || "", 14, 44, 700, 14.5, "#ffffff")
+  kepala({ masjid: data.masjid, tajuk: "Laporan kewangan", label })
   y = 57
 
   const hutang = lejar.bersih < 0
@@ -240,12 +194,6 @@ export async function janaPdfLejar({ data, bulan, label }) {
   }
 
   // ── Kaki setiap muka ──
-  const dicetak = new Date().toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric" }), jumlahMuka = doc.getNumberOfPages()
-  for (let n = 1; n <= jumlahMuka; n++) {
-    doc.setPage(n); garis(TEPI, KANAN, TINGGI - 12.5)
-    tulis(`Laporan kewangan ${label || ""}, dicetak ${dicetak}`, TEPI, TINGGI - 8, 500, 9, KELABU)
-    tulis(`Muka ${n} daripada ${jumlahMuka}`, KANAN, TINGGI - 8, 500, 9, KELABU, "right")
-  }
-  doc.setProperties({ title: `Laporan kewangan ${label || ""}`.trim(), subject: data.masjid || "" })
+  kaki(`Laporan kewangan ${label || ""}`.trim(), data.masjid)
   return doc
 }

@@ -1,3 +1,4 @@
+import { FileText } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { PERANAN, prestasi, senaraiGanti } from "../../biro/pegawai.js"
 import { formatTarikh } from "../../biro/tarikh.js"
@@ -6,7 +7,7 @@ import { Kumpulan, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import { PilNama } from "./NamaPegawai.jsx"
 
 /** Peratus hadir setiap pegawai dan senarai penggantian sebulan. */
-export default function RekodPegawai({ data, hariIni, onBukaRancangan }) {
+export default function RekodPegawai({ data, hariIni, menjana, onLaporan, onBukaRancangan }) {
   const { C } = useTheme()
   const tukar = senaraiGanti(data)
   const tajuk = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "20px 0 8px" }
@@ -41,6 +42,7 @@ export default function RekodPegawai({ data, hariIni, onBukaRancangan }) {
         </div>
       ))}</Kumpulan>
     )}
-    <Butang varian="sekunder" onClick={onBukaRancangan} style={{ marginTop: 26 }}>Buka semula rancangan</Butang>
+    <Butang ikon={FileText} disabled={menjana} onClick={onLaporan} style={{ marginTop: 26 }}>{menjana ? "Sedang disediakan…" : "Laporan PDF"}</Butang>
+    <Butang varian="sekunder" onClick={onBukaRancangan} style={{ marginTop: 10 }}>Buka semula rancangan</Butang>
   </>
 }
