@@ -76,3 +76,9 @@ input, select, button {
 
 ::placeholder { color: #66758a; opacity: 1; }
 [data-theme="dark"] ::placeholder { color: #8b9ab0; }
+
+/* Papan imam dan bilal: skrin lebar guna lebar penuh; kotak lebih rendah jika ada tetikus */
+#root:has(.papan-lebar) { max-width: 1320px; }
+.kotak-papan { height: 50px; }
+.papan-lebar .kotak-papan { height: 44px; }
+@media (pointer: fine) { .papan-lebar .kotak-papan { height: 34px; } }
