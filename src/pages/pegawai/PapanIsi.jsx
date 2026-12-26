@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Eraser, Undo2, UserX } from "lucide-react"
+import { Undo2, UserX } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
@@ -15,11 +15,12 @@ const labelPeranan = Object.fromEntries(PERANAN)
 
 /** Papan magnet yang boleh terus diisi: pilih satu nama, kemudian tekan kotak (satu waktu) atau tarikh (lima waktu).
  *  Skrin lebar: sebulan penuh, imam dan bilal bersebelahan. Telefon: seminggu, satu peranan pada satu masa.
- *  `onIsi([{ id, nama }], peranan)`. Tanpa nama: kosongkan (rancangan), atau "Tidak hadir" (sudah dikunci) = isi pengganti
- *  mengikut `gantiAuto`; tekan sekali lagi untuk kembali kepada nama asal.
+ *  Tekan sekali lagi dengan nama yang sama = kosongkan (rancangan), atau kembali kepada nama asal (sudah dikunci).
+ *  `onIsi([{ id, nama }], peranan)`. "Tidak hadir" (nama kosong, sudah dikunci sahaja) = isi pengganti mengikut `gantiAuto`.
+ *  Di telefon seminggu muat tanpa menatal: tinggi kotak ikut ruang yang ada. `butangPapan` di sebelah tab tugas, `children` di bawah kotak.
  *  `onSimpan` hanya diberi apabila ada perubahan yang belum disimpan.
  *  `onButiran(id)`: tekan kotak tanpa memilih nama dalam jadual yang sudah dikunci. */
-export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, children }) {
+export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, butangPapan, children }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const lebar = useSkrinLebar()
@@ -46,16 +47,18 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
       return notis("Pilih nama dahulu, kemudian tekan kotak.")
     }
     if (kuas.p !== p) return notis(kuas.nama ? `${kuas.nama} dipilih untuk ${labelPeranan[kuas.p].toLowerCase()}. Tekan kotak dalam lajur ${labelPeranan[kuas.p]}.` : `Tekan kotak dalam lajur ${labelPeranan[kuas.p]}.`)
-    const tidakHadir = dikunci && !kuas.nama, hadir = tidakHadir ? slots.filter(s => !diganti(s, p)) : []
-    const isi = tidakHadir ? (hadir.length ? hadir.map(s => ({ id: s.id, nama: gantiAuto(s, p) })) : slots.map(s => ({ id: s.id, nama: s[`${p}Asal`] })))
-      : slots.filter(s => kuas.nama !== (s[p] || "")).map(s => ({ id: s.id, nama: kuas.nama }))
-    if (tidakHadir && isi.some(x => !x.nama)) return notis("Pilih nama penggantinya di bawah, kemudian tekan kotak.")
+    const tidakHadir = !kuas.nama
+    const belum = slots.filter(s => (tidakHadir ? !diganti(s, p) : s[p] !== kuas.nama))
+    // Semua sudah bertanda dengan pilihan ini: tekan lagi = batal
+    const isi = belum.length ? belum.map(s => ({ id: s.id, nama: tidakHadir ? gantiAuto(s, p) : kuas.nama }))
+      : slots.filter(s => !dikunci || diganti(s, p)).map(s => ({ id: s.id, nama: dikunci ? s[`${p}Asal`] : "" }))
+    if (tidakHadir && belum.length && isi.some(x => !x.nama)) return notis("Pilih nama penggantinya di bawah, kemudian tekan kotak.")
     if (isi.length) onIsi(isi, p)
   }
 
   const petunjuk = !kuas ? (dikunci ? "Tekan “Tidak hadir” atau nama pengganti, kemudian tekan kotak." : "Pilih nama, kemudian tekan kotak.")
-    : !kuas.nama ? dikunci ? `Tekan kotak ${labelPeranan[kuas.p].toLowerCase()} yang tidak hadir. Tekan lagi untuk batal.` : `Tekan kotak ${labelPeranan[kuas.p].toLowerCase()} untuk dikosongkan.`
-    : `${kuas.nama}${lebar ? ` (${labelPeranan[kuas.p].toLowerCase()})` : ""}: tekan kotak, atau tarikh untuk sehari.`
+    : !kuas.nama ? `Tekan kotak ${labelPeranan[kuas.p].toLowerCase()} yang tidak hadir. Tekan lagi untuk batal.`
+    : `${lebar ? `${kuas.nama} (${labelPeranan[kuas.p].toLowerCase()}): tekan` : "Tekan"} kotak atau tarikh. Tekan lagi untuk ${dikunci ? "batal" : "padam"}.`
   const alat = { flex: 1, minWidth: 0, minHeight: 46, padding: "0 4px", borderRadius: 14, border: `1px solid ${C.border}`, background: C.card, color: C.txt, fontSize: 14, fontWeight: "700", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }
   const terpilih = { border: `1px solid ${C.navyTxt}`, boxShadow: `0 0 0 2px ${C.navyTxt}` }
   const garis = `48px repeat(7, minmax(0, 1fr))`
@@ -63,9 +66,9 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   const barisAlat = (
     <div style={{ display: "flex", gap: 7, ...(lebar ? { flex: "0 1 640px" } : { marginTop: 7 }) }}>
       {!lebar && lain(peranan, labelPeranan[peranan])}
-      {kolum.map(([p, l]) => {
-        const pilih = kuas?.p === p && !kuas.nama, Ikon = dikunci ? UserX : Eraser
-        return <button key={p} type="button" aria-pressed={pilih} onClick={() => setKuas(pilih ? null : { p, nama: "" })} style={{ ...alat, ...(pilih && terpilih) }}>{(lebar || !dikunci) && <Ikon size={17} aria-hidden="true" />}{lebar ? (dikunci ? `${l} tidak hadir` : `Padam ${l.toLowerCase()}`) : dikunci ? "Tidak hadir" : "Padam"}</button>
+      {dikunci && kolum.map(([p, l]) => {
+        const pilih = kuas?.p === p && !kuas.nama
+        return <button key={p} type="button" aria-pressed={pilih} onClick={() => setKuas(pilih ? null : { p, nama: "" })} style={{ ...alat, ...(pilih && terpilih) }}>{lebar && <UserX size={17} aria-hidden="true" />}{lebar ? `${l} tidak hadir` : "Tidak hadir"}</button>
       })}
       <button type="button" disabled={!bolehUndur} onClick={onUndur} style={{ ...alat, opacity: bolehUndur ? 1 : 0.5 }}><Undo2 size={17} aria-hidden="true" />Undur</button>
       {onSimpan && <button type="button" disabled={menyimpan} onClick={onSimpan} style={{ ...alat, flex: 1.15, border: "none", background: C.navy, color: "white", opacity: menyimpan ? 0.6 : 1 }}>{menyimpan ? "Menyimpan…" : "Simpan"}</button>}
@@ -74,18 +77,23 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
 
   return (
     <>
-      <div {...leret} className={lebar ? "papan-lebar" : undefined} style={{ flex: 1, overflowY: "auto", overflowX: "clip" }}>
+      <div {...leret} className={lebar ? "papan-lebar" : undefined} style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "clip", ...(!lebar && { display: "flex", flexDirection: "column" }) }}>
         {!lebar && tabMinggu}
-        {!lebar && <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} />}
+        {lebar ? <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "4px 20px 10px" }}><div style={{ flex: 1, minWidth: 0 }}>{children}</div>{butangPapan}</div> : (
+          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 20px 4px", flexShrink: 0 }}>
+            <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} style={{ flex: 1, margin: 0 }} />
+            {butangPapan}
+          </div>
+        )}
         {minggu.map((m, i) => {
           const hari = HARI.map((_, h) => m.slots.filter(s => new Date(`${s.tarikh}T00:00:00`).getDay() === h))
           return (
-            <section key={m.id || i} aria-label={m.label} style={{ display: "grid", gridTemplateColumns: garis, padding: lebar ? "4px 14px 14px" : "4px 3px 0", color: C.txt }}>
+            <section key={m.id || i} aria-label={m.label} style={{ display: "grid", gridTemplateColumns: garis, color: C.txt, ...(lebar ? { padding: "4px 14px 14px" } : { padding: "2px 3px 0", flex: "1 0 268px", maxHeight: 372, gridTemplateRows: "44px repeat(5, minmax(44px, 1fr))" }) }}>
               {lebar ? <h2 aria-label={`Minggu ${i + 1}`} style={{ alignSelf: "center", textAlign: "center", fontSize: 17, fontWeight: "800" }}>M{i + 1}</h2> : <span />}
               {hari.map((slots, h) => {
                 const s = slots[0], kini = s?.tarikh === hariIni
                 return s ? (
-                  <button key={h} type="button" onClick={() => tekan(slots, lebar ? kuas?.p : peranan)} aria-label={`Isi sehari: ${s.hari}, ${formatTarikh(s.tarikh)}${kini ? " (hari ini)" : ""}`} style={{ minWidth: 0, minHeight: 50, padding: 1.5, border: "none", background: "none", color: "inherit", cursor: "pointer" }}>
+                  <button key={h} type="button" onClick={() => tekan(slots, lebar ? kuas?.p : peranan)} aria-label={`Isi sehari: ${s.hari}, ${formatTarikh(s.tarikh)}${kini ? " (hari ini)" : ""}`} style={{ minWidth: 0, minHeight: lebar ? 50 : 44, padding: 1.5, border: "none", background: "none", color: "inherit", cursor: "pointer" }}>
                     <span style={{ height: "100%", borderRadius: 10, border: `1px solid ${kini ? C.navy : C.border}`, background: kini ? C.navy : C.card, color: kini ? "white" : C.txt, display: "flex", flexDirection: lebar ? "row" : "column", alignItems: "center", justifyContent: "center", gap: lebar ? 6 : 0, lineHeight: 1.15 }}>
                       <span style={{ fontSize: 13, fontWeight: "600" }}>{lebar ? s.hari : SINGKAT[h]}</span><span style={{ fontSize: 17, fontWeight: "800" }}>{+s.tarikh.slice(8)}</span>
                     </span>
@@ -118,7 +126,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
             </section>
           )
         })}
-        <div style={{ padding: "12px 20px 24px", maxWidth: 600, margin: "0 auto" }}>{children}</div>
+        {!lebar && <div style={{ flexShrink: 0, padding: "6px 20px 8px" }}>{children}</div>}
       </div>
 
       <div role="group" aria-label="Nama untuk diisi" onTouchStart={e => { e.leretDiambil = true }} style={{ flexShrink: 0, padding: "8px 12px 10px", background: C.card, color: C.txt, borderTop: `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
