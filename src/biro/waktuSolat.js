@@ -80,14 +80,19 @@ export function sekarangMalaysia(now = new Date()) {
   return { iso: `${p.year}-${p.month}-${p.day}`, minit: Number(p.hour) * 60 + Number(p.minute) }
 }
 
-/** Patutkah slot ini ditanda Hadir auto sekarang? (status kosong, ada penceramah, tarikh/ambang telah lepas; Kelas Pegawai = bila hari itu berlalu) */
-export function patutHadirAuto(slot, iso, teksMasa, sekarang) {
-  if (slot.status || slot.ditangguhJadual || slot.autoTutup || !iso) return false
-  if (!(slot.penceramah || "").trim()) return false
+/** Sudahkah kuliah ini berlangsung? (Kelas Pegawai dan Majlis Yasin: bila hari itu berlalu) */
+export function sudahBerlangsung(slot, iso, teksMasa, sekarang) {
+  if (!iso || iso > sekarang.iso) return false
   if (iso < sekarang.iso) return true
-  if (iso > sekarang.iso) return false
   if (kelasPegawai(slot)) return false // tepat 12.00 tengah malam = apabila hari itu berlalu
   return sekarang.minit >= ambangHadirAuto(slot, iso, teksMasa)
+}
+
+/** Patutkah slot ini ditanda Hadir auto sekarang? (status kosong, ada penceramah, tarikh/ambang telah lepas; Kelas Pegawai = bila hari itu berlalu) */
+export function patutHadirAuto(slot, iso, teksMasa, sekarang) {
+  if (slot.status || slot.ditangguhJadual || slot.autoTutup) return false
+  if (!(slot.penceramah || "").trim()) return false
+  return sudahBerlangsung(slot, iso, teksMasa, sekarang)
 }
 
 /** Keadaan langit semasa untuk kepala skrin: fajar | siang | senja | malam, ikut waktu solat Muar. */

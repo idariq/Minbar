@@ -410,21 +410,24 @@ export default function BiroPendidikan({ mod, onPulang, daftarPenjaga, buka, onB
   }
 
   // Hadir automatik: slot yang masanya sudah lepas (2 jam selepas masuk waktu solat Muar; Duha & kelas HELWA = masa tamat slot)
-  // dan masih tiada status (bukan Ganti/Tangguh) ditanda Hadir (auto). Dijalankan bila bulan dibuka & setiap 5 minit.
+  // dan masih tiada status (bukan Ganti/Tangguh) ditanda Hadir (auto). Dijalankan bila bulan dibuka, setiap 5 minit, dan bila aplikasi dibuka kembali
+  // (telefon membekukan pemasa semasa aplikasi di latar belakang).
   const hadirAutoRef = useRef(null)
   hadirAutoRef.current = () => {
     if (!data || !bulanAktif) return
     const sekarang = sekarangMalaysia()
-    const n = terapHadirAuto(structuredClone(data), bulanAktif.bulan, getMasaSlot, sekarang)
-    if (!n) return
+    const { tanda, ubah } = terapHadirAuto(structuredClone(data), bulanAktif.bulan, getMasaSlot, sekarang)
+    if (!ubah) return
     kemas(d => { terapHadirAuto(d, bulanAktif.bulan, getMasaSlot, sekarang) })
-    notis(`${n} slot ditanda Hadir secara automatik (masa sudah lepas). Semak jika ada yang Ganti atau Tangguh.`, "ok")
+    if (tanda) notis(`${tanda} slot ditanda Hadir secara automatik (masa sudah lepas). Semak jika ada yang Ganti atau Tangguh.`, "ok")
   }
   useEffect(() => {
     if (view !== "bulan" || !bulanAktif?.id) return undefined
     hadirAutoRef.current?.()
     const t = setInterval(() => hadirAutoRef.current?.(), 5 * 60 * 1000)
-    return () => clearInterval(t)
+    const nampak = () => { if (document.visibilityState === "visible") hadirAutoRef.current?.() }
+    document.addEventListener("visibilitychange", nampak)
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", nampak) }
   }, [view, bulanAktif?.id])
 
   function autoAnjakan() {

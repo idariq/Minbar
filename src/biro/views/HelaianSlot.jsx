@@ -56,6 +56,7 @@ export default function HelaianSlot({ slot, data, atas, tajuk, sub, penceramahLi
       <div style={{ fontSize: 15, fontWeight: "600", lineHeight: 1.45 }}>
         {teksWang(slot, data)}
         {slot.hadirAuto && <div style={{ fontWeight: "500", color: C.txtMuted }}>Ditanda Hadir secara automatik.</div>}
+        {slot.autoTutup && !slot.status && <div style={{ fontWeight: "500", color: C.txtMuted }}>Status dikosongkan, jadi tidak ditanda Hadir secara automatik. Tekan Hadir jika kuliah berlangsung.</div>}
       </div>
       {bolehSerahan(slot, data) && <button type="button" onClick={onSerahan} style={{ ...kedua, background: C.rona.hijau[0], color: C.rona.hijau[1], border: "none" }}><HandCoins size={20} aria-hidden="true" /> Bendahari beri mulai sini</button>}
       </>)}
