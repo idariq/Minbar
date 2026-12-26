@@ -19,18 +19,27 @@ function padanLonggar(senarai, nama) {
   return calon.length === 1 ? calon[0] : undefined
 }
 
-/** Anggaran 1 Ramadan akan datang (kalendar Umm al-Qura dalam pelayar); "" jika tidak disokong. */
-export function anggaranRamadan(dariISO) {
+/** Pembaca tarikh Hijri (kalendar Umm al-Qura dalam pelayar): iso → { day, month, year }; null jika tidak disokong. */
+function pembacaHijri() {
   try {
-    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", timeZone: "UTC" })
-    if (!f.resolvedOptions().calendar.startsWith("islamic")) return ""
-    for (let i = 0, iso = dariISO; i < 400; i++, iso = tambahHari(iso, 1)) {
-      const b = Object.fromEntries(f.formatToParts(new Date(iso + "T00:00:00Z")).map(x => [x.type, x.value]))
-      if (b.month === "9" && b.day === "1") return iso
-    }
-  } catch { /* tidak disokong */ }
+    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" })
+    if (!f.resolvedOptions().calendar.startsWith("islamic")) return null
+    return iso => Object.fromEntries(f.formatToParts(new Date(iso + "T00:00:00Z")).map(x => [x.type, x.value]))
+  } catch { return null }
+}
+
+/** Anggaran 1 Ramadan akan datang; "" jika tidak disokong. */
+export function anggaranRamadan(dariISO) {
+  const baca = pembacaHijri()
+  if (baca) for (let i = 0, iso = dariISO; i < 400; i++, iso = tambahHari(iso, 1)) {
+    const { day, month } = baca(iso)
+    if (month === "9" && day === "1") return iso
+  }
   return ""
 }
+
+/** "1448" bagi Ramadan yang bermula pada `mula`; "" jika tidak disokong. */
+export const tahunHijri = mula => pembacaHijri()?.(tambahHari(mula, 10)).year || ""
 
 export function tarikhLalai(hariIni) {
   const mula = anggaranRamadan(hariIni)
@@ -84,6 +93,9 @@ export function kuliahAsar(iso, musim) {
 }
 
 export const bulanDalamMusim = (yyyymm, musim) => !!musim && !ralatMusim(musim) && yyyymm >= musim.mula.slice(0, 7) && yyyymm <= musim.sambung.slice(0, 7)
+
+/** Adakah sebahagian Ramadan jatuh dalam bulan ini (yyyy-mm)? */
+export const ramadanBulan = (yyyymm, musim) => bulanDalamMusim(yyyymm, musim) && yyyymm <= tambahHari(musim.raya, -1).slice(0, 7)
 
 /** Slot yang sudah direkod atau diuruskan oleh pengguna: tidak disentuh semasa jadual disusun semula. */
 const direkod = s => !!(s.status || s.ganti || s.sebenar || s.ditangguhJadual || s.programRasmi || s.notaProgram || s.anjakanKe || s.anjakanDari || s.dariGanjak)

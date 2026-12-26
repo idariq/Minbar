@@ -28,7 +28,7 @@ export function mingguKalendar(bulan) {
 }
 
 /** Bungkus teks; had lebar setiap baris = `had(indeks)`. Baris diseimbangkan supaya tiada perkataan tertinggal seorang diri. */
-function bungkus(ctx, teks, berat, saiz, had) {
+export function bungkus(ctx, teks, berat, saiz, had) {
   ctx.font = `${berat} ${saiz}px ${FON}`
   const lebar = t => ctx.measureText(t).width, kata = teks.split(/\s+/)
   const cuba = k => {
