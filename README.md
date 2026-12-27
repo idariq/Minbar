@@ -46,6 +46,9 @@ Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql` (
 (program yang diteruskan, Kuliah Asar mengikut hari, cuti raya). Disimpan dalam `tetapan.musim_ramadan`; migrasi
 `supabase/migrations/00000015_ramadan_raya.sql` (jalankan manual). Gambar kalendar Kuliah Asar: `src/biro/jana/jadualAsar.js`.
 
+**Pasang sebagai ikon:** pautan portal menawarkan "Pasang Minbar" (`src/pasang.js`, `src/components/PasangMinbar.jsx`). Ikonnya menggunakan
+`public/portal.webmanifest` dan membuka pautan terakhir yang dibuka pada telefon itu. Token tidak ditulis dalam manifest.
+
 ## Waktu solat
 
 `src/biro/takwim.js` menyimpan waktu rasmi Zon 4 (Muar) daripada Takwim Jabatan Mufti Johor, setakat 31 Disember 2027. **Tambah tahun baharu

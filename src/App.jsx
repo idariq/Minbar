@@ -7,12 +7,13 @@ import HariIni from "./pages/HariIni.jsx"
 import Tetapan, { PautanSkrin } from "./pages/Tetapan.jsx"
 import BiroPendidikan from "./pages/BiroPendidikan.jsx"
 import JadualPegawai from "./pages/JadualPegawai.jsx"
-import Portal, { PautanLama } from "./pages/Portal.jsx"
+import Portal, { PautanHilang, PautanLama } from "./pages/Portal.jsx"
 import { useLeretGelongsor } from "./hooks/useLeret.js"
 import TimPegawai from "./pages/pegawai/TimPegawai.jsx"
 import PratontonTab from "./components/layout/PratontonTab.jsx"
 import { useKembaliSistem } from "./hooks/useKembaliSistem.js"
 import VersiBaharu from "./components/layout/VersiBaharu.jsx"
+import { pautanHilang, tokenPautan as portalToken } from "./pasang.js"
 import BottomNav from "./components/layout/BottomNav.jsx"
 
 function Termuat() {
@@ -33,7 +34,6 @@ const TAJUK_TAB = { kuliah: { tajuk: "Kuliah", sub: "Masjid Parit Setongkat" }, 
 function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
   const [pautanLama] = useState(() => new URLSearchParams(window.location.search).has("bendahari")) // ditamatkan; diganti pautan portal
-  const [portalToken] = useState(() => new URLSearchParams(window.location.search).get("portal"))
   const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | musim | rujukan | tim | pautan
   const [asal, setAsal] = useState(null) // { tab, buka } — skrin yang membuka jalan pintas ke skrin Tetapan; null = dibuka dari Tetapan
   const [sorokNav, setSorokNav] = useState(false) // skrin kerja penuh (mengisi jadual pegawai di telefon)
@@ -86,6 +86,7 @@ function AppDalaman() {
       window.location.reload()
     }} />
   )
+  if (pautanHilang) return <PautanHilang />
   if (pautanLama) return (
     <PautanLama onKeLogMasuk={() => {
       window.history.replaceState({}, "", window.location.pathname)

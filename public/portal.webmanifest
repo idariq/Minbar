@@ -1,0 +1,18 @@
+{
+  "id": "/pautan",
+  "name": "Minbar",
+  "short_name": "Minbar",
+  "description": "Jadual Masjid Parit Setongkat",
+  "lang": "ms",
+  "theme_color": "#07609a",
+  "background_color": "#07609a",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/?pautan=1",
+  "icons": [
+    { "src": "/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ikon-192-bulat.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ikon-512-bulat.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

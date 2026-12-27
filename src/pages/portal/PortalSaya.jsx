@@ -13,6 +13,7 @@ import PratontonPoster from "../../biro/views/PratontonPoster.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BottomNav from "../../components/layout/BottomNav.jsx"
 import PratontonTab from "../../components/layout/PratontonTab.jsx"
+import PasangMinbar from "../../components/PasangMinbar.jsx"
 import BarisSolat from "../../components/ui/BarisSolat.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -57,6 +58,9 @@ function HariIni({ nama, saya, isi, kini, onTanda }) {
   const ini = semua.filter(t => t.tarikh === kini.iso)
   const seterusnya = ikutHari(semua.filter(t => t.tarikh > kini.iso && t.jenis !== "diganti"))[0]
   const bertugas = ini.some(t => t.jenis !== "diganti")
+  // Noja tiada giliran sendiri, jadi jadual yang dikunci awal tidak mempunyai tugas untuk dipaparkan sehingga bulannya bermula
+  const siap = Object.values(isi).filter(b => b.bulan > kini.iso.slice(0, 7)).sort((a, b) => a.bulan.localeCompare(b.bulan))[0]
+  if (!bulanIni && !seterusnya && siap) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej={`Jadual ${labelDariBulan(siap.bulan).split(" ")[0]} sudah siap`} petunjuk={`Mulai ${formatTarikh(`${siap.bulan}-01`)}, butang "Saya ganti" akan muncul di sini. Jadual penuh ada dalam Papan.`} /></>
   if (!bulanIni && !seterusnya) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej="Jadual belum tersedia" petunjuk={`Jadual ${labelDariBulan(kini.iso.slice(0, 7) < BULAN_MULA_RANCANGAN ? BULAN_MULA_RANCANGAN : kini.iso.slice(0, 7))} akan dipaparkan di sini selepas dimuktamadkan.`} /></>
   return <>
     <SayaGanti nama={nama} isi={isi} onTanda={onTanda} />
@@ -180,6 +184,7 @@ export default function PortalSaya({ token, pin, nama }) {
               {!bulan ? <SkeSenarai /> : tab === "jadual" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} /> : tab === "papan" ? <Papan bulan={bulan} /> : <RekodSaya nama={nama} bulan={bulan} kini={kini} />}
             </>)}
           </div>
+          {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
           {jiran && <PratontonTab gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub={nama} />}
         </div>
       </div>
