@@ -356,7 +356,7 @@ export default function JadualPegawai({ daftarPenjaga, onPintas, buka, onBukaDig
       {dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} /></div> : <>
       {papanIsi ? (
         <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={tabMinggu}
-          butangPapan={<Butang varian="sekunder" ikon={CalendarDays} penuh={false} aria-label="Lihat papan" disabled={menjana} onClick={lihatPapan} style={{ flexShrink: 0, minHeight: 56, padding: "0 14px", background: C.card, color: C.navyTxt, fontSize: 15, borderRadius: 19 }}>Papan</Butang>}>
+          bolehLintang={merancang} onPapan={lihatPapan} menjana={menjana}>
           {merancang && (
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <p style={{ flex: 1, margin: 0, fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}><strong style={{ color: C.txt }}>{hariSiap} daripada {jumlahHari} hari siap</strong><br />{ayatSasaran(data)}</p>
