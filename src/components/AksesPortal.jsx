@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
+import { notisPautan } from "../biro/tugasSaya.js"
 import { Copy, Plus, Send, Lock, Link2Off } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -84,7 +85,7 @@ export default function AksesPortal() {
     catch { notis("Gagal menyalin. Salin secara manual.") }
   }
   function hantarWA(a) {
-    const mesej = `Assalamualaikum ${a.nama}, berikut pautan jadual Masjid Parit Setongkat:\n${pautanDari(a.token)}${a.perlu_pin ? "\n\nPIN akan dihantar berasingan." : ""}`
+    const mesej = notisPautan({ sapaan: a.nama, isi: "Maklumat masjid boleh dilihat melalui pautan ini:", url: pautanDari(a.token), pin: a.perlu_pin })
     window.open(`https://wa.me/?text=${encodeURIComponent(mesej)}`, "_blank", "noopener")
   }
   async function togolAktif(a) {

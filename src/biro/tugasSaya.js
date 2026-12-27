@@ -46,18 +46,23 @@ export function perananOrang(data, nama) {
   return PERANAN.filter(([p]) => [1, 2, 3].some(n => tim[p + n] === nama) || baris.some(t => t.peranan === p))
 }
 
-/** Mesej WhatsApp yang menyertakan pautan peribadi, mengikut jawatan penerima (cth. ["Imam 3", "Bilal 3"] atau ["Noja"]). */
+/** Mesej WhatsApp bagi sebarang pautan portal, dengan nada notis sistem (bukan kata-kata penghantar). `isi` = perenggan sebelum pautan. */
+export const notisPautan = ({ sapaan, isi, url, cara, pin }) => [
+  "*Minbar | Masjid Parit Setongkat*",
+  `Assalamualaikum ${sapaan}. ${isi}`,
+  url,
+  cara,
+  pin && "Pautan ini memerlukan PIN, yang akan dihantar berasingan.",
+  "_Mesej ini dijana oleh sistem Minbar. Pautan ini untuk penerima sahaja dan tidak boleh dikongsi._",
+].filter(Boolean).join("\n\n")
+
+/** Notis pautan peribadi mengikut jawatan penerima (cth. ["Imam 3", "Bilal 3"] atau ["Noja"]). */
 export function mesejPautan({ nama, jawatan, url, pin }) {
   const tugas = PERANAN.filter(([, l]) => jawatan.some(j => j.startsWith(l))), sebagai = tugas.map(([p]) => p)
-  const [sapaan, untuk, ganti] = jawatan.includes("Pengerusi")
-    ? [nama, "jadual kuliah, jadual imam dan bilal serta laporan kewangan", "imam atau bilal"]
+  const [sapaan, isi, ganti] = jawatan.includes("Pengerusi")
+    ? [nama, "Jadual kuliah, jadual imam dan bilal serta laporan kewangan boleh dilihat melalui pautan ini:", "imam atau bilal"]
     : tugas.length
-      ? [`${tugas[0][1]} ${nama}`, `jadual tugas anda sebagai ${sebagai.join(" dan ")} di`, `${sebagai.join(" atau ")} lain`]
-      : [nama, "jadual imam dan bilal", "bilal"]
-  return `Assalamualaikum ${sapaan}, ini pautan ${untuk} Masjid Parit Setongkat:
-${url}
-
-Jika anda menggantikan ${ganti}, buka pautan ini dan tekan "Saya ganti".
-
-Pautan ini untuk anda sahaja, mohon jangan dikongsi.${pin ? " PIN akan dihantar berasingan." : ""}`
+      ? [`${tugas[0][1]} ${nama}`, `Jadual tugas anda sebagai ${sebagai.join(" dan ")} boleh dilihat melalui pautan ini:`, `${sebagai.join(" atau ")} lain`]
+      : [nama, "Jadual imam dan bilal boleh dilihat melalui pautan ini:", "bilal"]
+  return notisPautan({ sapaan, isi, url, pin, cara: `Apabila menggantikan ${ganti}, buka pautan ini dan tekan "Saya ganti".` })
 }
