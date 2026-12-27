@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { ChevronRight, Mic, MoonStar, Repeat, Smartphone, Sun, Moon, Users2, LogOut, Eye, EyeOff, Link2 } from "lucide-react"
+import { ChevronRight, Smartphone, Sun, Moon, Users2, LogOut, Eye, EyeOff, Link2 } from "lucide-react"
 import { supabase } from "../supabase.js"
+import { TETAPAN_KULIAH } from "../constants/tetapanKuliah.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -13,11 +14,24 @@ import AksesPortal from "../components/AksesPortal.jsx"
 // Setiap skrin bermula di atas (bekas tatal dikongsi dalam App)
 const keAtas = el => el?.scrollIntoView({ block: "start" })
 
+/** Pautan baca sahaja untuk pegawai, pengerusi dan bendahari. */
+export function PautanSkrin({ onPulang }) {
+  const { C } = useTheme()
+  useKembaliSistem(true, onPulang)
+  return (
+    <div ref={keAtas}>
+      <BarTajuk tajuk="Pautan" onKembali={onPulang} />
+      <div style={{ padding: "4px 20px 32px" }}>
+        <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Penerima boleh melihat sahaja, tanpa log masuk.</p>
+        <AksesPortal />
+      </div>
+    </div>
+  )
+}
+
 /** Tetapan: kuliah (templat, musim, penceramah), pegawai bertugas, pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const { C, mode, setMode } = useTheme()
-  const [akses, setAkses] = useState(false)
-  useKembaliSistem(akses, () => setAkses(false))
   const [dialog, setDialog] = useState(false)
   const [password, setPassword] = useState("")
   const [tunjuk, setTunjuk] = useState(false)
@@ -48,25 +62,13 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   )
   const besar = { minHeight: 52, borderRadius: 16, fontSize: 16 }
 
-  if (akses) return (
-    <div key="akses" ref={keAtas}>
-      <BarTajuk tajuk="Pautan" onKembali={() => setAkses(false)} />
-      <div style={{ padding: "4px 20px 32px" }}>
-      <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Penerima boleh melihat sahaja, tanpa log masuk.</p>
-      <AksesPortal />
-      </div>
-    </div>
-  )
-
   return (
     <div key="utama" ref={keAtas}>
       <BarTajuk tajuk="Tetapan" onKembali={onPulang} />
       <div style={{ padding: "4px 20px 32px" }}>
       <h2 style={{ ...h2, marginTop: 0 }}>Kuliah</h2>
       <Kumpulan>
-      {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
-      {baris(MoonStar, "Ramadan dan raya", "Tarikh, cuti dan Kuliah Asar", () => onBuka("musim"))}
-      {baris(Mic, "Penceramah dan kitab", "Senarai nama, pengisian dan program", () => onBuka("rujukan"))}
+      {TETAPAN_KULIAH.map(([k, ikon, nama, huraian]) => baris(ikon, nama, huraian, () => onBuka(k)))}
       </Kumpulan>
 
       <h2 style={h2}>Pegawai</h2>
@@ -76,7 +78,7 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
 
       <h2 style={h2}>Akses</h2>
       <Kumpulan>
-      {baris(Link2, "Pautan bendahari dan portal", "Lihat sahaja, tanpa log masuk", () => setAkses(true), "teal")}
+      {baris(Link2, "Pautan bendahari dan portal", "Lihat sahaja, tanpa log masuk", () => onBuka("pautan"), "teal")}
       {baris(LogOut, "Log keluar", "Perlu kata laluan", () => setDialog(true), "merah")}
       </Kumpulan>
 

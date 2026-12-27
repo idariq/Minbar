@@ -4,7 +4,7 @@ import { ThemeProvider, useTheme } from "./context/ThemeContext.jsx"
 import { UiProvider } from "./context/UiContext.jsx"
 import Login from "./pages/Login.jsx"
 import HariIni from "./pages/HariIni.jsx"
-import Tetapan from "./pages/Tetapan.jsx"
+import Tetapan, { PautanSkrin } from "./pages/Tetapan.jsx"
 import BiroPendidikan from "./pages/BiroPendidikan.jsx"
 import JadualPegawai from "./pages/JadualPegawai.jsx"
 import Portal, { PautanLama } from "./pages/Portal.jsx"
@@ -34,10 +34,11 @@ function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
   const [pautanLama] = useState(() => new URLSearchParams(window.location.search).has("bendahari")) // ditamatkan; diganti pautan portal
   const [portalToken] = useState(() => new URLSearchParams(window.location.search).get("portal"))
-  const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | musim | rujukan | tim
+  const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | musim | rujukan | tim | pautan
+  const [asal, setAsal] = useState(null) // { tab, buka } — skrin yang membuka jalan pintas ke skrin Tetapan; null = dibuka dari Tetapan
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
   const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
-  const [buka, setBuka] = useState(null) // { id?, tab?, slotId? } — apa yang diminta dibuka dalam tab Kuliah/Bendahari
+  const [buka, setBuka] = useState(null) // { id?, tab?, slotId?, senarai? } — apa yang diminta dibuka dalam tab Kuliah/Pegawai/Bendahari
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -50,7 +51,7 @@ function AppDalaman() {
 
   // (Templat dan rujukan mendaftarkan butang kembalinya sendiri dalam BiroPendidikan.)
   const dalamBulan = tab === "kuliah" || tab === "wang"
-  const tabBar = URUTAN_TAB.includes(tab) ? tab : "utama" // Tetapan dan skrin di bawahnya berada di bawah "Hari ini"
+  const tabBar = URUTAN_TAB.includes(tab) ? tab : asal?.tab || "utama" // Tetapan dan skrin di bawahnya berada di bawah "Hari ini"
 
   // Tukar tab melalui bar bawah: minta halaman semasa sahkan perubahan belum simpan dahulu.
   // Tekan tab yang sudah aktif = pulang ke skrin utamanya (kembali dari dalam bulan/templat dll.).
@@ -59,7 +60,19 @@ function AppDalaman() {
     if (ok === false) return false
     if (t === tab) return
     penjagaRef.current = null
+    setAsal(null)
     setTab(t)
+  }
+
+  // Jalan pintas dari Kuliah, Pegawai dan Bendahari terus ke satu skrin Tetapan; `buka` = apa yang dibuka semula selepas kembali
+  async function pintas(t, buka) {
+    const dari = tab
+    if ((await tukarTab(t)) !== false) setAsal({ tab: dari, buka })
+  }
+  function pulang() {
+    if (asal) setBuka(asal.buka)
+    setAsal(null)
+    setTab(asal?.tab || "tetapan")
   }
 
   // Leret kiri/kanan antara empat tab utama (tidak dalam Tetapan dan skrin di bawahnya)
@@ -95,9 +108,10 @@ function AppDalaman() {
           onKeTetapan={() => setTab("tetapan")}
         />
       )}
-      {(dalamBulan || ["templat", "musim", "rujukan"].includes(tab)) && <BiroPendidikan key={dalamBulan ? "bulan" : tab} mod={tab} onPulang={() => setTab("tetapan")} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
-      {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} />}
-      {tab === "tim" && <TimPegawai onPulang={() => setTab("tetapan")} />}
+      {(dalamBulan || ["templat", "musim", "rujukan"].includes(tab)) && <BiroPendidikan key={dalamBulan ? "bulan" : tab} mod={tab} onPulang={pulang} onPintas={pintas} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
+      {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} onPintas={pintas} buka={buka} onBukaDiguna={() => setBuka(null)} />}
+      {tab === "tim" && <TimPegawai onPulang={pulang} />}
+      {tab === "pautan" && <PautanSkrin onPulang={pulang} />}
       {tab === "tetapan" && <Tetapan onPulang={() => setTab("utama")} onBuka={setTab} onLogKeluar={() => supabase.auth.signOut()} />}
       </div>
       {jiran && <PratontonTab gaya={jiran.gaya} utama={tabSebelah(jiran.arah) === "utama"} {...TAJUK_TAB[tabSebelah(jiran.arah)]} />}

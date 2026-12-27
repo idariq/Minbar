@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { ArrowDownLeft, ArrowUpRight, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, FileText, Plus, Wallet } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, FileText, Link2, Plus, Wallet } from "lucide-react"
 import { Kumpulan, PetakIkon } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import DuaButang from "../../components/ui/DuaButang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BarisKuliah from "./BarisKuliah.jsx"
@@ -32,7 +33,7 @@ function ayatRamalan(data, bulan, hariIni, lejar) {
 /** Tab Bendahari satu bulan: duit di tangan / tuntutan, terima wang, laporan, dan semua keluar masuk. */
 export default function WangView(p) {
   const { C } = useTheme()
-  const { baki, bakiLaluTotal, bendahariToken, bukaSenarai, bulanAktif, bulanSebelah, data, helai, janaLaporanPDF, kemas, laporanLoading, lejar, penceramahList, sahkan, setHelai, setPratontonBendahari, slotPermulaan, statusSimpan, teksSimpan, totalAgihan, totalDibayar, totalGanjak, tukarBulan } = p
+  const { baki, bakiLaluTotal, bendahariToken, bukaSenarai, bulanAktif, bulanSebelah, data, helai, janaLaporanPDF, kemas, laporanLoading, lejar, onPautan, penceramahList, sahkan, setHelai, setPratontonBendahari, slotPermulaan, statusSimpan, teksSimpan, totalAgihan, totalDibayar, totalGanjak, tukarBulan } = p
   const [semuaRekod, setSemuaRekod] = useState(false)
   const [kiraBuka, setKiraBuka] = useState(false)
   const [helwaBuka, setHelwaBuka] = useState(false)
@@ -158,8 +159,8 @@ export default function WangView(p) {
       {bendahariToken && (
         <section style={{ marginTop: 26 }}>
           <h2 style={h2}>Paparan bendahari</h2>
-          <p style={{ margin: "2px 0 10px", fontSize: 14, color: C.txtMuted }}>Pautan untuk bendahari dicipta dalam Tetapan, bahagian Pautan.</p>
-          <Butang varian="sekunder" ikon={Eye} onClick={() => setPratontonBendahari(true)} style={{ ...butang, background: C.card, color: C.navyTxt }}>Lihat paparan bendahari</Butang>
+          <p style={{ margin: "2px 0 10px", fontSize: 14, color: C.txtMuted }}>Laporan ini dihantar kepada bendahari melalui pautan.</p>
+          <DuaButang senarai={[{ label: "Lihat paparan", ikon: Eye, klik: () => setPratontonBendahari(true) }, { label: "Pautan bendahari", ikon: Link2, klik: onPautan }]} />
         </section>
       )}
 
