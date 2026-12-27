@@ -7,7 +7,7 @@ import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 /** Helaian di tengah skrin (corak sama Idariq): satu tempat untuk semua tindakan sesuatu item.
  *  Tajuk dan X sentiasa nampak; hanya isinya yang ditatal. Tutup dengan X, latar, Escape atau butang kembali sistem. */
 export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
-  const { C, langit, resolvedTheme } = useTheme()
+  const { C, langit } = useTheme()
   const idTajuk = useId()
   const refAkar = useRef(null)
   const refTutup = useRef(null)
@@ -27,7 +27,7 @@ export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
       style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(8,18,32,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))" }}>
       <div onClick={e => e.stopPropagation()} style={{
         width: "100%", maxWidth: 460, maxHeight: "100%", boxSizing: "border-box", background: C.card, color: C.txt, borderRadius: 26, display: "flex", flexDirection: "column",
-        boxShadow: `0 0 0 6px ${lapisKertas(langit, resolvedTheme === "dark")}, 0 16px 40px rgba(0,0,0,0.35)`,
+        boxShadow: `0 0 0 6px ${lapisKertas(langit)}, 0 16px 40px rgba(0,0,0,0.35)`,
       }}>
         <div style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "20px 20px 14px", flexShrink: 0 }}>
           <div style={{ flex: 1, minWidth: 0 }}>

@@ -19,7 +19,7 @@
   font: 16px/150% 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 * {
@@ -75,7 +75,6 @@ input, select, button {
 .kumpulan > :first-child { border-top-color: transparent !important; }
 
 ::placeholder { color: #66758a; opacity: 1; }
-[data-theme="dark"] ::placeholder { color: #8b9ab0; }
 
 /* Papan imam dan bilal: skrin lebar guna lebar penuh; kotak lebih rendah jika ada tetikus */
 #root:has(.papan-lebar) { max-width: 1320px; }

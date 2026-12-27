@@ -11,7 +11,7 @@ const UiContext = createContext(null)
  *    notis("Gagal simpan: ...")            // ralat (lalai)
  *    notis("Disalin", "ok")                // berjaya */
 export function UiProvider({ children }) {
-  const { C, langit, resolvedTheme } = useTheme()
+  const { C, langit } = useTheme()
   const [dlg, setDlg] = useState(null)
   const [toast, setToast] = useState(null)
   const dlgRef = useRef(null)
@@ -48,7 +48,7 @@ export function UiProvider({ children }) {
         <div onClick={() => tutupDlg(false)} style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="ui-dlg-tajuk" aria-describedby="ui-dlg-mesej"
             onClick={e => e.stopPropagation()}
-            style={{ background: C.card, color: C.txt, borderRadius: 22, padding: 20, width: "100%", maxWidth: 340, boxShadow: `0 0 0 6px ${lapisKertas(langit, resolvedTheme === "dark")}, 0 14px 30px rgba(0,0,0,0.4)` }}>
+            style={{ background: C.card, color: C.txt, borderRadius: 22, padding: 20, width: "100%", maxWidth: 340, boxShadow: `0 0 0 6px ${lapisKertas(langit)}, 0 14px 30px rgba(0,0,0,0.4)` }}>
             <div id="ui-dlg-tajuk" style={{ fontSize: 19, lineHeight: 1.3, fontWeight: "800", marginBottom: 6 }}>{dlg.tajuk || "Pasti?"}</div>
             {dlg.mesej && <div id="ui-dlg-mesej" style={{ fontSize: 16, color: C.txtMuted, lineHeight: 1.5, marginBottom: 16 }}>{dlg.mesej}</div>}
             <div style={{ display: "flex", gap: 10, marginTop: dlg.mesej ? 0 : 14 }}>
@@ -61,7 +61,7 @@ export function UiProvider({ children }) {
       {toast && (
         <div role={toast.jenis === "ok" ? "status" : "alert"} onClick={() => setToast(null)} style={{
           position: "fixed", left: 12, right: 12, bottom: "calc(16px + var(--ruang-notis, 0px))", zIndex: 10001, maxWidth: 576, margin: "0 auto",
-          background: toast.jenis === "ok" ? C.hijauPadat : C.danger, color: toast.jenis === "ok" ? "white" : C.card, padding: "14px 18px", borderRadius: 16,
+          background: toast.jenis === "ok" ? C.hijauPadat : C.danger, color: "white", padding: "14px 18px", borderRadius: 16,
           fontSize: 15, lineHeight: 1.4, fontWeight: "600", boxShadow: C.shadowMd, cursor: "pointer",
         }}>{toast.mesej}</div>
       )}
