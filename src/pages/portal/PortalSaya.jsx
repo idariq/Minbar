@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { CalendarDays, ClipboardCheck, ListChecks, Maximize2, Sun, Users2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { RUANG_NAV } from "../../constants/layout.js"
@@ -21,6 +21,8 @@ import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import SayaGanti from "./SayaGanti.jsx"
+import IsiJadual, { KadIsi } from "./IsiJadual.jsx"
+import { useIsiJadual } from "./useIsiJadual.js"
 import { useJadualSaya } from "./useJadualSaya.js"
 
 const TAB = [
@@ -156,11 +158,14 @@ function RekodSaya({ nama, bulan, kini }) {
   </>
 }
 
-/** Pautan peribadi seorang imam, bilal atau noja: tugas sendiri, papan penuh dan rekod sendiri. Satu-satunya yang boleh diubah ialah "Saya ganti"; jadual yang sudah dikunci sahaja. */
+/** Pautan peribadi seorang imam, bilal atau noja: tugas sendiri, papan penuh dan rekod sendiri. Jadual yang sudah dikunci hanya boleh diubah melalui "Saya ganti"; Imam 1 dan Bilal 1 juga mengisi rancangan yang belum dikunci. */
 export default function PortalSaya({ token, pin, nama }) {
   const { C } = useTheme()
   const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda } = useJadualSaya(token, pin)
+  const isian = useIsiJadual(token, pin), [mengisi, setMengisi] = useState(null) // bulan yang sedang diisi
   const [tab, setTab] = useState("hari")
+  const { muat: muatIsian } = isian
+  const tutupIsi = useCallback(() => { setMengisi(null); muatIsian(); cuba() }, [muatIsian, cuba])
   const tukar = t => { window.scrollTo(0, 0); setTab(t) }
   const sebelah = arah => TAB[TAB.findIndex(t => t.kunci === tab) + arah]
   const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!sebelah(arah), pindah: arah => tukar(sebelah(arah).kunci) })
@@ -168,6 +173,7 @@ export default function PortalSaya({ token, pin, nama }) {
   const jawatan = jawatanOrang(timData((bulan || terkini)?.data), nama)
   const sub = tab === "hari" ? `${nama} · ${hariDari(kini.iso)}, ${formatTarikh(kini.iso)}` : [nama, ...jawatan].join(" · ")
   const sedia = senarai && !ralat
+  if (mengisi) return <IsiJadual bulan={mengisi} onSimpan={isian.simpan} onTutup={tutupIsi} />
   return (
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: RUANG_NAV, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
       <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
@@ -175,6 +181,7 @@ export default function PortalSaya({ token, pin, nama }) {
           <BarTajuk tajuk={TAJUK[tab]} sub={sub} />
           <div style={{ padding: "8px 20px 32px" }}>
             {tab === "hari" && <BarisSolat style={{ marginBottom: 20 }} />}
+            {tab === "hari" && isian.senarai.map(b => <KadIsi key={b.id} bulan={b} onBuka={() => setMengisi(b)} />)}
             {ralat && <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45 }}>{ralat}<div style={{ marginTop: 10 }}><Butang varian="bahayaHalus" onClick={cuba}>Cuba lagi</Butang></div></div>}
             {!senarai && !ralat && <SkeSenarai />}
             {sedia && tab === "hari" && <HariIni nama={nama} saya={jawatan[0]} isi={isi} kini={kini} onTanda={tanda} />}

@@ -61,7 +61,7 @@ export function UiProvider({ children }) {
       {toast && (
         <div role={toast.jenis === "ok" ? "status" : "alert"} onClick={() => setToast(null)} style={{
           position: "fixed", left: 12, right: 12, bottom: "calc(16px + var(--ruang-notis, 0px))", zIndex: 10001, maxWidth: 576, margin: "0 auto",
-          background: toast.jenis === "ok" ? C.hijauPadat : C.danger, color: "white", padding: "14px 18px", borderRadius: 16,
+          background: toast.jenis === "ok" ? C.hijauPadat : C.danger, color: toast.jenis === "ok" ? "white" : C.card, padding: "14px 18px", borderRadius: 16,
           fontSize: 15, lineHeight: 1.4, fontWeight: "600", boxShadow: C.shadowMd, cursor: "pointer",
         }}>{toast.mesej}</div>
       )}

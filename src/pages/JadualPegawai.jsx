@@ -25,7 +25,9 @@ import { formatTarikh } from "../biro/tarikh.js"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
 import { NAMA_WAKTU, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, kunciRancangan, mingguPaparan, semuaSlot, senaraiBertindih, senaraiGanti } from "../biro/pegawai.js"
 import { sesuaikanTim, timBulan, timData } from "../biro/timPegawai.js"
+import { ayatSiap, gabung, hariLengkap, ubahan } from "../biro/isiJadual.js"
 import PapanIsi from "./pegawai/PapanIsi.jsx"
+import TabMinggu from "./pegawai/TabMinggu.jsx"
 import GantiWaktu from "./pegawai/GantiWaktu.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
 import PratontonPoster from "../biro/views/PratontonPoster.jsx"
@@ -89,6 +91,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const [view, setView] = useState("senarai") // senarai | bulan
   const [bulanList, setBulanList] = useState([])
   const dataTerkini = useRef(null)
+  const asas = useRef(null) // versi yang dimuat atau disimpan terakhir, untuk menggabungkan isian Imam 1 dan Bilal 1
   const pertukaran = useRef(null) // pertukaran pegawai daripada Tetapan; null = tidak dapat dimuat (tim dalam jadual dikekalkan)
   const [bulanAktif, setBulanAktif] = useState(null)
   const [data, setData] = useState(null)
@@ -160,6 +163,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     if (adaRancangan(d.bulan) && pertukaran.current) sesuaikanTim(d.data, timBulan(pertukaran.current, d.bulan))
     setStatusSimpan(null)
     setBulanAktif(d)
+    asas.current = d.data
     setData(d.data)
     setAdaUbah(false)
     setPilih(null)
@@ -174,6 +178,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     if (!formBulan.bulan) return
     setSimpanLoading(true)
     const newData = dataKosongPegawai(formBulan.bulan)
+    if (adaRancangan(formBulan.bulan) && pertukaran.current) newData.tim = timBulan(pertukaran.current, formBulan.bulan)
     const { data: baru, error } = await supabase.from("pegawai_bulan")
       .insert({ bulan: formBulan.bulan, label: labelDariBulan(formBulan.bulan), data: newData })
       .select().single()
@@ -257,7 +262,8 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     if (kosong) { notis(`Rancangan belum lengkap: ${kosong} waktu belum diisi.`); return }
     const tindih = senaraiBertindih(data), lebih = tindih.length - 5
     const amaran = tindih.length ? `Nama imam dan bilal sama pada ${tindih.slice(0, 5).join("; ")}${lebih > 0 ? `; dan ${lebih} hari lagi` : ""}. Semak dengan papan dahulu. ` : ""
-    if (await sahkan({ tajuk: "Kunci rancangan?", mesej: `${amaran}Rancangan ini disimpan sebagai Jadual Asal. Perubahan selepas ini direkod sebagai penggantian.`, labelYa: "Kunci" })) ubahKunci(d => kunciRancangan(d, hariIni))
+    const belumSiap = ayatSiap(data) ? ["imam", "bilal"].filter(p => !data.siap[p]).map(p => `Bahagian ${p} belum ditanda siap oleh pegawai. `).join("") : ""
+    if (await sahkan({ tajuk: "Kunci rancangan?", mesej: `${amaran}${belumSiap}Rancangan ini disimpan sebagai Jadual Asal. Perubahan selepas ini direkod sebagai penggantian.`, labelYa: "Kunci" })) ubahKunci(d => kunciRancangan(d, hariIni))
   }
 
   async function bukaSemula() {
@@ -265,17 +271,66 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     if (await sahkan({ tajuk: "Buka semula rancangan?", mesej: n ? `${n} rekod penggantian akan dibuang dan jadual kembali kepada rancangan asal.` : "Jadual boleh dirancang semula, kemudian dikunci.", labelYa: "Buka", bahaya: n > 0 })) ubahKunci(d => { bukaRancangan(d); if (pertukaran.current) sesuaikanTim(d, timBulan(pertukaran.current, bulanAktif.bulan)) })
   }
 
+  /** Rancangan terkini dari pelayan; null jika tiada atau sudah dikunci. */
+  async function rancanganTerkini(rekod) {
+    const { data: t } = await supabase.from("pegawai_bulan").select("data,dikemas_pada").eq("id", rekod.id).maybeSingle()
+    if (!t || t.data.dikunci) return null
+    if (pertukaran.current) sesuaikanTim(t.data, timBulan(pertukaran.current, rekod.bulan))
+    return t
+  }
+  // Undur dikosongkan: langkah lama tidak mengandungi isian pegawai yang baru diterima
+  function pakai(versi, paparan) {
+    asas.current = versi.data
+    dataTerkini.current = paparan
+    setBulanAktif(b => ({ ...b, dikemas_pada: versi.dikemas_pada }))
+    setData(paparan)
+    setLalu([])
+  }
+  // Kembali ke aplikasi semasa merancang: tunjukkan isian terbaru pegawai
+  useEffect(() => {
+    if (!mengisi || adaUbah) return undefined
+    const kembali = async () => {
+      if (document.visibilityState !== "visible") return
+      const dulu = dataTerkini.current, t = await rancanganTerkini(bulanAktif).catch(() => null)
+      if (t && t.dikemas_pada !== bulanAktif.dikemas_pada && dataTerkini.current === dulu) pakai(t, t.data)
+    }
+    document.addEventListener("visibilitychange", kembali)
+    return () => document.removeEventListener("visibilitychange", kembali)
+  })
+
   async function simpan(rekodOverride, dataBaru) {
     const rekod = rekodOverride?.id ? rekodOverride : bulanAktif
     if (!rekod || simpanLoading) return
     setSimpanLoading(true)
     const snap = dataBaru || data
     let r
-    try { r = await simpanBulan("pegawai_bulan", rekod, snap) }
-    catch (e) { r = { ok: false, jenis: "ralat", mesej: e?.message } }
+    try {
+      r = await simpanBulan("pegawai_bulan", rekod, snap)
+      // Imam 1 atau Bilal 1 menyimpan serentak: ambil isian mereka, letak perubahan di sini di atasnya, kemudian simpan semula
+      for (let cuba = 0; cuba < 3 && r.jenis === "konflik" && adaRancangan(rekod.bulan); cuba++) {
+        const baru = await rancanganTerkini(rekod)
+        if (!baru) break
+        if (dataBaru) { // sedang mengunci: jadual yang belum dilihat tidak dikunci
+          const g = gabung(asas.current, data, baru.data)
+          setSimpanLoading(false); pakai(baru, g)
+          setAdaUbah(Object.keys(ubahan(baru.data, g)).length > 0)
+          notis("Jadual baru sahaja diisi oleh pegawai. Semak semula, kemudian tekan Kunci sekali lagi.")
+          return false
+        }
+        const g = gabung(asas.current, snap, baru.data)
+        r = await simpanBulan("pegawai_bulan", { id: rekod.id, dikemas_pada: baru.dikemas_pada }, g)
+        if (r.ok) {
+          const bersih = dataTerkini.current === snap
+          setSimpanLoading(false); setStatusSimpan(null); pakai({ data: g, dikemas_pada: r.dikemas_pada }, gabung(snap, dataTerkini.current, g))
+          setAdaUbah(!bersih)
+          return true
+        }
+      }
+    } catch (e) { r = { ok: false, jenis: "ralat", mesej: e?.message } }
     setSimpanLoading(false)
     if (!r.ok) { setStatusSimpan(r); return false }
     setStatusSimpan(null)
+    asas.current = snap
     setBulanAktif(b => ({ ...b, dikemas_pada: r.dikemas_pada }))
     // jangan tandakan "tersimpan" jika pengguna mengedit lagi semasa menyimpan
     setAdaUbah(dataTerkini.current !== snap)
@@ -337,34 +392,18 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const iPilih = semua.findIndex(x => x.slot.id === pilih)
   const dipilih = semua[iPilih]
   const seterusnya = dipilih && semua[iPilih + 1]
-  const julat = m => {
-    const kumpulan = [] // hari berturut-turut, cth. "1–2, 31"
-    for (const t of new Set(m.slots.map(s => +(s.tarikh || "").slice(8)).filter(Boolean))) {
-      const akhir = kumpulan[kumpulan.length - 1]
-      if (akhir && akhir[1] === t - 1) akhir[1] = t
-      else kumpulan.push([t, t])
-    }
-    return kumpulan.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(", ") || m.label
-  }
   const sudahIsi = semua.filter(x => x.slot.imam && x.slot.bilal).length
   const dikunci = !!data.dikunci, merancang = adaRancangan(bulanAktif?.bulan) && !dikunci
   const papanIsi = merancang || dikunci
   const tindih = merancang ? senaraiBertindih(data) : []
-  const jumlahHari = new Set(semuaSlot(data).map(s => s.tarikh)).size
-  const hariSiap = jumlahHari - new Set(semuaSlot(data).filter(s => !s.imam || !s.bilal).map(s => s.tarikh)).size
+  const { siap: hariSiap, jumlah: jumlahHari } = hariLengkap(data)
 
-  const tabMinggu = (
-    <div role="tablist" aria-label="Tarikh" style={{ display: "flex", gap: 6, padding: "4px 20px 8px", flexShrink: 0 }}>
-      {senaraiMinggu.map((m, i) => (
-        <button key={m.ke} type="button" role="tab" aria-label={`Minggu ${m.ke}, ${julat(m)}`} aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 54, padding: 0, lineHeight: 1.25, whiteSpace: "nowrap", letterSpacing: "-0.02em", borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: 17, fontWeight: "800", fontFamily: "inherit", cursor: "pointer" }}>M{m.ke}<span style={{ display: "block", fontSize: 13, fontWeight: "600" }}>{julat(m)}</span></button>
-      ))}
-    </div>
-  )
+  const tabMinggu = <TabMinggu minggu={senaraiMinggu} ke={mingguKe} onKe={setMingguKe} />
 
   return (
     <div data-tiada-leret={sorok || undefined} style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <BarTajuk tajuk={bulanAktif?.label} kanan={papanIsi && <ButangTajuk aria-label="Lihat papan" disabled={menjana} onClick={lihatPapan}>Papan</ButangTajuk>} onKembali={kembaliDariBulan}
-        amaran={!!statusSimpan} sub={statusSimpan ? "Gagal simpan" : simpanLoading ? "Menyimpan…" : adaUbah ? "Belum disimpan" : merancang ? "Rancangan disimpan" : dikunci ? "Sudah dikunci" : `${sudahIsi} daripada ${semua.length} waktu sudah diisi`} />
+        amaran={!!statusSimpan} sub={statusSimpan ? "Gagal simpan" : simpanLoading ? "Menyimpan…" : adaUbah ? "Belum disimpan" : merancang ? ayatSiap(data) || "Rancangan disimpan" : dikunci ? "Sudah dikunci" : `${sudahIsi} daripada ${semua.length} waktu sudah diisi`} />
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
       {dikunci && <TabBaris label="Paparan" aktif={tab} onTukar={setTab} tab={[{ kunci: "jadual", label: "Jadual" }, { kunci: "rekod", label: "Rekod" }]} />}

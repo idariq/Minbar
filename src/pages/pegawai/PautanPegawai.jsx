@@ -72,7 +72,7 @@ export default function PautanPegawai({ pautan, pertukaran, masaLalu, onUbah }) 
       <Kumpulan>{lama.map(x => <BarisPilih key={x.id} tajuk={x.pegawai} sub={x.skop.length > 1 ? "Boleh melihat semua, termasuk kewangan" : "Jadual imam dan bilal"} onClick={() => buka({ nama: x.pegawai, id: x.id })} kanan={<span style={{ flexShrink: 0, fontSize: 14, fontWeight: "700", color: C.danger }}>Batalkan</span>} />)}</Kumpulan>
     </>}
     {pilih && (
-      <Helaian atas={pilih.id ? "Pautan lama" : jawatan.get(nama)?.join(" dan ")} tajuk={`Pautan ${nama}`} sub={a ? masaLalu(a.terakhir_guna) : pengerusi ? "Lihat kuliah, imam dan bilal, kehadiran semua pegawai dan laporan kewangan, dan tanda waktu yang dia ganti." : "Lihat tugas sendiri, papan penuh dan rekod sendiri, dan tanda waktu yang dia ganti."} onTutup={() => !sibuk && setPilih(null)}>
+      <Helaian atas={pilih.id ? "Pautan lama" : jawatan.get(nama)?.join(" dan ")} tajuk={`Pautan ${nama}`} sub={a ? masaLalu(a.terakhir_guna) : pengerusi ? "Lihat kuliah, imam dan bilal, kehadiran semua pegawai dan laporan kewangan, dan tanda waktu yang dia ganti." : `Lihat tugas sendiri, papan penuh dan rekod sendiri, dan tanda waktu yang dia ganti.${jawatan.get(nama)?.some(j => j === "Imam 1" || j === "Bilal 1") ? " Juga mengisi jadual bulan baharu." : ""}`} onTutup={() => !sibuk && setPilih(null)}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {!a ? <Butang disabled={sibuk} onClick={cipta}>{sibuk ? "Mencipta…" : "Cipta pautan"}</Butang> : <>
             {!pilih.id && <>

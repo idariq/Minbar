@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, RotateCw, Save, Smartphone, Undo2, UserX } from "lucide-react"
+import { Check, RotateCw, Save, Smartphone, Undo2, UserX, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
@@ -22,15 +22,18 @@ const labelPeranan = Object.fromEntries(PERANAN)
  *  Di telefon seminggu muat tanpa menatal: tinggi kotak ikut ruang yang ada. `children` di bawah kotak.
  *  `lintang` = hasil useLintang: telefon boleh dipusing melintang untuk mengisi satu baris papan penuh (Ahad–Sabtu, imam dan bilal).
  *  `onSimpan` hanya diberi apabila ada perubahan yang belum disimpan.
+ *  `portal` = diisi oleh Imam 1 / Bilal 1: nama dalam giliran sahaja, disimpan sendiri. `hanya` = satu-satunya peranan yang boleh diubah;
+ *  peranan yang satu lagi tetap kelihatan (di telefon: nama kecil di bawah kotak).
  *  `onButiran(id)`: tekan kotak tanpa memilih nama dalam jadual yang sudah dikunci. */
-export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, lintang: modLintang, sasaran, children }) {
+export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, lintang: modLintang, sasaran, portal, hanya, children }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const { aktif: lintang, perluPusing, keluar } = modLintang
   const skrinLebar = useSkrinLebar(), lebar = skrinLebar || lintang, tim = timData(data), minggu = mingguPaparan(data)
-  const [peranan, setPeranan] = useState("imam")
+  const [peranan, setPeranan] = useState(hanya || "imam")
   const [kuas, setKuas] = useState(null) // { p, nama } — nama yang sedang "disalin"
   const kolum = lebar ? PERANAN : PERANAN.filter(([p]) => p === peranan)
+  const kolumNama = hanya ? PERANAN.filter(([p]) => p === hanya) : kolum, bersama = hanya && !lebar
 
   useKembaliSistem(lintang, keluar)
   // Tanpa bar bawah, nama berada di hujung skrin: notis dinaikkan supaya tidak menutup nama yang perlu ditekan
@@ -58,6 +61,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   }
 
   function tekan(slots, p) {
+    if (hanya && p && p !== hanya) return notis(`Bahagian ${p} diisi oleh ${labelPeranan[p]} ${tim[`${p}1`]}.`)
     if (!kuas) {
       if (slots.length === 1 && dikunci) return onButiran(slots[0].id)
       if (slots.length === 1 && slots[0][p]) return setKuas({ p, nama: slots[0][p] })
@@ -112,16 +116,16 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
         </div>
         <div ref={refBar} role="group" aria-label="Nama untuk diisi" style={{ flexShrink: 0, display: "flex", alignItems: "stretch", gap: 4, padding: "5px 6px", background: C.card, borderTop: `1px solid ${C.border}` }}>
           <p role="status" className="sr-only">{petunjuk}</p>
-          {kolum.map(([p, l]) => (
+          {kolumNama.map(([p, l]) => (
             <div key={p} role="group" aria-label={l} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "stretch", gap: 4 }}>
               <span aria-hidden="true" style={{ alignSelf: "center", fontSize: 13, fontWeight: "700", letterSpacing: "-0.03em" }}>{l}</span>
               {barisNama(p)}
-              {lain(p, l)}
+              {!portal && lain(p, l)}
             </div>
           ))}
           {alatLintang("Undur", Undo2, onUndur, !bolehUndur)}
-          {alatLintang("Simpan", Save, simpanLintang, !onSimpan || menyimpan)}
-          {alatLintang("Siap", Check, keluar, false)}
+          {!portal && alatLintang("Simpan", Save, simpanLintang, !onSimpan || menyimpan)}
+          {alatLintang(portal ? "Tutup" : "Siap", portal ? X : Check, keluar, false)}
         </div>
       </>}
     </div>
@@ -138,7 +142,8 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
         <GelungMinggu ke={mingguKe} onKe={onMinggu} jumlah={minggu.length} kaki={<div style={{ padding: "3px 20px" }}>{children}</div>} kepala={<>
           {tabMinggu}
           <div style={{ padding: "0 20px 4px" }}>
-            <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} style={{ margin: 0 }} />
+            {hanya ? <p style={{ margin: "0 2px 4px", fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}>Nama kecil di bawah ialah {hanya === "imam" ? "bilal" : "imam"} waktu itu.</p>
+              : <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} style={{ margin: 0 }} />}
           </div>
         </>}>
           {minggu.map(papanMinggu)}
@@ -153,15 +158,15 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
           {ringkas && butangSimpan}
         </div>
         <div style={{ display: "flex", gap: 18 }}>
-          {kolum.map(([p, l]) => {
+          {kolumNama.map(([p, l]) => {
             return (
               <div key={p} role="group" aria-label={l} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8 }}>
                 {lebar && <span style={{ fontSize: 15, fontWeight: "700" }}>{l}</span>}
                 <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${ringkas ? 56 : 62}px, 1fr))`, gap: 7 }}>
                   {barisNama(p)}
-                  {ringkas && lain(p, l)}
+                  {ringkas && !portal && lain(p, l)}
                 </div>
-                {lebar && lain(p, l)}
+                {lebar && !portal && lain(p, l)}
               </div>
             )
           })}
@@ -221,12 +226,16 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
                 {kolum.map(([p, l]) => {
                   const nama = s[p] || "", rona = ronaPegawai(nama, p, tim), [latar, teks] = rona ? C.rona[rona] : [nama ? C.card : "transparent", C.txt]
                   const ganti = diganti(s, p), sama = !dikunci && nama && s.imam === s.bilal
+                  const rakan = bersama ? s[p === "imam" ? "bilal" : "imam"] || "" : "", kunciRakan = hanya && p !== hanya
+                  // Orang yang sedang diisi sudah bertugas dalam peranan yang satu lagi pada waktu ini
+                  const awas = !!kuas?.nama && (rakan || (kunciRakan ? nama : "")) === kuas.nama
                   return (
                     <button key={p} type="button" className="kotak-papan" onClick={() => tekan([s], p)}
-                      aria-label={`${s.hari}, ${formatTarikh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama || "belum diisi"}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}${sama ? ", nama imam dan bilal sama" : ""}`}
-                      style={{ flex: 1, minWidth: 0, padding: 1.5, border: "none", background: "none", cursor: "pointer" }}>
-                      <span style={{ height: "100%", borderRadius: 8, background: latar, color: teks, border: sama ? `3px solid ${C.danger}` : ganti ? `2.5px solid ${C.txt}` : nama ? `1px solid ${rona ? "transparent" : C.medanTepi}` : `1px dashed ${C.medanTepi}`,
+                      aria-label={`${s.hari}, ${formatTarikh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama || "belum diisi"}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}${sama ? ", nama imam dan bilal sama" : ""}${rakan ? `, ${p === "imam" ? "bilal" : "imam"} ${rakan}` : ""}`}
+                      style={{ flex: 1, minWidth: 0, padding: 1.5, border: "none", background: "none", cursor: "pointer", ...(bersama && { display: "flex", flexDirection: "column" }) }}>
+                      <span style={{ ...(bersama ? { flex: 1, minHeight: 0, width: "100%", boxSizing: "border-box" } : { height: "100%" }), borderRadius: 8, background: kunciRakan ? "transparent" : latar, color: kunciRakan ? C.txtMuted : teks, border: kunciRakan ? (awas || sama ? `2px solid ${C.danger}` : `1px solid ${C.border}`) : sama ? `3px solid ${C.danger}` : ganti ? `2.5px solid ${C.txt}` : nama ? `1px solid ${rona ? "transparent" : C.medanTepi}` : `1px dashed ${C.medanTepi}`,
                         display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.1, fontSize: nama.length > 7 && !lebar ? 11.5 : lintang ? "clamp(11.5px, 1.65vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: "-0.05em" }}>{nama}</span>
+                      {bersama && <span aria-hidden="true" style={{ width: "100%", height: 15, borderRadius: 5, overflow: "hidden", whiteSpace: "nowrap", textAlign: "center", fontSize: 11.5, lineHeight: "15px", letterSpacing: "-0.04em", fontWeight: awas || sama ? "800" : "500", color: awas || sama ? C.danger : C.txtMuted }}>{rakan}</span>}
                     </button>
                   )
                 })}

@@ -34,7 +34,7 @@ export default function BarTajuk({ tajuk, sub, amaran = false, onKembali, kanan 
 }
 
 /** Butang dalam kepala skrin, sepadan dengan butang kembali. */
-export function ButangTajuk({ children, ...rest }) {
+export function ButangTajuk({ children, style, ...rest }) {
   const { C } = useTheme()
-  return <button type="button" {...rest} style={{ height: 48, padding: "0 18px", borderRadius: 24, border: "none", background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", boxShadow: "0 3px 8px rgba(0,0,0,0.28)" }}>{children}</button>
+  return <button type="button" {...rest} style={{ height: 48, padding: "0 18px", borderRadius: 24, border: "none", background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", boxShadow: "0 3px 8px rgba(0,0,0,0.28)", ...style }}>{children}</button>
 }
