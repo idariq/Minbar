@@ -4,7 +4,8 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { lapisKertas } from "../../constants/langit.js"
 import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 
-/** Helaian bawah: satu tempat untuk semua tindakan sesuatu item. Tutup dengan X, latar, Escape atau butang kembali sistem. */
+/** Helaian di tengah skrin (corak sama Idariq): satu tempat untuk semua tindakan sesuatu item.
+ *  Tajuk dan X sentiasa nampak; hanya isinya yang ditatal. Tutup dengan X, latar, Escape atau butang kembali sistem. */
 export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
   const { C, langit, resolvedTheme } = useTheme()
   const idTajuk = useId()
@@ -23,13 +24,12 @@ export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
   }, [])
   return (
     <div ref={refAkar} role="dialog" aria-modal="true" aria-labelledby={idTajuk} onClick={onTutup}
-      style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(8,18,32,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(8,18,32,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))" }}>
       <div onClick={e => e.stopPropagation()} style={{
-        width: "100%", maxWidth: 600, maxHeight: "89dvh", overflowY: "auto", background: C.card, color: C.txt, borderRadius: "26px 26px 0 0",
-        padding: "22px 20px calc(24px + env(safe-area-inset-bottom))", display: "flex", flexDirection: "column", gap: 16,
-        boxShadow: `0 -7px 0 ${lapisKertas(langit, resolvedTheme === "dark")}, 0 -14px 28px rgba(0,0,0,0.35)`,
+        width: "100%", maxWidth: 460, maxHeight: "100%", boxSizing: "border-box", background: C.card, color: C.txt, borderRadius: 26, display: "flex", flexDirection: "column",
+        boxShadow: `0 0 0 6px ${lapisKertas(langit, resolvedTheme === "dark")}, 0 16px 40px rgba(0,0,0,0.35)`,
       }}>
-        <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+        <div style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "20px 20px 14px", flexShrink: 0 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             {atas && <div style={{ fontSize: 15, fontWeight: "700", color: C.navyTxt, marginBottom: 4 }}>{atas}</div>}
             <h2 id={idTajuk} style={{ fontSize: 22, fontWeight: "800", lineHeight: 1.25, overflowWrap: "anywhere" }}>{tajuk}</h2>
@@ -40,7 +40,7 @@ export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
             <X size={22} aria-hidden="true" />
           </button>
         </div>
-        {children}
+        <div style={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "2px 20px 22px", display: "flex", flexDirection: "column", gap: 16 }}>{children}</div>
       </div>
     </div>
   )
