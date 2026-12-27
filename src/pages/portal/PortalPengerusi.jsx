@@ -11,6 +11,7 @@ import { ikutHari, tugasSebulan } from "../../biro/tugasSaya.js"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BottomNav from "../../components/layout/BottomNav.jsx"
 import PratontonTab from "../../components/layout/PratontonTab.jsx"
+import PasangMinbar from "../../components/PasangMinbar.jsx"
 import BarisSolat from "../../components/ui/BarisSolat.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -126,6 +127,7 @@ export default function PortalPengerusi({ token, pin, nama, onKeLogMasuk }) {
               {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} /> : <Pegawai jadual={jadual} />}
             </div>
           </>}
+          {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
           {jiran && <PratontonTab gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub="Masjid Parit Setongkat" />}
         </div>
       </div>

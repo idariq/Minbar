@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from "react"
 import { BookOpen, Users2, Wallet, Lock } from "lucide-react"
 import { supabase } from "../supabase.js"
+import { ingatPautan } from "../pasang.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useLeretGelongsor } from "../hooks/useLeret.js"
 import PratontonTab from "../components/layout/PratontonTab.jsx"
 import { RUANG_NAV } from "../constants/layout.js"
 import KepalaMinbar from "../components/ui/KepalaMinbar.jsx"
 import BottomNav from "../components/layout/BottomNav.jsx"
+import PasangMinbar from "../components/PasangMinbar.jsx"
 import Medan from "../components/ui/Medan.jsx"
 import Butang from "../components/ui/Butang.jsx"
 import PortalJadual from "./portal/PortalJadual.jsx"
@@ -44,6 +46,11 @@ export function PautanLama({ onKeLogMasuk }) {
   return <Skrin ikon={Lock} tajuk="Pautan ini sudah ditukar" mesej="Sila minta pautan laporan yang baharu daripada Biro Pendidikan."><Butang varian="sekunder" penuh={false} onClick={onKeLogMasuk}>Log masuk pentadbir</Butang></Skrin>
 }
 
+/** Ikon yang dipasang dibuka selepas data pelayar dipadam, jadi pautannya tiada lagi pada telefon. */
+export function PautanHilang() {
+  return <Skrin ikon={Lock} tajuk="Buka semula pautan anda" mesej="Tekan pautan Minbar dalam mesej WhatsApp anda sekali lagi. Selepas itu ikon ini boleh digunakan semula." />
+}
+
 /** Portal baca-sahaja untuk penerima pautan `?portal=<token>` (PIN pilihan). Kandungan ditapis di pelayan mengikut skop. */
 export default function Portal({ token, onKeLogMasuk }) {
   const { C } = useTheme()
@@ -63,6 +70,7 @@ export default function Portal({ token, onKeLogMasuk }) {
         const skop = PAPARAN.filter(p => data.skop.includes(p.kunci))
         setInfo({ nama: data.nama, pegawai: data.pegawai || null, paparan: skop }); setTab(skop[0]?.kunci || null); setPinSah(nilaiPin || null)
         if (nilaiPin) sessionStorage.setItem(kunciPin(token), nilaiPin)
+        ingatPautan(token)
         setFasa("ok")
       } else if (data.status === "perlu_pin" || data.status === "pin_salah") {
         if (data.status === "pin_salah") setRalatPin("PIN salah. Cuba lagi.")
@@ -84,9 +92,6 @@ export default function Portal({ token, onKeLogMasuk }) {
     const t = setTimeout(() => semak(simpan || null, !!simpan), 0)
     return () => clearTimeout(t)
   }, [token, semak])
-
-  // Tanpa manifest, "Tambah ke skrin utama" menyimpan pautan ini sendiri, bukan halaman log masuk pentadbir
-  useEffect(() => { document.querySelectorAll('link[rel="manifest"]').forEach(e => e.remove()) }, [])
 
   const tukar = t => { window.scrollTo(0, 0); setTab(t) }
   const tabSebelah = arah => info?.paparan?.[info.paparan.findIndex(p => p.kunci === tab) + arah]
@@ -118,6 +123,7 @@ export default function Portal({ token, onKeLogMasuk }) {
       {tab === "jadual" && <PortalJadual token={token} pin={pinSah} />}
       {tab === "pegawai" && <PortalPegawai token={token} pin={pinSah} />}
       {tab === "bendahari" && <LaporanBendahari token={token} pin={pinSah} portal onAdminLogin={onKeLogMasuk} />}
+      <PasangMinbar style={{ marginBottom: 16 }} />
       {jiran && <PratontonTab gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK_PORTAL[tabSebelah(jiran.arah).kunci]} sub="Masjid Parit Setongkat" />}
       </div>
       </div>
