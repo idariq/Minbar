@@ -1,0 +1,44 @@
+// Jadual dari sudut pandang seorang pegawai: waktu dia bertugas (termasuk menggantikan) dan waktunya yang diganti orang lain.
+import { PERANAN, diganti, semuaSlot } from "./pegawai.js"
+import { JAWATAN, labelJawatan, timData } from "./timPegawai.js"
+
+const LAWAN = { imam: "bilal", bilal: "imam" }
+const LABEL = Object.fromEntries(PERANAN)
+
+/** Tugas seorang dalam satu waktu: [{ peranan, jenis: "tugas" | "ganti" | "diganti", lain }]. `lain` = nama yang diganti / penggantinya. */
+export function tugasWaktu(slot, nama) {
+  return PERANAN.flatMap(([p]) => {
+    const asal = slot[`${p}Asal`], ganti = diganti(slot, p)
+    if (slot[p] === nama) return [{ peranan: p, jenis: ganti ? "ganti" : "tugas", lain: ganti ? asal : "" }]
+    return ganti && asal === nama ? [{ peranan: p, jenis: "diganti", lain: slot[p] }] : []
+  })
+}
+
+/** Semua baris tugas sebulan, ikut tarikh dan waktu. `rakan` = pegawai yang bertugas bersama, "" jika diri sendiri. */
+export const tugasSebulan = (data, nama) => semuaSlot(data).flatMap(s => tugasWaktu(s, nama).map(t => ({
+  ...t, id: s.id + t.peranan, tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, rakan: s[LAWAN[t.peranan]] === nama ? "" : s[LAWAN[t.peranan]] || "",
+})))
+
+export const ayatTugas = t => t.jenis === "diganti" ? `Diganti ${t.lain}` : t.jenis === "ganti" ? `${LABEL[t.peranan]}, menggantikan ${t.lain}` : LABEL[t.peranan]
+export const ayatRakan = t => t.jenis === "diganti" ? `Anda tidak bertugas sebagai ${t.peranan}` : t.rakan ? `${LABEL[LAWAN[t.peranan]]}: ${t.rakan}` : ""
+
+/** Kumpul mengikut hari; dalam sehari, waktu yang tugas dan rakannya sama digabungkan ("Semua waktu"). */
+export function ikutHari(baris) {
+  const hari = new Map()
+  for (const t of baris) {
+    if (!hari.has(t.tarikh)) hari.set(t.tarikh, { tarikh: t.tarikh, hari: t.hari, kumpulan: [] })
+    const h = hari.get(t.tarikh), kunci = [t.peranan, t.jenis, t.lain, t.rakan].join("|"), ada = h.kumpulan.find(k => k.kunci === kunci)
+    if (ada) ada.waktu.push(t.waktu)
+    else h.kumpulan.push({ ...t, kunci, waktu: [t.waktu] })
+  }
+  return [...hari.values()]
+}
+
+/** Jawatan seseorang, cth. ["Imam 3", "Bilal 3"]. */
+export const jawatanOrang = (tim, nama) => JAWATAN.filter(([k]) => tim[k] === nama).map(([k]) => labelJawatan(k))
+
+/** Peranan yang patut dipaparkan dalam rekod: gilirannya, dan apa-apa peranan yang pernah dipegang bulan itu. */
+export function perananOrang(data, nama) {
+  const tim = timData(data), baris = tugasSebulan(data, nama)
+  return PERANAN.filter(([p]) => [1, 2, 3].some(n => tim[p + n] === nama) || baris.some(t => t.peranan === p))
+}

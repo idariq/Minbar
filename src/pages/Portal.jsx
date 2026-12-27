@@ -10,6 +10,7 @@ import BottomNav from "../components/layout/BottomNav.jsx"
 import Medan from "../components/ui/Medan.jsx"
 import Butang from "../components/ui/Butang.jsx"
 import PortalJadual from "./portal/PortalJadual.jsx"
+import PortalSaya from "./portal/PortalSaya.jsx"
 import PortalPegawai from "./portal/PortalPegawai.jsx"
 import LaporanBendahari from "./LaporanBendahari.jsx"
 
@@ -54,7 +55,7 @@ export default function Portal({ token, onKeLogMasuk }) {
       if (error || !data) { setFasa("ralat"); return }
       if (data.status === "ok") {
         const skop = PAPARAN.filter(p => data.skop.includes(p.kunci))
-        setInfo({ nama: data.nama, paparan: skop }); setTab(skop[0]?.kunci || null); setPinSah(nilaiPin || null)
+        setInfo({ nama: data.nama, pegawai: data.pegawai || null, paparan: skop }); setTab(skop[0]?.kunci || null); setPinSah(nilaiPin || null)
         if (nilaiPin) sessionStorage.setItem(kunciPin(token), nilaiPin)
         setFasa("ok")
       } else if (data.status === "perlu_pin" || data.status === "pin_salah") {
@@ -78,6 +79,9 @@ export default function Portal({ token, onKeLogMasuk }) {
     return () => clearTimeout(t)
   }, [token, semak])
 
+  // Tanpa manifest, "Tambah ke skrin utama" menyimpan pautan ini sendiri, bukan halaman log masuk pentadbir
+  useEffect(() => { document.querySelectorAll('link[rel="manifest"]').forEach(e => e.remove()) }, [])
+
   const tukar = t => { window.scrollTo(0, 0); setTab(t) }
   const tabSebelah = arah => info?.paparan?.[info.paparan.findIndex(p => p.kunci === tab) + arah]
   const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!tabSebelah(arah), pindah: arah => tukar(tabSebelah(arah).kunci) })
@@ -98,6 +102,7 @@ export default function Portal({ token, onKeLogMasuk }) {
 
   const paparan = info.paparan
   if (!paparan.length) return <Skrin ikon={Lock} tajuk="Tiada paparan" mesej="Pautan ini belum diberi sebarang akses. Sila hubungi pentadbir." />
+  if (info.pegawai) return <PortalSaya token={token} pin={pinSah} nama={info.pegawai} />
   const banyak = paparan.length > 1
   return (
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: banyak ? RUANG_NAV : 0, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
