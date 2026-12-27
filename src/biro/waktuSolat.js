@@ -1,6 +1,13 @@
 import { programSlot } from "./program.js"
+import { TAKWIM } from "./takwim.js"
+import { tambahHari } from "./tarikh.js"
 
-// Waktu solat Muar, Johor (zon JAKIM JHR04) dikira dalam aplikasi — tiada API luar.
+const NAMA_TAKWIM = ["Subuh", "Syuruk", "Zohor", "Asar", "Maghrib", "Isyak"]
+const RASMI = new Map(TAKWIM.trim().split("\n").map(b => { const [t, ...w] = b.split(" "); return [t, w] }))
+/** Adakah waktu tarikh ini daripada takwim rasmi (bukan kiraan)? */
+export const adaTakwim = iso => RASMI.has(iso)
+
+// Bagi tarikh di luar takwim (src/biro/takwim.js), waktu solat Muar dikira dalam aplikasi — tiada API luar.
 // Kaedah: sudut Subuh/Isyak 18°, Asar mazhab Syafie, zon masa Malaysia (UTC+8).
 // Ketepatan ± beberapa minit berbanding jadual rasmi JAKIM; memadai utk ambang "2 jam selepas masuk waktu".
 const LAT = 2.0442, LONG = 102.5689, ZON = 8
@@ -8,6 +15,11 @@ const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI
 
 /** Waktu solat (minit sejak tengah malam, waktu Malaysia) utk tarikh ISO "YYYY-MM-DD". */
 export function waktuSolatMuar(iso) {
+  const rasmi = RASMI.get(iso)
+  return rasmi ? Object.fromEntries(rasmi.map((x, i) => [NAMA_TAKWIM[i], Number(x.slice(0, 2)) * 60 + Number(x.slice(2))])) : kiraWaktuSolat(iso)
+}
+
+function kiraWaktuSolat(iso) {
   const [y, m, d] = iso.split("-").map(Number)
   const hariTahun = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 864e5)
   const g = 2 * Math.PI / 365 * (hariTahun - 1)
@@ -102,3 +114,23 @@ export function langitSemasa({ iso, minit }) {
   if (minit < w.Syuruk + 10) return "fajar"
   return minit < w.Maghrib - 20 ? "siang" : "senja"
 }
+
+const IQAMAH = { Subuh: 15, Zohor: 10, Asar: 10, Maghrib: 10, Isyak: 10 } // minit selepas azan
+
+/** Azan seterusnya, atau kiraan ke iqamah selepas masuk waktu: { waktu, jenis: "azan" | "iqamah" | "masuk", minit, lagi, rasmi }.
+ *  Jumaat tiada kiraan iqamah kerana khutbah menyusul azan ("masuk" sahaja). Tanpa takwim rasmi, tiada kiraan minit dipaparkan. */
+export function solatSeterusnya({ iso, minit }) {
+  const w = waktuSolatMuar(iso), jumaat = new Date(iso + "T00:00:00Z").getUTCDay() === 5, rasmi = adaTakwim(iso)
+  for (const n of Object.keys(IQAMAH)) {
+    const waktu = n === "Zohor" && jumaat ? "Jumaat" : n
+    if (minit < w[n]) return { waktu, jenis: "azan", minit: w[n], lagi: w[n] - minit, rasmi }
+    if (rasmi && minit < w[n] + IQAMAH[n]) return { waktu, jenis: waktu === "Jumaat" ? "masuk" : "iqamah", minit: w[n], lagi: w[n] + IQAMAH[n] - minit, rasmi }
+  }
+  const esok = tambahHari(iso, 1), subuh = waktuSolatMuar(esok).Subuh
+  return { waktu: "Subuh", jenis: "azan", minit: subuh, lagi: 1440 - minit + subuh, rasmi: adaTakwim(esok) }
+}
+
+/** 1158 → "7.18 malam" */
+export const jam12 = m => { const j = Math.floor(m / 60); return `${j % 12 || 12}.${String(m % 60).padStart(2, "0")} ${j < 12 ? "pagi" : j < 14 ? "tengah hari" : j < 19 ? "petang" : "malam"}` }
+/** 200 → "3 jam 20 minit lagi" */
+export const tempohLagi = m => `${[m >= 60 && `${Math.floor(m / 60)} jam`, m % 60 > 0 && `${m % 60} minit`].filter(Boolean).join(" ")} lagi`

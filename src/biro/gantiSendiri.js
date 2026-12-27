@@ -11,7 +11,7 @@ const AWAL = 15 // minit sebelum azan
 export function waktuLalu({ iso, minit }) {
   const w = waktuSolatMuar(iso), semalam = tambahHari(iso, -1)
   const ini = NAMA_WAKTU.filter(n => minit >= w[n] - AWAL).reverse()
-  const bila = (n, i) => (i || (n === "Subuh" && minit >= w.Syuruk) ? "tadi" : "sekarang")
+  const bila = (n, i) => (minit < w[n] ? "sebentar lagi" : i || (n === "Subuh" && minit >= w.Syuruk) ? "tadi" : "sekarang")
   return [
     ...ini.map((n, i) => ({ tarikh: iso, waktu: n, bila: bila(n, i) })),
     ...[...NAMA_WAKTU].reverse().map(n => ({ tarikh: semalam, waktu: n, bila: "semalam" })),
