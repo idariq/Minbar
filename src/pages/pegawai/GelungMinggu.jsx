@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
-const MIN = 268, MAKS = 372 // tinggi satu minggu: lima waktu dengan sasaran sentuh 44px
+const CUKUP = 60 // jarak leret (px) yang memadai untuk menukar minggu, walaupun perlahan
+const MIN = 268, MAKS = 440 // tinggi satu minggu: lima waktu dengan sasaran sentuh 44px
 
 /** Minggu disusun menegak seperti papan; satu leret = satu minggu dan skrin melekat pada minggu itu.
  *  `kepala` (tab, butang) dan `kaki` (status) kekal di tempatnya. Pada telefon yang terlalu pendek, seluruh kawasan
@@ -9,6 +10,7 @@ export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children 
   const luar = useRef(null), dalam = useRef(null), refKepala = useRef(null), refKaki = useRef(null)
   const sasaran = useRef(null) // minggu yang dituju oleh tab: kedudukan di antaranya diabaikan
   const semasa = useRef(ke)
+  const sentuh = useRef(null) // { i, atas } semasa jari mula menyentuh
   const [ukur, setUkur] = useState(null)
   const ringkas = !!ukur?.ringkas
   const penatal = () => (ringkas ? luar.current : dalam.current)
@@ -40,10 +42,26 @@ export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children 
 
   useEffect(() => {
     if (semasa.current === ke) return
-    semasa.current = ke; sasaran.current = ke
-    penatal().scrollTo({ top: atas(ke), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+    semasa.current = ke
+    keMinggu(ke)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ke])
+
+  function keMinggu(i) {
+    sasaran.current = i
+    penatal().scrollTo({ top: atas(i), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+  }
+
+  // Pelayar hanya bertukar selepas separuh minggu; di sini leret pendek dan perlahan pun memadai
+  function lepas() {
+    const s = sentuh.current
+    sentuh.current = null
+    if (!s || ringkas) return
+    const d = dalam.current.scrollTop - s.atas, i = s.i + Math.sign(d)
+    if (Math.abs(d) < CUKUP || i < 0 || i >= jumlah) return
+    keMinggu(i)
+    if (i !== semasa.current) { semasa.current = i; onKe(i) }
+  }
 
   function tatal(e) {
     const p = penatal()
@@ -62,7 +80,7 @@ export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children 
     <div ref={luar} data-tiada-leret onScroll={tatal} onPointerDown={() => { sasaran.current = null }}
       style={{ flex: 1, minHeight: 0, ...(ringkas ? lekat : { overflow: "clip" }) }}>
       <div ref={refKepala} style={{ scrollSnapAlign: "start" }}>{kepala}</div>
-      <div ref={dalam} onScroll={tatal} className="gelung-minggu" style={{ "--tinggi-minggu": `${ukur?.tinggi ?? MIN}px`, ...(!ringkas && { ...lekat, height: ukur?.tinggi ?? MIN, scrollbarWidth: "none" }) }}>{children}</div>
+      <div ref={dalam} onScroll={tatal} onTouchStart={() => { sentuh.current = { i: semasa.current, atas: dalam.current.scrollTop } }} onTouchEnd={lepas} className="gelung-minggu" style={{ "--tinggi-minggu": `${ukur?.tinggi ?? MIN}px`, ...(!ringkas && { ...lekat, height: ukur?.tinggi ?? MIN, scrollbarWidth: "none" }) }}>{children}</div>
       <div ref={refKaki} style={{ scrollSnapAlign: "end" }}>{kaki}</div>
     </div>
   )

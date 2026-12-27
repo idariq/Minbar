@@ -4,8 +4,8 @@ import { LANGIT, lapisKertas } from "../../constants/langit.js"
 import { Awan, FotoMasjid, Suria, TepiKertas } from "../ui/Langit.jsx"
 
 /** Kepala skrin seragam: jalur langit nipis ikut waktu, tajuk besar, butang kembali bulat (pilihan) dan `sub` (satu baris kecil, cth. status simpan).
- *  Skrin utama (tanpa butang kembali) memaparkan masjid kecil. `amaran` = `sub` ialah masalah yang perlu dilihat. */
-export default function BarTajuk({ tajuk, sub, amaran = false, onKembali }) {
+ *  `kanan` = satu butang di hujung kanan (lihat ButangTajuk). Skrin utama (tanpa butang kembali) memaparkan masjid kecil. `amaran` = `sub` ialah masalah yang perlu dilihat. */
+export default function BarTajuk({ tajuk, sub, amaran = false, onKembali, kanan }) {
   const { C, resolvedTheme, langit } = useTheme()
   const gelap = resolvedTheme === "dark", { bar, awan, malam } = LANGIT[langit]
   return (
@@ -25,9 +25,16 @@ export default function BarTajuk({ tajuk, sub, amaran = false, onKembali }) {
         }}><ArrowLeft size={22} aria-hidden="true" /></button>
       )}
       <div style={{ position: "relative", flex: 1, minWidth: 0, paddingRight: onKembali ? 0 : 88 }}>
-        <h1 style={{ fontWeight: "800", fontSize: 25, lineHeight: 1.2, letterSpacing: "-0.02em", overflowWrap: "break-word" }}>{tajuk}</h1>
+        <h1 style={{ fontWeight: "800", fontSize: kanan ? "clamp(18px, 5.4vw, 25px)" : 25, lineHeight: 1.2, letterSpacing: kanan ? "-0.035em" : "-0.02em", overflowWrap: "break-word" }}>{tajuk}</h1>
         {sub && <div role="status" style={{ fontSize: 14, lineHeight: 1.4, fontWeight: amaran ? "700" : "500", color: amaran ? "#ffe08a" : "white", marginTop: 2 }}>{sub}</div>}
       </div>
+      {kanan && <div style={{ position: "relative", flexShrink: 0 }}>{kanan}</div>}
     </header>
   )
+}
+
+/** Butang dalam kepala skrin, sepadan dengan butang kembali. */
+export function ButangTajuk({ children, ...rest }) {
+  const { C } = useTheme()
+  return <button type="button" {...rest} style={{ height: 48, padding: "0 18px", borderRadius: 24, border: "none", background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", boxShadow: "0 3px 8px rgba(0,0,0,0.28)" }}>{children}</button>
 }
