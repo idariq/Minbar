@@ -2,13 +2,16 @@ import { ChevronRight } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import FotoBulat from "../../components/ui/FotoBulat.jsx"
 import { LencanaStatus } from "../../components/ui/Kumpulan.jsx"
-import { digantikan, ikonSlot, labelKelas } from "../slot.js"
+import { useKini } from "../../hooks/useKini.js"
+import { digantikan, gantiSelesai, ikonSlot, labelKelas } from "../slot.js"
 import { useKeping } from "./keping.js"
 
 /** Satu kuliah sebagai kepingan kertas berwarna ikut program (sama seperti poster), dengan gambar penceramah.
- *  Tanpa `onClick` = baca sahaja. `foto={false}` jika gambar penceramah tidak dibekalkan (portal). */
-export default function KepingKuliah({ slot, tajuk, sub, gambarUrl, foto = true, labelStatus, onClick }) {
+ *  Tanpa `onClick` = baca sahaja. `foto={false}` jika gambar penceramah tidak dibekalkan (portal).
+ *  `iso` = tarikh kuliah, untuk tanda ✓ pada Ganti yang sudah berlangsung. */
+export default function KepingKuliah({ slot, iso, tajuk, sub, gambarUrl, foto = true, labelStatus, onClick }) {
   const { C } = useTheme()
+  const kini = useKini()
   const { rona, kad, jalur, label } = useKeping(slot)
   const Bekas = onClick ? "button" : "div"
   const status = slot.ditangguhJadual ? "Tangguh" : slot.status
@@ -25,7 +28,7 @@ export default function KepingKuliah({ slot, tajuk, sub, gambarUrl, foto = true,
         {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
         {digantikan(slot) && <span style={{ display: "block", fontSize: 14, fontWeight: "600", lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>Menggantikan {digantikan(slot)}</span>}
       </span>
-      {status ? <LencanaStatus status={status} label={labelStatus} /> : onClick && <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />}
+      {status ? <LencanaStatus status={status} label={labelStatus} selesai={gantiSelesai(slot, iso, kini)} /> : onClick && <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />}
     </Bekas>
   )
 }

@@ -68,6 +68,9 @@ export function terapHadirAuto(data, bulan, getMasa, sekarang) {
   return { tanda, ubah }
 }
 
+/** Ganti yang sudah berlangsung dengan nama pengganti direkodkan: lencananya "✓ Ganti", pada saat yang sama Hadir ditanda automatik. */
+export const gantiSelesai = (s, iso, kini) => s.status === "Ganti" && !!s.ganti && sudahBerlangsung(s, iso, s.masaKustom || "", kini)
+
 /** Penceramah sebenar: pengganti jika slot berstatus Ganti dan namanya sudah dipilih. */
 export const namaSebenar = s => (s.status === "Ganti" && s.ganti ? s.ganti : s.penceramah)
 
