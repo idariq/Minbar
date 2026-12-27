@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Download, MessageCircle, Share2, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { LatarLangit } from "../../components/ui/Langit.jsx"
@@ -7,17 +7,21 @@ import { useUi } from "../../context/UiContext.jsx"
 /** Data URL (base64) → fail, segerak supaya menu kongsi masih dikira hasil ketukan pengguna. */
 function keFail({ dataUrl, filename }) {
   const bait = Uint8Array.from(atob(dataUrl.split(",")[1]), c => c.charCodeAt(0))
-  return new File([bait], filename, { type: "image/png" })
+  return new File([bait], filename, { type: dataUrl.slice(5, dataUrl.indexOf(";")) })
 }
 const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.png", { type: "image/png" })] })
 
 /** Pratonton skrin penuh poster / jadual mingguan / kad penceramah: poster dan jadual dikongsi sebagai gambar melalui menu kongsi telefon
+ *  `poster.pdf` = { url, namaFail }: muat turun memberi PDF, bukan gambar.
  *  Gambar melintang (`poster.lebar`) dibuka setinggi skrin dan dileret ke sisi; tekan gambar untuk melihat semuanya.
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp. */
 export default function PratontonPoster({ poster, onTutup }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const [penuh, setPenuh] = useState(false)
+  // PDF dilepaskan daripada ingatan seminit selepas ditutup, supaya muat turun sempat selesai
+  const urlPdf = poster?.pdf?.url
+  useEffect(() => (urlPdf ? () => setTimeout(() => URL.revokeObjectURL(urlPdf), 60000) : undefined), [urlPdf])
   if (!poster) return null
   const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9, boxShadow: "0 3px 10px rgba(0,0,0,0.3)" }
 
@@ -59,7 +63,7 @@ export default function PratontonPoster({ poster, onTutup }) {
       </div>}
       {poster.lebar && <p style={{ position: "relative", margin: "10px 20px 0", padding: "8px 14px", borderRadius: 14, background: C.navyDk, textAlign: "center", fontSize: 15, lineHeight: 1.4 }}>{penuh ? "Tekan gambar untuk besarkan." : "Leret ke sisi untuk hari lain. Tekan gambar untuk lihat semua."}</p>}
       <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
-        <a href={poster.dataUrl} download={poster.filename} onClick={() => onTutup()} style={{ ...butang, background: "white", color: C.navy }}><Download size={20} aria-hidden="true" /> Muat turun</a>
+        <a href={urlPdf || poster.dataUrl} download={poster.pdf?.namaFail || poster.filename} onClick={() => onTutup()} style={{ ...butang, background: "white", color: C.navy }}><Download size={20} aria-hidden="true" /> {urlPdf ? "Simpan PDF" : "Muat turun"}</a>
         {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
         {!poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} style={{ ...butang, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
       </div>

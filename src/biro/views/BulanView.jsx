@@ -19,7 +19,7 @@ import WangView from "./WangView.jsx"
 /** Satu bulan: tab Kuliah atau Bendahari, bersama pratonton dan helaian yang dikongsi keduanya. */
 export default function BulanView(p) {
   const { C } = useTheme()
-  const { mod, adaUbah, bendahariToken, bulanAktif, data, janaKadPenceramah, modalPenceramah, penceramahList, muatSemulaBulanAktif, praLaporanState, praState, pratontonBendahari, pratontonPoster, setModalPenceramah, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, timpaDenganVersiSaya } = p
+  const { mod, adaUbah, bendahariToken, bulanAktif, data, janaKadPenceramah, modalPenceramah, penceramahList, muatSemulaBulanAktif, praLaporanState, pratontonBendahari, pratontonPoster, setModalPenceramah, setPraLaporanState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, timpaDenganVersiSaya } = p
   const { notis } = useUi()
   const [menjanaKad, setMenjanaKad] = useState("") // nama penceramah yang kadnya sedang dijana
   // Senarai kekal terbuka di belakang kad, supaya menutup kad kembali ke senarai untuk penceramah seterusnya
@@ -46,7 +46,6 @@ export default function BulanView(p) {
       {mod === "wang" ? <WangView key={bulanAktif?.id} {...p} teksSimpan={teksSimpan} /> : <JadualView key={bulanAktif?.id} {...p} teksSimpan={teksSimpan} />}
 
       {praLaporanState && <PratontonPdf dok={praLaporanState} tajuk="Laporan" onTutup={() => setPraLaporanState(null)} />}
-      {praState && <PratontonPdf dok={praState} tajuk="Jadual" onTutup={() => setPraState(null)} />}
 
       {showSenaraiKad && (
         <Helaian tajuk="Kad penceramah" sub="Pilih penceramah untuk jana kad" onTutup={() => setShowSenaraiKad(false)}>
