@@ -14,7 +14,7 @@ import { janaJadualCetak as janaJadualCetakImpl } from "../biro/jana/jadualCetak
 import { janaJadualAsar as janaJadualAsarImpl } from "../biro/jana/jadualAsar.js"
 import { janaJadualWA as janaJadualWAImpl } from "../biro/jana/jadualWa.js"
 
-import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_OPTS, PROGRAM_BUKAN_HELWA } from "../biro/konstanta.js"
+import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_OPTS } from "../biro/konstanta.js"
 import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
 import { formatTarikh, tarikhKeISO, mingguBulan } from "../biro/tarikh.js"
@@ -27,7 +27,7 @@ import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
-import { tanpaHelwa, migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
+import { betulkanHelwa, migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
 import { adaLejar, kiraLejar, terapkanLejar, bukaanBulan } from "../biro/lejar.js"
 
 // Skrin yang dibuka daripada Tetapan: tidak memerlukan bulan, dan pulang ke Tetapan bila ditutup
@@ -352,9 +352,9 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
       }
     }
     // Majlis Yasin / Kelas Pegawai bukan kuliah muslimat: buang tanda HELWA yang tersalah (data lama) & simpan
-    const _ubahHelwa = (dataFinal.minggu || []).some(m => (m.slots || []).some(s => s.muslimat && PROGRAM_BUKAN_HELWA.includes(s.jenisProgram)))
-    if (_ubahHelwa) {
-      dataFinal = { ...dataFinal, minggu: dataFinal.minggu.map(m => ({ ...m, slots: m.slots.map(s => s.muslimat && PROGRAM_BUKAN_HELWA.includes(s.jenisProgram) ? { ...s, ...tanpaHelwa() } : s) })) }
+    const _betul = (dataFinal.minggu || []).map(m => ({ ...m, slots: (m.slots || []).map(betulkanHelwa) }))
+    if (_betul.some((m, i) => m.slots.some((s, j) => s !== dataFinal.minggu[i].slots[j]))) {
+      dataFinal = { ...dataFinal, minggu: _betul }
       const r = await simpanBulan("biro_bulan", d, dataFinal)
       if (r.ok) bulanSemasa = { ...d, dikemas_pada: r.dikemas_pada }
       else anjakGagal = true
