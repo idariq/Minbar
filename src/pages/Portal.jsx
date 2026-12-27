@@ -39,6 +39,11 @@ function Skrin({ ikon: Ikon, tajuk, mesej, children }) {
   )
 }
 
+/** Pautan bendahari lama (`?bendahari=`) yang sudah ditamatkan. */
+export function PautanLama({ onKeLogMasuk }) {
+  return <Skrin ikon={Lock} tajuk="Pautan ini sudah ditukar" mesej="Sila minta pautan laporan yang baharu daripada Biro Pendidikan."><Butang varian="sekunder" penuh={false} onClick={onKeLogMasuk}>Log masuk pentadbir</Butang></Skrin>
+}
+
 /** Portal baca-sahaja untuk penerima pautan `?portal=<token>` (PIN pilihan). Kandungan ditapis di pelayan mengikut skop. */
 export default function Portal({ token, onKeLogMasuk }) {
   const { C } = useTheme()

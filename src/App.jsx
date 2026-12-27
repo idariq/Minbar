@@ -7,8 +7,7 @@ import HariIni from "./pages/HariIni.jsx"
 import Tetapan from "./pages/Tetapan.jsx"
 import BiroPendidikan from "./pages/BiroPendidikan.jsx"
 import JadualPegawai from "./pages/JadualPegawai.jsx"
-import Portal from "./pages/Portal.jsx"
-import LaporanBendahari from "./pages/LaporanBendahari.jsx"
+import Portal, { PautanLama } from "./pages/Portal.jsx"
 import { useLeretGelongsor } from "./hooks/useLeret.js"
 import TimPegawai from "./pages/pegawai/TimPegawai.jsx"
 import PratontonTab from "./components/layout/PratontonTab.jsx"
@@ -33,7 +32,7 @@ const TAJUK_TAB = { kuliah: { tajuk: "Kuliah", sub: "Masjid Parit Setongkat" }, 
 
 function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
-  const [bendahariToken] = useState(() => new URLSearchParams(window.location.search).get("bendahari"))
+  const [pautanLama] = useState(() => new URLSearchParams(window.location.search).has("bendahari")) // ditamatkan; diganti pautan portal
   const [portalToken] = useState(() => new URLSearchParams(window.location.search).get("portal"))
   const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | musim | rujukan | tim
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
@@ -47,7 +46,7 @@ function AppDalaman() {
   }, [])
 
   // Butang kembali sistem pada tab selain Utama → pulang ke Utama (bukan keluar apl)
-  useKembaliSistem(!!session && !bendahariToken && !portalToken && tab !== "utama", () => setTab("utama"))
+  useKembaliSistem(!!session && !pautanLama && !portalToken && tab !== "utama", () => setTab("utama"))
 
   // (Templat dan rujukan mendaftarkan butang kembalinya sendiri dalam BiroPendidikan.)
   const dalamBulan = tab === "kuliah" || tab === "wang"
@@ -73,8 +72,8 @@ function AppDalaman() {
       window.location.reload()
     }} />
   )
-  if (bendahariToken) return (
-    <LaporanBendahari token={bendahariToken} onAdminLogin={() => {
+  if (pautanLama) return (
+    <PautanLama onKeLogMasuk={() => {
       window.history.replaceState({}, "", window.location.pathname)
       window.location.reload()
     }} />

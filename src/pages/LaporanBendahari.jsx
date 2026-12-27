@@ -27,7 +27,7 @@ import { hitungAgihanInfo, pecahBaki } from "../biro/agihan.js"
 import { ringkasHelwa, tambahBahagianHelwaPdf, KADAR_HELWA, helwaBerlangsung } from "../biro/helwa.js"
 
 
-// Mod portal (pautan berasingan + PIN pilihan) → portal_bendahari; mod lama (token kongsi) → get_laporan_bendahari
+// Portal (pautan berasingan + PIN pilihan) → portal_bendahari; pratonton pentadbir yang log masuk → get_laporan_bendahari
 function ambilLaporan(token, pin, portal, bulanId) {
   if (portal) return supabase.rpc("portal_bendahari", { p_token: token, p_pin: pin || null, p_bulan_id: bulanId || null })
   return supabase.rpc("get_laporan_bendahari", bulanId ? { p_token: token, p_bulan_id: bulanId } : { p_token: token })
