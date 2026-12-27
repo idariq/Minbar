@@ -228,7 +228,7 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
 }
 
 export async function janaJadualCetak(ruj) {
-  const { bulanAktif, cetakLoading, data, notis, setCetakLoading, setPraState } = ruj
+  const { bulanAktif, cetakLoading, data, notis, setCetakLoading, setPratontonPoster } = ruj
   if (!data || !bulanAktif || cetakLoading) return
   setCetakLoading(true)
   try {
@@ -236,7 +236,9 @@ export async function janaJadualCetak(ruj) {
     const imej = canvas.toDataURL("image/jpeg", 0.95)
     const pdf = new jsPDF({ unit: "mm", format: "a2", orientation: "landscape" })
     pdf.addImage(imej, "JPEG", 0, 0, 594, 420)
-    setPraState({ url: URL.createObjectURL(pdf.output("blob")), namaFail: `Jadual_Kuliah_${bulanAktif.label.replace(/\s/g, "_")}.pdf`, pages: [imej] })
+    const nama = `Jadual_Kuliah_${bulanAktif.label.replace(/\s/g, "_")}`
+    // Dimuat turun sebagai PDF untuk dicetak; dikongsi sebagai gambar
+    setPratontonPoster({ dataUrl: imej, filename: `${nama}.jpg`, tajuk: "Jadual A2", lebar: true, pdf: { url: URL.createObjectURL(pdf.output("blob")), namaFail: `${nama}.pdf` } })
   } catch (err) {
     console.error("Ralat jana PDF:", err)
     notis("Ralat semasa menjana PDF. Sila cuba lagi.")

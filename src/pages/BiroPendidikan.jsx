@@ -46,7 +46,6 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   const [loading, setLoading] = useState(true)
   const [simpanLoading, setSimpanLoading] = useState(false)
   const [cetakLoading, setCetakLoading] = useState(false)
-  const [praState, setPraState] = useState(null)
   const [laporanLoading, setLaporanLoading] = useState(false)
   const [praLaporanState, setPraLaporanState] = useState(null)
   const [adaUbah, setAdaUbah] = useState(false)
@@ -212,7 +211,6 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
     keAkar()
   }
   useKembaliSistem(pratontonPoster, () => setPratontonPoster(null))
-  useKembaliSistem(!!praState, () => setPraState(null))
   useKembaliSistem(!!praLaporanState, () => setPraLaporanState(null))
   useKembaliSistem(pratontonBendahari, () => setPratontonBendahari(false))
   useKembaliSistem(view !== "bulan" && (view !== "senarai" || !!data), kembaliDalam)
@@ -835,7 +833,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
 
 
   async function janaJadualCetak() {
-    return janaJadualCetakImpl({ bulanAktif, cetakLoading, data, getMasaSlot, getPengisian, notis, semPenceramah, setCetakLoading, setPraState })
+    return janaJadualCetakImpl({ bulanAktif, cetakLoading, data, getMasaSlot, getPengisian, notis, semPenceramah, setCetakLoading, setPratontonPoster })
   }
 
   async function janaJadualAsar() {
@@ -963,7 +961,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   if (view === "musim") return <MusimView musim={musimSkrin} belumSimpan={musimBelumSimpan} onUbah={patch => setMusimDraf({ ...musimSkrin, ...patch })} onSimpan={simpanMusim} onKembali={kembaliDalam} {...{ janaJadualAsar, penceramahList, pratontonPoster, setPratontonPoster, templatData }} />
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
-  if (view === "bulan" && data) return <BulanView {...{ mod, onPautan: () => onPintas("pautan", { id: bulanAktif.id }), janaJadualAsar: ramadanBulan(bulanAktif.bulan, musimKini) ? janaJadualAsar : null, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariToken, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, praState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiProgram, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />
+  if (view === "bulan" && data) return <BulanView {...{ mod, onPautan: () => onPintas("pautan", { id: bulanAktif.id }), janaJadualAsar: ramadanBulan(bulanAktif.bulan, musimKini) ? janaJadualAsar : null, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariToken, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, janaJadualWA, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiProgram, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />
 
 
   return null
