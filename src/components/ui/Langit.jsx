@@ -18,12 +18,14 @@ export function Awan({ x, y, z, warna }) {
 
 export const Bintang = ({ x, y, r }) => <polygon points={bucuBintang(4, r, r * 0.42)} transform={`translate(${x} ${y})`} fill="#ffe9a8" />
 
-/** Matahari (siang) atau bulan (senja, malam). Fajar: tiada. */
+const jasad = l => (l === "fajar" ? "" : l === "siang" || l === "petang" ? "matahari" : "bulan")
+
+/** Matahari (siang, petang) atau bulan (senja, malam). Fajar: tiada. */
 export function Suria({ waktu, x, y, z = 1 }) {
-  if (waktu === "fajar") return null
+  if (!jasad(waktu)) return null
   return (
     <g className="suria"><g transform={`translate(${x} ${y}) scale(${z})`} style={bayang}>
-      {waktu === "siang" ? <><polygon points={bucuBintang(16, 25, 19)} fill="#ffd76a" /><circle r="14.5" fill="#ffe9a8" /></>
+      {jasad(waktu) === "matahari" ? <><polygon points={bucuBintang(16, 25, 19)} fill="#ffd76a" /><circle r="14.5" fill="#ffe9a8" /></>
         : <path d="M8 -18A20 20 0 1 0 19 8A16 16 0 0 1 8 -18Z" fill="#ffe9a8" />}
     </g></g>
   )
@@ -47,8 +49,6 @@ export function LatarLangit({ nipis = false }) {
     </div>
   )
 }
-
-const jasad = l => (l === "fajar" ? "" : l === "siang" ? "matahari" : "bulan")
 
 /** Langit yang boleh bertukar: `children(langit)` melukis satu langit penuh. Semasa pertukaran, langit lama kekal di bawah
  *  (matahari atau bulannya terbenam) sementara langit baharu muncul di atasnya. Animasi: index.css. */

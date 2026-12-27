@@ -14,7 +14,7 @@ function langitTerakhir() {
 /** Warna Minbar (sentiasa cerah) dan keadaan langit semasa. `color-scheme: only light` dalam index.html menghalang
  *  mod gelap automatik pelayar daripada menukar warnanya. */
 export function ThemeProvider({ children }) {
-  // Keadaan langit untuk kepala skrin (fajar | siang | senja | malam). `lalu` = langit sebelumnya semasa animasi pertukaran,
+  // Keadaan langit untuk kepala skrin (fajar | siang | petang | senja | malam). `lalu` = langit sebelumnya semasa animasi pertukaran,
   // termasuk langit yang terakhir dilihat apabila Minbar dibuka pada waktu lain.
   const [{ langit, lalu }, setLangit] = useState(() => {
     const kini = langitSemasa(sekarangMalaysia()), dulu = langitTerakhir()

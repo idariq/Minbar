@@ -107,12 +107,13 @@ export function patutHadirAuto(slot, iso, teksMasa, sekarang) {
   return sudahBerlangsung(slot, iso, teksMasa, sekarang)
 }
 
-/** Keadaan langit semasa untuk kepala skrin: fajar | siang | senja | malam, ikut waktu solat Muar. */
+/** Keadaan langit semasa untuk kepala skrin: fajar | siang | petang | senja | malam, ikut waktu solat Muar. */
 export function langitSemasa({ iso, minit }) {
   const w = waktuSolatMuar(iso)
   if (minit < w.Subuh - 20 || minit >= w.Isyak) return "malam"
   if (minit < w.Syuruk + 10) return "fajar"
-  return minit < w.Maghrib - 20 ? "siang" : "senja"
+  if (minit < w.Asar) return "siang"
+  return minit < w.Maghrib - 20 ? "petang" : "senja"
 }
 
 const IQAMAH = { Subuh: 15, Zohor: 10, Asar: 10, Maghrib: 10, Isyak: 10 } // minit selepas azan
