@@ -1,10 +1,9 @@
-// Jadual mingguan untuk WhatsApp: satu gambar menegak bagi satu minggu (Isnin–Ahad), gaya sama dengan poster.
+// Jadual mingguan untuk WhatsApp: satu gambar menegak bagi satu minggu (1–7, 8–14 dan seterusnya, sama dengan templat), gaya sama dengan poster.
 // Setiap baris berwarna ikut programnya; tinggi gambar ikut bilangan kuliah.
 import { WAKTU_SORT } from "../konstanta.js"
-import { isninAhad } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
 import { cariPenceramahDalam, ditangguh, namaSebenar } from "../slot.js"
-import { formatTarikh, tambahHari, tarikhKeISO } from "../tarikh.js"
+import { formatTarikh, mingguBulan, tarikhKeISO } from "../tarikh.js"
 import { BLN, CX, FON, KAKI, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisBulatSlot, lukisKaki, lukisMatahari, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
 import { muatImej } from "./foto.js"
 import { ronaPoster } from "./ronaPoster.js"
@@ -14,23 +13,19 @@ const MASJID_Y = 88   // foto masjid siang dilukis penuh lebar bermula di sini; 
 const LEBAR_TARIKH = 150, FOTO = 124
 const TEKS_X = TEPI + LEBAR_TARIKH + 26, FOTO_X = W - TEPI - 24 - FOTO, LEBAR_TEKS = FOTO_X - 20 - TEKS_X
 
-/** Kuliah yang berlangsung bulan ini, dikumpul ikut minggu Isnin–Ahad: [{ ke, dari, hingga, slots }]. Minggu tanpa kuliah tiada dalam senarai. */
+/** Kuliah yang berlangsung bulan ini, dikumpul ikut minggu dalam bulan (lihat mingguBulan): [{ ke, dari, hingga, slots }]. Minggu tanpa kuliah tiada dalam senarai. */
 export function mingguJadual(data, bulan) {
   const semua = (data?.minggu || []).flatMap(m => m.slots || [])
     .filter(s => (namaSebenar(s) || s.programRasmi) && !ditangguh(s))
     .map(slot => ({ slot, iso: tarikhKeISO(slot.tarikh, bulan) }))
     .filter(x => x.iso.startsWith(bulan))
     .sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9))
-  const [thn, bln] = bulan.split("-").map(Number)
-  const akhirBulan = `${bulan}-${new Date(thn, bln, 0).getDate()}`
-  const hasil = []
-  for (let dari = `${bulan}-01`, ke = 1; dari <= akhirBulan; ke++) {
-    const { ahad } = isninAhad(dari), hingga = ahad < akhirBulan ? ahad : akhirBulan
-    const slots = semua.filter(x => x.iso >= dari && x.iso <= hingga).map(x => x.slot)
-    if (slots.length) hasil.push({ ke, dari, hingga, slots })
-    dari = tambahHari(hingga, 1)
+  const hasil = {}
+  for (const { iso, slot } of semua) {
+    const m = mingguBulan(iso)
+    ;(hasil[m.ke] ||= { ...m, slots: [] }).slots.push(slot)
   }
-  return hasil
+  return Object.values(hasil)
 }
 
 /** "21 – 27 Dis" */

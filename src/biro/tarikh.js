@@ -29,3 +29,11 @@ export function tambahHari(iso, n) {
   d.setUTCDate(d.getUTCDate() + n)
   return d.toISOString().slice(0, 10)
 }
+
+/** Minggu dalam bulan, sama dengan templat dan laporan bendahari: 1–7, 8–14, 15–21, 22–28, 29–akhir bulan. */
+export function mingguBulan(iso) {
+  const bulan = iso.slice(0, 7), ke = Math.ceil(+iso.slice(8) / 7)
+  const akhir = new Date(+bulan.slice(0, 4), +bulan.slice(5), 0).getDate()
+  const h = n => `${bulan}-${String(n).padStart(2, "0")}`
+  return { ke, dari: h(ke * 7 - 6), hingga: h(Math.min(ke * 7, akhir)) }
+}
