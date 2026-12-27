@@ -23,6 +23,7 @@ import KuliahPortal from "./KuliahPortal.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import PortalJadual from "./PortalJadual.jsx"
 import { BarisTugas, Papan } from "./PortalSaya.jsx"
+import SayaGanti from "./SayaGanti.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
 import { useJadualSaya } from "./useJadualSaya.js"
 
@@ -54,7 +55,7 @@ function KuliahHariIni({ token, pin, iso }) {
 function HariIni({ nama, token, pin, jadual }) {
   const { C } = useTheme()
   const nota = useNota()
-  const { senarai, isi, ralat, cuba, kini } = jadual
+  const { senarai, isi, ralat, cuba, kini, tanda } = jadual
   const bulan = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan))
   const saya = bulan.flatMap(b => tugasSebulan(b.data, nama).filter(t => t.jenis !== "diganti").map(t => ({ ...t, tim: timData(b.data) })))
   const ini = saya.filter(t => t.tarikh === kini.iso), depan = ikutHari(saya.filter(t => t.tarikh > kini.iso))[0]
@@ -62,6 +63,7 @@ function HariIni({ nama, token, pin, jadual }) {
   const waktu = semuaSlot(bulanIni?.data).filter(s => s.tarikh === kini.iso), tim = timData(bulanIni?.data)
   const jarak = { marginTop: 26 }
   return <>
+    {!ralat && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
     {ini.length > 0 && <section aria-label="Tugas anda" style={{ marginBottom: 26 }}>
       <TajukHari>Anda bertugas hari ini</TajukHari>
       <Kumpulan tonjol>{ini.map(t => <BarisTugas key={t.id} t={t} nama={nama} tim={t.tim} />)}</Kumpulan>
@@ -103,7 +105,7 @@ function Pegawai({ jadual }) {
   </>
 }
 
-/** Pautan pengerusi: semua jadual, kehadiran imam dan bilal serta laporan kewangan. Lihat sahaja, tiada pengesahan. */
+/** Pautan pengerusi: semua jadual, kehadiran imam dan bilal serta laporan kewangan. Lihat sahaja kecuali "Saya ganti"; tiada pengesahan. */
 export default function PortalPengerusi({ token, pin, nama, onKeLogMasuk }) {
   const { C } = useTheme()
   const jadual = useJadualSaya(token, pin)

@@ -19,8 +19,8 @@ export const tugasSebulan = (data, nama) => semuaSlot(data).flatMap(s => tugasWa
   ...t, id: s.id + t.peranan, tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, rakan: s[LAWAN[t.peranan]] === nama ? "" : s[LAWAN[t.peranan]] || "",
 })))
 
-export const ayatTugas = t => t.jenis === "diganti" ? `Diganti ${t.lain}` : t.jenis === "ganti" ? `${LABEL[t.peranan]}, menggantikan ${t.lain}` : LABEL[t.peranan]
-export const ayatRakan = t => t.jenis === "diganti" ? `Anda tidak bertugas sebagai ${t.peranan}` : t.rakan ? `${LABEL[LAWAN[t.peranan]]}: ${t.rakan}` : ""
+export const ayatTugas = t => t.jenis === "diganti" ? `Diganti ${LABEL[t.peranan]} ${t.lain}` : t.jenis === "ganti" ? `Ganti ${LABEL[t.peranan]} ${t.lain}` : LABEL[t.peranan]
+export const ayatRakan = t => t.jenis === "diganti" ? `Anda tidak bertugas sebagai ${t.peranan}` : t.rakan ? `Bersama ${LABEL[LAWAN[t.peranan]]} ${t.rakan}` : ""
 
 /** Kumpul mengikut hari; dalam sehari, waktu yang tugas dan rakannya sama digabungkan ("Semua waktu"). */
 export function ikutHari(baris) {

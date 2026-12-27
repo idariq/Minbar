@@ -1,4 +1,5 @@
 // Jadual imam dan bilal: rancangan sebulan → dikunci sebagai Jadual Asal → penggantian direkod.
+// `imamTanda` / `bilalTanda` = { oleh, pada } jika penggantinya menanda sendiri melalui pautan ("Saya ganti").
 // Setiap waktu: { imam, bilal } = yang bertugas; { imamAsal, bilalAsal } = rancangan (diisi semasa dikunci).
 import { formatTarikh } from "./tarikh.js"
 import { BULAN_MULA_RANCANGAN, TIM_ASAL, giliran, jawatanBagi, timData } from "./timPegawai.js"
@@ -61,7 +62,7 @@ export function bukaRancangan(data) {
   delete data.dikunci
   for (const s of semuaSlot(data)) {
     s.imam = s.imamAsal; s.bilal = s.bilalAsal
-    delete s.imamAsal; delete s.bilalAsal
+    delete s.imamAsal; delete s.bilalAsal; delete s.imamTanda; delete s.bilalTanda
   }
 }
 
@@ -89,7 +90,7 @@ export const semuaPegawai = tim => [...new Set([...giliran(tim, "imam"), ...gili
 
 /** Senarai penggantian ikut tarikh dan waktu. */
 export const senaraiGanti = data => semuaSlot(data).flatMap(s => PERANAN.filter(([p]) => diganti(s, p))
-  .map(([p, label]) => ({ id: s.id + p, tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, peranan: label, asal: s[`${p}Asal`], pengganti: s[p], jenis: jenisGanti(s[p], timData(data)) })))
+  .map(([p, label]) => ({ id: s.id + p, tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, peranan: label, asal: s[`${p}Asal`], pengganti: s[p], jenis: jenisGanti(s[p], timData(data)), tanda: s[`${p}Tanda`] })))
 
 /** Prestasi setiap pegawai, ikut kiraan e-Jadual: waktu yang sudah diganti balik kepada penggantinya
  *  dalam bulan sama tidak dikira tidak hadir. Penggantian selepas `hingga` belum dikira. */

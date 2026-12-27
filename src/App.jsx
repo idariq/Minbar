@@ -36,6 +36,7 @@ function AppDalaman() {
   const [portalToken] = useState(() => new URLSearchParams(window.location.search).get("portal"))
   const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | musim | rujukan | tim | pautan
   const [asal, setAsal] = useState(null) // { tab, buka } — skrin yang membuka jalan pintas ke skrin Tetapan; null = dibuka dari Tetapan
+  const [sorokNav, setSorokNav] = useState(false) // skrin kerja penuh (mengisi jadual pegawai di telefon)
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
   const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
   const [buka, setBuka] = useState(null) // { id?, tab?, slotId?, senarai? } — apa yang diminta dibuka dalam tab Kuliah/Pegawai/Bendahari
@@ -95,7 +96,7 @@ function AppDalaman() {
   if (!session) return <Login />
 
   return (
-    <div style={{ height: "100dvh", display: "flex", flexDirection: "column", boxSizing: "border-box", paddingBottom: RUANG_NAV, overflowX: "clip" }}>
+    <div style={{ height: "100dvh", display: "flex", flexDirection: "column", boxSizing: "border-box", paddingBottom: sorokNav ? 0 : RUANG_NAV, overflowX: "clip" }}>
       <div ref={bekas} style={{ flex: 1, minHeight: 0, overflow: "clip", display: "flex", flexDirection: "column" }}>
       <div ref={landasan} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>
@@ -109,7 +110,7 @@ function AppDalaman() {
         />
       )}
       {(dalamBulan || ["templat", "musim", "rujukan"].includes(tab)) && <BiroPendidikan key={dalamBulan ? "bulan" : tab} mod={tab} onPulang={pulang} onPintas={pintas} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
-      {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} onPintas={pintas} buka={buka} onBukaDiguna={() => setBuka(null)} />}
+      {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} onSorokNav={setSorokNav} onPintas={pintas} buka={buka} onBukaDiguna={() => setBuka(null)} />}
       {tab === "tim" && <TimPegawai onPulang={pulang} />}
       {tab === "pautan" && <PautanSkrin onPulang={pulang} />}
       {tab === "tetapan" && <Tetapan onPulang={() => setTab("utama")} onBuka={setTab} onLogKeluar={() => supabase.auth.signOut()} />}
@@ -117,7 +118,7 @@ function AppDalaman() {
       {jiran && <PratontonTab gaya={jiran.gaya} utama={tabSebelah(jiran.arah) === "utama"} {...TAJUK_TAB[tabSebelah(jiran.arah)]} />}
       </div>
       </div>
-      <BottomNav aktif={tabBar} onTukar={tukarTab} />
+      {!sorokNav && <BottomNav aktif={tabBar} onTukar={tukarTab} />}
     </div>
   )
 }
