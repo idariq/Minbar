@@ -323,13 +323,18 @@ export default function JadualPegawai({ daftarPenjaga, onPintas, buka, onBukaDig
     if (hari[hari.length - 1]?.tarikh !== s.tarikh) hari.push({ tarikh: s.tarikh, hari: s.hari, slots: [] })
     hari[hari.length - 1].slots.push(s)
   }
-  const semua = senaraiMinggu.flatMap((m, mIdx) => m.slots.map(slot => ({ slot, mIdx })))
+  const semua = senaraiMinggu.flatMap((m, mIdx) => m.slots.map(slot => ({ slot, mIdx }))).sort((a, b) => (a.slot.tarikh || "").localeCompare(b.slot.tarikh || ""))
   const iPilih = semua.findIndex(x => x.slot.id === pilih)
   const dipilih = semua[iPilih]
   const seterusnya = dipilih && semua[iPilih + 1]
   const julat = m => {
-    const t = m.slots.map(s => +(s.tarikh || "").slice(8)).filter(Boolean)
-    return t.length ? (t[0] === t[t.length - 1] ? `${t[0]}` : `${t[0]}–${t[t.length - 1]}`) : m.label
+    const kumpulan = [] // hari berturut-turut, cth. "1–2, 31"
+    for (const t of new Set(m.slots.map(s => +(s.tarikh || "").slice(8)).filter(Boolean))) {
+      const akhir = kumpulan[kumpulan.length - 1]
+      if (akhir && akhir[1] === t - 1) akhir[1] = t
+      else kumpulan.push([t, t])
+    }
+    return kumpulan.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(", ") || m.label
   }
   const sudahIsi = semua.filter(x => x.slot.imam && x.slot.bilal).length
   const dikunci = !!data.dikunci, merancang = adaRancangan(bulanAktif?.bulan) && !dikunci

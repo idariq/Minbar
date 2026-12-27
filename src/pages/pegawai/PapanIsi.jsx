@@ -102,7 +102,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
         </div>
       ) : <>
         <div style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollSnapType: "y proximity" }}>
-          {data.minggu.map((m, i) => papanMinggu(m, i))}
+          {minggu.map(papanMinggu)}
         </div>
         <div role="group" aria-label="Nama untuk diisi" style={{ flexShrink: 0, display: "flex", alignItems: "stretch", gap: 4, padding: "5px 6px", background: C.card, borderTop: `1px solid ${C.border}` }}>
           <p role="status" className="sr-only">{petunjuk}</p>
@@ -132,7 +132,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
             {butangPapan}
           </div>
         )}
-        {lebar ? data.minggu.map((m, i) => papanMinggu(m, i)) : (
+        {lebar ? minggu.map(papanMinggu) : (
           <div ref={landasan} style={{ position: "relative", flex: "1 0 268px", maxHeight: 372, display: "flex", flexDirection: "column" }}>
             {papanMinggu(minggu[mingguKe] || minggu[0], mingguKe)}
             {jiran && <div inert aria-hidden="true" style={{ ...jiran.gaya, display: "flex", flexDirection: "column" }}>{papanMinggu(minggu[mingguKe + jiran.arah], mingguKe + jiran.arah)}</div>}
@@ -187,28 +187,28 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
       style={{ ...alat, flex: lintang ? "0 0 44px" : lebar ? "0 0 86px" : 1, padding: lintang ? "7px 0 3px" : "0 10px", ...(lintang && { width: 44, gap: 0, fontSize: 13, letterSpacing: "-0.03em", flexDirection: "column" }) }} />
   }
 
-  function papanMinggu(m, i) { // baris papan (lebar/melintang) tidak bernombor: nombor minggu di telefon ikut 1–7, 8–14, …
-    // Skrin lebar: baris papan magnet (Ahad–Sabtu). Telefon: bermula pada hari pertama minggu itu
-    const hariMinggu = s => new Date(`${s.tarikh}T00:00:00`).getDay(), mula = lebar ? 0 : hariMinggu(m.slots[0])
-    const hari = HARI.map((_, h) => m.slots.filter(s => hariMinggu(s) === (mula + h) % 7))
+  function papanMinggu(m, i) {
+    const hari = HARI.map((_, h) => m.slots.filter(s => new Date(`${s.tarikh}T00:00:00`).getDay() === h))
+    // Petak tanpa tarikh bulan ini: diisi warna pudar supaya papan kelihatan penuh, bukan rosak
+    const luar = { borderRadius: 8, margin: 1.5, background: `${C.border}80` }
     return (
       <section key={m.id || i} ref={lintang && m.slots.some(s => s.tarikh === tarikhMula) ? refBaris : undefined} aria-label={m.label} style={{ display: "grid", gridTemplateColumns: garis, color: C.txt, ...(lintang ? { padding: "2px 4px 3px", height: "100%", minHeight: 260, boxSizing: "border-box", scrollSnapAlign: "start", gridTemplateRows: "44px repeat(5, minmax(40px, 1fr))" } : lebar ? { padding: "4px 14px 14px" } : { padding: "2px 3px 0", flex: 1, gridTemplateRows: "44px repeat(5, minmax(44px, 1fr))" }) }}>
-        <span />
+        {lebar ? <h2 aria-label={m.label} style={{ alignSelf: "center", textAlign: "center", fontSize: 17, fontWeight: "800" }}>M{m.ke}</h2> : <span />}
         {hari.map((slots, h) => {
           const s = slots[0], kini = s?.tarikh === hariIni
           return s ? (
             <button key={h} type="button" onClick={() => tekan(slots, lebar ? kuas?.p : peranan)} aria-label={`Isi sehari: ${s.hari}, ${formatTarikh(s.tarikh)}${kini ? " (hari ini)" : ""}`} style={{ minWidth: 0, minHeight: lebar && !lintang ? 50 : 44, padding: 1.5, border: "none", background: "none", color: "inherit", cursor: "pointer" }}>
               <span style={{ height: "100%", borderRadius: 10, border: `1px solid ${kini ? C.navy : C.border}`, background: kini ? C.navy : C.card, color: kini ? "white" : C.txt, display: "flex", flexDirection: lebar ? "row" : "column", alignItems: "center", justifyContent: "center", gap: lebar ? 6 : 0, lineHeight: 1.15 }}>
-                <span style={{ fontSize: 13, fontWeight: "600" }}>{lebar ? s.hari : SINGKAT[(mula + h) % 7]}</span><span style={{ fontSize: 17, fontWeight: "800" }}>{+s.tarikh.slice(8)}</span>
+                <span style={{ fontSize: 13, fontWeight: "600" }}>{lebar ? s.hari : SINGKAT[h]}</span><span style={{ fontSize: 17, fontWeight: "800" }}>{+s.tarikh.slice(8)}</span>
               </span>
             </button>
-          ) : <span key={h} />
+          ) : <span key={h} aria-hidden="true" className="petak-luar" style={{ ...luar, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: "600", color: C.txtMuted }}>{lebar ? HARI[h] : SINGKAT[h]}</span>
         })}
         {NAMA_WAKTU.map(w => [
           <span key={w} style={{ alignSelf: "center", fontSize: 13, fontWeight: "700", letterSpacing: "-0.05em", textAlign: "center" }}>{w}</span>,
           ...hari.map((slots, h) => {
             const s = slots.find(x => x.waktu === w)
-            if (!s) return <span key={w + h} />
+            if (!s) return <span key={w + h} aria-hidden="true" className="petak-luar" style={{ ...luar, marginInline: lebar ? 2.5 : 1.5 }} />
             return (
               <span key={w + h} style={{ minWidth: 0, display: "flex", paddingInline: lintang ? 1 : lebar ? 3 : 0 }}>
                 {kolum.map(([p, l]) => {
