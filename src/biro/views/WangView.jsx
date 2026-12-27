@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowDownLeft, ArrowUpRight, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, Eye, FileText, Plus, Wallet } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, FileText, Plus, Wallet } from "lucide-react"
 import { Kumpulan, PetakIkon } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Butang from "../../components/ui/Butang.jsx"
@@ -32,7 +32,7 @@ function ayatRamalan(data, bulan, hariIni, lejar) {
 /** Tab Bendahari satu bulan: duit di tangan / tuntutan, terima wang, laporan, dan semua keluar masuk. */
 export default function WangView(p) {
   const { C } = useTheme()
-  const { baki, bakiLaluTotal, bendahariLink, bukaSenarai, bulanAktif, bulanSebelah, data, helai, janaLaporanPDF, kemas, laporanLoading, lejar, notis, penceramahList, sahkan, setHelai, setPratontonBendahari, slotPermulaan, statusSimpan, teksSimpan, totalAgihan, totalDibayar, totalGanjak, tukarBulan } = p
+  const { baki, bakiLaluTotal, bendahariToken, bukaSenarai, bulanAktif, bulanSebelah, data, helai, janaLaporanPDF, kemas, laporanLoading, lejar, penceramahList, sahkan, setHelai, setPratontonBendahari, slotPermulaan, statusSimpan, teksSimpan, totalAgihan, totalDibayar, totalGanjak, tukarBulan } = p
   const [semuaRekod, setSemuaRekod] = useState(false)
   const [kiraBuka, setKiraBuka] = useState(false)
   const [helwaBuka, setHelwaBuka] = useState(false)
@@ -61,10 +61,6 @@ export default function WangView(p) {
   async function semuaHadir() {
     if (!(await sahkan({ tajuk: "Tandakan semua hadir?", mesej: `${bolehHadir.length} kuliah yang sudah berlalu akan ditanda Hadir dan saguhatinya dikira sudah diberikan.`, labelYa: "Tandakan Hadir" }))) return
     kemas(d => d.minggu.forEach(m => m.slots.forEach(s => { if (bolehHadir.includes(s.id)) { s.status = "Hadir"; s.sebenar = true } })))
-  }
-  async function salinPautan() {
-    try { await navigator.clipboard.writeText(bendahariLink); notis("Pautan disalin", "ok") }
-    catch { notis("Gagal menyalin pautan.") }
   }
 
   const h2 = { fontSize: 19, fontWeight: "800", color: C.txt, lineHeight: 1.35 }
@@ -159,14 +155,11 @@ export default function WangView(p) {
         </section>
       )}
 
-      {bendahariLink && (
+      {bendahariToken && (
         <section style={{ marginTop: 26 }}>
           <h2 style={h2}>Paparan bendahari</h2>
-          <p style={{ margin: "2px 0 10px", fontSize: 14, color: C.txtMuted }}>Bendahari boleh melihat laporan ini melalui pautan.</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
-            <Butang varian="sekunder" ikon={Eye} onClick={() => setPratontonBendahari(true)} style={{ ...butang, background: C.card, color: C.navyTxt }}>Lihat</Butang>
-            <Butang varian="sekunder" ikon={Copy} onClick={salinPautan} style={{ ...butang, background: C.card, color: C.navyTxt }}>Salin pautan</Butang>
-          </div>
+          <p style={{ margin: "2px 0 10px", fontSize: 14, color: C.txtMuted }}>Pautan untuk bendahari dicipta dalam Tetapan, bahagian Pautan.</p>
+          <Butang varian="sekunder" ikon={Eye} onClick={() => setPratontonBendahari(true)} style={{ ...butang, background: C.card, color: C.navyTxt }}>Lihat paparan bendahari</Butang>
         </section>
       )}
 

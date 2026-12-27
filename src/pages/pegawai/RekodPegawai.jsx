@@ -6,7 +6,7 @@ import Butang from "../../components/ui/Butang.jsx"
 import { Kumpulan, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import { PilNama } from "./NamaPegawai.jsx"
 
-/** Peratus hadir setiap pegawai dan senarai penggantian sebulan. */
+/** Peratus hadir setiap pegawai dan senarai penggantian sebulan. Tanpa `onLaporan` = lihat sahaja (portal pengerusi). */
 export default function RekodPegawai({ data, hariIni, menjana, onLaporan, onBukaRancangan }) {
   const { C } = useTheme()
   const tukar = senaraiGanti(data)
@@ -42,7 +42,7 @@ export default function RekodPegawai({ data, hariIni, menjana, onLaporan, onBuka
         </div>
       ))}</Kumpulan>
     )}
-    <Butang ikon={FileText} disabled={menjana} onClick={onLaporan} style={{ marginTop: 26 }}>{menjana ? "Sedang disediakan…" : "Laporan PDF"}</Butang>
-    <Butang varian="sekunder" onClick={onBukaRancangan} style={{ marginTop: 10 }}>Buka semula rancangan</Butang>
+    {onLaporan && <Butang ikon={FileText} disabled={menjana} onClick={onLaporan} style={{ marginTop: 26 }}>{menjana ? "Sedang disediakan…" : "Laporan PDF"}</Butang>}
+    {onBukaRancangan && <Butang varian="sekunder" onClick={onBukaRancangan} style={{ marginTop: 10 }}>Buka semula rancangan</Butang>}
   </>
 }

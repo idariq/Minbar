@@ -34,6 +34,9 @@ export function ikutHari(baris) {
   return [...hari.values()]
 }
 
+/** Paparan yang dibenarkan bagi pautan peribadi: pengerusi melihat semuanya, pegawai lain jadual imam dan bilal sahaja. */
+export const skopPegawai = jawatan => (jawatan.includes("Pengerusi") ? ["jadual", "pegawai", "bendahari"] : ["pegawai"])
+
 /** Jawatan seseorang, cth. ["Imam 3", "Bilal 3"]. */
 export const jawatanOrang = (tim, nama) => JAWATAN.filter(([k]) => tim[k] === nama).map(([k]) => labelJawatan(k))
 

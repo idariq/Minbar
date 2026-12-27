@@ -19,7 +19,7 @@ import WangView from "./WangView.jsx"
 /** Satu bulan: tab Kuliah atau Bendahari, bersama pratonton dan helaian yang dikongsi keduanya. */
 export default function BulanView(p) {
   const { C } = useTheme()
-  const { mod, adaUbah, bendahariLink, bulanAktif, data, janaKadPenceramah, modalPenceramah, penceramahList, muatSemulaBulanAktif, praLaporanState, praState, pratontonBendahari, pratontonPoster, setModalPenceramah, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, timpaDenganVersiSaya } = p
+  const { mod, adaUbah, bendahariToken, bulanAktif, data, janaKadPenceramah, modalPenceramah, penceramahList, muatSemulaBulanAktif, praLaporanState, praState, pratontonBendahari, pratontonPoster, setModalPenceramah, setPraLaporanState, setPraState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, statusSimpan, timpaDenganVersiSaya } = p
   const { notis } = useUi()
   const [menjanaKad, setMenjanaKad] = useState("") // nama penceramah yang kadnya sedang dijana
   // Senarai kekal terbuka di belakang kad, supaya menutup kad kembali ke senarai untuk penceramah seterusnya
@@ -33,11 +33,11 @@ export default function BulanView(p) {
   const kad = Object.entries(kiraKad).sort(([a], [b]) => a.localeCompare(b))
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      {pratontonBendahari && bendahariLink && (
+      {pratontonBendahari && bendahariToken && (
         <div style={{ position: "fixed", inset: 0, zIndex: 600, display: "flex", flexDirection: "column", background: C.bg }}>
           <BarTajuk tajuk="Paparan bendahari" sub="Inilah yang dilihat oleh bendahari" onKembali={() => setPratontonBendahari(false)} />
           <div style={{ flex: 1, overflow: "auto" }}>
-            <LaporanBendahari token={bendahariLink.split("bendahari=")[1]} onAdminLogin={() => setPratontonBendahari(false)} pratonton />
+            <LaporanBendahari token={bendahariToken} onAdminLogin={() => setPratontonBendahari(false)} pratonton />
           </div>
         </div>
       )}

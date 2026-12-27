@@ -32,7 +32,7 @@ const TAJUK = { hari: "Hari ini", jadual: "Jadual saya", papan: "Papan penuh", r
 const keHariIni = el => { if (el) { el.style.scrollMarginTop = "100px"; el.scrollIntoView({ block: "start" }) } }
 
 /** Satu baris tugas: waktu, tugas (warna magnet), dan rakan bertugas. */
-function BarisTugas({ t, nama, tim, waktu = t.waktu }) {
+export function BarisTugas({ t, nama, tim, waktu = t.waktu }) {
   const { C } = useTheme()
   const rona = t.jenis !== "diganti" && ronaPegawai(nama, t.peranan, tim), [latar, teks] = rona ? C.rona[rona] : [C.bg, C.txt]
   const penuh = Array.isArray(waktu) && waktu.length === 5
@@ -86,7 +86,8 @@ function JadualSaya({ nama, bulan, kini }) {
   </>
 }
 
-function Papan({ bulan }) {
+/** Gambar papan sebulan, tekan untuk membesarkan. */
+export function Papan({ bulan }) {
   const { C } = useTheme()
   const [papan, setPapan] = useState(null) // { bulan, poster } atau { bulan, gagal }
   const [buka, setBuka] = useState(false)

@@ -1,0 +1,131 @@
+import { useState } from "react"
+import { BookOpen, CalendarDays, ClipboardCheck, Sun, Users2, Wallet } from "lucide-react"
+import { useTheme } from "../../context/ThemeContext.jsx"
+import { RUANG_NAV } from "../../constants/layout.js"
+import { useLeretGelongsor } from "../../hooks/useLeret.js"
+import { WAKTU_SORT } from "../../biro/konstanta.js"
+import { semuaSlot } from "../../biro/pegawai.js"
+import { formatTarikh, hariDari, tarikhKeISO } from "../../biro/tarikh.js"
+import { timData } from "../../biro/timPegawai.js"
+import { ikutHari, tugasSebulan } from "../../biro/tugasSaya.js"
+import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import BottomNav from "../../components/layout/BottomNav.jsx"
+import PratontonTab from "../../components/layout/PratontonTab.jsx"
+import Butang from "../../components/ui/Butang.jsx"
+import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
+import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
+import { SkeSenarai } from "../../components/ui/Ske.jsx"
+import TabBaris from "../../components/ui/TabBaris.jsx"
+import LaporanBendahari from "../LaporanBendahari.jsx"
+import { PilNama } from "../pegawai/NamaPegawai.jsx"
+import RekodPegawai from "../pegawai/RekodPegawai.jsx"
+import KuliahPortal from "./KuliahPortal.jsx"
+import PilihBulan from "./PilihBulan.jsx"
+import PortalJadual from "./PortalJadual.jsx"
+import { BarisTugas, Papan } from "./PortalSaya.jsx"
+import { useBulanPortal } from "./useBulanPortal.js"
+import { useJadualSaya } from "./useJadualSaya.js"
+
+const TAB = [
+  { kunci: "hari", label: "Hari ini", ikon: Sun },
+  { kunci: "kuliah", label: "Kuliah", ikon: BookOpen },
+  { kunci: "pegawai", label: "Pegawai", ikon: Users2 },
+  { kunci: "wang", label: "Bendahari", ikon: Wallet },
+]
+const TAJUK = { hari: "Hari ini", kuliah: "Jadual kuliah", pegawai: "Imam dan bilal", wang: "Laporan kewangan" }
+
+function Ralat({ mesej, onCuba }) {
+  const { C } = useTheme()
+  return <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45 }}>{mesej}<div style={{ marginTop: 10 }}><Butang varian="bahayaHalus" onClick={onCuba}>Cuba lagi</Butang></div></div>
+}
+const useNota = () => { const { C } = useTheme(); return { margin: "0 2px", fontSize: 16, lineHeight: 1.45, color: C.txtMuted } }
+
+function KuliahHariIni({ token, pin, iso }) {
+  const nota = useNota()
+  const { senarai, bulan, ralat, cuba } = useBulanPortal("portal_jadual", token, pin)
+  if (ralat) return <Ralat mesej={ralat} onCuba={cuba} />
+  if (!senarai || (senarai.length && !bulan)) return <SkeSenarai bilangan={2} />
+  const kuliah = (bulan?.data.minggu || []).flatMap(m => m.slots || []).filter(s => !s.ditangguhJadual && tarikhKeISO(s.tarikh, bulan.bulan) === iso)
+    .sort((a, b) => (WAKTU_SORT[a.waktu] ?? 9) - (WAKTU_SORT[b.waktu] ?? 9))
+  if (!kuliah.length) return <p style={nota}>Tiada kuliah hari ini.</p>
+  return <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{kuliah.map((s, i) => <KuliahPortal key={s.id || i} s={s} />)}</div>
+}
+
+function HariIni({ nama, token, pin, jadual }) {
+  const { C } = useTheme()
+  const nota = useNota()
+  const { senarai, isi, ralat, cuba, kini } = jadual
+  const bulan = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan))
+  const saya = bulan.flatMap(b => tugasSebulan(b.data, nama).filter(t => t.jenis !== "diganti").map(t => ({ ...t, tim: timData(b.data) })))
+  const ini = saya.filter(t => t.tarikh === kini.iso), depan = ikutHari(saya.filter(t => t.tarikh > kini.iso))[0]
+  const bulanIni = bulan.find(b => b.bulan === kini.iso.slice(0, 7))
+  const waktu = semuaSlot(bulanIni?.data).filter(s => s.tarikh === kini.iso), tim = timData(bulanIni?.data)
+  const jarak = { marginTop: 26 }
+  return <>
+    {ini.length > 0 && <section aria-label="Tugas anda" style={{ marginBottom: 26 }}>
+      <TajukHari>Anda bertugas hari ini</TajukHari>
+      <Kumpulan tonjol>{ini.map(t => <BarisTugas key={t.id} t={t} nama={nama} tim={t.tim} />)}</Kumpulan>
+    </section>}
+    <section aria-label="Imam dan bilal hari ini">
+      <TajukHari>Imam dan bilal</TajukHari>
+      {ralat ? <Ralat mesej={ralat} onCuba={cuba} /> : !senarai ? <SkeSenarai bilangan={5} /> : !waktu.length ? <p style={nota}>Jadual imam dan bilal bulan ini belum dimuktamadkan.</p> : (
+        <Kumpulan>{waktu.map(s => (
+          <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
+            <LencanaWaktu waktu={s.waktu} />
+            <PilNama nama={s.imam} peranan="Imam" tim={tim} nota={s.imamAsal !== s.imam ? `ganti ${s.imamAsal}` : ""} />
+            <PilNama nama={s.bilal} peranan="Bilal" tim={tim} nota={s.bilalAsal !== s.bilal ? `ganti ${s.bilalAsal}` : ""} />
+          </div>
+        ))}</Kumpulan>
+      )}
+    </section>
+    <section aria-label="Kuliah hari ini" style={jarak}>
+      <TajukHari>Kuliah</TajukHari>
+      <KuliahHariIni key={`${kini.iso} ${kini.minit}`} token={token} pin={pin} iso={kini.iso} />
+    </section>
+    {depan && <section aria-label="Tugas anda seterusnya" style={jarak}>
+      <TajukHari>Tugas anda: {depan.hari}, {formatTarikh(depan.tarikh)}</TajukHari>
+      <Kumpulan>{depan.kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} waktu={k.waktu} />)}</Kumpulan>
+    </section>}
+  </>
+}
+
+function Pegawai({ jadual }) {
+  const { senarai, id, setId, bulan, ralat, cuba, kini } = jadual
+  const [lihat, setLihat] = useState("papan")
+  if (ralat) return <Ralat mesej={ralat} onCuba={cuba} />
+  if (!senarai) return <SkeSenarai />
+  if (!senarai.length) return <KeadaanKosong ikon={Users2} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini selepas dimuktamadkan." />
+  return <>
+    <PilihBulan senarai={[...senarai].reverse()} nilai={id} onUbah={setId} />
+    <TabBaris label="Paparan pegawai" aktif={lihat} onTukar={setLihat} style={{ margin: "12px 0 16px" }}
+      tab={[{ kunci: "papan", label: "Papan", ikon: <CalendarDays size={18} aria-hidden="true" /> }, { kunci: "rekod", label: "Kehadiran", ikon: <ClipboardCheck size={18} aria-hidden="true" /> }]} />
+    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} /> : <RekodPegawai data={bulan.data} hariIni={kini.iso} />}
+  </>
+}
+
+/** Pautan pengerusi: semua jadual, kehadiran imam dan bilal serta laporan kewangan. Lihat sahaja, tiada pengesahan. */
+export default function PortalPengerusi({ token, pin, nama, onKeLogMasuk }) {
+  const { C } = useTheme()
+  const jadual = useJadualSaya(token, pin)
+  const [tab, setTab] = useState("hari")
+  const tukar = t => { window.scrollTo(0, 0); setTab(t) }
+  const sebelah = arah => TAB[TAB.findIndex(t => t.kunci === tab) + arah]
+  const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!sebelah(arah), pindah: arah => tukar(sebelah(arah).kunci) })
+  const { iso } = jadual.kini
+  return (
+    <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: RUANG_NAV, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
+      <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+        <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
+          {tab === "kuliah" ? <PortalJadual token={token} pin={pin} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal onAdminLogin={onKeLogMasuk} /> : <>
+            <BarTajuk tajuk={TAJUK[tab]} sub={tab === "hari" ? `${nama} · ${hariDari(iso)}, ${formatTarikh(iso)}` : "Masjid Parit Setongkat"} />
+            <div style={{ padding: "8px 20px 32px" }}>
+              {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} /> : <Pegawai jadual={jadual} />}
+            </div>
+          </>}
+          {jiran && <PratontonTab gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub="Masjid Parit Setongkat" />}
+        </div>
+      </div>
+      <BottomNav aktif={tab} onTukar={tukar} senarai={TAB} label="Paparan pengerusi" />
+    </div>
+  )
+}

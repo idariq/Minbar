@@ -10,6 +10,7 @@ import BottomNav from "../components/layout/BottomNav.jsx"
 import Medan from "../components/ui/Medan.jsx"
 import Butang from "../components/ui/Butang.jsx"
 import PortalJadual from "./portal/PortalJadual.jsx"
+import PortalPengerusi from "./portal/PortalPengerusi.jsx"
 import PortalSaya from "./portal/PortalSaya.jsx"
 import PortalPegawai from "./portal/PortalPegawai.jsx"
 import LaporanBendahari from "./LaporanBendahari.jsx"
@@ -36,6 +37,11 @@ function Skrin({ ikon: Ikon, tajuk, mesej, children }) {
       </div>
     </div>
   )
+}
+
+/** Pautan bendahari lama (`?bendahari=`) yang sudah ditamatkan. */
+export function PautanLama({ onKeLogMasuk }) {
+  return <Skrin ikon={Lock} tajuk="Pautan ini sudah ditukar" mesej="Sila minta pautan laporan yang baharu daripada Biro Pendidikan."><Butang varian="sekunder" penuh={false} onClick={onKeLogMasuk}>Log masuk pentadbir</Butang></Skrin>
 }
 
 /** Portal baca-sahaja untuk penerima pautan `?portal=<token>` (PIN pilihan). Kandungan ditapis di pelayan mengikut skop. */
@@ -102,6 +108,7 @@ export default function Portal({ token, onKeLogMasuk }) {
 
   const paparan = info.paparan
   if (!paparan.length) return <Skrin ikon={Lock} tajuk="Tiada paparan" mesej="Pautan ini belum diberi sebarang akses. Sila hubungi pentadbir." />
+  if (info.pegawai && paparan.length === PAPARAN.length) return <PortalPengerusi token={token} pin={pinSah} nama={info.pegawai} onKeLogMasuk={onKeLogMasuk} />
   if (info.pegawai) return <PortalSaya token={token} pin={pinSah} nama={info.pegawai} />
   const banyak = paparan.length > 1
   return (

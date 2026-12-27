@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react"
-import { ChevronRight, Mic, MoonStar, Repeat, Smartphone, Sun, Moon, Users2, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
+import { useState } from "react"
+import { ChevronRight, Mic, MoonStar, Repeat, Smartphone, Sun, Moon, Users2, LogOut, Eye, EyeOff, Link2 } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
-import { useUi } from "../context/UiContext.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import Helaian from "../components/ui/Helaian.jsx"
 import Butang from "../components/ui/Butang.jsx"
@@ -17,7 +16,6 @@ const keAtas = el => el?.scrollIntoView({ block: "start" })
 /** Tetapan: kuliah (templat, musim, penceramah), pegawai bertugas, pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const { C, mode, setMode } = useTheme()
-  const { notis } = useUi()
   const [akses, setAkses] = useState(false)
   useKembaliSistem(akses, () => setAkses(false))
   const [dialog, setDialog] = useState(false)
@@ -25,15 +23,6 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const [tunjuk, setTunjuk] = useState(false)
   const [ralat, setRalat] = useState("")
   const [muat, setMuat] = useState(false)
-  const [bendahariLink, setBendahariLink] = useState("")
-
-  useEffect(() => {
-    let batal = false
-    supabase.from("tetapan").select("bendahari_token").maybeSingle().then(({ data }) => {
-      if (!batal && data?.bendahari_token) setBendahariLink(`${window.location.origin}/?bendahari=${data.bendahari_token}`)
-    })
-    return () => { batal = true }
-  }, [])
 
   async function sahkanLogKeluar(e) {
     e.preventDefault()
@@ -48,11 +37,6 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   }
 
   const tutupDialog = () => { setDialog(false); setPassword(""); setRalat(""); setTunjuk(false) }
-
-  async function salinPautan() {
-    try { await navigator.clipboard.writeText(bendahariLink); notis("Pautan disalin", "ok") }
-    catch { notis("Gagal menyalin. Salin secara manual.") }
-  }
 
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "26px 0 8px" }
   const baris = (Ikon, nama, huraian, klik, rona) => (
@@ -70,12 +54,6 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       <div style={{ padding: "4px 20px 32px" }}>
       <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Penerima boleh melihat sahaja, tanpa log masuk.</p>
       <AksesPortal />
-      {bendahariLink && (
-        <>
-          <h2 style={h2}>Pautan bendahari (lama)</h2>
-          <Butang varian="sekunder" ikon={Copy} onClick={salinPautan} style={besar}>Salin pautan bendahari</Butang>
-        </>
-      )}
       </div>
     </div>
   )

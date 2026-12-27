@@ -16,11 +16,11 @@ daripada Sistem ALC (asalnya modul "tumpang" dalam sistem tuisyen tu).
 
 ## Portal Awam — Laporan Bendahari
 
-Token dijana automatik semasa migrasi (jadual `tetapan`, lajur `bendahari_token`).
+Bendahari membuka laporan melalui pautan portal dengan skop `bendahari` (lihat bahagian Akses Portal).
 Laporan bermula Januari 2027 (`BULAN_MULA_LAPORAN` + migrasi `00000013_laporan_mula_januari_2027.sql`); bulan
 sebelumnya disorokkan daripada bendahari, bukan dipadam.
-Link kongsi: `https://<domain>/?bendahari=<token>`. Boleh dapatkan link ni dari
-dalam app (log masuk admin → Biro Pendidikan → pratonton Bendahari).
+Pautan lama `?bendahari=<token>` ditamatkan (migrasi `00000018_tamat_pautan_bendahari_lama.sql`, jalankan manual); `tetapan.bendahari_token`
+kini hanya digunakan oleh pratonton pentadbir yang log masuk.
 
 ## Akses Portal (baca sahaja, pautan berasingan)
 
@@ -29,10 +29,10 @@ Setiap pautan ada skop paparan (`jadual` / `pegawai` / `bendahari`), PIN pilihan
 selepas 5 percubaan salah), boleh dibatalkan, dan merekod "terakhir dibuka". Data hanya keluar melalui
 fungsi baca-sahaja `portal_*` (security definer) yang menapis kewangan daripada skop `jadual`.
 Migrasi: `supabase/migrations/00000011_akses_portal.sql` (jalankan manual di Supabase SQL Editor).
-Pautan Bendahari lama (`?bendahari=`) kekal berfungsi.
 
 **Pautan peribadi pegawai:** setiap imam, bilal dan noja mendapat pautan sendiri (`akses_portal.pegawai` = namanya) yang memaparkan
 tugas sendiri, papan penuh dan rekod sendiri (`src/pages/portal/PortalSaya.jsx`). Portal hanya memaparkan jadual yang sudah dikunci.
+Pautan pengerusi (ketiga-tiga skop) melihat semuanya: `src/pages/portal/PortalPengerusi.jsx`.
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
 ## Ramadan dan raya
