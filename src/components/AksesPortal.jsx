@@ -3,6 +3,7 @@ import { Copy, Plus, Send, Lock, Link2Off } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useUi } from "../context/UiContext.jsx"
+import PautanPegawai from "../pages/pegawai/PautanPegawai.jsx"
 import Kad from "./ui/Kad.jsx"
 import Butang from "./ui/Butang.jsx"
 import Medan from "./ui/Medan.jsx"
@@ -24,6 +25,8 @@ function masaLalu(iso) {
   return `Dibuka ${new Date(iso).toLocaleDateString("ms-MY", { day: "numeric", month: "short", year: "numeric" })}`
 }
 
+const LAJUR = "id,nama,token,skop,perlu_pin,aktif,cuba_gagal,dicipta_pada,terakhir_guna"
+
 /** Urus pautan portal baca-sahaja: cipta, salin/hantar, batal/aktif, tetapkan PIN, padam. */
 export default function AksesPortal() {
   const { C } = useTheme()
@@ -39,9 +42,14 @@ export default function AksesPortal() {
   const [buka, setBuka] = useState(null) // id baris yang dikembangkan
   const [pinBaru, setPinBaru] = useState("")
 
+  const [pertukaran, setPertukaran] = useState([]) // pertukaran pegawai daripada Tetapan
+
   const muat = useCallback(async () => {
-    const { data, error } = await supabase.from("akses_portal")
-      .select("id,nama,token,skop,perlu_pin,aktif,cuba_gagal,dicipta_pada,terakhir_guna").order("dicipta_pada", { ascending: false })
+    const baca = lajur => supabase.from("akses_portal").select(lajur).order("dicipta_pada", { ascending: false })
+    const [t, penuh] = await Promise.all([supabase.from("tetapan").select("pertukaran_pegawai").maybeSingle(), baca(`${LAJUR},pegawai`)])
+    setPertukaran(t.data?.pertukaran_pegawai || [])
+    // Lajur `pegawai` belum wujud (SQL 00000017 belum dijalankan): pautan biasa kekal boleh diurus
+    const { data, error } = penuh.error && /column|schema cache/i.test(penuh.error.message) ? await baca(LAJUR) : penuh
     if (error) {
       setRalatMuat(/akses_portal|relation|PGRST205|42P01/i.test(`${error.code} ${error.message}`)
         ? "Jadual akses_portal belum wujud. Jalankan migrasi 00000011_akses_portal.sql di Supabase SQL Editor."
@@ -98,11 +106,19 @@ export default function AksesPortal() {
     notis(nilai ? "PIN ditetapkan" : "PIN dibuang", "ok"); setPinBaru(""); muat()
   }
 
+  const biasa = senarai?.filter(a => !a.pegawai)
+  const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "26px 0 8px" }
+
   return (
     <>
       {ralatMuat && <div role="alert" style={{ padding: 12, borderRadius: 12, background: C.dangerLt, color: C.danger, fontSize: 14, marginBottom: 10 }}>{ralatMuat}</div>}
 
-      {senarai?.map(a => {
+      {senarai && !ralatMuat && <>
+        <h2 style={{ ...h2, marginTop: 0 }}>Imam, bilal dan noja</h2>
+        <PautanPegawai pautan={senarai.filter(a => a.pegawai)} pertukaran={pertukaran} masaLalu={masaLalu} onUbah={muat} />
+        <h2 style={h2}>Pautan lain</h2>
+      </>}
+      {biasa?.map(a => {
         const kunci = a.cuba_gagal >= 5
         const terbuka = buka === a.id
         return (
@@ -142,7 +158,7 @@ export default function AksesPortal() {
         )
       })}
 
-      {senarai && !senarai.length && !ralatMuat && !borang && (
+      {biasa && !biasa.length && !ralatMuat && !borang && (
         <Kad><div style={{ fontSize: 15, color: C.txtMuted, textAlign: "center" }}>Belum ada pautan. Cipta satu untuk berkongsi jadual dengan orang lain (baca sahaja).</div></Kad>
       )}
 
