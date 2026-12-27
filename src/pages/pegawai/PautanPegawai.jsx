@@ -5,7 +5,7 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { sekarangMalaysia } from "../../biro/waktuSolat.js"
 import { BULAN_MULA_RANCANGAN, JAWATAN, timBulan } from "../../biro/timPegawai.js"
-import { jawatanOrang, skopPegawai } from "../../biro/tugasSaya.js"
+import { jawatanOrang, mesejPautan, skopPegawai } from "../../biro/tugasSaya.js"
 import { BarisPilih } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
@@ -55,7 +55,7 @@ export default function PautanPegawai({ pautan, pertukaran, masaLalu, onUbah }) 
     try { await navigator.clipboard.writeText(pautanDari(a.token)); notis("Pautan disalin", "ok") }
     catch { notis("Gagal menyalin. Guna butang WhatsApp.") }
   }
-  const mesej = a && `Assalamualaikum ${nama}, ini pautan ${pengerusi ? "jadual dan laporan" : "jadual tugas anda di"} Masjid Parit Setongkat:\n${pautanDari(a.token)}\n\nPautan ini untuk anda sahaja.${a.perlu_pin ? " PIN akan dihantar berasingan." : ""}`
+  const mesej = a && mesejPautan({ nama, jawatan: jawatan.get(nama) || [], url: pautanDari(a.token), pin: a.perlu_pin })
   async function simpanPin(nilai) {
     if (nilai && !/^\d{4,8}$/.test(nilai)) return notis("PIN mesti 4 hingga 8 digit.")
     setSibuk(true)

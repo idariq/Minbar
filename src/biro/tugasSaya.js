@@ -45,3 +45,24 @@ export function perananOrang(data, nama) {
   const tim = timData(data), baris = tugasSebulan(data, nama)
   return PERANAN.filter(([p]) => [1, 2, 3].some(n => tim[p + n] === nama) || baris.some(t => t.peranan === p))
 }
+
+/** Mesej WhatsApp bagi sebarang pautan portal, dengan nada notis sistem (bukan kata-kata penghantar). `isi` = perenggan sebelum pautan. */
+export const notisPautan = ({ sapaan, isi, url, cara, pin }) => [
+  "*Minbar | Masjid Parit Setongkat*",
+  `Assalamualaikum ${sapaan}. ${isi}`,
+  url,
+  cara,
+  pin && "Pautan ini memerlukan PIN, yang akan dihantar berasingan.",
+  "_Mesej ini dijana oleh sistem Minbar. Pautan ini untuk penerima sahaja dan tidak boleh dikongsi._",
+].filter(Boolean).join("\n\n")
+
+/** Notis pautan peribadi mengikut jawatan penerima (cth. ["Imam 3", "Bilal 3"] atau ["Noja"]). */
+export function mesejPautan({ nama, jawatan, url, pin }) {
+  const tugas = PERANAN.filter(([, l]) => jawatan.some(j => j.startsWith(l))), sebagai = tugas.map(([p]) => p)
+  const [sapaan, isi, ganti] = jawatan.includes("Pengerusi")
+    ? [`Tuan ${nama}`, "Jadual kuliah, jadual imam dan bilal serta laporan kewangan boleh dilihat melalui pautan ini:", "imam atau bilal"]
+    : tugas.length
+      ? [`${tugas[0][1]} ${nama}`, `Jadual tugas anda sebagai ${sebagai.join(" dan ")} boleh dilihat melalui pautan ini:`, `${sebagai.join(" atau ")} lain`]
+      : [`Noja ${nama}`, "Jadual imam dan bilal boleh dilihat melalui pautan ini:", "bilal"]
+  return notisPautan({ sapaan, isi, url, pin, cara: `Apabila menggantikan ${ganti}, buka pautan ini dan tekan "Saya ganti".` })
+}
