@@ -10,22 +10,24 @@ const bucuBintang = (bucu, luar, dalam) => Array.from({ length: bucu * 2 }, (_, 
 
 export function Awan({ x, y, z, warna }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${z})`} fill={warna} style={bayang}>
+    <g className="awan"><g transform={`translate(${x} ${y}) scale(${z})`} fill={warna} style={bayang}>
       <rect x="-60" y="-17" width="120" height="22" rx="11" /><circle cx="-31" cy="-18" r="19" /><circle cx="-4" cy="-29" r="26" /><circle cx="28" cy="-19" r="20" />
-    </g>
+    </g></g>
   )
 }
 
 export const Bintang = ({ x, y, r }) => <polygon points={bucuBintang(4, r, r * 0.42)} transform={`translate(${x} ${y})`} fill="#ffe9a8" />
 
-/** Matahari (siang) atau bulan (senja, malam). Fajar: tiada. */
+const jasad = l => (l === "fajar" ? "" : l === "siang" || l === "petang" ? "matahari" : "bulan")
+
+/** Matahari (siang, petang) atau bulan (senja, malam). Fajar: tiada. */
 export function Suria({ waktu, x, y, z = 1 }) {
-  if (waktu === "fajar") return null
+  if (!jasad(waktu)) return null
   return (
-    <g transform={`translate(${x} ${y}) scale(${z})`} style={bayang}>
-      {waktu === "siang" ? <><polygon points={bucuBintang(16, 25, 19)} fill="#ffd76a" /><circle r="14.5" fill="#ffe9a8" /></>
+    <g className="suria"><g transform={`translate(${x} ${y}) scale(${z})`} style={bayang}>
+      {jasad(waktu) === "matahari" ? <><polygon points={bucuBintang(16, 25, 19)} fill="#ffd76a" /><circle r="14.5" fill="#ffe9a8" /></>
         : <path d="M8 -18A20 20 0 1 0 19 8A16 16 0 0 1 8 -18Z" fill="#ffe9a8" />}
-    </g>
+    </g></g>
   )
 }
 
@@ -48,7 +50,17 @@ export function LatarLangit({ nipis = false }) {
   )
 }
 
+/** Langit yang boleh bertukar: `children(langit)` melukis satu langit penuh. Semasa pertukaran, langit lama kekal di bawah
+ *  (matahari atau bulannya terbenam) sementara langit baharu muncul di atasnya. Animasi: index.css. */
+export function LangitBertukar({ children }) {
+  const { langit, langitLalu } = useTheme()
+  const tetap = langitLalu && jasad(langit) === jasad(langitLalu) ? " jasad-tetap" : ""
+  return (langitLalu ? [langitLalu, langit] : [langit]).map(l => (
+    <div key={l} className={langitLalu ? (l === langit ? "langit-masuk" : "langit-keluar") + tetap : undefined} style={{ position: "absolute", inset: 0 }}>{children(l)}</div>
+  ))
+}
+
 /** Tepi kertas tempat kandungan bermula (dua lapis). */
 export const TepiKertas = ({ tinggi, jejari, lapis, warna }) => [[tinggi + 7, jejari + 2, lapis], [tinggi, jejari, warna]].map(([t, j, w], i) => (
-  <div key={i} aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: i ? -1 : 4, height: i ? t + 1 : t - 4, borderRadius: `${j}px ${j}px 0 0`, background: w, boxShadow: "0 -3px 10px rgba(0,0,0,0.22)" }} />
+  <div key={i} aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: i ? -1 : 4, height: i ? t + 1 : t - 4, borderRadius: `${j}px ${j}px 0 0`, background: w, transition: "background 3s", boxShadow: "0 -3px 10px rgba(0,0,0,0.22)" }} />
 ))

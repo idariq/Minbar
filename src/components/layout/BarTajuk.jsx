@@ -1,22 +1,21 @@
 import { ArrowLeft } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { LANGIT, lapisKertas } from "../../constants/langit.js"
-import { Awan, FotoMasjid, Suria, TepiKertas } from "../ui/Langit.jsx"
+import { Awan, FotoMasjid, LangitBertukar, Suria, TepiKertas } from "../ui/Langit.jsx"
 
 /** Kepala skrin seragam: jalur langit nipis ikut waktu, tajuk besar, butang kembali bulat (pilihan) dan `sub` (satu baris kecil, cth. status simpan).
  *  `kanan` = satu butang di hujung kanan (lihat ButangTajuk). Skrin utama (tanpa butang kembali) memaparkan masjid kecil. `amaran` = `sub` ialah masalah yang perlu dilihat. */
 export default function BarTajuk({ tajuk, sub, amaran = false, onKembali, kanan }) {
   const { C, langit } = useTheme()
-  const { bar, awan, malam } = LANGIT[langit]
   return (
-    <header data-langit={langit} style={{ background: `${bar} 0 0 / 100% calc(100% - 8px) no-repeat`, color: "white", padding: "14px 20px 34px", display: "flex", alignItems: "center", gap: 14, flexShrink: 0, position: "sticky", top: 0, zIndex: 40, overflow: "hidden" }}>
-      <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 8px", overflow: "hidden", background: bar }}>
+    <header data-langit={langit} style={{ background: `${LANGIT[langit].bar} 0 0 / 100% calc(100% - 8px) no-repeat`, color: "white", padding: "14px 20px 34px", display: "flex", alignItems: "center", gap: 14, flexShrink: 0, position: "sticky", top: 0, zIndex: 40, overflow: "hidden" }}>
+      <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 8px", overflow: "hidden" }}><LangitBertukar>{l => { const { bar, awan, malam } = LANGIT[l]; return <div style={{ position: "absolute", inset: 0, background: bar }}>
         <svg width="190" height="60" viewBox="0 0 190 60" style={{ position: "absolute", right: 0, bottom: -8 }}>
-          {onKembali ? <><Suria waktu={langit} x={152} y={38} z={0.54} /><Awan x={172} y={44} z={0.42} warna={awan[1]} /><Awan x={118} y={46} z={0.3} warna={awan[0]} /></>
+          {onKembali ? <><Suria waktu={l} x={152} y={38} z={0.54} /><Awan x={172} y={44} z={0.42} warna={awan[1]} /><Awan x={118} y={46} z={0.3} warna={awan[0]} /></>
             : <Awan x={66} y={44} z={0.32} warna={awan[0]} />}
         </svg>
         {!onKembali && <FotoMasjid malam={malam} lebar={112} style={{ right: -8, bottom: -8 }} />}
-      </div>
+      </div> }}</LangitBertukar></div>
       <TepiKertas tinggi={16} jejari={20} lapis={lapisKertas(langit)} warna={C.bg} />
       {onKembali && (
         <button type="button" onClick={onKembali} aria-label="Kembali" style={{

@@ -55,6 +55,21 @@ input, select, button {
   outline-offset: 2px;
 }
 
+/* Pertukaran langit di kepala skrin: matahari/bulan lama terbenam, awan beralih, kemudian langit baharu muncul (lihat LangitBertukar) */
+@keyframes langit-muncul { 0%, 20% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes suria-terbenam { to { transform: translate(18px, 90px); } }
+@keyframes suria-terbit { 0%, 20% { transform: translate(-18px, 90px); } 100% { transform: none; } }
+@keyframes awan-pergi { to { transform: translateX(46px); } }
+@keyframes awan-datang { from { transform: translateX(-46px); } to { transform: none; } }
+@keyframes ayat-masuk { from { opacity: 0; transform: translateY(6px); } }
+.langit-masuk { animation: langit-muncul 3s ease-in-out both; }
+.langit-masuk .suria { animation: suria-terbit 3s ease-out both; }
+.langit-masuk .awan { animation: awan-datang 3s ease-out both; }
+.langit-keluar .suria { animation: suria-terbenam 1.8s ease-in both; }
+.langit-keluar .awan { animation: awan-pergi 3s ease-in-out both; }
+.jasad-tetap .suria { animation: none; }
+.ayat-masuk { animation: ayat-masuk 0.5s ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
