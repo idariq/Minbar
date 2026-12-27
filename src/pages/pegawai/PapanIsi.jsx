@@ -4,7 +4,8 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { useSkrinLebar } from "../../hooks/useSkrinLebar.js"
-import { GILIRAN, NAMA_WAKTU, PERANAN, SEMUA_PEGAWAI, diganti, gantiAuto, kuota, namaPapan, ronaPegawai } from "../../biro/pegawai.js"
+import { NAMA_WAKTU, PERANAN, diganti, gantiAuto, kuota, namaPapan, ronaPegawai, semuaPegawai } from "../../biro/pegawai.js"
+import { giliran, timData } from "../../biro/timPegawai.js"
 import { formatTarikh } from "../../biro/tarikh.js"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
@@ -23,7 +24,7 @@ const labelPeranan = Object.fromEntries(PERANAN)
 export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, butangPapan, children }) {
   const { C } = useTheme()
   const { notis } = useUi()
-  const lebar = useSkrinLebar()
+  const lebar = useSkrinLebar(), tim = timData(data)
   const [peranan, setPeranan] = useState("imam")
   const [kuas, setKuas] = useState(null) // { p, nama } — nama yang sedang "disalin"
   const kolum = lebar ? PERANAN : PERANAN.filter(([p]) => p === peranan)
@@ -32,8 +33,8 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   function tukarPeranan(p) {
     if (p === peranan) return
     setPeranan(p)
-    // Hazim ada dalam kedua-dua giliran, jadi pilihannya dibawa bersama; nama lain dilepaskan
-    setKuas(k => (k && (!k.nama || GILIRAN[p].includes(k.nama)) ? { p, nama: k.nama } : null))
+    // Orang yang ada dalam kedua-dua giliran dibawa bersama; nama lain dilepaskan
+    setKuas(k => (k && (!k.nama || giliran(tim, p).includes(k.nama)) ? { p, nama: k.nama } : null))
   }
 
   function tekan(slots, p) {
@@ -46,7 +47,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
     const tidakHadir = !kuas.nama
     const belum = slots.filter(s => (tidakHadir ? !diganti(s, p) : s[p] !== kuas.nama))
     // Semua sudah bertanda dengan pilihan ini: tekan lagi = batal
-    const isi = belum.length ? belum.map(s => ({ id: s.id, nama: tidakHadir ? gantiAuto(s, p) : kuas.nama }))
+    const isi = belum.length ? belum.map(s => ({ id: s.id, nama: tidakHadir ? gantiAuto(s, p, tim) : kuas.nama }))
       : slots.filter(s => !dikunci || diganti(s, p)).map(s => ({ id: s.id, nama: dikunci ? s[`${p}Asal`] : "" }))
     if (tidakHadir && belum.length && isi.some(x => !x.nama)) return notis("Pilih nama penggantinya di bawah, kemudian tekan kotak.")
     if (isi.length) onIsi(isi, p)
@@ -104,7 +105,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
                 {lebar && <span style={{ fontSize: 15, fontWeight: "700" }}>{l}</span>}
                 <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(62px, 1fr))", gap: 7 }}>
                   {[...senarai, ...baharu].map(n => {
-                    const pilih = kuas?.p === p && kuas.nama === n, [latar, teks] = ronaPegawai(n, p) ? C.rona[ronaPegawai(n, p)] : [C.bg, C.txt]
+                    const pilih = kuas?.p === p && kuas.nama === n, [latar, teks] = ronaPegawai(n, p, tim) ? C.rona[ronaPegawai(n, p, tim)] : [C.bg, C.txt]
                     return (
                       <button key={n} type="button" aria-pressed={pilih} onClick={() => setKuas(pilih ? null : { p, nama: n })} style={{ minWidth: 0, minHeight: 50, padding: "4px 2px", borderRadius: 13, border: `1px solid ${C.border}`, background: latar, color: teks, fontSize: 15, lineHeight: 1.2, fontWeight: "700", letterSpacing: "-0.02em", cursor: "pointer", overflowWrap: "anywhere", ...(pilih && terpilih) }}>
                         {n}{!dikunci && <span style={{ display: "block", fontSize: 13, fontWeight: "600" }}>{k[n] || 0}</span>}
@@ -123,7 +124,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   )
 
   function lain(p, l) {
-    return <Lungsur bebas label={`${l}, nama lain`} tajuk={l} nilai="" onUbah={nama => setKuas({ p, nama })} kosong="Lain" pilihan={SEMUA_PEGAWAI.filter(n => !namaPapan(data, p, dikunci).includes(n))}
+    return <Lungsur bebas label={`${l}, nama lain`} tajuk={l} nilai="" onUbah={nama => setKuas({ p, nama })} kosong="Lain" pilihan={semuaPegawai(tim).filter(n => !namaPapan(data, p, dikunci).includes(n))}
       style={{ ...alat, flex: lebar ? "0 0 86px" : 1, padding: "0 10px" }} />
   }
 
@@ -150,14 +151,14 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
             return (
               <span key={w + h} style={{ minWidth: 0, display: "flex", paddingInline: lebar ? 3 : 0 }}>
                 {kolum.map(([p, l]) => {
-                  const nama = s[p] || "", rona = ronaPegawai(nama, p), [latar, teks] = rona ? C.rona[rona] : [nama ? C.card : "transparent", C.txt]
+                  const nama = s[p] || "", rona = ronaPegawai(nama, p, tim), [latar, teks] = rona ? C.rona[rona] : [nama ? C.card : "transparent", C.txt]
                   const ganti = diganti(s, p), sama = !dikunci && nama && s.imam === s.bilal
                   return (
                     <button key={p} type="button" className="kotak-papan" onClick={() => tekan([s], p)}
                       aria-label={`${s.hari}, ${formatTarikh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama || "belum diisi"}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}${sama ? ", nama imam dan bilal sama" : ""}`}
                       style={{ flex: 1, minWidth: 0, padding: 1.5, border: "none", background: "none", cursor: "pointer" }}>
                       <span style={{ height: "100%", borderRadius: 8, background: latar, color: teks, border: sama ? `3px solid ${C.danger}` : ganti ? `2.5px solid ${C.txt}` : nama ? `1px solid ${rona ? "transparent" : C.medanTepi}` : `1px dashed ${C.medanTepi}`,
-                        display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: "nowrap", fontSize: "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: "-0.05em" }}>{nama}</span>
+                        display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.1, fontSize: nama.length > 7 && !lebar ? 11.5 : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: "-0.05em" }}>{nama}</span>
                     </button>
                   )
                 })}

@@ -1,14 +1,14 @@
 // Papan imam dan bilal: satu gambar melintang (nisbah A4) yang meniru papan magnet di masjid.
 // Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
 import { NAMA_WAKTU, PERANAN, diganti, kuota, semuaSlot } from "../pegawai.js"
+import { jawatanBagi, timData } from "../timPegawai.js"
 import { muatImej } from "./foto.js"
 import { BLN, FON, KELABU, MERAH, TINTA, lukisLogo, pastikanFon, penulis } from "./kertas.js"
 
 const L = 2400, T = 1697, TEPI = 40, HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const KEPALA = 122, BAR_HARI = 78, KAKI = 104, LAJUR_WAKTU = 150
 // Kod warna dalam "Panduan Warna" jadual asal masjid
-const MAGNET = { Firdaus: "#FFA93A", Haziq: "#FFE77A", Hazim: "#C4E6FF", Yusof: "#B9EABF", Tussin: "#CABDFF", Adris: "#F3F6F8", Asri: "#F0705F" }
-const warnaMagnet = (nama, peranan) => (nama === "Hazim" && peranan === "imam" ? "#5B9BF5" : MAGNET[nama] || "#ffffff")
+const MAGNET = { imam1: "#FFA93A", imam2: "#FFE77A", imam3: "#5B9BF5", bilal1: "#B9EABF", bilal2: "#CABDFF", bilal3: "#C4E6FF", noja: "#F3F6F8", pengerusi: "#F0705F" }
 
 const labelBulan = bulan => { const [t, b] = bulan.split("-"); return `${BLN[+b - 1]} ${t}` }
 
@@ -22,11 +22,12 @@ export function barisPapan(bulan) {
 
 /** Lukis papan sebulan. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
 export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, tajuk = "Jadual Imam dan Bilal" }) {
-  const data = asal ? { minggu: [{ slots: semuaSlot(semasa).map(s => ({ ...s, imam: s.imamAsal, bilal: s.bilalAsal })) }] } : semasa
+  const data = asal ? { tim: semasa.tim, minggu: [{ slots: semuaSlot(semasa).map(s => ({ ...s, imam: s.imamAsal, bilal: s.bilalAsal })) }] } : semasa
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), tulis = penulis(ctx)
   canvas.width = L; canvas.height = T
-  const label = labelBulan(bulan)
+  const label = labelBulan(bulan), tim = timData(data)
+  const warnaMagnet = (nama, peranan) => MAGNET[jawatanBagi(tim, nama, peranan)] || "#ffffff"
   const cari = new Map(semuaSlot(data).map(s => [`${s.tarikh} ${s.waktu}`, s]))
   const kotak = (x, y, l, t, warna, garis, tebal = 2, j = 8) => { ctx.beginPath(); ctx.roundRect(x, y, l, t, j); ctx.fillStyle = warna; ctx.fill(); if (garis) { ctx.strokeStyle = garis; ctx.lineWidth = tebal; ctx.stroke() } }
   // Nama dikecilkan hingga muat sebaris; nama yang masih panjang dipotong dengan "…"

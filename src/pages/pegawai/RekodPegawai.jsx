@@ -18,7 +18,7 @@ export default function RekodPegawai({ data, hariIni, menjana, onLaporan, onBuka
         <h2 style={tajuk}>Kehadiran {l.toLowerCase()}</h2>
         <Kumpulan>{prestasi(data, p, hariIni).map(x => (
           <div key={x.nama} style={{ minHeight: 60, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
-            <PilNama nama={x.nama} peranan={l} style={{ flex: "0 0 96px" }} />
+            <PilNama nama={x.nama} peranan={l} tim={data.tim} style={{ flex: "0 0 96px" }} />
             <span style={{ flex: 1, minWidth: 0, ...kecil }}>
               {x.waktu > 0 && <span style={{ display: "block" }}>{x.hadir} daripada {x.waktu} waktu</span>}
               {x.menggantikan > 0 && <span style={{ display: "block" }}>Menggantikan {x.menggantikan} waktu</span>}

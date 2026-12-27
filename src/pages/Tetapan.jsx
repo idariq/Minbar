@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { ChevronRight, Mic, MoonStar, Repeat, Smartphone, Sun, Moon, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
+import { ChevronRight, Mic, MoonStar, Repeat, Smartphone, Sun, Moon, Users2, LogOut, Eye, EyeOff, Link2, Copy } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
@@ -14,7 +14,7 @@ import AksesPortal from "../components/AksesPortal.jsx"
 // Setiap skrin bermula di atas (bekas tatal dikongsi dalam App)
 const keAtas = el => el?.scrollIntoView({ block: "start" })
 
-/** Tetapan: kuliah (templat, musim, penceramah), pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
+/** Tetapan: kuliah (templat, musim, penceramah), pegawai bertugas, pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const { C, mode, setMode } = useTheme()
   const { notis } = useUi()
@@ -89,6 +89,11 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
       {baris(MoonStar, "Ramadan dan raya", "Tarikh, cuti dan Kuliah Asar", () => onBuka("musim"))}
       {baris(Mic, "Penceramah dan kitab", "Senarai nama, pengisian dan program", () => onBuka("rujukan"))}
+      </Kumpulan>
+
+      <h2 style={h2}>Pegawai</h2>
+      <Kumpulan>
+      {baris(Users2, "Pegawai bertugas", "Tukar nama imam, bilal, noja atau pengerusi", () => onBuka("tim"), "ungu")}
       </Kumpulan>
 
       <h2 style={h2}>Akses</h2>

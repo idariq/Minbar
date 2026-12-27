@@ -37,6 +37,12 @@ Pautan Bendahari lama (`?bendahari=`) kekal berfungsi.
 (program yang diteruskan, Kuliah Asar mengikut hari, cuti raya). Disimpan dalam `tetapan.musim_ramadan`; migrasi
 `supabase/migrations/00000015_ramadan_raya.sql` (jalankan manual). Gambar kalendar Kuliah Asar: `src/biro/jana/jadualAsar.js`.
 
+## Pertukaran imam dan bilal
+
+**Tetapan → Pegawai bertugas** menukar pemegang jawatan (Imam 1–3, Bilal 1–3, noja, pengerusi) mulai bulan tertentu.
+Disimpan dalam `tetapan.pertukaran_pegawai`; migrasi `supabase/migrations/00000016_pertukaran_pegawai.sql` (jalankan manual).
+Nama asal dan peraturannya: `src/biro/timPegawai.js`. Setiap bulan menyimpan salinan timnya (`data.tim`); bulan yang dikunci tidak berubah.
+
 ## Struktur
 
 - `src/pages/BiroPendidikan.jsx` — skrin utama (jadual bulanan, penceramah, pengisian/kitab)

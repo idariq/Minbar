@@ -10,6 +10,7 @@ import JadualPegawai from "./pages/JadualPegawai.jsx"
 import Portal from "./pages/Portal.jsx"
 import LaporanBendahari from "./pages/LaporanBendahari.jsx"
 import { useLeretGelongsor } from "./hooks/useLeret.js"
+import TimPegawai from "./pages/pegawai/TimPegawai.jsx"
 import PratontonTab from "./components/layout/PratontonTab.jsx"
 import { useKembaliSistem } from "./hooks/useKembaliSistem.js"
 import VersiBaharu from "./components/layout/VersiBaharu.jsx"
@@ -34,7 +35,7 @@ function AppDalaman() {
   const [session, setSession] = useState(undefined) // undefined = belum semak, null = tiada sesi
   const [bendahariToken] = useState(() => new URLSearchParams(window.location.search).get("bendahari"))
   const [portalToken] = useState(() => new URLSearchParams(window.location.search).get("portal"))
-  const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | musim | rujukan
+  const [tab, setTab] = useState("utama") // utama | kuliah | wang | tetapan | pegawai | templat | musim | rujukan | tim
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
   const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
   const [buka, setBuka] = useState(null) // { id?, tab?, slotId? } — apa yang diminta dibuka dalam tab Kuliah/Bendahari
@@ -97,6 +98,7 @@ function AppDalaman() {
       )}
       {(dalamBulan || ["templat", "musim", "rujukan"].includes(tab)) && <BiroPendidikan key={dalamBulan ? "bulan" : tab} mod={tab} onPulang={() => setTab("tetapan")} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
       {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} />}
+      {tab === "tim" && <TimPegawai onPulang={() => setTab("tetapan")} />}
       {tab === "tetapan" && <Tetapan onPulang={() => setTab("utama")} onBuka={setTab} onLogKeluar={() => supabase.auth.signOut()} />}
       </div>
       {jiran && <PratontonTab gaya={jiran.gaya} utama={tabSebelah(jiran.arah) === "utama"} {...TAJUK_TAB[tabSebelah(jiran.arah)]} />}
