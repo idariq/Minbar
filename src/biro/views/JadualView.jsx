@@ -13,10 +13,9 @@ import { WAKTU_RONA } from "../../constants/theme.js"
 import { julatMinggu, mingguJadual } from "../jana/jadualWa.js"
 import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
-import { isninAhad } from "../lejar.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { butiranSlot, cariPenceramahDalam, namaSebenar } from "../slot.js"
-import { formatTarikh, hariDari, tambahHari, tarikhKeISO } from "../tarikh.js"
+import { formatTarikh, hariDari, mingguBulan, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
 const PENDEK = { Ahad: "Ahd", Isnin: "Isn", Selasa: "Sel", Rabu: "Rab", Khamis: "Kha", Jumaat: "Jum", Sabtu: "Sab" }
@@ -30,11 +29,10 @@ export default function JadualView(p) {
 
   const bulan = bulanAktif.bulan
   const hariIni = sekarangMalaysia().iso
-  const { isnin, ahad } = isninAhad(hariPilih)
+  const { ke, dari } = mingguBulan(hariPilih)
   const dalamBulan = iso => iso.startsWith(bulan)
-  const minggu = [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(isnin, n))
+  const minggu = [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(dari, n))
   const hariMinggu = minggu.filter(dalamBulan)
-  const ke = Math.ceil((+hariMinggu[0].slice(8) - 1) / 7) + 1 // minggu Isnin–Ahad ke berapa dalam bulan, sama dengan gambar jadual minggu
 
   const semua = data.minggu.flatMap((m, mIdx) => m.slots.map(slot => ({ slot, mIdx, iso: tarikhKeISO(slot.tarikh, bulan) })))
     .sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9))
@@ -43,11 +41,11 @@ export default function JadualView(p) {
   const agenda = hariMinggu.filter(h => h >= hariPilih).map(iso => ({ iso, item: pada(iso) })).filter(g => g.item.length)
   const adaSebelum = hariMinggu.some(h => h < hariPilih && pada(h).length)
 
-  const bolehUndur = dalamBulan(tambahHari(isnin, -1)) || !!bulanSebelah(-1)
-  const bolehMaju = dalamBulan(tambahHari(ahad, 1)) || !!bulanSebelah(1)
+  const bolehUndur = ke > 1 || !!bulanSebelah(-1)
+  const bolehMaju = dalamBulan(tambahHari(dari, 7)) || !!bulanSebelah(1)
   /** Hari yang dipilih apabila berpindah ke minggu sebelah; undefined jika minggu itu di luar bulan ini. */
   function hariSebelah(arah) {
-    const hari = [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(isnin, arah * 7 + n)).filter(dalamBulan)
+    const hari = [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(dari, arah * 7 + n)).filter(dalamBulan)
     return hari.includes(hariIni) ? hariIni : hari[0]
   }
   function pindah(arah) {
@@ -57,7 +55,7 @@ export default function JadualView(p) {
     return sebelah ? tukarBulan(sebelah, { posisi: arah < 0 ? "akhir" : undefined }) : false
   }
   // Leret pada jalur hari = tukar minggu
-  const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: bulan + isnin, ada: arah => (arah < 0 ? bolehUndur : bolehMaju), pindah, sela: 24 })
+  const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: dari, ada: arah => (arah < 0 ? bolehUndur : bolehMaju), pindah, sela: 24 })
   const rekodIni = bulanList.find(b => b.bulan === hariIni.slice(0, 7))
   const keHariIni = () => (dalamBulan(hariIni) ? setHariPilih(hariIni) : tukarBulan(rekodIni))
 
@@ -160,7 +158,7 @@ export default function JadualView(p) {
           {senarai(item)}
         </section>
       ))}
-      {!agenda.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, color: C.txtMuted }}>Tiada kuliah dari {hariDari(hariPilih)} hingga hujung minggu ini.</p>}
+      {!agenda.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, color: C.txtMuted }}>Tiada kuliah dari {hariDari(hariPilih)} hingga akhir minggu ini.</p>}
 
       <button type="button" onClick={() => setDraf({ ...slotKosong(), tarikh: hariPilih, hari: hariDari(hariPilih) })} style={{ ...butangAtas, width: "100%", marginTop: 18, background: "transparent", borderStyle: "dashed" }}><Plus size={20} aria-hidden="true" /> Tambah kuliah</button>
 

@@ -17,7 +17,7 @@ import { janaJadualWA as janaJadualWAImpl } from "../biro/jana/jadualWa.js"
 import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_OPTS, PROGRAM_BUKAN_HELWA } from "../biro/konstanta.js"
 import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
-import { formatTarikh, tarikhKeISO } from "../biro/tarikh.js"
+import { formatTarikh, tarikhKeISO, mingguBulan } from "../biro/tarikh.js"
 import { cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import SenaraiView from "../biro/views/SenaraiView.jsx"
@@ -28,7 +28,7 @@ import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { tanpaHelwa, migrasiTemplat, susunTemplat, janaJadualDariTemplate, janaJadualDariBulanLepas, warisanKewangan, terapkanWarisan } from "../biro/templat.js"
-import { adaLejar, isninAhad, kiraLejar, terapkanLejar, bukaanBulan } from "../biro/lejar.js"
+import { adaLejar, kiraLejar, terapkanLejar, bukaanBulan } from "../biro/lejar.js"
 
 // Skrin yang dibuka daripada Tetapan: tidak memerlukan bulan, dan pulang ke Tetapan bila ditutup
 const SKRIN_TETAPAN = { templat: "Templat mingguan", musim: "Ramadan dan raya", rujukan: "Penceramah dan kitab" }
@@ -388,7 +388,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
     const _akhir = `${_bulanYM}-${String(new Date(+_bulanYM.slice(0, 4), +_bulanYM.slice(5), 0).getDate()).padStart(2, "0")}`
     const _mula = `${_bulanYM}-01`
     setHariPilih((_slotIso && _slotIso.startsWith(_bulanYM) && _slotIso) || sasaran?.hari
-      || (sasaran?.posisi === "akhir" ? [isninAhad(_akhir).isnin, _mula].sort()[1] : _kini.startsWith(_bulanYM) ? _kini : _mula))
+      || (sasaran?.posisi === "akhir" ? mingguBulan(_akhir).dari : _kini.startsWith(_bulanYM) ? _kini : _mula))
     setHelai(slotId ? { jenis: sasaran.jenis || "borang", slotId } : null)
     setAdaUbah(anjakGagal) // anjakan baki gagal disimpan → cuba semula melalui auto-simpan
     setView("bulan")
