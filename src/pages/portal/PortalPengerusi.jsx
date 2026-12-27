@@ -11,6 +11,7 @@ import { ikutHari, tugasSebulan } from "../../biro/tugasSaya.js"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BottomNav from "../../components/layout/BottomNav.jsx"
 import PratontonTab from "../../components/layout/PratontonTab.jsx"
+import BarisSolat from "../../components/ui/BarisSolat.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
@@ -63,6 +64,7 @@ function HariIni({ nama, token, pin, jadual }) {
   const waktu = semuaSlot(bulanIni?.data).filter(s => s.tarikh === kini.iso), tim = timData(bulanIni?.data)
   const jarak = { marginTop: 26 }
   return <>
+    <BarisSolat style={{ marginBottom: 20 }} />
     {!ralat && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
     {ini.length > 0 && <section aria-label="Tugas anda" style={{ marginBottom: 26 }}>
       <TajukHari>Anda bertugas hari ini</TajukHari>

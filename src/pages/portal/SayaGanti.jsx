@@ -3,7 +3,7 @@ import { Check, ChevronRight, History, UserCheck } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { keadaanWaktu, slotLalu } from "../../biro/gantiSendiri.js"
 import { formatTarikh, hariDari } from "../../biro/tarikh.js"
-import { sekarangMalaysia } from "../../biro/waktuSolat.js"
+import { useKini } from "../../hooks/useKini.js"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
@@ -19,17 +19,16 @@ const RALAT = {
 /** Kad di atas pautan peribadi: waktu semasa dan satu tekan "Saya ganti". */
 export default function SayaGanti({ nama, isi, onTanda }) {
   const { C } = useTheme()
-  const [kini, setKini] = useState(() => sekarangMalaysia())
+  const kini = useKini()
   const [pilih, setPilih] = useState(null) // { id, semasa } dari "Terlupa tanda?"; tamat apabila waktu semasa bertukar
   const [buka, setBuka] = useState(false)
   const [sibuk, setSibuk] = useState("")
   const [ralat, setRalat] = useState("")
-  // Kad tidak boleh tertinggal pada waktu lama: jam disemak berkala dan sebaik aplikasi dibuka semula
+  // Kad tidak boleh tertinggal pada waktu lama: kembali kepada waktu semasa sebaik aplikasi dibuka semula
   useEffect(() => {
-    const t = setInterval(() => setKini(sekarangMalaysia()), 10000)
-    const kembali = () => { if (document.visibilityState === "visible") { setKini(sekarangMalaysia()); setPilih(null); setRalat("") } }
+    const kembali = () => { if (document.visibilityState === "visible") { setPilih(null); setRalat("") } }
     document.addEventListener("visibilitychange", kembali)
-    return () => { clearInterval(t); document.removeEventListener("visibilitychange", kembali) }
+    return () => document.removeEventListener("visibilitychange", kembali)
   }, [])
 
   const semua = slotLalu(Object.values(isi), kini)

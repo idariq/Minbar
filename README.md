@@ -46,6 +46,12 @@ Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql` (
 (program yang diteruskan, Kuliah Asar mengikut hari, cuti raya). Disimpan dalam `tetapan.musim_ramadan`; migrasi
 `supabase/migrations/00000015_ramadan_raya.sql` (jalankan manual). Gambar kalendar Kuliah Asar: `src/biro/jana/jadualAsar.js`.
 
+## Waktu solat
+
+`src/biro/takwim.js` menyimpan waktu rasmi Zon 4 (Muar) daripada Takwim Jabatan Mufti Johor, setakat 31 Disember 2027. **Tambah tahun baharu
+setiap Disember**; jika belum, waktu dikira sendiri dan dipaparkan sebagai "lebih kurang" tanpa kiraan minit. Iqamah: Subuh 15 minit,
+waktu lain 10 minit, Jumaat tiada (`solatSeterusnya` dalam `src/biro/waktuSolat.js`).
+
 ## Pertukaran imam dan bilal
 
 **Tetapan → Pegawai bertugas** menukar pemegang jawatan (Imam 1–3, Bilal 1–3, noja, pengerusi) mulai bulan tertentu.

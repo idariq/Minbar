@@ -7,6 +7,7 @@ import { useTheme } from "../context/ThemeContext.jsx"
 import { useUi } from "../context/UiContext.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Ske } from "../components/ui/Ske.jsx"
+import BarisSolat from "../components/ui/BarisSolat.jsx"
 import Butang from "../components/ui/Butang.jsx"
 import FotoBulat from "../components/ui/FotoBulat.jsx"
 import Pemandangan from "../components/ui/Pemandangan.jsx"
@@ -193,6 +194,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
         </button>
       </Pemandangan>
       <div style={{ padding: "0 20px 28px", marginTop: -14, position: "relative", display: "flex", flexDirection: "column", gap: 24 }}>
+      <BarisSolat style={{ marginBottom: -8 }} />
       {ralat && <div role="alert" style={{ padding: 14, borderRadius: 14, background: C.dangerLt, color: C.danger, fontSize: 14 }}>Gagal memuat sebahagian data: {ralat}</div>}
 
       {muat ? <div><Ske tinggi={190} jejari={24} style={{ marginBottom: 22 }} /><Ske tinggi={84} jejari={16} style={{ marginBottom: 14 }} /><Ske tinggi={84} jejari={16} /></div> : (
