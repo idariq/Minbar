@@ -1,5 +1,6 @@
 import { tarikhKeISO } from "./tarikh.js"
 import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL, PROGRAM_BUKAN_HELWA, PROGRAM_TIADA_SAGUHATI } from "./konstanta.js"
+import { pegawaiBertugas } from "./slot.js"
 import { mingguKosong } from "./kosong.js"
 import { bulanDalamMusim, kuliahAsar, slotMusim } from "./musim.js"
 
@@ -26,6 +27,16 @@ export const ubahanProgram = jenis => ({
   ...(jenis && jenis !== "Kuliah Duha" ? { solatTasbih: false } : {})
 })
 
+/** Betulkan tanda muslimat (HELWA) yang tersalah dalam rekod lama; slot lain dipulangkan tanpa ubahan (rujukan sama).
+ *  Bacaan Yasin oleh Pegawai Bertugas yang disimpan sebagai program lain dijadikan Majlis Yasin dan Tahlil. */
+export function betulkanHelwa(slot) {
+  if (!slot.muslimat) return slot
+  if (PROGRAM_BUKAN_HELWA.includes(slot.jenisProgram)) return { ...slot, ...tanpaHelwa() }
+  if (slot.jenisProgram === "Kelas Muslimat" || !pegawaiBertugas(slot.penceramah) || !/yasin/i.test(slot.pengisian || "")) return slot
+  const jenisProgram = "Majlis Yasin dan Tahlil"
+  return { ...slot, jenisProgram, ...ubahanProgram(jenisProgram) }
+}
+
 export function migrasiTemplat(data) {
   let result = data.map(grup => ({
     ...grup,
@@ -33,8 +44,7 @@ export function migrasiTemplat(data) {
       ...m,
       jenisProgram: m.jenisProgram || DEFAULT_PROGRAM[grup.waktu] || "",
       ...(!bolehTasbih(grup.waktu, m.jenisProgram) && m.solatTasbih ? { solatTasbih: false } : {}),
-      ...(PROGRAM_BUKAN_HELWA.includes(m.jenisProgram) ? tanpaHelwa() : {})
-    }))
+    })).map(betulkanHelwa)
   }))
   // Templat tersimpan ialah sumber kebenaran: slot lalai yang telah dipadam TIDAK ditambah semula.
   result = susunTemplat(result)
