@@ -28,7 +28,7 @@ export default function RekodPegawai({ data, hariIni, menjana, onLaporan, onBuka
         ))}</Kumpulan>
       </section>
     ))}
-    <p style={{ ...kecil, margin: "12px 2px 0" }}>Penggantian dikira setakat hari ini. Waktu yang sudah dibalas kepada penggantinya tidak menjejaskan peratus.</p>
+    <p style={{ ...kecil, margin: "12px 2px 0" }}>Penggantian dikira setakat hari ini. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir.</p>
     <h2 style={tajuk}>Rekod penggantian</h2>
     {tukar.length === 0 ? <p style={{ ...kecil, margin: "0 2px" }}>Belum ada penggantian.</p> : (
       <Kumpulan>{tukar.map(x => (

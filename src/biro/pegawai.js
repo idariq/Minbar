@@ -55,7 +55,7 @@ export function bukaRancangan(data) {
 
 export const diganti = (slot, peranan) => !!slot[`${peranan}Asal`] && slot[peranan] !== slot[`${peranan}Asal`]
 
-/** Pengganti yang tiada giliran sendiri tidak boleh membalas waktu, jadi saguhati digalakkan. */
+/** Pengganti yang tiada giliran sendiri tidak boleh ganti balik, jadi saguhati digalakkan. */
 export const jenisGanti = (nama, tim = TIM_ASAL) => (giliran(tim, "imam").includes(nama) || giliran(tim, "bilal").includes(nama) ? "ganti" : "saguhati")
 
 /** Pengganti yang dipilih terus apabila pegawai asal tidak hadir; "" jika perlu dipilih sendiri.
@@ -79,7 +79,7 @@ export const semuaPegawai = tim => [...new Set([...giliran(tim, "imam"), ...gili
 export const senaraiGanti = data => semuaSlot(data).flatMap(s => PERANAN.filter(([p]) => diganti(s, p))
   .map(([p, label]) => ({ id: s.id + p, tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, peranan: label, asal: s[`${p}Asal`], pengganti: s[p], jenis: jenisGanti(s[p], timData(data)) })))
 
-/** Prestasi setiap pegawai, ikut kiraan e-Jadual: waktu yang sudah dibalas kepada penggantinya
+/** Prestasi setiap pegawai, ikut kiraan e-Jadual: waktu yang sudah diganti balik kepada penggantinya
  *  dalam bulan sama tidak dikira tidak hadir. Penggantian selepas `hingga` belum dikira. */
 export function prestasi(data, peranan, hingga) {
   const semua = semuaSlot(data), asal = `${peranan}Asal`
@@ -95,7 +95,7 @@ export function prestasi(data, peranan, hingga) {
   })
 }
 
-/** Senarai penggantian dengan kiraannya: `kira` = "hadir" (sudah dibalas dalam bulan sama), "tidak" atau "belum" (selepas `hingga`).
+/** Senarai penggantian dengan kiraannya: `kira` = "hadir" (sudah diganti balik dalam bulan sama), "tidak" atau "belum" (selepas `hingga`).
  *  Jumlah "tidak" setiap pegawai sama dengan waktu − hadir dalam `prestasi`. */
 export function gantiBerkira(data, hingga) {
   const senarai = senaraiGanti(data), dikira = senarai.filter(x => x.tarikh <= hingga), guna = {}
