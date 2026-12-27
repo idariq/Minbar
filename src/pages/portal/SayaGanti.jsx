@@ -20,14 +20,21 @@ const RALAT = {
 export default function SayaGanti({ nama, isi, onTanda }) {
   const { C } = useTheme()
   const [kini, setKini] = useState(() => sekarangMalaysia())
-  const [pilih, setPilih] = useState("")   // id slot dari "Waktu lain"; "" = waktu semasa
+  const [pilih, setPilih] = useState(null) // { id, semasa } dari "Waktu lain"; tamat apabila waktu semasa bertukar
   const [buka, setBuka] = useState(false)
   const [sibuk, setSibuk] = useState("")
   const [ralat, setRalat] = useState("")
-  useEffect(() => { const t = setInterval(() => setKini(sekarangMalaysia()), 20000); return () => clearInterval(t) }, [])
+  // Kad tidak boleh tertinggal pada waktu lama: jam disemak berkala dan sebaik aplikasi dibuka semula
+  useEffect(() => {
+    const t = setInterval(() => setKini(sekarangMalaysia()), 10000)
+    const kembali = () => { if (document.visibilityState === "visible") { setKini(sekarangMalaysia()); setPilih(null); setRalat("") } }
+    document.addEventListener("visibilitychange", kembali)
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", kembali) }
+  }, [])
 
   const semua = slotLalu(Object.values(isi), kini)
-  const x = semua.find(y => y.slot.id === pilih) || semua[0]
+  const idSemasa = semua[0]?.slot.id
+  const x = (pilih?.semasa === idSemasa && semua.find(y => y.slot.id === pilih.id)) || semua[0]
   if (!x) return null
   const keadaan = keadaanWaktu(x, nama), semasa = x === semua[0]
 
@@ -35,10 +42,10 @@ export default function SayaGanti({ nama, isi, onTanda }) {
     setSibuk(peranan); setRalat("")
     const status = await onTanda({ bulan: x.bulan.id, slot: x.slot.id, peranan, batal })
     setSibuk("")
-    if (status === "ok") setPilih(x.slot.id) // kekal pada waktu ini supaya Batal mudah dicari
+    if (status === "ok") setPilih({ id: x.slot.id, semasa: idSemasa }) // kekal pada waktu ini supaya Batal mudah dicari
     else setRalat(RALAT[status] || RALAT.gagal)
   }
-  const tukar = id => { setPilih(id); setRalat(""); setBuka(false) }
+  const tukar = id => { setPilih(id ? { id, semasa: idSemasa } : null); setRalat(""); setBuka(false) }
 
   return (
     <section aria-label="Saya ganti" style={{ marginBottom: 26 }}>
