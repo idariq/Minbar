@@ -27,7 +27,6 @@ const TAB = [
   { kunci: "rekod", label: "Rekod", ikon: ClipboardCheck },
 ]
 const TAJUK = { hari: "Hari ini", jadual: "Jadual saya", papan: "Papan penuh", rekod: "Rekod saya" }
-const BALAS = { hadir: "Sudah dibalas", tidak: "Belum dibalas", belum: "Akan datang" }
 
 // Buka terus pada hari ini (kepala skrin melekat di atas)
 const keHariIni = el => { if (el) { el.style.scrollMarginTop = "100px"; el.scrollIntoView({ block: "start" }) } }
@@ -115,7 +114,7 @@ function RekodSaya({ nama, bulan, kini }) {
   const kecil = { display: "block", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "22px 0 8px" }
   // Hanya pegawai asal yang digalakkan memberi saguhati; penggantinya tidak diberi sebarang tuntutan
-  const nota = x => x.kira === "belum" ? BALAS.belum : x.jenis === "saguhati" ? (x.asal === nama ? "Saguhati digalakkan" : "") : BALAS[x.kira]
+  const nota = x => x.kira === "belum" ? "Akan datang" : x.jenis === "saguhati" ? (x.asal === nama ? "Saguhati digalakkan" : "") : `${x.asal === nama ? "Anda" : x.asal} ${x.kira === "hadir" ? "sudah" : "belum"} ganti balik`
   return <>
     {peranan.map(([p, l]) => {
       const x = prestasi(bulan.data, p, kini.iso).find(y => y.nama === nama)
@@ -145,7 +144,7 @@ function RekodSaya({ nama, bulan, kini }) {
         </div>
       ))}</Kumpulan>
     )}
-    <p style={{ ...kecil, margin: "14px 2px 0" }}>Penggantian dikira setakat hari ini. Waktu yang sudah dibalas dalam bulan yang sama dikira hadir.</p>
+    <p style={{ ...kecil, margin: "14px 2px 0" }}>Penggantian dikira setakat hari ini. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir.</p>
   </>
 }
 

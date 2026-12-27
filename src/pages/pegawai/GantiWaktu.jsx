@@ -20,7 +20,7 @@ export default function GantiWaktu({ slot, tim, onGanti, onTutup }) {
             {(ganti || !auto) && <PilihNama peranan={p} tim={tim} label={`Pengganti ${l.toLowerCase()}`} senarai={pilihanGanti(slot, p, tim)} nilai={ganti ? slot[p] : ""} onPilih={n => onGanti(p, n || asal)} />}
             {ganti && <>
               <p role="status" style={{ margin: "10px 0", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>
-                {jenisGanti(slot[p], tim) === "ganti" ? `Ganti waktu. ${asal} boleh membalas satu waktu ${slot[p]} dalam bulan ini.` : `${asal} digalakkan memberi saguhati kepada ${slot[p]}: elaun sebulan ÷ 50 waktu.`}
+                {jenisGanti(slot[p], tim) === "ganti" ? `Ganti waktu. ${asal} boleh ganti balik satu waktu ${slot[p]} dalam bulan ini.` : `${asal} digalakkan memberi saguhati kepada ${slot[p]}: elaun sebulan ÷ 50 waktu.`}
               </p>
               <Butang varian="sekunder" onClick={() => onGanti(p, asal)}>Kembali kepada {asal}</Butang>
             </>}

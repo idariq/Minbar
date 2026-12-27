@@ -6,7 +6,7 @@ import { KANAN, KELABU, TEPI, TINGGI, TINTA, bukaPdf } from "./kertasPdf.js"
 import { lukisPapan } from "./papanPegawai.js"
 
 const ATAS = 14, BAWAH = TINGGI - 17, KEPALA_JADUAL = "#e7eef8"
-const KIRAAN = { hadir: "Sudah dibalas", tidak: "Dikira tidak hadir", belum: "Belum dikira" }
+const KIRAAN = { hadir: "Sudah ganti balik", tidak: "Dikira tidak hadir", belum: "Belum dikira" }
 
 /** `hariIni` = tarikh ISO; penggantian selepasnya belum dikira. */
 export async function janaPdfPegawai({ data, bulan, label, hariIni, masjid = "Masjid Parit Setongkat" }) {
@@ -55,7 +55,7 @@ export async function janaPdfPegawai({ data, bulan, label, hariIni, masjid = "Ma
     jadual(`Kehadiran ${l.toLowerCase()}`, [["Pegawai", TEPI + 4, "left", 700], ["Jadual asal", 92, "right"], ["Hadir", 122, "right"], ["Menggantikan", 160, "right"], ["Peratus hadir", KANAN - 4, "right", 700]],
       prestasi(data, p, hariIni).map(x => [x.nama, x.waktu || "–", x.waktu ? x.hadir : "–", x.menggantikan || "–", x.peratus === null ? "–" : `${x.peratus}%`]))
   }
-  perenggan("Kiraan dibuat mengikut waktu solat. Jika pegawai membalas waktu kepada penggantinya dalam bulan yang sama, waktu itu dikira hadir. Lajur Menggantikan ialah bilangan waktu bertugas bagi pihak pegawai lain.")
+  perenggan("Kiraan dibuat mengikut waktu solat. Jika pegawai sudah ganti balik waktu penggantinya dalam bulan yang sama, waktu itu dikira hadir. Lajur Menggantikan ialah bilangan waktu bertugas bagi pihak pegawai lain.")
 
   const ganti = gantiBerkira(data, hariIni)
   if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],
