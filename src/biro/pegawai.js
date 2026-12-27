@@ -1,6 +1,6 @@
 // Jadual imam dan bilal: rancangan sebulan → dikunci sebagai Jadual Asal → penggantian direkod.
 // Setiap waktu: { imam, bilal } = yang bertugas; { imamAsal, bilalAsal } = rancangan (diisi semasa dikunci).
-import { formatTarikh } from "./tarikh.js"
+import { formatTarikh, mingguBulan } from "./tarikh.js"
 import { BULAN_MULA_RANCANGAN, TIM_ASAL, giliran, jawatanBagi, timData } from "./timPegawai.js"
 
 export const PERANAN = [["imam", "Imam"], ["bilal", "Bilal"]]
@@ -16,6 +16,17 @@ export const ronaPegawai = (nama, peranan, tim = TIM_ASAL) => RONA[jawatanBagi(t
 export const adaRancangan = bulan => (bulan || "") >= BULAN_MULA_RANCANGAN
 
 export const semuaSlot = data => (data?.minggu || []).flatMap(m => m.slots)
+
+/** Untuk paparan di telefon sahaja: waktu dikumpul ikut Minggu 1–5 (1–7, 8–14, …) seperti jadual kuliah: [{ ke, label, slots }].
+ *  Data dan papan kekal ikut baris papan magnet, Ahad–Sabtu (`data.minggu`). */
+export function mingguPaparan(data) {
+  const hasil = {}
+  for (const s of semuaSlot(data)) {
+    const ke = s.tarikh ? mingguBulan(s.tarikh).ke : 1
+    ;(hasil[ke] ||= { ke, label: `Minggu ${ke}`, slots: [] }).slots.push(s)
+  }
+  return Object.values(hasil)
+}
 const kira = (senarai, ambil) => senarai.reduce((k, x) => { const n = ambil(x); if (n) k[n] = (k[n] || 0) + 1; return k }, {})
 
 /** Bilangan waktu setiap pegawai dalam rancangan; tiga pegawai bergiliran sentiasa disenaraikan. */
