@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { ChevronRight, Mic, MoonStar, Repeat, Smartphone, Sun, Moon, Users2, LogOut, Eye, EyeOff, Link2 } from "lucide-react"
+import { ChevronRight, Smartphone, Sun, Moon, Users2, LogOut, Eye, EyeOff, Link2 } from "lucide-react"
 import { supabase } from "../supabase.js"
+import { TETAPAN_KULIAH } from "../constants/tetapanKuliah.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -67,9 +68,7 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       <div style={{ padding: "4px 20px 32px" }}>
       <h2 style={{ ...h2, marginTop: 0 }}>Kuliah</h2>
       <Kumpulan>
-      {baris(Repeat, "Templat mingguan", "Bulan baharu dijana daripada sini", () => onBuka("templat"))}
-      {baris(MoonStar, "Ramadan dan raya", "Tarikh, cuti dan Kuliah Asar", () => onBuka("musim"))}
-      {baris(Mic, "Penceramah dan kitab", "Senarai nama, pengisian dan program", () => onBuka("rujukan"))}
+      {TETAPAN_KULIAH.map(([k, ikon, nama, huraian]) => baris(ikon, nama, huraian, () => onBuka(k)))}
       </Kumpulan>
 
       <h2 style={h2}>Pegawai</h2>

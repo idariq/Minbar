@@ -951,7 +951,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   )
 
   // ── SENARAI / DASHBOARD ────────────────────────────────────────────────────
-  if (view === "senarai") return <SenaraiView {...{ onTemplat: () => onPintas("templat", { id: bulanAktif?.id, senarai: true }), onKembali: data ? keAkar : undefined, buatBulanBaru, bukaBulan: tukarBulan, bulanList, formBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setModalBulanBaru, setNotisAutoJana, simpanLoading }} />
+  if (view === "senarai") return <SenaraiView {...{ onTetapan: t => onPintas(t, { id: bulanAktif?.id, senarai: true }), onKembali: data ? keAkar : undefined, buatBulanBaru, bukaBulan: tukarBulan, bulanList, formBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setModalBulanBaru, setNotisAutoJana, simpanLoading }} />
 
   // ── RUJUKAN ────────────────────────────────────────────────────────────────
   if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiRujukan: { pengisian: senaraiPengisian, kitab: senaraiKitab, program: senaraiProgramRow }, setEditPenceramah, setInputSenarai, setPenceramahBaru, setTabRujukan, onKembali: keAkar, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />

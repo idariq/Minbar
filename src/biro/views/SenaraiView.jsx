@@ -1,8 +1,12 @@
-import { Calendar, Check, Plus, Repeat, X } from "lucide-react"
+import { Calendar, Check, Plus, Settings, X } from "lucide-react"
+import { useState } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import SenaraiBulan from "../../components/SenaraiBulan.jsx"
 import Butang from "../../components/ui/Butang.jsx"
+import { TETAPAN_KULIAH } from "../../constants/tetapanKuliah.js"
+import { BarisPilih } from "../../components/ui/Borang.jsx"
+import { PetakIkon } from "../../components/ui/Kumpulan.jsx"
 import DuaButang from "../../components/ui/DuaButang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -16,8 +20,9 @@ const KAEDAH = [
 ]
 
 /** Semua bulan: pilih bulan, buat bulan baharu, atau padam. */
-export default function SenaraiView({ onKembali, onTemplat, buatBulanBaru, bukaBulan, bulanList, formBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setModalBulanBaru, setNotisAutoJana, simpanLoading }) {
+export default function SenaraiView({ onKembali, onTetapan, buatBulanBaru, bukaBulan, bulanList, formBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setModalBulanBaru, setNotisAutoJana, simpanLoading }) {
   const { C } = useTheme()
+  const [tetapan, setTetapan] = useState(false)
   const tutup = () => { setModalBulanBaru(false); setFormBulan({ bulan: "", kaedah: "template" }) }
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
@@ -30,12 +35,19 @@ export default function SenaraiView({ onKembali, onTemplat, buatBulanBaru, bukaB
             <button type="button" aria-label="Tutup" onClick={() => setNotisAutoJana(null)} style={{ width: 44, height: 44, background: "none", border: "none", color: "inherit", cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}><X size={20} aria-hidden="true" /></button>
           </div>
         )}
-        <DuaButang style={{ marginBottom: 16 }} senarai={[{ label: "Bulan baharu", ikon: Plus, klik: () => setModalBulanBaru(true) }, { label: "Templat", ikon: Repeat, klik: onTemplat }]} />
+        <DuaButang style={{ marginBottom: 16 }} senarai={[{ label: "Bulan baharu", ikon: Plus, klik: () => setModalBulanBaru(true) }, { label: "Tetapan kuliah", ikon: Settings, klik: () => setTetapan(true) }]} />
         {bulanList.length === 0
           ? <KeadaanKosong ikon={Calendar} mesej="Belum ada jadual" petunjuk={"Tekan \"Bulan baharu\" untuk mula."} />
           : <SenaraiBulan bulanList={bulanList} onBuka={bukaBulan} onPadam={padamBulan} amaranPadam="Jika dipadam, semua kuliah dan kewangan bulan ini hilang dan tidak boleh dikembalikan." />}
       </div>
 
+      {tetapan && (
+        <Helaian tajuk="Tetapan kuliah" onTutup={() => setTetapan(false)}>
+          <div className="kumpulan">
+            {TETAPAN_KULIAH.map(([k, ikon, nama, huraian]) => <BarisPilih key={k} kiri={<PetakIkon ikon={ikon} />} tajuk={nama} sub={huraian} onClick={() => { setTetapan(false); onTetapan(k) }} />)}
+          </div>
+        </Helaian>
+      )}
       {modalBulanBaru && (
         <Helaian tajuk="Bulan baharu" sub={formBulan.bulan ? labelDariBulan(formBulan.bulan) : null} onTutup={tutup}>
           <Medan label="Bulan" type="month" jarak={0} value={formBulan.bulan} onChange={e => setFormBulan(f => ({ ...f, bulan: e.target.value }))} />
