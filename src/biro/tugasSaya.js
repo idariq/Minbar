@@ -60,9 +60,9 @@ export const notisPautan = ({ sapaan, isi, url, cara, pin }) => [
 export function mesejPautan({ nama, jawatan, url, pin }) {
   const tugas = PERANAN.filter(([, l]) => jawatan.some(j => j.startsWith(l))), sebagai = tugas.map(([p]) => p)
   const [sapaan, isi, ganti] = jawatan.includes("Pengerusi")
-    ? [nama, "Jadual kuliah, jadual imam dan bilal serta laporan kewangan boleh dilihat melalui pautan ini:", "imam atau bilal"]
+    ? [`Tuan ${nama}`, "Jadual kuliah, jadual imam dan bilal serta laporan kewangan boleh dilihat melalui pautan ini:", "imam atau bilal"]
     : tugas.length
       ? [`${tugas[0][1]} ${nama}`, `Jadual tugas anda sebagai ${sebagai.join(" dan ")} boleh dilihat melalui pautan ini:`, `${sebagai.join(" atau ")} lain`]
-      : [nama, "Jadual imam dan bilal boleh dilihat melalui pautan ini:", "bilal"]
+      : [`Noja ${nama}`, "Jadual imam dan bilal boleh dilihat melalui pautan ini:", "bilal"]
   return notisPautan({ sapaan, isi, url, pin, cara: `Apabila menggantikan ${ganti}, buka pautan ini dan tekan "Saya ganti".` })
 }
