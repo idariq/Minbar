@@ -4,7 +4,7 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { useSkrinLebar } from "../../hooks/useSkrinLebar.js"
-import { NAMA_WAKTU, PERANAN, diganti, gantiAuto, kuota, namaPapan, ronaPegawai, semuaPegawai } from "../../biro/pegawai.js"
+import { NAMA_WAKTU, PERANAN, diganti, gantiAuto, kuota, mingguPaparan, namaPapan, ronaPegawai, semuaPegawai } from "../../biro/pegawai.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { formatTarikh } from "../../biro/tarikh.js"
 import Lungsur from "../../components/ui/Lungsur.jsx"
@@ -24,11 +24,11 @@ const labelPeranan = Object.fromEntries(PERANAN)
 export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, butangPapan, children }) {
   const { C } = useTheme()
   const { notis } = useUi()
-  const lebar = useSkrinLebar(), tim = timData(data)
+  const lebar = useSkrinLebar(), tim = timData(data), minggu = mingguPaparan(data)
   const [peranan, setPeranan] = useState("imam")
   const [kuas, setKuas] = useState(null) // { p, nama } — nama yang sedang "disalin"
   const kolum = lebar ? PERANAN : PERANAN.filter(([p]) => p === peranan)
-  const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: mingguKe, ada: arah => !!data.minggu[mingguKe + arah], pindah: arah => onMinggu(mingguKe + arah) })
+  const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: mingguKe, ada: arah => !!minggu[mingguKe + arah], pindah: arah => onMinggu(mingguKe + arah) })
 
   function tukarPeranan(p) {
     if (p === peranan) return
@@ -84,8 +84,8 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
         )}
         {lebar ? data.minggu.map((m, i) => papanMinggu(m, i)) : (
           <div ref={landasan} style={{ position: "relative", flex: "1 0 268px", maxHeight: 372, display: "flex", flexDirection: "column" }}>
-            {papanMinggu(data.minggu[mingguKe] || data.minggu[0], mingguKe)}
-            {jiran && <div inert aria-hidden="true" style={{ ...jiran.gaya, display: "flex", flexDirection: "column" }}>{papanMinggu(data.minggu[mingguKe + jiran.arah], mingguKe + jiran.arah)}</div>}
+            {papanMinggu(minggu[mingguKe] || minggu[0], mingguKe)}
+            {jiran && <div inert aria-hidden="true" style={{ ...jiran.gaya, display: "flex", flexDirection: "column" }}>{papanMinggu(minggu[mingguKe + jiran.arah], mingguKe + jiran.arah)}</div>}
           </div>
         )}
         {!lebar && <div style={{ flexShrink: 0, padding: "6px 20px 8px" }}>{children}</div>}
@@ -129,7 +129,9 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   }
 
   function papanMinggu(m, i) {
-    const hari = HARI.map((_, h) => m.slots.filter(s => new Date(`${s.tarikh}T00:00:00`).getDay() === h))
+    // Skrin lebar: baris papan magnet (Ahad–Sabtu). Telefon: bermula pada hari pertama minggu itu
+    const hariMinggu = s => new Date(`${s.tarikh}T00:00:00`).getDay(), mula = lebar ? 0 : hariMinggu(m.slots[0])
+    const hari = HARI.map((_, h) => m.slots.filter(s => hariMinggu(s) === (mula + h) % 7))
     return (
       <section key={m.id || i} aria-label={m.label} style={{ display: "grid", gridTemplateColumns: garis, color: C.txt, ...(lebar ? { padding: "4px 14px 14px" } : { padding: "2px 3px 0", flex: 1, gridTemplateRows: "44px repeat(5, minmax(44px, 1fr))" }) }}>
         {lebar ? <h2 aria-label={`Minggu ${i + 1}`} style={{ alignSelf: "center", textAlign: "center", fontSize: 17, fontWeight: "800" }}>M{i + 1}</h2> : <span />}
@@ -138,7 +140,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
           return s ? (
             <button key={h} type="button" onClick={() => tekan(slots, lebar ? kuas?.p : peranan)} aria-label={`Isi sehari: ${s.hari}, ${formatTarikh(s.tarikh)}${kini ? " (hari ini)" : ""}`} style={{ minWidth: 0, minHeight: lebar ? 50 : 44, padding: 1.5, border: "none", background: "none", color: "inherit", cursor: "pointer" }}>
               <span style={{ height: "100%", borderRadius: 10, border: `1px solid ${kini ? C.navy : C.border}`, background: kini ? C.navy : C.card, color: kini ? "white" : C.txt, display: "flex", flexDirection: lebar ? "row" : "column", alignItems: "center", justifyContent: "center", gap: lebar ? 6 : 0, lineHeight: 1.15 }}>
-                <span style={{ fontSize: 13, fontWeight: "600" }}>{lebar ? s.hari : SINGKAT[h]}</span><span style={{ fontSize: 17, fontWeight: "800" }}>{+s.tarikh.slice(8)}</span>
+                <span style={{ fontSize: 13, fontWeight: "600" }}>{lebar ? s.hari : SINGKAT[(mula + h) % 7]}</span><span style={{ fontSize: 17, fontWeight: "800" }}>{+s.tarikh.slice(8)}</span>
               </span>
             </button>
           ) : <span key={h} />

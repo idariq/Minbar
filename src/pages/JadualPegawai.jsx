@@ -21,7 +21,7 @@ import TabBaris from "../components/ui/TabBaris.jsx"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
 import { formatTarikh } from "../biro/tarikh.js"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
-import { NAMA_WAKTU, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, kunciRancangan, semuaSlot, senaraiBertindih, senaraiGanti } from "../biro/pegawai.js"
+import { NAMA_WAKTU, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, kunciRancangan, mingguPaparan, semuaSlot, senaraiBertindih, senaraiGanti } from "../biro/pegawai.js"
 import { sesuaikanTim, timBulan, timData } from "../biro/timPegawai.js"
 import PapanIsi from "./pegawai/PapanIsi.jsx"
 import GantiWaktu from "./pegawai/GantiWaktu.jsx"
@@ -155,7 +155,7 @@ export default function JadualPegawai({ daftarPenjaga, onPintas, buka, onBukaDig
     setPilih(null)
     setLalu([])
     setTab("jadual")
-    if (bulanAktif?.id !== rekod.id) setMingguKe(Math.max(0, d.data.minggu.findIndex(m => m.slots.some(s => s.tarikh === hariIni))))
+    if (bulanAktif?.id !== rekod.id) setMingguKe(Math.max(0, mingguPaparan(d.data).findIndex(m => m.slots.some(s => s.tarikh === hariIni))))
     setView("bulan")
     setLoading(false)
   }
@@ -195,8 +195,8 @@ export default function JadualPegawai({ daftarPenjaga, onPintas, buka, onBukaDig
     setStatusSimpan(s => (s?.jenis === "ralat" ? null : s))
   }
 
-  function kemasSlot(mIdx, id, field, val) {
-    kemas(d => { const s = d.minggu[mIdx].slots.find(s => s.id === id); if (s) s[field] = val })
+  function kemasSlot(id, field, val) {
+    kemas(d => { const s = semuaSlot(d).find(s => s.id === id); if (s) s[field] = val })
   }
 
   function isiPapan(isi, peranan) {
@@ -317,13 +317,13 @@ export default function JadualPegawai({ daftarPenjaga, onPintas, buka, onBukaDig
   )
 
   // ── SATU BULAN ──
-  const minggu = data.minggu[mingguKe] || data.minggu[0]
+  const senaraiMinggu = mingguPaparan(data), minggu = senaraiMinggu[mingguKe] || senaraiMinggu[0]
   const hari = []
   for (const s of minggu?.slots || []) {
     if (hari[hari.length - 1]?.tarikh !== s.tarikh) hari.push({ tarikh: s.tarikh, hari: s.hari, slots: [] })
     hari[hari.length - 1].slots.push(s)
   }
-  const semua = data.minggu.flatMap((m, mIdx) => m.slots.map(slot => ({ slot, mIdx })))
+  const semua = senaraiMinggu.flatMap((m, mIdx) => m.slots.map(slot => ({ slot, mIdx })))
   const iPilih = semua.findIndex(x => x.slot.id === pilih)
   const dipilih = semua[iPilih]
   const seterusnya = dipilih && semua[iPilih + 1]
@@ -339,9 +339,9 @@ export default function JadualPegawai({ daftarPenjaga, onPintas, buka, onBukaDig
   const hariSiap = jumlahHari - new Set(semuaSlot(data).filter(s => !s.imam || !s.bilal).map(s => s.tarikh)).size
 
   const tabMinggu = (
-    <div role="tablist" aria-label="Tarikh" style={{ display: "flex", gap: data.minggu.length > 5 ? 4 : 6, padding: "4px 20px 8px", flexShrink: 0 }}>
-      {data.minggu.map((m, i) => (
-        <button key={m.id || i} type="button" role="tab" aria-label={`Minggu ${i + 1}, ${julat(m)}`} aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 54, padding: 0, lineHeight: 1.25, whiteSpace: "nowrap", letterSpacing: "-0.02em", borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: 17, fontWeight: "800", fontFamily: "inherit", cursor: "pointer" }}>M{i + 1}<span style={{ display: "block", fontSize: 13, fontWeight: "600" }}>{julat(m)}</span></button>
+    <div role="tablist" aria-label="Tarikh" style={{ display: "flex", gap: 6, padding: "4px 20px 8px", flexShrink: 0 }}>
+      {senaraiMinggu.map((m, i) => (
+        <button key={m.ke} type="button" role="tab" aria-label={`Minggu ${m.ke}, ${julat(m)}`} aria-selected={i === mingguKe} onClick={() => setMingguKe(i)} style={{ flex: 1, minWidth: 0, minHeight: 54, padding: 0, lineHeight: 1.25, whiteSpace: "nowrap", letterSpacing: "-0.02em", borderRadius: 16, border: `1px solid ${i === mingguKe ? C.navy : C.border}`, background: i === mingguKe ? C.navy : C.card, color: i === mingguKe ? "white" : C.txt, fontSize: 17, fontWeight: "800", fontFamily: "inherit", cursor: "pointer" }}>M{m.ke}<span style={{ display: "block", fontSize: 13, fontWeight: "600" }}>{julat(m)}</span></button>
       ))}
     </div>
   )
@@ -392,11 +392,11 @@ export default function JadualPegawai({ daftarPenjaga, onPintas, buka, onBukaDig
 
       {laporan && <PratontonPdf dok={laporan} tajuk="Laporan" onTutup={() => setLaporan(null)} />}
       {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
-      {dikunci && dipilih && <GantiWaktu slot={dipilih.slot} tim={timData(data)} onGanti={(p, n) => kemasSlot(dipilih.mIdx, dipilih.slot.id, p, n)} onTutup={() => setPilih(null)} />}
+      {dikunci && dipilih && <GantiWaktu slot={dipilih.slot} tim={timData(data)} onGanti={(p, n) => kemasSlot(dipilih.slot.id, p, n)} onTutup={() => setPilih(null)} />}
       {!papanIsi && dipilih && (
         <Helaian atas={`${dipilih.slot.hari}, ${formatTarikh(dipilih.slot.tarikh)}`} tajuk={dipilih.slot.waktu} onTutup={() => setPilih(null)}>
           {[["imam", "Imam"], ["bilal", "Bilal"]].map(([k, l]) => (
-            <Baris key={k} label={l}><Lungsur bebas label={l} tajuk={l} nilai={dipilih.slot[k]} onUbah={v => kemasSlot(dipilih.mIdx, dipilih.slot.id, k, v)} kosong="Pilih atau taip nama" pilihan={namaCadangan} /></Baris>
+            <Baris key={k} label={l}><Lungsur bebas label={l} tajuk={l} nilai={dipilih.slot[k]} onUbah={v => kemasSlot(dipilih.slot.id, k, v)} kosong="Pilih atau taip nama" pilihan={namaCadangan} /></Baris>
           ))}
           <div style={{ display: "flex", gap: 10 }}>
             <Butang varian={seterusnya ? "sekunder" : "utama"} onClick={() => setPilih(null)}>Siap</Butang>
