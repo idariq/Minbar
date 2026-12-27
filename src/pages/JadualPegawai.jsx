@@ -21,6 +21,7 @@ import { SkeSenarai } from "../components/ui/Ske.jsx"
 import { formatTarikh } from "../biro/tarikh.js"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
 import { NAMA_WAKTU, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, kunciRancangan, semuaSlot, senaraiBertindih, senaraiGanti } from "../biro/pegawai.js"
+import { sesuaikanTim, timBulan, timData } from "../biro/timPegawai.js"
 import PapanIsi from "./pegawai/PapanIsi.jsx"
 import GantiWaktu from "./pegawai/GantiWaktu.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
@@ -85,6 +86,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
   const [view, setView] = useState("senarai") // senarai | bulan
   const [bulanList, setBulanList] = useState([])
   const dataTerkini = useRef(null)
+  const pertukaran = useRef(null) // pertukaran pegawai daripada Tetapan; null = tidak dapat dimuat (tim dalam jadual dikekalkan)
   const [bulanAktif, setBulanAktif] = useState(null)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -123,10 +125,12 @@ export default function JadualPegawai({ daftarPenjaga }) {
 
   async function muatSemua(keBulanIni = false) {
     setLoading(true)
-    const [{ data: b }, { data: p }] = await Promise.all([
+    const [{ data: b }, { data: p }, t] = await Promise.all([
       supabase.from("pegawai_bulan").select("id,bulan,label,dikemas_pada").order("bulan", { ascending: false }),
       supabase.from("pegawai_senarai").select("*").order("nama"),
+      supabase.from("tetapan").select("pertukaran_pegawai").maybeSingle(),
     ])
+    pertukaran.current = t.error ? (/column|schema cache/i.test(t.error.message) ? [] : null) : t.data?.pertukaran_pegawai || []
     setBulanList(b || [])
     setPegawaiList(p || [])
     const kini = keBulanIni && b?.find(x => x.bulan === hariIni.slice(0, 7))
@@ -142,6 +146,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
       setLoading(false)
       return
     }
+    if (adaRancangan(d.bulan) && pertukaran.current) sesuaikanTim(d.data, timBulan(pertukaran.current, d.bulan))
     setStatusSimpan(null)
     setBulanAktif(d)
     setData(d.data)
@@ -246,7 +251,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
 
   async function bukaSemula() {
     const n = senaraiGanti(data).length
-    if (await sahkan({ tajuk: "Buka semula rancangan?", mesej: n ? `${n} rekod penggantian akan dibuang dan jadual kembali kepada rancangan asal.` : "Jadual boleh dirancang semula, kemudian dikunci.", labelYa: "Buka", bahaya: n > 0 })) ubahKunci(bukaRancangan)
+    if (await sahkan({ tajuk: "Buka semula rancangan?", mesej: n ? `${n} rekod penggantian akan dibuang dan jadual kembali kepada rancangan asal.` : "Jadual boleh dirancang semula, kemudian dikunci.", labelYa: "Buka", bahaya: n > 0 })) ubahKunci(d => { bukaRancangan(d); if (pertukaran.current) sesuaikanTim(d, timBulan(pertukaran.current, bulanAktif.bulan)) })
   }
 
   async function simpan(rekodOverride, dataBaru) {
@@ -386,7 +391,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
 
       {laporan && <PratontonPdf dok={laporan} tajuk="Laporan" onTutup={() => setLaporan(null)} />}
       {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
-      {dikunci && dipilih && <GantiWaktu slot={dipilih.slot} onGanti={(p, n) => kemasSlot(dipilih.mIdx, dipilih.slot.id, p, n)} onTutup={() => setPilih(null)} />}
+      {dikunci && dipilih && <GantiWaktu slot={dipilih.slot} tim={timData(data)} onGanti={(p, n) => kemasSlot(dipilih.mIdx, dipilih.slot.id, p, n)} onTutup={() => setPilih(null)} />}
       {!papanIsi && dipilih && (
         <Helaian atas={`${dipilih.slot.hari}, ${formatTarikh(dipilih.slot.tarikh)}`} tajuk={dipilih.slot.waktu} onTutup={() => setPilih(null)}>
           {[["imam", "Imam"], ["bilal", "Bilal"]].map(([k, l]) => (
