@@ -20,10 +20,10 @@ export default function BannerSimpan({ status, onCubaLagi, onMuatSemula, onTimpa
         {konflik ? (
           <>
             <button type="button" onClick={onMuatSemula} style={{ ...btn, border: `1px solid ${C.danger}`, background: "transparent", color: C.danger }}>Muat semula (buang perubahan saya)</button>
-            <button type="button" onClick={onTimpa} style={{ ...btn, border: "none", background: C.danger, color: C.card }}>Timpa dengan versi saya</button>
+            <button type="button" onClick={onTimpa} style={{ ...btn, border: "none", background: C.danger, color: "white" }}>Timpa dengan versi saya</button>
           </>
         ) : (
-          <button type="button" onClick={onCubaLagi} style={{ ...btn, border: "none", background: C.danger, color: C.card }}>Cuba lagi</button>
+          <button type="button" onClick={onCubaLagi} style={{ ...btn, border: "none", background: C.danger, color: "white" }}>Cuba lagi</button>
         )}
       </div>
     </div>

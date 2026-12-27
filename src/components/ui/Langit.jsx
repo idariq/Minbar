@@ -36,10 +36,10 @@ export const FotoMasjid = ({ malam, lebar, style }) => (
 
 /** Latar langit skrin penuh untuk pratonton gambar dan dokumen. `nipis` = rona gelap sahaja tanpa hiasan (di belakang tulisan putih). */
 export function LatarLangit({ nipis = false }) {
-  const { langit, resolvedTheme } = useTheme()
-  const { latar, bar, awan, malam } = LANGIT[langit]
+  const { langit } = useTheme()
+  const { latar, bar, awan } = LANGIT[langit]
   return (
-    <div aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden", background: nipis ? bar : latar, filter: resolvedTheme === "dark" && !malam ? "brightness(0.7)" : undefined }}>
+    <div aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden", background: nipis ? bar : latar }}>
       {!nipis && <>
         <svg width="390" height="190" viewBox="0 0 390 190" style={{ position: "absolute", left: 0, top: 0 }}><Suria waktu={langit} x={52} y={50} /><Awan x={176} y={76} z={0.6} warna={awan[0]} /><Awan x={8} y={150} z={0.8} warna={awan[1]} /></svg>
         <svg width="390" height="190" viewBox="0 0 390 190" style={{ position: "absolute", right: 0, bottom: 60 }}><Awan x={372} y={70} z={0.9} warna={awan[0]} /><Awan x={300} y={140} z={0.7} warna={awan[1]} /></svg>

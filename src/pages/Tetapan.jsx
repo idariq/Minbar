@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ChevronRight, Smartphone, Sun, Moon, Users2, LogOut, Eye, EyeOff, Link2 } from "lucide-react"
+import { ChevronRight, Users2, LogOut, Eye, EyeOff, Link2 } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { TETAPAN_KULIAH } from "../constants/tetapanKuliah.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
@@ -31,7 +31,7 @@ export function PautanSkrin({ onPulang }) {
 
 /** Tetapan: kuliah (templat, musim, penceramah), pegawai bertugas, pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
-  const { C, mode, setMode } = useTheme()
+  const { C } = useTheme()
   const [dialog, setDialog] = useState(false)
   const [password, setPassword] = useState("")
   const [tunjuk, setTunjuk] = useState(false)
@@ -81,17 +81,6 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       {baris(Link2, "Pautan bendahari dan portal", "Lihat sahaja, tanpa log masuk", () => onBuka("pautan"), "teal")}
       {baris(LogOut, "Log keluar", "Perlu kata laluan", () => setDialog(true), "merah")}
       </Kumpulan>
-
-      <h2 style={h2}>Paparan</h2>
-      <div role="radiogroup" aria-label="Mod paparan" style={{ display: "flex", gap: 5, background: C.card, border: `1px solid ${C.border}`, borderRadius: 19, padding: 5 }}>
-        {[["light", "Terang", Sun], ["dark", "Gelap", Moon], ["system", "Ikut telefon", Smartphone]].map(([k, nama, Ikon]) => (
-          <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => setMode(k)} style={{
-            flex: 1, minHeight: 64, borderRadius: 14, border: "none", cursor: "pointer", fontSize: 14, fontWeight: "700", fontFamily: "inherit",
-            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5,
-            background: mode === k ? C.navy : "transparent", color: mode === k ? "white" : C.txt,
-          }}><Ikon size={20} aria-hidden="true" />{nama}</button>
-        ))}
-      </div>
 
       {dialog && (
         <Helaian tajuk="Log keluar?" sub="Masukkan kata laluan untuk sahkan." onTutup={tutupDialog}>

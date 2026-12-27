@@ -6,18 +6,18 @@ import { Awan, FotoMasjid, Suria, TepiKertas } from "../ui/Langit.jsx"
 /** Kepala skrin seragam: jalur langit nipis ikut waktu, tajuk besar, butang kembali bulat (pilihan) dan `sub` (satu baris kecil, cth. status simpan).
  *  `kanan` = satu butang di hujung kanan (lihat ButangTajuk). Skrin utama (tanpa butang kembali) memaparkan masjid kecil. `amaran` = `sub` ialah masalah yang perlu dilihat. */
 export default function BarTajuk({ tajuk, sub, amaran = false, onKembali, kanan }) {
-  const { C, resolvedTheme, langit } = useTheme()
-  const gelap = resolvedTheme === "dark", { bar, awan, malam } = LANGIT[langit]
+  const { C, langit } = useTheme()
+  const { bar, awan, malam } = LANGIT[langit]
   return (
     <header data-langit={langit} style={{ background: `${bar} 0 0 / 100% calc(100% - 8px) no-repeat`, color: "white", padding: "14px 20px 34px", display: "flex", alignItems: "center", gap: 14, flexShrink: 0, position: "sticky", top: 0, zIndex: 40, overflow: "hidden" }}>
-      <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 8px", overflow: "hidden", background: bar, filter: gelap && !malam ? "brightness(0.7)" : undefined }}>
+      <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 8px", overflow: "hidden", background: bar }}>
         <svg width="190" height="60" viewBox="0 0 190 60" style={{ position: "absolute", right: 0, bottom: -8 }}>
           {onKembali ? <><Suria waktu={langit} x={152} y={38} z={0.54} /><Awan x={172} y={44} z={0.42} warna={awan[1]} /><Awan x={118} y={46} z={0.3} warna={awan[0]} /></>
             : <Awan x={66} y={44} z={0.32} warna={awan[0]} />}
         </svg>
         {!onKembali && <FotoMasjid malam={malam} lebar={112} style={{ right: -8, bottom: -8 }} />}
       </div>
-      <TepiKertas tinggi={16} jejari={20} lapis={lapisKertas(langit, gelap)} warna={C.bg} />
+      <TepiKertas tinggi={16} jejari={20} lapis={lapisKertas(langit)} warna={C.bg} />
       {onKembali && (
         <button type="button" onClick={onKembali} aria-label="Kembali" style={{
           position: "relative", width: 48, height: 48, borderRadius: 24, border: "none", background: C.card, color: C.txt, cursor: "pointer",

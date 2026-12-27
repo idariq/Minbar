@@ -51,57 +51,7 @@ const lightTheme = {
   purpleDk: "#7c3aed",     // butang ungu (poster)
   teal: "#0d9488",
   cyan: "#0891b2",
-  hijauPadat: "#15803d",   // latar hijau dengan teks putih (sama dalam kedua-dua mod)
-}
-
-const darkTheme = {
-  titik: { nila: "#a5b4fc", kuning: "#fbbf24", teal: "#2dd4bf", jingga: "#fb923c", hijau: "#4ade80", merah: "#fb7185", ungu: "#c084fc", langit: "#38bdf8" },
-  rona: {
-    biru: ["#1e3f73", "#bfdbfe"], nila: ["#34318a", "#d5dcff"], kuning: ["#5c3b05", "#fde68a"], teal: ["#0f4f4a", "#99f6e4"],
-    jingga: ["#6d2a0c", "#fed7aa"], hijau: ["#14532d", "#bbf7d0"], merah: ["#7a1733", "#fecdd3"], ungu: ["#522585", "#e9d5ff"], langit: ["#075478", "#bae6fd"], pekat: ["#2c4a9e", "#dbe7ff"],
-  },
-  primary: "#60a5fa",
-  primaryDk: "#3b82f6",
-  primaryLt: "#1e3a5f",
-  primaryGrad: "linear-gradient(135deg, #60a5fa 0%, #3b82f6 60%, #2563eb 100%)",
-  primaryShadow: "0 2px 10px rgba(37,99,235,0.35)",
-  accent: "#60a5fa",
-  danger: "#f87171",
-  dangerLt: "#450a0a",
-  warning: "#fbbf24",
-  warningLt: "#422006",
-  purple: "#a78bfa",
-  purpleLt: "#2e1065",
-  green: "#34d399",
-  greenLt: "#064e3b",
-  blue: "#60a5fa",
-  blueLt: "#1e3a5f",
-  bg: "#0b1220",
-  medan: "#0b1220",
-  medanTepi: "#4d607c",
-  card: "#1e293b",
-  txt: "#f1f5f9",
-  txtMuted: "#a9b6c9",
-  border: "#3a4a62",
-  shadow: "0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2)",
-  shadowMd: "0 4px 20px rgba(0,0,0,0.4)",
-  gold: "#c9a227",
-  navy: "#27548c",
-  navyDk: "#0f2340",
-  navyTxt: "#93c5fd",
-  orange: "#fb923c",
-  orangeLt: "#431407",
-  wa: "#25D366",
-  netral: "#94a3b8",
-  slate: "#374151",
-  amber: "#fbbf24",
-  warningTxt: "#fcd34d",
-  greenTxt: "#34d399",
-  greenBorder: "#065f46",
-  purpleDk: "#7c3aed",
-  teal: "#14b8a6",
-  cyan: "#22d3ee",
-  hijauPadat: "#15803d",
+  hijauPadat: "#15803d",   // latar hijau dengan teks putih
 }
 
 // Skala tipografi rujukan — sama dengan Idariq (TIPO). Guna untuk kod BAHARU/ubahsuai,
@@ -127,4 +77,4 @@ const SASARAN_SENTUH = 44
  *  awam (LaporanBendahari) yang tiada ThemeProvider. */
 const C = lightTheme
 
-export { WAKTU_RONA, C, lightTheme, darkTheme, TIPO, IKON, SASARAN_SENTUH }
+export { WAKTU_RONA, C, lightTheme, TIPO, IKON, SASARAN_SENTUH }
