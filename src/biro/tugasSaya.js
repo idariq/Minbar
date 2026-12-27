@@ -45,3 +45,19 @@ export function perananOrang(data, nama) {
   const tim = timData(data), baris = tugasSebulan(data, nama)
   return PERANAN.filter(([p]) => [1, 2, 3].some(n => tim[p + n] === nama) || baris.some(t => t.peranan === p))
 }
+
+/** Mesej WhatsApp yang menyertakan pautan peribadi, mengikut jawatan penerima (cth. ["Imam 3", "Bilal 3"] atau ["Noja"]). */
+export function mesejPautan({ nama, jawatan, url, pin }) {
+  const tugas = PERANAN.filter(([, l]) => jawatan.some(j => j.startsWith(l))), sebagai = tugas.map(([p]) => p)
+  const [sapaan, untuk, ganti] = jawatan.includes("Pengerusi")
+    ? [nama, "jadual kuliah, jadual imam dan bilal serta laporan kewangan", "imam atau bilal"]
+    : tugas.length
+      ? [`${tugas[0][1]} ${nama}`, `jadual tugas anda sebagai ${sebagai.join(" dan ")} di`, `${sebagai.join(" atau ")} lain`]
+      : [nama, "jadual imam dan bilal", "bilal"]
+  return `Assalamualaikum ${sapaan}, ini pautan ${untuk} Masjid Parit Setongkat:
+${url}
+
+Jika anda menggantikan ${ganti}, buka pautan ini dan tekan "Saya ganti".
+
+Pautan ini untuk anda sahaja, mohon jangan dikongsi.${pin ? " PIN akan dihantar berasingan." : ""}`
+}
