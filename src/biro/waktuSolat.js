@@ -111,18 +111,19 @@ export function patutHadirAuto(slot, iso, teksMasa, sekarang) {
 export function langitSemasa({ iso, minit }) {
   const w = waktuSolatMuar(iso)
   if (minit < w.Subuh - 20 || minit >= w.Isyak) return "malam"
-  if (minit < w.Syuruk + 10) return "fajar"
+  if (minit < w.Syuruk) return "fajar"
   if (minit < w.Asar) return "siang"
   return minit < w.Maghrib - 20 ? "petang" : "senja"
 }
 
-const IQAMAH = { Subuh: 15, Zohor: 10, Asar: 10, Maghrib: 10, Isyak: 10 } // minit selepas azan
+const IQAMAH = { Subuh: 15, Syuruk: null, Zohor: 10, Asar: 10, Maghrib: 10, Isyak: 10 } // minit selepas azan; Syuruk tiada solat
 
 const MASUK = 3, SEKARANG = 2 // minit ayat "Sudah masuk waktu" (tempoh azan) dan "Iqamah … Sekarang" dipaparkan
 
-/** Azan seterusnya, atau keadaan selepas masuk waktu: { waktu, jenis, minit, lagi, rasmi }.
+/** Azan (atau Syuruk) seterusnya, atau keadaan selepas masuk waktu: { waktu, jenis, minit, lagi, rasmi }.
  *  jenis: "azan" → "masuk" (semasa azan) → "iqamah" (kiraan) → "sekarang" (iqamah) → azan seterusnya. `lagi` = minit ke azan atau iqamah; null jika tiada.
- *  Jumaat tiada kiraan iqamah kerana khutbah menyusul azan ("masuk" sahaja, `lagi` null). Tanpa takwim rasmi, tiada kiraan minit dipaparkan. */
+ *  Jumaat tiada kiraan iqamah kerana khutbah menyusul azan ("masuk" sahaja, `lagi` null). Syuruk: "azan" sebelum terbit, kemudian "syuruk" seketika.
+ *  Tanpa takwim rasmi, tiada kiraan minit dipaparkan. */
 export function solatSeterusnya({ iso, minit }) {
   const w = waktuSolatMuar(iso), jumaat = new Date(iso + "T00:00:00Z").getUTCDay() === 5, rasmi = adaTakwim(iso)
   for (const n of Object.keys(IQAMAH)) {
@@ -130,7 +131,8 @@ export function solatSeterusnya({ iso, minit }) {
     if (minit < w[n]) return { waktu, jenis: "azan", minit: w[n], lagi: w[n] - minit, rasmi }
     if (!rasmi) continue
     const selepas = minit - w[n], lagi = IQAMAH[n] - selepas, x = { waktu, minit: w[n], lagi, rasmi }
-    if (waktu === "Jumaat") { if (lagi > 0) return { ...x, jenis: "masuk", lagi: null } }
+    if (n === "Syuruk") { if (selepas < MASUK) return { ...x, jenis: "syuruk", lagi: null } }
+    else if (waktu === "Jumaat") { if (lagi > 0) return { ...x, jenis: "masuk", lagi: null } }
     else if (lagi > -SEKARANG) return { ...x, jenis: selepas < MASUK ? "masuk" : lagi > 0 ? "iqamah" : "sekarang" }
   }
   const esok = tambahHari(iso, 1), subuh = waktuSolatMuar(esok).Subuh
