@@ -3,6 +3,7 @@ import { ChevronRight, Clock } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { hariDari } from "../../biro/tarikh.js"
 import { tarikhPanjang } from "../../biro/ringkasan.js"
+import { tarikhHijri } from "../../biro/hijri.js"
 import { jam12, solatSeterusnya, tempohLagi, waktuSehari } from "../../biro/waktuSolat.js"
 import { useKini } from "../../hooks/useKini.js"
 import Helaian from "./Helaian.jsx"
@@ -10,9 +11,9 @@ import Helaian from "./Helaian.jsx"
 /** Waktu solat sehari penuh. Selepas Isyak, waktu esok yang dipaparkan. */
 function SehariPenuh({ kini, onTutup }) {
   const { C } = useTheme()
-  const { waktu, jenis, iso, rasmi } = solatSeterusnya(kini)
+  const { waktu, jenis, iso, rasmi } = solatSeterusnya(kini), hijri = tarikhHijri(kini)
   return (
-    <Helaian tajuk={iso === kini.iso ? "Waktu solat hari ini" : "Waktu solat esok"} sub={`${hariDari(iso)}, ${tarikhPanjang(iso)}`} onTutup={onTutup}>
+    <Helaian tajuk={iso === kini.iso ? "Waktu solat hari ini" : "Waktu solat esok"} sub={<>{hariDari(iso)}, {tarikhPanjang(iso)}{hijri && <strong style={{ display: "block", fontWeight: "700", color: C.txt }}>{hijri}</strong>}</>} onTutup={onTutup}>
       <ul style={{ margin: "0 -8px", padding: 0, listStyle: "none" }}>
         {waktuSehari(iso).map((x, i, semua) => {
           const ini = x.waktu === waktu, tonjol = ini && jenis !== "azan"

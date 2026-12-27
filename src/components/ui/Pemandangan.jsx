@@ -13,7 +13,7 @@ export default function Pemandangan({ children, suriaY = 93 }) {
   return (
     <header data-langit={langit} style={{ position: "relative", height: TINGGI, flexShrink: 0, overflow: "hidden", color: "white", background: LANGIT[langit].latar }}>
       <div aria-hidden="true" style={{ position: "absolute", inset: 0 }}><LangitBertukar>{l => { const { latar, awan, malam, bulan } = LANGIT[l]; return <div style={{ position: "absolute", inset: 0, background: latar }}>
-        <Lapisan sisi="left"><Awan x={14} y={158} z={0.62} warna={awan[0]} /><Awan x={104} y={204} z={0.7} warna={awan[1]} /></Lapisan>
+        <Lapisan sisi="left"><Awan x={10} y={188} z={0.58} warna={awan[0]} /><Awan x={104} y={204} z={0.7} warna={awan[1]} /></Lapisan>
         <Lapisan sisi="right">
           <Awan x={378} y={128} z={0.6} warna={awan[0]} />
           <Suria waktu={l} x={262} y={suriaY} />
