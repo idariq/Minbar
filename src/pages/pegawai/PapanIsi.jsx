@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react"
 import { CalendarDays, Check, RotateCw, Save, Smartphone, Undo2, UserX } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
-import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 import { useLintang } from "../../hooks/useLintang.js"
 import { useSkrinLebar } from "../../hooks/useSkrinLebar.js"
+import GelungMinggu from "./GelungMinggu.jsx"
 import { NAMA_WAKTU, PERANAN, diganti, gantiAuto, kuota, mingguPaparan, namaPapan, ronaPegawai, semuaPegawai } from "../../biro/pegawai.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { formatTarikh } from "../../biro/tarikh.js"
@@ -17,7 +17,7 @@ const SINGKAT = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
 const labelPeranan = Object.fromEntries(PERANAN)
 
 /** Papan magnet yang boleh terus diisi: pilih satu nama, kemudian tekan kotak (satu waktu) atau tarikh (lima waktu).
- *  Skrin lebar: sebulan penuh, imam dan bilal bersebelahan. Telefon: seminggu, satu peranan pada satu masa.
+ *  Skrin lebar: sebulan penuh, imam dan bilal bersebelahan. Telefon: seminggu, satu peranan pada satu masa; leret ke atas/bawah untuk minggu lain.
  *  Tekan sekali lagi dengan nama yang sama = kosongkan (rancangan), atau kembali kepada nama asal (sudah dikunci).
  *  `onIsi([{ id, nama }], peranan)`. "Tidak hadir" (nama kosong, sudah dikunci sahaja) = isi pengganti mengikut `gantiAuto`.
  *  Di telefon seminggu muat tanpa menatal: tinggi kotak ikut ruang yang ada. `onPapan` membuka gambar papan, `children` di bawah kotak.
@@ -32,7 +32,6 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   const [peranan, setPeranan] = useState("imam")
   const [kuas, setKuas] = useState(null) // { p, nama } — nama yang sedang "disalin"
   const kolum = lebar ? PERANAN : PERANAN.filter(([p]) => p === peranan)
-  const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: mingguKe, ada: arah => !!minggu[mingguKe + arah], pindah: arah => onMinggu(mingguKe + arah) })
 
   useKembaliSistem(lintang, keluar)
   // Mod melintang bermula pada baris papan yang mengandungi minggu yang sedang dibuka
@@ -101,7 +100,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
           <button type="button" onClick={keluar} style={{ ...alat, flex: "none", minWidth: 150, minHeight: 52, fontSize: 16 }}>Kembali</button>
         </div>
       ) : <>
-        <div style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollSnapType: "y proximity" }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollSnapType: "y mandatory" }}>
           {minggu.map(papanMinggu)}
         </div>
         <div role="group" aria-label="Nama untuk diisi" style={{ flexShrink: 0, display: "flex", alignItems: "stretch", gap: 4, padding: "5px 6px", background: C.card, borderTop: `1px solid ${C.border}` }}>
@@ -123,23 +122,23 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
 
   return (
     <>
-      <div ref={lebar ? undefined : bekas} data-tiada-leret={lebar || undefined} className={lebar ? "papan-lebar" : undefined} style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "clip", ...(!lebar && { display: "flex", flexDirection: "column" }) }}>
-        {!lebar && tabMinggu}
-        {lebar ? <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "4px 20px 10px" }}><div style={{ flex: 1, minWidth: 0 }}>{children}</div>{butangPapan}</div> : (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 20px 4px", flexShrink: 0 }}>
+      {lebar ? (
+        <div data-tiada-leret className="papan-lebar" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "clip" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "4px 20px 10px" }}><div style={{ flex: 1, minWidth: 0 }}>{children}</div>{butangPapan}</div>
+          {minggu.map(papanMinggu)}
+        </div>
+      ) : (
+        <GelungMinggu ke={mingguKe} onKe={onMinggu} jumlah={minggu.length} kaki={<div style={{ padding: "3px 20px" }}>{children}</div>} kepala={<>
+          {tabMinggu}
+          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 20px 4px" }}>
             <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} style={{ flex: 1, margin: 0 }} />
             {bolehLintang && butangAtas("Isi papan melintang", "Melintang", RotateCw, masuk)}
             {butangPapan}
           </div>
-        )}
-        {lebar ? minggu.map(papanMinggu) : (
-          <div ref={landasan} style={{ position: "relative", flex: "1 0 268px", maxHeight: 372, display: "flex", flexDirection: "column" }}>
-            {papanMinggu(minggu[mingguKe] || minggu[0], mingguKe)}
-            {jiran && <div inert aria-hidden="true" style={{ ...jiran.gaya, display: "flex", flexDirection: "column" }}>{papanMinggu(minggu[mingguKe + jiran.arah], mingguKe + jiran.arah)}</div>}
-          </div>
-        )}
-        {!lebar && <div style={{ flexShrink: 0, padding: "6px 20px 8px" }}>{children}</div>}
-      </div>
+        </>}>
+          {minggu.map(papanMinggu)}
+        </GelungMinggu>
+      )}
 
       <div role="group" aria-label="Nama untuk diisi" data-tiada-leret style={{ flexShrink: 0, padding: "8px 12px 10px", background: C.card, color: C.txt, borderTop: `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 7 }}>
@@ -192,7 +191,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
     // Petak tanpa tarikh bulan ini: diisi warna pudar supaya papan kelihatan penuh, bukan rosak
     const luar = { borderRadius: 8, margin: 1.5, background: `${C.border}80` }
     return (
-      <section key={m.id || i} ref={lintang && m.slots.some(s => s.tarikh === tarikhMula) ? refBaris : undefined} aria-label={m.label} style={{ display: "grid", gridTemplateColumns: garis, color: C.txt, ...(lintang ? { padding: "2px 4px 3px", height: "100%", minHeight: 260, boxSizing: "border-box", scrollSnapAlign: "start", gridTemplateRows: "44px repeat(5, minmax(40px, 1fr))" } : lebar ? { padding: "4px 14px 14px" } : { padding: "2px 3px 0", flex: 1, gridTemplateRows: "44px repeat(5, minmax(44px, 1fr))" }) }}>
+      <section key={m.ke} inert={!lebar && i !== mingguKe} ref={lintang && m.slots.some(s => s.tarikh === tarikhMula) ? refBaris : undefined} aria-label={m.label} style={{ display: "grid", gridTemplateColumns: garis, color: C.txt, ...(lintang ? { padding: "2px 4px 3px", height: "100%", minHeight: 260, boxSizing: "border-box", scrollSnapAlign: "start", scrollSnapStop: "always", gridTemplateRows: "44px repeat(5, minmax(40px, 1fr))" } : lebar ? { padding: "4px 14px 14px" } : { padding: "2px 3px 0", height: "var(--tinggi-minggu)", boxSizing: "border-box", scrollSnapAlign: "start", scrollSnapStop: "always", gridTemplateRows: "44px repeat(5, minmax(44px, 1fr))" }) }}>
         {lebar ? <h2 aria-label={m.label} style={{ alignSelf: "center", textAlign: "center", fontSize: 17, fontWeight: "800" }}>M{m.ke}</h2> : <span />}
         {hari.map((slots, h) => {
           const s = slots[0], kini = s?.tarikh === hariIni
