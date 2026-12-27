@@ -6,11 +6,9 @@ import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
-import KepingKuliah from "../../biro/views/KepingKuliah.jsx"
+import KuliahPortal from "./KuliahPortal.jsx"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
 import { formatTarikh, tarikhKeISO } from "../../biro/tarikh.js"
-import { getNamaProgram } from "../../biro/program.js"
-import { namaSebenar, pengisianRekod } from "../../biro/slot.js"
 import { isoHariIni } from "../../biro/ringkasan.js"
 import { BookOpen } from "lucide-react"
 
@@ -52,8 +50,7 @@ export default function PortalJadual({ token, pin }) {
             <TajukHari hariIni={h.iso === hari}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
             <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>
               {h.slots.map((s, i) => (
-                <KepingKuliah key={s.id || i} slot={["Tangguh", "Ganti"].includes(s.status) ? s : { ...s, status: "" }} foto={false} labelStatus={s.status === "Tangguh" ? "Ditangguh" : undefined}
-                  tajuk={s.programRasmi ? getNamaProgram(s) : namaSebenar(s) || "Belum ditetapkan"} sub={s.programRasmi ? s.notaProgram : pengisianRekod(s) || getNamaProgram(s)} />
+                <KuliahPortal key={s.id || i} s={s} />
               ))}
             </div>
           </section>

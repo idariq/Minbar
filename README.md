@@ -33,6 +33,7 @@ Pautan Bendahari lama (`?bendahari=`) kekal berfungsi.
 
 **Pautan peribadi pegawai:** setiap imam, bilal dan noja mendapat pautan sendiri (`akses_portal.pegawai` = namanya) yang memaparkan
 tugas sendiri, papan penuh dan rekod sendiri (`src/pages/portal/PortalSaya.jsx`). Portal hanya memaparkan jadual yang sudah dikunci.
+Pautan pengerusi (ketiga-tiga skop) melihat semuanya: `src/pages/portal/PortalPengerusi.jsx`.
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
 ## Ramadan dan raya

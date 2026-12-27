@@ -114,7 +114,7 @@ export default function AksesPortal() {
       {ralatMuat && <div role="alert" style={{ padding: 12, borderRadius: 12, background: C.dangerLt, color: C.danger, fontSize: 14, marginBottom: 10 }}>{ralatMuat}</div>}
 
       {senarai && !ralatMuat && <>
-        <h2 style={{ ...h2, marginTop: 0 }}>Imam, bilal dan noja</h2>
+        <h2 style={{ ...h2, marginTop: 0 }}>Pegawai</h2>
         <PautanPegawai pautan={senarai.filter(a => a.pegawai)} pertukaran={pertukaran} masaLalu={masaLalu} onUbah={muat} />
         <h2 style={h2}>Pautan lain</h2>
       </>}
