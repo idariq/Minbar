@@ -35,6 +35,11 @@ tugas sendiri, papan penuh dan rekod sendiri (`src/pages/portal/PortalSaya.jsx`)
 Pautan pengerusi (ketiga-tiga skop) melihat semuanya: `src/pages/portal/PortalPengerusi.jsx`.
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
+**"Saya ganti":** kad di atas pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
+tekan, bahawa dia menggantikan imam atau bilal waktu itu (`src/pages/portal/SayaGanti.jsx`, peraturan dalam `src/biro/gantiSendiri.js`).
+Noja: bilal sahaja; pengerusi: imam dan bilal; pegawai lain: peranan gilirannya. Hanya hari ini dan semalam, tidak menimpa tanda orang lain.
+Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql` (jalankan manual).
+
 ## Ramadan dan raya
 
 `src/biro/musim.js` mengubah templat biasa antara dua tarikh Masihi yang ditetapkan di **Tetapan → Ramadan dan raya**

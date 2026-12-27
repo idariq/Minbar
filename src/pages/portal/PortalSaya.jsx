@@ -18,6 +18,7 @@ import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import PilihBulan from "./PilihBulan.jsx"
+import SayaGanti from "./SayaGanti.jsx"
 import { useJadualSaya } from "./useJadualSaya.js"
 
 const TAB = [
@@ -48,15 +49,16 @@ export function BarisTugas({ t, nama, tim, waktu = t.waktu }) {
   )
 }
 
-function HariIni({ nama, saya, isi, kini }) {
+function HariIni({ nama, saya, isi, kini, onTanda }) {
   const { C } = useTheme()
   const bulanIni = Object.values(isi).find(b => b.bulan === kini.iso.slice(0, 7))
   const semua = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan)).flatMap(b => tugasSebulan(b.data, nama).map(t => ({ ...t, tim: timData(b.data) })))
   const ini = semua.filter(t => t.tarikh === kini.iso)
   const seterusnya = ikutHari(semua.filter(t => t.tarikh > kini.iso && t.jenis !== "diganti"))[0]
   const bertugas = ini.some(t => t.jenis !== "diganti")
-  if (!bulanIni && !seterusnya) return <KeadaanKosong ikon={CalendarDays} mesej="Jadual belum tersedia" petunjuk={`Jadual ${labelDariBulan(kini.iso.slice(0, 7) < BULAN_MULA_RANCANGAN ? BULAN_MULA_RANCANGAN : kini.iso.slice(0, 7))} akan dipaparkan di sini selepas dimuktamadkan.`} />
+  if (!bulanIni && !seterusnya) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej="Jadual belum tersedia" petunjuk={`Jadual ${labelDariBulan(kini.iso.slice(0, 7) < BULAN_MULA_RANCANGAN ? BULAN_MULA_RANCANGAN : kini.iso.slice(0, 7))} akan dipaparkan di sini selepas dimuktamadkan.`} /></>
   return <>
+    <SayaGanti nama={nama} isi={isi} onTanda={onTanda} />
     {bulanIni && <section aria-label="Tugas hari ini">
       <TajukHari>{bertugas ? "Tugas anda hari ini" : "Anda tidak bertugas hari ini"}</TajukHari>
       {ini.length > 0 && <Kumpulan tonjol={bertugas}>{ini.map(t => <BarisTugas key={t.id} t={t} nama={nama} tim={t.tim} />)}</Kumpulan>}
@@ -149,10 +151,10 @@ function RekodSaya({ nama, bulan, kini }) {
   </>
 }
 
-/** Pautan peribadi seorang imam, bilal atau noja: tugas sendiri, papan penuh dan rekod sendiri. Lihat sahaja; jadual yang sudah dikunci sahaja. */
+/** Pautan peribadi seorang imam, bilal atau noja: tugas sendiri, papan penuh dan rekod sendiri. Satu-satunya yang boleh diubah ialah "Saya ganti"; jadual yang sudah dikunci sahaja. */
 export default function PortalSaya({ token, pin, nama }) {
   const { C } = useTheme()
-  const { senarai, isi, id, setId, bulan, ralat, cuba, kini } = useJadualSaya(token, pin)
+  const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda } = useJadualSaya(token, pin)
   const [tab, setTab] = useState("hari")
   const tukar = t => { window.scrollTo(0, 0); setTab(t) }
   const sebelah = arah => TAB[TAB.findIndex(t => t.kunci === tab) + arah]
@@ -169,7 +171,7 @@ export default function PortalSaya({ token, pin, nama }) {
           <div style={{ padding: "8px 20px 32px" }}>
             {ralat && <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45 }}>{ralat}<div style={{ marginTop: 10 }}><Butang varian="bahayaHalus" onClick={cuba}>Cuba lagi</Butang></div></div>}
             {!senarai && !ralat && <SkeSenarai />}
-            {sedia && tab === "hari" && <HariIni nama={nama} saya={jawatan[0]} isi={isi} kini={kini} />}
+            {sedia && tab === "hari" && <HariIni nama={nama} saya={jawatan[0]} isi={isi} kini={kini} onTanda={tanda} />}
             {sedia && tab !== "hari" && (!senarai.length ? <KeadaanKosong ikon={Users2} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini selepas dimuktamadkan." /> : <>
               {senarai.length > 1 ? <div style={{ marginBottom: 16 }}><PilihBulan senarai={[...senarai].reverse()} nilai={id} onUbah={setId} /></div>
                 : <p style={{ margin: "0 2px 12px", fontSize: 17, fontWeight: "700", color: C.txt }}>{senarai[0].label}</p>}

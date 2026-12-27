@@ -1,6 +1,7 @@
 import { FileText } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { PERANAN, prestasi, senaraiGanti } from "../../biro/pegawai.js"
+import { masaSah } from "../../biro/serahan.js"
 import { formatTarikh } from "../../biro/tarikh.js"
 import Butang from "../../components/ui/Butang.jsx"
 import { Kumpulan, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
@@ -38,6 +39,7 @@ export default function RekodPegawai({ data, hariIni, menjana, onLaporan, onBuka
             <span style={{ display: "block", fontWeight: "700" }}>{x.pengganti} ganti {x.asal}</span>
             <span style={{ display: "block", ...kecil }}>{x.hari}, {formatTarikh(x.tarikh)} · {x.peranan}</span>
             <span style={{ display: "block", ...kecil }}>{x.jenis === "ganti" ? "Ganti waktu" : "Saguhati digalakkan"}</span>
+            {x.tanda && <span style={{ display: "block", ...kecil }}>Ditanda sendiri {masaSah(x.tanda.pada)}</span>}
           </span>
         </div>
       ))}</Kumpulan>

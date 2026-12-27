@@ -22,7 +22,7 @@ export function PautanSkrin({ onPulang }) {
     <div ref={keAtas}>
       <BarTajuk tajuk="Pautan" onKembali={onPulang} />
       <div style={{ padding: "4px 20px 32px" }}>
-        <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Penerima boleh melihat sahaja, tanpa log masuk.</p>
+        <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Tanpa log masuk. Penerima boleh melihat sahaja; imam, bilal, noja dan pengerusi juga boleh menanda waktu yang mereka ganti.</p>
         <AksesPortal />
       </div>
     </div>

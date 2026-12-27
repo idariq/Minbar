@@ -206,7 +206,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   }
 
   function kemasSlot(id, field, val) {
-    kemas(d => { const s = semuaSlot(d).find(s => s.id === id); if (s) s[field] = val })
+    kemas(d => { const s = semuaSlot(d).find(s => s.id === id); if (s) { s[field] = val; delete s[`${field}Tanda`] } })
   }
 
   function isiPapan(isi, peranan) {
