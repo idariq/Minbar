@@ -140,8 +140,8 @@ function RekodSaya({ nama, bulan, kini }) {
         <div key={x.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
           <LencanaWaktu waktu={x.waktu} />
           <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.4, overflowWrap: "anywhere" }}>
-            <span style={{ display: "block", fontWeight: "700" }}>{x.asal === nama ? `${x.pengganti} menggantikan anda` : `Anda menggantikan ${x.asal}`}</span>
-            <span style={kecil}>{x.hari}, {formatTarikh(x.tarikh)} · {x.peranan}</span>
+            <span style={{ display: "block", fontWeight: "700" }}>{x.asal === nama ? `${x.peranan} ${x.pengganti} ganti anda` : `Anda ganti ${x.peranan} ${x.asal}`}</span>
+            <span style={kecil}>{x.hari}, {formatTarikh(x.tarikh)}</span>
             {nota(x) && <span style={kecil}>{nota(x)}</span>}
           </span>
         </div>

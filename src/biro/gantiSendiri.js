@@ -25,19 +25,21 @@ export const slotLalu = (senaraiBulan, kini) => waktuLalu(kini).flatMap(x => {
   return slot ? [{ ...x, bulan, slot }] : []
 })
 
-/** Noja hanya bilal; pengerusi imam dan bilal; pegawai lain peranan gilirannya.
+/** Peranan yang boleh diganti oleh seseorang: noja bilal sahaja; pengerusi imam dan bilal; pegawai lain peranan gilirannya. */
+const perananGanti = (tim, nama, p) => nama === tim.pengerusi || (p === "bilal" && nama === tim.noja) || giliran(tim, p).includes(nama)
+
+/** Boleh ditanda jika belum diganti dan bukan waktunya sendiri.
  *  Bilal yang bertugas boleh turut menjadi imam; imam yang bertugas tidak turut menjadi bilal. */
 export function bolehGanti(slot, peranan, nama, tim) {
-  if (!slot[`${peranan}Asal`] || diganti(slot, peranan) || slot[peranan] === nama) return false
-  if (nama === tim.pengerusi) return true
-  if (peranan === "bilal" && slot.imam === nama) return false
-  return (peranan === "bilal" && nama === tim.noja) || giliran(tim, peranan).includes(nama)
+  if (!slot[`${peranan}Asal`] || diganti(slot, peranan) || slot[peranan] === nama || !perananGanti(tim, nama, peranan)) return false
+  return nama === tim.pengerusi || peranan === "imam" || slot.imam !== nama
 }
 
 export const bolehBatal = (slot, peranan, nama) => diganti(slot, peranan) && slot[peranan] === nama && slot[`${peranan}Tanda`]?.oleh === nama
 
-/** Keadaan imam dan bilal satu waktu dari sudut `nama`. */
-export const keadaanWaktu = ({ slot, bulan }, nama) => PERANAN.map(([p, label]) => ({
-  peranan: p, label, asal: slot[`${p}Asal`], kini: slot[p], ganti: diganti(slot, p),
-  boleh: bolehGanti(slot, p, nama, timData(bulan.data)), batal: bolehBatal(slot, p, nama),
-}))
+/** Yang perlu dilihat oleh `nama` bagi satu waktu: "boleh" ditanda, "saya" ganti (batal = tanda sendiri), sedang "tugas", atau sudah diganti orang "lain". */
+export const keadaanWaktu = ({ slot, bulan }, nama) => PERANAN.flatMap(([p, label]) => {
+  const tim = timData(bulan.data), ganti = diganti(slot, p)
+  const jenis = bolehGanti(slot, p, nama, tim) ? "boleh" : slot[p] === nama ? (ganti ? "saya" : "tugas") : ganti && perananGanti(tim, nama, p) ? "lain" : ""
+  return jenis ? [{ peranan: p, label, jenis, asal: slot[`${p}Asal`], kini: slot[p], batal: bolehBatal(slot, p, nama) }] : []
+})
