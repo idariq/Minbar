@@ -40,6 +40,11 @@ tekan, bahawa dia menggantikan imam atau bilal waktu itu (`src/pages/portal/Saya
 Noja: bilal sahaja; pengerusi: imam dan bilal; pegawai lain: peranan gilirannya. Hanya hari ini dan semalam, tidak menimpa tanda orang lain.
 Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql` (jalankan manual).
 
+**"Isi jadual":** Imam 1 mengisi giliran imam dan Bilal 1 mengisi giliran bilal bagi bulan yang belum dikunci, melalui pautan peribadi
+masing-masing (`src/pages/portal/IsiJadual.jsx`). Isian disimpan sendiri, dan hanya kotak yang berubah dihantar; `src/biro/isiJadual.js`
+menggabungkan kerja serentak, termasuk dengan pentadbir. "Tandakan siap" disimpan dalam `data.siap`; hanya pentadbir boleh mengunci.
+SQL: `supabase/migrations/00000020_isi_jadual.sql` (jalankan manual).
+
 ## Ramadan dan raya
 
 `src/biro/musim.js` mengubah templat biasa antara dua tarikh Masihi yang ditetapkan di **Tetapan → Ramadan dan raya**
