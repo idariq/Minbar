@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { Calendar, CalendarDays, ChevronRight, Lock, Plus } from "lucide-react"
+import { Calendar, CalendarDays, ChevronRight, Lock, Plus, Users2 } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
@@ -12,6 +12,7 @@ import BarTajuk from "../components/layout/BarTajuk.jsx"
 import BarisTindakan from "../components/ui/BarisTindakan.jsx"
 import { Baris } from "../components/ui/Borang.jsx"
 import Butang from "../components/ui/Butang.jsx"
+import DuaButang from "../components/ui/DuaButang.jsx"
 import Helaian from "../components/ui/Helaian.jsx"
 import KeadaanKosong from "../components/ui/KeadaanKosong.jsx"
 import Lungsur from "../components/ui/Lungsur.jsx"
@@ -81,7 +82,7 @@ function dataKosongPegawai(yyyymm) {
   return { minggu: minggu.filter(m => m.slots.length > 0) }
 }
 
-export default function JadualPegawai({ daftarPenjaga }) {
+export default function JadualPegawai({ daftarPenjaga, onPintas, buka, onBukaDiguna }) {
   const { C } = useTheme()
   const [view, setView] = useState("senarai") // senarai | bulan
   const [bulanList, setBulanList] = useState([])
@@ -109,7 +110,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
 
   // Tab ini dibuka terus pada bulan semasa; senarai bulan dicapai melalui butang kembali
   // eslint-disable-next-line react-hooks/exhaustive-deps -- sekali sahaja semasa tab dibuka
-  useEffect(() => { muatSemua(true) }, [])
+  useEffect(() => { muatSemua(!buka?.senarai); onBukaDiguna?.() }, [])
 
   // Daftar penjaga kepada shell (App): tekan tab bar bawah → sahkan perubahan belum simpan dahulu
   useEffect(() => { daftarPenjaga?.(view === "senarai" ? null : kembaliDariBulan) })
@@ -301,7 +302,7 @@ export default function JadualPegawai({ daftarPenjaga }) {
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <BarTajuk tajuk="Imam dan bilal" sub="Jadual setiap bulan" />
       <div style={{ flex: 1, overflowY: "auto", padding: "8px 20px 32px" }}>
-        <Butang varian="sekunder" ikon={Plus} onClick={() => { setFormBulan({ bulan: bulanDepan(hariIni) }); setModalBulanBaru(true) }} style={{ background: C.card, color: C.navyTxt, marginBottom: 16 }}>Bulan baharu</Butang>
+        <DuaButang style={{ marginBottom: 16 }} senarai={[{ label: "Bulan baharu", ikon: Plus, klik: () => { setFormBulan({ bulan: bulanDepan(hariIni) }); setModalBulanBaru(true) } }, { label: "Tukar pegawai", ikon: Users2, klik: () => onPintas("tim", { senarai: true }) }]} />
         {bulanList.length === 0
           ? <KeadaanKosong ikon={Calendar} mesej="Belum ada jadual" petunjuk={"Tekan \"Bulan baharu\" untuk mula."} />
           : <SenaraiBulan bulanList={bulanList} onBuka={bukaBulan} onPadam={padamBulan} amaranPadam="Jika dipadam, jadual imam dan bilal bulan ini hilang dan tidak boleh dikembalikan." />}

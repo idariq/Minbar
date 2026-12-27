@@ -1,8 +1,9 @@
-import { Calendar, Check, Plus, X } from "lucide-react"
+import { Calendar, Check, Plus, Repeat, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import SenaraiBulan from "../../components/SenaraiBulan.jsx"
 import Butang from "../../components/ui/Butang.jsx"
+import DuaButang from "../../components/ui/DuaButang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import Medan from "../../components/ui/Medan.jsx"
@@ -15,7 +16,7 @@ const KAEDAH = [
 ]
 
 /** Semua bulan: pilih bulan, buat bulan baharu, atau padam. */
-export default function SenaraiView({ onKembali, buatBulanBaru, bukaBulan, bulanList, formBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setModalBulanBaru, setNotisAutoJana, simpanLoading }) {
+export default function SenaraiView({ onKembali, onTemplat, buatBulanBaru, bukaBulan, bulanList, formBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setModalBulanBaru, setNotisAutoJana, simpanLoading }) {
   const { C } = useTheme()
   const tutup = () => { setModalBulanBaru(false); setFormBulan({ bulan: "", kaedah: "template" }) }
   return (
@@ -29,7 +30,7 @@ export default function SenaraiView({ onKembali, buatBulanBaru, bukaBulan, bulan
             <button type="button" aria-label="Tutup" onClick={() => setNotisAutoJana(null)} style={{ width: 44, height: 44, background: "none", border: "none", color: "inherit", cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}><X size={20} aria-hidden="true" /></button>
           </div>
         )}
-        <Butang varian="sekunder" ikon={Plus} onClick={() => setModalBulanBaru(true)} style={{ background: C.card, color: C.navyTxt, marginBottom: 16 }}>Bulan baharu</Butang>
+        <DuaButang style={{ marginBottom: 16 }} senarai={[{ label: "Bulan baharu", ikon: Plus, klik: () => setModalBulanBaru(true) }, { label: "Templat", ikon: Repeat, klik: onTemplat }]} />
         {bulanList.length === 0
           ? <KeadaanKosong ikon={Calendar} mesej="Belum ada jadual" petunjuk={"Tekan \"Bulan baharu\" untuk mula."} />
           : <SenaraiBulan bulanList={bulanList} onBuka={bukaBulan} onPadam={padamBulan} amaranPadam="Jika dipadam, semua kuliah dan kewangan bulan ini hilang dan tidak boleh dikembalikan." />}
