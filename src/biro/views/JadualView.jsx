@@ -80,7 +80,7 @@ export default function JadualView(p) {
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const bulat = aktif => ({ width: 44, height: 44, borderRadius: 22, border: `1px solid ${C.border}`, background: C.card, color: C.txt, cursor: aktif ? "pointer" : "default", opacity: aktif ? 1 : 0.35, display: "grid", placeItems: "center", flexShrink: 0 })
   const pautan = { minHeight: 44, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }
-  const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} {...butiranSlot(x.slot, penceramahList)} gambarUrl={cariPenceramahDalam(penceramahList, namaSebenar(x.slot))?.gambar_url} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
+  const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} {...butiranSlot(x.slot, penceramahList)} gambarUrl={cariPenceramahDalam(penceramahList, namaSebenar(x.slot))?.gambar_url} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
   const jalurHari = (hari7, dipilih) => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
       {hari7.map(iso => {

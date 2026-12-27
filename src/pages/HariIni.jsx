@@ -175,7 +175,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
         <h2 style={tajukSeksyen}>{tajuk}</h2>
         {nota && <span style={{ fontSize: 14, color: C.txtMuted, textAlign: "right" }}>{nota}</span>}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} {...butiran(x)} gambarUrl={gambar(x)} onClick={() => buka(x)} />)}</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} {...butiran(x)} gambarUrl={gambar(x)} onClick={() => buka(x)} />)}</div>
     </section>
   )
 
@@ -204,7 +204,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
               <button type="button" onClick={() => buka(utama)} style={{ background: "none", border: "none", padding: 0, color: "inherit", fontFamily: "inherit", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
                 <FotoBulat url={gambar(utama)} rona={ronaUtama} saiz={86} ikon={ikonSlot(utama.slot)} />
                 <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span style={{ fontSize: 15, fontWeight: "700", color: ronaUtama.cerah }}>{[bila(utama), labelKelas(utama.slot)].filter(Boolean).join(", ")}</span>
+                  <span style={{ fontSize: 15, fontWeight: "700", color: ronaUtama.pudar }}>{[bila(utama), labelKelas(utama.slot)].filter(Boolean).join(", ")}</span>
                   <span style={{ fontSize: 21, fontWeight: "800", lineHeight: 1.25, overflowWrap: "anywhere" }}>{butiran(utama).tajuk}</span>
                   <span style={{ fontSize: 16, lineHeight: 1.4, color: "rgba(255,255,255,0.94)" }}>{butiran(utama).sub}</span>
                 </span>
