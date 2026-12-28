@@ -9,8 +9,9 @@ import { useTheme } from "../../context/ThemeContext.jsx"
  *  `pilihan`: [{ nilai, label }] ATAU senarai string. `onUbah(nilai)` dipanggil bila pilihan BERUBAH.
  *  `kosong`: teks bila nilai tiada dalam senarai. `tajuk`: tajuk modal (lalai = `label`).
  *  `bebas`: benarkan teks sendiri (gantikan <input list=…>/<datalist> asli) — kotak cari sentiasa ada & terus fokus,
- *  baris "Guna “teks”" ditawarkan bila tiada padanan tepat, dan "Kosongkan" bila ada nilai. */
-export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih…", label, tajuk, disabled = false, cari = false, bebas = false, style, ...sifat }) {
+ *  baris "Guna “teks”" ditawarkan bila tiada padanan tepat, dan "Kosongkan" bila ada nilai.
+ *  `penuh`: nilai panjang dibalut ke baris berikutnya, bukan dipotong. */
+export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih…", label, tajuk, disabled = false, cari = false, bebas = false, penuh = false, style, ...sifat }) {
   const { C, langit } = useTheme()
   const [buka, setBuka] = useState(false)
   const [q, setQ] = useState("")
@@ -43,7 +44,7 @@ export default function Lungsur({ nilai, onUbah, pilihan, kosong = "Sila pilih�
           padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: terpilih ? C.txt : C.txtMuted,
           fontSize: 16, fontFamily: "inherit", boxSizing: "border-box", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.6 : 1, ...style,
         }}>
-        <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{terpilih ? terpilih.label : kosong}</span>
+        <span style={{ flex: 1, minWidth: 0, ...(penuh ? { lineHeight: 1.35, overflowWrap: "anywhere" } : { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }) }}>{terpilih ? terpilih.label : kosong}</span>
         <ChevronDown size={16} color={C.txtMuted} style={{ flexShrink: 0 }} aria-hidden="true" />
       </button>
       {buka && (

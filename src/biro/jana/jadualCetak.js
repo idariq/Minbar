@@ -3,7 +3,8 @@
 import { importSelamat } from "../../importSelamat.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
-import { cariPenceramahDalam, ditangguh, namaSebenar } from "../slot.js"
+import { gambarSlot } from "../programBesar.js"
+import { ditangguh, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import {
@@ -134,7 +135,7 @@ function lukisPetak(ctx, hari, senarai, { x, y, lebar, tinggi, jumaat, saizTarik
     const warna = ditangguh(s.slot) ? "#8a94a3" : s.rona.utama
     ctx.fillStyle = campur("#ffffff", warna, 0.11); ctx.fillRect(x, sy, lebar, t)
     ctx.fillStyle = warna; ctx.fillRect(x, sy, 9, t)
-    if (s.nama) lukisBulatSlot(ctx, s.slot, foto[s.nama], x + 22 * s.f + s.foto / 2, tengah, s.foto / 2, s.rona)
+    if (s.nama) lukisBulatSlot(ctx, s.slot, foto[s.slot.id], x + 22 * s.f + s.foto / 2, tengah, s.foto / 2, s.rona)
     let ty = tengah - s.tinggiTeks / 2
     for (const { b, berat, z, warna: w, cop } of s.teks) {
       if (cop) { lukisCop(ctx, x + s.teksX, ty + z * JARAK / 2, lebar - s.teksX - 8, cop); ty += z * JARAK; continue }
@@ -164,10 +165,10 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
   const semua = Object.values(ikutHari)
   semua.forEach(a => a.sort((p, q) => (WAKTU_SORT[p.slot.waktu] ?? 9) - (WAKTU_SORT[q.slot.waktu] ?? 9)))
 
-  const foto = {}
+  const foto = {}, imej = {}   // slot → gambar; url → gambar, supaya dimuat sekali sahaja
   const [siang, malam, logo] = await Promise.all([
     muatImej("/masjid-siang.webp"), muatImej("/masjid-malam.webp"), muatImej("/logo-masjid.jpg"), pastikanFon(),
-    ...[...new Set(semua.flat().map(x => x.nama).filter(Boolean))].map(async n => { const url = cariPenceramahDalam(semPenceramah, n)?.gambar_url; if (url) foto[n] = await muatImej(url) }),
+    ...semua.flat().map(async ({ slot }) => { const url = gambarSlot(slot, semPenceramah); if (url) foto[slot.id] = await (imej[url] ||= muatImej(url)) }),
   ])
   const canvas = document.createElement("canvas")
   canvas.width = Math.round(W * SKALA); canvas.height = Math.round(H * SKALA)

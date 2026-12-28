@@ -4,7 +4,7 @@
 // kad (pilihan) = warna kad poster malam jika campuran pudar dan cerah tidak serona.
 // busur (pilihan) = warna busur di belakang masjid jika `utama` terlalu terang untuk langitnya.
 // terang (pilihan) = warna langit siang jika `cerah` tidak serona dengan `utama`.
-import { MAJLIS_BESAR_DATA } from "../konstanta.js"
+import { majlisBesar } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
 import { campur } from "./kertas.js"
 
@@ -56,6 +56,6 @@ export function redupkan(rona) {
 export function ronaPoster(slot) {
   const nama = getNamaProgram(slot)
   if (RONA_PROGRAM[nama]) return ikutWaktu(RONA_PROGRAM[nama], slot.waktu)
-  if (MAJLIS_BESAR_DATA[nama] || nama.startsWith("Program ")) return ikutWaktu(RONA_MAJLIS, slot.waktu)
+  if (slot.programRasmi || majlisBesar(nama) || nama.startsWith("Program ")) return ikutWaktu(RONA_MAJLIS, slot.waktu)
   return RONA_WAKTU[slot.waktu] || RONA_MAJLIS
 }

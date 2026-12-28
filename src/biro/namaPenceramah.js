@@ -1,3 +1,5 @@
+import { denganTetamu } from "./programBesar.js"
+
 /**
  * Padanan penceramah ikut rujukan stabil (`idPenceramah` = biro_penceramah.id) — nama teks kekal
  * disimpan untuk kod lama (janaan/laporan), tetapi bila nama ditukar di Rujukan, semua slot yang
@@ -47,7 +49,9 @@ export function tukarNamaDalamBulan(bulan, id, lama, baru) {
       ...w,
       slots: (w.slots || []).map(s => {
         let t = s
-        if (padan(s, id, lama)) { t = { ...t, penceramah: baru, idPenceramah: id }; n++ }
+        if (s.programRasmi && s.tetamu) {   // program besar: nama setiap penceramah disimpan dalam `tetamu`
+          if (s.tetamu.some(x => x.idPenceramah === id)) { t = { ...t, ...denganTetamu(s.tetamu.map(x => (x.idPenceramah === id ? { ...x, nama: baru } : x))) }; n++ }
+        } else if (padan(s, id, lama)) { t = { ...t, penceramah: baru, idPenceramah: id }; n++ }
         if (lama && s.ganti === lama) { t = { ...t, ganti: baru }; n++ }
         return t
       }),

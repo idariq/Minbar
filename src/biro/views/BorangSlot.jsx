@@ -18,7 +18,7 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
   const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
   const dua = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }
   const profil = cariPenceramah(slot.penceramah)
-  const pilihanPengisian = slot.programRasmi ? [] : (profil?.pengisian_list || []).filter(teksPengisian)
+  const pilihanPengisian = (profil?.pengisian_list || []).filter(teksPengisian)
 
   function pilihPenceramah(nama) {
     if (nama === "__baru__") return onTambahPenceramah()
@@ -72,10 +72,10 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
         {!baharu && !slot.muslimat && (slot.sebenar || slot.status) && <Tanda label="Saguhati sudah diberikan" nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} />}
         {(slot.jenisProgram === "Kelas Muslimat" || slot.muslimat) && <Tanda label="Kuliah muslimat (saguhati diuruskan HELWA)" nilai={slot.muslimat} onUbah={v => onUbah({ muslimat: v })} />}
         {bolehTasbih(slot.waktu, slot.jenisProgram) && <Tanda label="Didahului solat tasbih" nilai={slot.solatTasbih} onUbah={v => onUbah({ solatTasbih: v })} />}
-        <Tanda label="Program rasmi (ditanda khas dalam jadual)" nilai={slot.programRasmi} onUbah={v => onUbah({ programRasmi: v })} />
+        <Tanda label="Program besar (penceramah jemputan dan poster sendiri)" nilai={false} onUbah={v => onUbah({ programRasmi: v })} />
         {!baharu && <Tanda label="Tangguhkan dalam jadual (dipaparkan sebagai ditangguhkan)" nilai={slot.ditangguhJadual} onUbah={v => onUbah({ ditangguhJadual: v })} />}
       </div>
-      {(slot.programRasmi || (slot.jenisProgram || "").startsWith("Program ")) && (
+      {(slot.jenisProgram || "").startsWith("Program ") && (
         <Baris label="Nota program" petunjuk="Dipaparkan di jadual dan portal.">
           <input aria-label="Nota program" value={slot.notaProgram || ""} onChange={e => onUbah({ notaProgram: e.target.value })} placeholder="cth: Jamuan selepas Maghrib" style={medan} />
         </Baris>

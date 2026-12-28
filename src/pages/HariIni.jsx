@@ -20,7 +20,8 @@ import { janaPosterId } from "../biro/jana/poster.js"
 import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
-import { LABEL_POSTER, butiranAsal, butiranSlot, cariPenceramahDalam, ikonSlot, jenisPoster, labelKelas, masaSlot, namaSebenar, pengisianSlot, pilihanPengisianGanti, terapGanti, terapHadirAuto, terapProgramGanti, terapStatus } from "../biro/slot.js"
+import { LABEL_POSTER, butiranAsal, butiranSlot, ikonSlot, jenisPoster, labelKelas, masaSlot, namaSebenar, pengisianSlot, pilihanPengisianGanti, terapGanti, terapHadirAuto, terapProgramGanti, terapStatus } from "../biro/slot.js"
+import { gambarSlot } from "../biro/programBesar.js"
 import { pilihanProgramGanti } from "../biro/program.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { sekarangMalaysia, sudahBerlangsung } from "../biro/waktuSolat.js"
@@ -136,7 +137,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   }
 
   const butiran = x => butiranSlot(x.slot, aktif)
-  const gambar = x => cariPenceramahDalam(penceramah, namaSebenar(x.slot))?.gambar_url
+  const gambar = x => gambarSlot(x.slot, penceramah)
 
   async function janaPoster(x) {
     if (menjana) return
