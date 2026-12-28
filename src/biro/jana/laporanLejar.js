@@ -84,7 +84,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
   const kira = [
     [lejar.bukaan < 0 ? "Tuntutan dari bulan lalu" : "Baki dari bulan lalu", `${lejar.bukaan < 0 ? "− " : ""}${rm(lejar.bukaan)}`],
     ["Diterima daripada bendahari", `+ ${rm(lejar.totalTerima)}`],
-    ["Dibayar kepada penceramah", `− ${rm(lejar.totalDibayar)}`],
+    ["Saguhati dan sarapan", `− ${rm(lejar.totalDibayar)}`],
     [hutang ? "Tuntutan sekarang" : "Duit di tangan sekarang", rm(lejar.bersih)],
   ]
   petak(TEPI, y, KANAN - TEPI, 38, 5, latar, tepiKad, 0.4)
@@ -108,7 +108,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
     }),
     { kiri: "Jumlah diterima", kanan: rm(lejar.totalTerima), tebal: true },
   ] : [{ kiri: "Belum ada terimaan bulan ini", kanan: "–" }])
-  kotak("Dibayar kepada penceramah", [
+  kotak("Saguhati dan sarapan", [
     ...minggu.map(m => ({
       kiri: `Minggu ${m.ke}${m.julat ? ` (${m.julat})` : ""}`,
       sub: [m.lapor.length && `${m.lapor.length} kuliah dilaporkan`, m.tangguh && `${m.tangguh} ditangguhkan`, m.belum.length && `${m.belum.length} belum dilaporkan`].filter(Boolean).join(", "),

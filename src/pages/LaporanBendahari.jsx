@@ -521,6 +521,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
                 <p style={nota}>Dibayar RM {slots.reduce((a, s) => (s.sebenar ? a + kos(s) : a), 0)}</p>
                 <Kumpulan>{slots.map(s => baris(s.id, bila(s), s.penceramah || "Belum ditetapkan", [], [
                   s.status && s.status !== "Hadir" && [s.status === "Tangguh" ? "Ditangguh" : s.status, s.ganti].filter(Boolean).join(": "),
+                  s.sebenar && s.sarapan > 0 && `Termasuk RM ${s.sarapan} sarapan`,
                   modLejar && lejar.perSlot[s.id]?.dahulu > 0 && `RM ${lejar.perSlot[s.id].dahulu} didahulukan dengan wang sendiri`,
                   s.anjakanDari && `Dianjak dari ${s.anjakanDari}`, s.anjakanKe && `Dianjak ke ${s.anjakanKe}`,
                 ], s.sebenar && kos(s) > 0 ? `RM ${kos(s)}` : "—"))}</Kumpulan>

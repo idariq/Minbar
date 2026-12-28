@@ -10,7 +10,7 @@ export default function RingkasanLejar({ lejar, dilapor, jumlah, pdf }) {
       kira={[
         [lejar.bukaan < 0 ? "Tuntutan dari bulan lalu" : "Baki dari bulan lalu", lejar.bukaan],
         ["Diterima daripada bendahari", lejar.totalTerima],
-        ["Dibayar kepada penceramah", -lejar.totalDibayar],
+        ["Saguhati dan sarapan", -lejar.totalDibayar],
         [lejar.bersih < 0 ? "Tuntutan sekarang" : "Duit di tangan sekarang", lejar.bersih, true],
         ...(lejar.totalDahulu > 0 ? [["Pernah didahulukan (wang sendiri)", lejar.totalDahulu]] : []),
         ...(lejar.totalGanti > 0 ? [["Sudah diganti bendahari", lejar.totalGanti]] : []),

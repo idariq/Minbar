@@ -7,10 +7,11 @@ import { bolehSerahan } from "../serahan.js"
 
 function teksWang(slot, data) {
   if (slot.muslimat) return "Saguhati diuruskan HELWA."
-  const kos = (Number(slot.kadar) || 0) + (Number(slot.sarapan) || 0)
+  const saguhati = Number(slot.kadar) || 0, sarapan = Number(slot.sarapan) || 0, kos = saguhati + sarapan
+  const pecahan = [saguhati > 0 && `saguhati RM ${saguhati}`, sarapan > 0 && `sarapan RM ${sarapan}`].filter(Boolean).join(" dan ").replace(/^s/, "S")
   if (!kos) return "Tiada saguhati."
-  if (slot.status === "Tangguh") return adaLejar(data) ? `Tidak dibayar. RM ${kos} kekal dalam baki.` : "Tidak dibayar. Saguhati dianjak ke slot lain."
-  return slot.sebenar ? `Saguhati RM ${kos} dibayar.` : `Saguhati RM ${kos}.`
+  if (slot.status === "Tangguh") return adaLejar(data) ? `Tidak dibayar. RM ${kos} kekal dalam baki.` : `Tidak dibayar. ${pecahan} dianjak ke slot lain.`
+  return `${pecahan}${slot.sebenar ? " dibayar" : ""}.`
 }
 
 /** Semua tindakan satu kuliah: kehadiran, pengganti, poster, ubah butiran. */
