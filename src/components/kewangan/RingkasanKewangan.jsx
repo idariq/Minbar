@@ -7,7 +7,7 @@ export default function RingkasanKewangan({ baki, bakiLaluTotal, totalAgihan, to
       kira={[
         ["Baki dari bulan lalu", bakiLaluTotal],
         ["Agihan bendahari", totalAgihan],
-        ["Dibayar kepada penceramah", -totalDibayar],
+        ["Saguhati dan sarapan", -totalDibayar],
         ["Baki akhir", baki, true],
         ...(totalGanjak > 0 ? [["Ditangguh, akan dianjak", totalGanjak]] : []),
       ]} />

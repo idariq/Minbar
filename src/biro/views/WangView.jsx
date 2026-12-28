@@ -90,12 +90,12 @@ export default function WangView(p) {
   const bakiSelepas = h => (h.tuntutanSelepas > 0 ? `tuntutan ${h.tuntutanSelepas}` : `baki ${h.bakiSelepas}`)
   const barisRekod = r => {
     if (r.terima) return baris(r.terima.id, "Daripada bendahari", [formatTarikh(r.iso), r.h.ganti > 0 && `RM ${r.h.ganti} ganti wang sendiri`, r.terima.disahkan && "disahkan bendahari", r.terima.nota].filter(Boolean).join(", "), `+${r.terima.jumlah}`, true, bakiSelepas(r.h), () => setHelai({ jenis: "terima", terimaId: r.terima.id }))
-    const sub = [formatTarikh(r.iso) || "Tiada tarikh", r.slot.waktu, r.h?.dahulu > 0 && `RM ${r.h.dahulu} wang sendiri`].filter(Boolean).join(", ")
+    const sub = [formatTarikh(r.iso) || "Tiada tarikh", r.slot.waktu, r.slot.sarapan > 0 && `termasuk RM ${r.slot.sarapan} sarapan`, r.h?.dahulu > 0 && `RM ${r.h.dahulu} wang sendiri`].filter(Boolean).join(", ")
     return baris(r.slot.id, butiranSlot(r.slot, penceramahList).tajuk, sub, `−${kos(r.slot)}`, false, r.h && bakiSelepas(r.h), () => bukaSlot(r.slot.id))
   }
   const kira = lejar
-    ? [[lejar.bukaan < 0 ? "Tuntutan dari bulan lalu" : "Baki dari bulan lalu", lejar.bukaan], ["Diterima daripada bendahari", lejar.totalTerima], ["Dibayar kepada penceramah", -lejar.totalDibayar], [lejar.bersih < 0 ? "Tuntutan sekarang" : "Duit di tangan sekarang", lejar.bersih, true]]
-    : [["Baki dari bulan lalu", bakiLaluTotal], ["Agihan bendahari", totalAgihan], ["Dibayar kepada penceramah", -totalDibayar], ["Baki sekarang", baki, true], ...(totalGanjak > 0 ? [["Ditangguh, akan dianjak", totalGanjak]] : [])]
+    ? [[lejar.bukaan < 0 ? "Tuntutan dari bulan lalu" : "Baki dari bulan lalu", lejar.bukaan], ["Diterima daripada bendahari", lejar.totalTerima], ["Saguhati dan sarapan", -lejar.totalDibayar], [lejar.bersih < 0 ? "Tuntutan sekarang" : "Duit di tangan sekarang", lejar.bersih, true]]
+    : [["Baki dari bulan lalu", bakiLaluTotal], ["Agihan bendahari", totalAgihan], ["Saguhati dan sarapan", -totalDibayar], ["Baki sekarang", baki, true], ...(totalGanjak > 0 ? [["Ditangguh, akan dianjak", totalGanjak]] : [])]
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
