@@ -1,10 +1,10 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ChevronRight, Clock } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { hariDari } from "../../biro/tarikh.js"
 import { tarikhPanjang } from "../../biro/ringkasan.js"
 import { tarikhHijri } from "../../biro/hijri.js"
-import { jam12, solatSeterusnya, tempohLagi, waktuSehari } from "../../biro/waktuSolat.js"
+import { jam12, sekarangMalaysia, solatSeterusnya, tempohLagi, waktuSehari } from "../../biro/waktuSolat.js"
 import { useKini } from "../../hooks/useKini.js"
 import Helaian from "./Helaian.jsx"
 
@@ -36,8 +36,19 @@ function SehariPenuh({ kini, onTutup }) {
   )
 }
 
+/** Kiraan saat pada minit terakhir. `minit` = minit semasa yang sedang dipaparkan; selepas ia berlalu, kekal 0 sehingga baris bertukar. */
+function SaatLagi({ minit }) {
+  const kira = () => (sekarangMalaysia().minit === minit ? 60 - (Math.floor(Date.now() / 1000) % 60) : 0)
+  const [saat, setSaat] = useState(kira)
+  useEffect(() => {
+    const t = setInterval(() => setSaat(kira()), 200)
+    return () => clearInterval(t)
+  })
+  return <span style={{ fontVariantNumeric: "tabular-nums" }}><span style={{ display: "inline-block", minWidth: "2ch", textAlign: "right" }}>{saat}</span> saat lagi</span>
+}
+
 /** Waktu solat: azan seterusnya → "Sudah masuk waktu" semasa azan → kiraan ke iqamah → "Sekarang".
- *  Syuruk turut dipaparkan sebagai penanda waktu Subuh tamat. Ditekan → waktu sehari penuh. */
+ *  Syuruk turut dipaparkan sebagai penanda waktu Subuh tamat. Minit terakhir dikira dalam saat. Ditekan → waktu sehari penuh. */
 export default function BarisSolat({ style }) {
   const { C } = useTheme()
   const kini = useKini()
@@ -50,7 +61,7 @@ export default function BarisSolat({ style }) {
         <Clock size={20} aria-hidden="true" style={{ flexShrink: 0 }} />
         <span key={jenis} className="ayat-masuk" style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", justifyContent: "space-between", columnGap: 10 }}>
           <strong style={{ fontWeight: "700" }}>{jenis === "syuruk" ? "Sudah Syuruk" : jenis === "masuk" ? `Sudah masuk waktu ${waktu}` : jenis === "azan" ? `${waktu}${rasmi ? "" : " lebih kurang"} ${jam12(minit)}` : `Iqamah ${waktu}`}</strong>
-          {jenis === "syuruk" ? <span>Waktu Subuh tamat</span> : jenis === "masuk" ? <span>{lagi === null ? jam12(minit) : `Iqamah ${tempohLagi(lagi)}`}</span> : jenis === "sekarang" ? <span>Sekarang</span> : rasmi && <span>{tempohLagi(lagi)}</span>}
+          {jenis === "syuruk" ? <span>Waktu Subuh tamat</span> : jenis === "masuk" ? <span>{lagi === null ? jam12(minit) : `Iqamah ${tempohLagi(lagi)}`}</span> : jenis === "sekarang" ? <span>Sekarang</span> : rasmi && (lagi === 1 ? <SaatLagi minit={kini.minit} /> : <span>{tempohLagi(lagi)}</span>)}
         </span>
         <ChevronRight size={20} color={tonjol ? "currentColor" : C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />
       </button>

@@ -26,7 +26,7 @@ export function ThemeProvider({ children }) {
       const kini = langitSemasa(sekarangMalaysia())
       setLangit(x => (x.langit === kini ? x : { langit: kini, lalu: x.langit }))
     }
-    const id = setInterval(semak, 5000)
+    const id = setInterval(semak, 1000)
     document.addEventListener("visibilitychange", semak)
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", semak) }
   }, [])
