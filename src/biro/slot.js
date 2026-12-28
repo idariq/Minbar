@@ -80,9 +80,10 @@ export const pegawaiBertugas = nama => /^pegawai bertugas$/i.test((nama || "").t
 /** Ikon yang menggantikan gambar orang: "yasin" untuk Majlis Yasin; "yasin" atau "quran" ikut program/pengisian yang dikendalikan Pegawai Bertugas; selainnya "". */
 export function ikonSlot(slot) {
   if (majlisYasin(slot)) return "yasin"
-  if (!pegawaiBertugas(namaSebenar(slot))) return ""
+  const tanpaOrang = slot.programRasmi && !namaSebenar(slot) // majlis tanpa penceramah, cth. khatam
+  if (!tanpaOrang && !pegawaiBertugas(namaSebenar(slot))) return ""
   const teks = `${getNamaProgram(slot)} ${pengisianRekod(slot)}`
-  return /yasin/i.test(teks) ? "yasin" : /qur['’]?an/i.test(teks) ? "quran" : ""
+  return /yasin/i.test(teks) ? "yasin" : tanpaOrang || /qur['’]?an/i.test(teks) ? "quran" : ""
 }
 
 /** Pilih pengganti (mengubah `s` terus). Pengisian asal diteruskan, kecuali Pegawai Bertugas yang membawa programnya sendiri jika hanya satu dalam Rujukan. */
@@ -109,11 +110,12 @@ export function pilihanPengisianGanti(slot, penceramahAktif) {
   return [{ nilai: "", label: asal ? `Kekal: ${asal}` : "Kekal seperti asal" }, ...nilai]
 }
 
-/** Nama program di sebelah waktu: "Kelas Pegawai" jika ada pengajar sendiri, atau program tambahan yang belum disebut oleh pengisiannya; selainnya "". */
+/** Nama program di sebelah waktu: "Program besar", "Kelas Pegawai" jika ada pengajar sendiri, atau program tambahan yang belum disebut oleh pengisiannya; selainnya "". */
 export function labelKelas(slot) {
   const program = programSlot(slot)
-  if (program && !PROGRAM_OPTS.includes(program)) return !slot.programRasmi && pengisianRekod(slot) && pengisianRekod(slot) !== program ? program : ""
-  return program === "Kelas Pegawai" && !slot.programRasmi && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : ""
+  if (slot.programRasmi) return "Program besar"
+  if (program && !PROGRAM_OPTS.includes(program)) return pengisianRekod(slot) && pengisianRekod(slot) !== program ? program : ""
+  return program === "Kelas Pegawai" && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : ""
 }
 
 /** Teks paparan satu slot: majlis/program rasmi (dan Kelas Pegawai tanpa pengajar) diketuai nama program, kuliah lain diketuai nama penceramah. */
@@ -121,7 +123,7 @@ export function butiranSlot(slot, penceramahAktif) {
   const pengisian = pengisianSlot(slot, penceramahAktif)
   const nama = namaSebenar(slot)
   const majlis = majlisYasin(slot) || slot.programRasmi || (programSlot(slot) === "Kelas Pegawai" && !labelKelas(slot))
-  return { tajuk: majlis ? getNamaProgram(slot) : nama || "Belum ada penceramah", sub: majlis ? nama : pengisian || getNamaProgram(slot) }
+  return { tajuk: majlis ? getNamaProgram(slot) : nama || "Belum ada penceramah", sub: majlis ? nama || (slot.programRasmi ? pengisian : nama) : pengisian || getNamaProgram(slot) }
 }
 
 /** Seperti butiranSlot tetapi kekal dengan penceramah asal, untuk helaian tempat pengganti dipilih. */
@@ -134,10 +136,12 @@ export const LABEL_POSTER = { poster: "Poster", makluman: "Poster makluman" }
 export const ditangguh = s => s.ditangguhJadual || s.status === "Tangguh"
 
 /** Poster yang boleh dijana: "makluman" bagi kuliah yang ditangguhkan (hari ini dan akan datang sahaja),
- *  "poster" bagi kuliah yang berlangsung dan penceramahnya bergambar; "" jika tiada. */
+ *  "poster" bagi kuliah yang berlangsung dan penceramahnya bergambar (program besar: poster siap yang dimuat naik); "" jika tiada. */
 export function jenisPoster(slot, iso, hariIni, semPenceramah) {
   if (ditangguh(slot)) return iso >= hariIni && namaSebenar(slot) ? "makluman" : ""
-  return adaPosterSlot(slot, semPenceramah) ? "poster" : ""
+  return posterSiap(slot) || adaPosterSlot(slot, semPenceramah) ? "poster" : ""
 }
+/** Poster siap program besar masih boleh digunakan (program berlangsung, penceramahnya tidak diganti). */
+export const posterSiap = s => !!s.programRasmi && !!s.posterUrl && !ditangguh(s) && s.status !== "Ganti"
 const adaPosterSlot = (slot, semPenceramah) =>
   !slot.programRasmi && !(slot.status === "Ganti" && !slot.ganti) && !!semPenceramah.find(p => p.nama === namaSebenar(slot))?.gambar_url

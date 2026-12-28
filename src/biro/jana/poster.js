@@ -1,9 +1,10 @@
 // Poster kuliah dan majlis. Bahagian atas (ayat, tajuk, masjid, penceramah, nama) dilukis oleh latarPoster.js.
 // Dibaca di WhatsApp oleh warga emas: maklumat penting ≥ 38px pada kanvas 1080×1440.
-import { MAJLIS_BESAR_DATA } from "../konstanta.js"
+import { majlisBesar } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
 import { tarikhKeISO } from "../tarikh.js"
-import { ditangguh, ikonSlot } from "../slot.js"
+import { ditangguh, ikonSlot, posterSiap } from "../slot.js"
+import { gambarSlot } from "../programBesar.js"
 import { bolehTasbih } from "../templat.js"
 import { BLN, KAKI, KELABU, KERTAS, LUKIS_IKON, MERAH, TINTA, W, berbayang, lukisCop, lukisKaki, muatTeks, pastikanFon, pecahPengisian, penulis } from "./kertas.js"
 import { lukisLatarPoster } from "./latarPoster.js"
@@ -65,20 +66,31 @@ const AYAT_ZIKIR = {
   terjemah: "Ketahuilah, dengan zikrullah itu, tenang tenteramlah hati manusia.", src: "Surah Ar-Ra'd: 28",
 }
 
+/** Poster siap yang dimuat naik untuk program besar: diambil dahulu supaya boleh terus dikongsi sebagai gambar. */
+async function paparPosterSiap(slot, setPratontonPoster) {
+  const r = await fetch(slot.posterUrl).catch(() => null)
+  if (!r?.ok) throw new Error("Poster tidak dapat dibuka. Semak sambungan internet, kemudian cuba lagi.")
+  const data = await r.blob()
+  const dataUrl = await new Promise((ok, gagal) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = gagal; f.readAsDataURL(data) })
+  setPratontonPoster({ dataUrl, filename: `${getNamaProgram(slot)}.${data.type === "image/png" ? "png" : "jpg"}` })
+}
+
 /** Poster kuliah; bagi kuliah yang ditangguhkan, poster makluman: warna redup, cop, tanpa ayat, masa dan jemputan. */
 export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster } = ruj
 
+  if (posterSiap(slot)) return paparPosterSiap(slot, setPratontonPoster)
+
   // ── Data ──
   const program = getNamaProgram(slot)
-  const majlis = MAJLIS_BESAR_DATA[program]
+  const majlis = majlisBesar(program)
   const makluman = ditangguh(slot), rona = makluman ? redupkan(ronaPoster(slot)) : ronaPoster(slot)
   const { gelap, utama } = rona
   const masjid = data?.masjid || "Masjid Parit Setongkat"
   const penceramah = (slot.penceramah || "").trim()
   const iso = tarikhKeISO(slot.tarikh, bulanAktif?.bulan)
   const dt = iso ? new Date(iso + "T00:00:00") : null
-  const masa = majlis?.masa || getMasaSlot(slot) || ""   // kosong = tidak dipaparkan
+  const masa = slot.masaKustom || majlis?.masa || getMasaSlot(slot) || ""   // kosong = tidak dipaparkan
   const { topik, kitab } = pecahPengisian(getPengisian(slot), program)
   const tasbih = !makluman && slot.solatTasbih && bolehTasbih(slot.waktu, program)
   const jemputan = program === "Kelas Muslimat" ? ["Muslimat"] : program === "Tazkirah Jumaat" ? ["Muslimin"] : program === "Kelas Pegawai" ? ["Pegawai", "masjid"] : ["Muslimin", "dan Muslimat"]
@@ -104,7 +116,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
   const mula = await lukisLatarPoster(ctx, {
     H, kakiY: KAKI_Y, tinggiIsi: tinggiSemua + 26, rona, waktu: slot.waktu, tajuk: program,
     ayat: makluman ? null : majlis || (program === "Majlis Zikir" ? AYAT_ZIKIR : AYAT_LALAI), nama: penceramah,
-    gambarUrl: semPenceramah.find(p => p.nama === slot.penceramah)?.gambar_url,
+    gambarUrl: gambarSlot(slot, semPenceramah),
     ikon: LUKIS_IKON[ikonSlot(slot)],
   })
   if (makluman) lukisCop(ctx, 34, 690, 520, 58, true)

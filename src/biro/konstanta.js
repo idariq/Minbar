@@ -62,7 +62,7 @@ export const PROGRAM_MASA_DEFAULT = {
 export const PROGRAM_OPTS = [
   "Kuliah Subuh","Kuliah Duha","Kuliah Asar","Kuliah Maghrib","Kuliah Isyak",
   "Tazkirah Jumaat","Kelas Muslimat","Majlis Zikir","Kelas Pegawai","Majlis Yasin dan Tahlil",
-  "Ceramah Perdana Maal Hijrah 1448 H","Majlis Khatam Al-Quran",
+  "Ceramah Perdana Maal Hijrah","Majlis Khatam Al-Quran",
   "Sambutan Maulidurasul","Program Tahlil Perdana","Ceramah Israk Mikraj",
   "Program Semarak Subuh","Sambutan Malam Nisfu Syaaban"
 ]
@@ -75,7 +75,7 @@ export const PROGRAM_BUKAN_HELWA = ["Kelas Pegawai", "Majlis Yasin dan Tahlil"]
 export const PROGRAM_TIADA_SAGUHATI = ["Majlis Yasin dan Tahlil"]
 
 export const MAJLIS_BESAR_DATA = {
-  "Ceramah Perdana Maal Hijrah 1448 H":  { masa:"Bermula 7.00 mlm sehingga selesai jamuan", ayat:"وَمَن يُهَاجِرْ فِى سَبِيلِ ٱللَّهِ يَجِدْ فِى ٱلْأَرْضِ مُرَٰغَمًا كَثِيرًا وَسَعَةً", terjemah:"Dan sesiapa yang berhijrah pada jalan Allah (untuk membela dan menegakkan Islam), nescaya ia akan dapati di muka bumi ini tempat berhijrah yang banyak dan rezeki yang makmur.", src:"Surah An-Nisa': 100" },
+  "Ceramah Perdana Maal Hijrah":  { masa:"Bermula 7.00 mlm sehingga selesai jamuan", ayat:"وَمَن يُهَاجِرْ فِى سَبِيلِ ٱللَّهِ يَجِدْ فِى ٱلْأَرْضِ مُرَٰغَمًا كَثِيرًا وَسَعَةً", terjemah:"Dan sesiapa yang berhijrah pada jalan Allah (untuk membela dan menegakkan Islam), nescaya ia akan dapati di muka bumi ini tempat berhijrah yang banyak dan rezeki yang makmur.", src:"Surah An-Nisa': 100" },
   "Majlis Khatam Al-Quran":       { ayat:"إِنَّ هَـٰذَا ٱلْقُرْءَانَ يَهْدِى لِلَّتِى هِىَ أَقْوَمُ", terjemah:"Sesungguhnya Al-Quran ini memberi petunjuk ke jalan yang paling lurus.", src:"Surah Al-Isra': 9" },
   "Sambutan Maulidurasul":        { ayat:"لَّقَدْ كَانَ لَكُمْ فِى رَسُولِ ٱللَّهِ أُسْوَةٌ حَسَنَةٌ", terjemah:"Sesungguhnya pada diri Rasulullah terdapat contoh teladan yang terbaik bagi kamu.", src:"Surah Al-Ahzab: 21" },
   "Program Tahlil Perdana":       { ayat:"كُلُّ نَفْسٍ ذَآئِقَةُ ٱلْمَوْتِ وَإِنَّمَا تُوَفَّوْنَ أُجُورَكُمْ يَوْمَ ٱلْقِيَـٰمَةِ", terjemah:"Setiap jiwa pasti merasai mati. Sesungguhnya akan disempurnakan pahala kamu pada Hari Kiamat.", src:"Surah Ali 'Imran: 185" },
@@ -83,6 +83,9 @@ export const MAJLIS_BESAR_DATA = {
   "Program Semarak Subuh":        { ayat:"وَقُرْءَانَ ٱلْفَجْرِ ۖ إِنَّ قُرْءَانَ ٱلْفَجْرِ كَانَ مَشْهُودًا", terjemah:"Dan (dirikanlah) bacaan Subuh. Sesungguhnya bacaan Subuh itu disaksikan oleh para malaikat.", src:"Surah Al-Isra': 78" },
   "Sambutan Malam Nisfu Syaaban": { ayat:"تَنَزَّلُ ٱلْمَلَـٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ", terjemah:"Para malaikat dan Ruh turun pada malam itu dengan izin Tuhan mereka untuk mengurus semua urusan.", src:"Surah Al-Qadr: 4" },
 }
+
+/** Ayat dan masa majlis besar; tahun Hijri di hujung nama ("… 1449H") diabaikan. */
+export const majlisBesar = nama => MAJLIS_BESAR_DATA[(nama || "").replace(/\s+\d{4}\s*H$/, "")]
 
 // DOW: Ahad=0, Isnin=1, Selasa=2, Rabu=3, Khamis=4, Jumaat=5, Sabtu=6
 export const HARI_DOW_MAP = { Ahad: 0, Isnin: 1, Selasa: 2, Rabu: 3, Khamis: 4, Jumaat: 5, Sabtu: 6 }

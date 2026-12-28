@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { CalendarDays, MoonStar, ChevronDown, ChevronLeft, ChevronRight, FileText, Image, MessageCircle, Plus, Share2, Users } from "lucide-react"
+import { CalendarDays, MoonStar, ChevronDown, ChevronLeft, ChevronRight, FileText, Image, Megaphone, MessageCircle, Plus, Share2, Users } from "lucide-react"
 import { PetakIkon, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { BarisPilih } from "../../components/ui/Borang.jsx"
@@ -7,6 +7,7 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import KepingKuliah from "./KepingKuliah.jsx"
+import BorangProgram from "./BorangProgram.jsx"
 import BorangSlot from "./BorangSlot.jsx"
 import HelaianKuliah from "./HelaianKuliah.jsx"
 import { WAKTU_RONA } from "../../constants/theme.js"
@@ -14,7 +15,8 @@ import { julatMinggu, mingguJadual } from "../jana/jadualWa.js"
 import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
-import { butiranSlot, cariPenceramahDalam, namaSebenar } from "../slot.js"
+import { gambarSlot } from "../programBesar.js"
+import { butiranSlot } from "../slot.js"
 import { formatTarikh, hariDari, mingguBulan, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
@@ -80,7 +82,7 @@ export default function JadualView(p) {
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const bulat = aktif => ({ width: 44, height: 44, borderRadius: 22, border: `1px solid ${C.border}`, background: C.card, color: C.txt, cursor: aktif ? "pointer" : "default", opacity: aktif ? 1 : 0.35, display: "grid", placeItems: "center", flexShrink: 0 })
   const pautan = { minHeight: 44, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }
-  const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} {...butiranSlot(x.slot, penceramahList)} gambarUrl={cariPenceramahDalam(penceramahList, namaSebenar(x.slot))?.gambar_url} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
+  const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} {...butiranSlot(x.slot, penceramahList)} gambarUrl={gambarSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
   const jalurHari = (hari7, dipilih) => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
       {hari7.map(iso => {
@@ -161,9 +163,14 @@ export default function JadualView(p) {
       {!agenda.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, color: C.txtMuted }}>Tiada kuliah dari {hariDari(hariPilih)} hingga akhir minggu ini.</p>}
 
       <button type="button" onClick={() => setDraf({ ...slotKosong(), tarikh: hariPilih, hari: hariDari(hariPilih) })} style={{ ...butangAtas, width: "100%", marginTop: 18, background: "transparent", borderStyle: "dashed" }}><Plus size={20} aria-hidden="true" /> Tambah kuliah</button>
+      <button type="button" onClick={() => setDraf({ ...slotKosong(), programRasmi: true, kadar: 0, tarikh: hariPilih, hari: hariDari(hariPilih) })} style={{ ...butangAtas, width: "100%", marginTop: 10, background: "transparent", borderStyle: "dashed" }}><Megaphone size={20} aria-hidden="true" /> Tambah program besar</button>
 
       <HelaianKuliah {...p} />
-      {draf && (
+      {draf?.programRasmi && (
+        <BorangProgram key={draf.id} baharu slot={draf} bulan={bulan} data={data} masaLalai={getMasaSlot({ ...draf, masaKustom: "" })} penceramahList={penceramahList}
+          onUbah={patch => setDraf(s => (s?.id === draf.id ? { ...s, ...(typeof patch === "function" ? patch(s) : patch) } : s))} onSiap={tambah} onTutup={() => setDraf(null)} />
+      )}
+      {draf && !draf.programRasmi && (
         <BorangSlot baharu slot={draf} bulan={bulan} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...draf, masaKustom: "" })} {...{ penceramahList, cariPenceramah }} senaraiProgram={p.senaraiProgram}
           onUbah={patch => setDraf(s => ({ ...s, ...patch }))} onTambahPenceramah={() => setModalPenceramah(true)}
           onSiap={tambah} onTutup={() => setDraf(null)} />

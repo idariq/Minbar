@@ -2,7 +2,8 @@
 // Setiap baris berwarna ikut programnya; tinggi gambar ikut bilangan kuliah.
 import { WAKTU_SORT } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
-import { cariPenceramahDalam, ditangguh, namaSebenar } from "../slot.js"
+import { ditangguh, namaSebenar } from "../slot.js"
+import { gambarSlot } from "../programBesar.js"
 import { formatTarikh, mingguBulan, tarikhKeISO } from "../tarikh.js"
 import { BLN, CX, FON, KAKI, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisBulatSlot, lukisKaki, lukisMatahari, lukisPanel, pastikanFon, pecahPengisian, penulis, susunBaris } from "./kertas.js"
 import { muatImej } from "./foto.js"
@@ -36,11 +37,10 @@ export async function janaJadualWA(ruj, minggu) {
   const { ke, dari, hingga, slots } = minggu
   const [thn, bln] = bulanAktif.bulan.split("-")
   const bulanLabel = `${BLN[parseInt(bln) - 1]} ${thn}`
-  const nama = [...new Set(slots.map(namaSebenar).filter(Boolean))]
-  const foto = {}
+  const foto = {}, imej = {}   // slot → gambar; url → gambar, supaya dimuat sekali sahaja
   const [logo, masjidImg] = await Promise.all([
     muatImej("/logo-masjid.jpg"), muatImej("/masjid-siang.webp"), pastikanFon(),
-    ...nama.map(async n => { const url = cariPenceramahDalam(semPenceramah, n)?.gambar_url; if (url) foto[n] = await muatImej(url) }),
+    ...slots.map(async s => { const url = gambarSlot(s, semPenceramah); if (url) foto[s.id] = await (imej[url] ||= muatImej(url)) }),
   ])
 
   const canvas = document.createElement("canvas")
@@ -77,7 +77,7 @@ export async function janaJadualWA(ruj, minggu) {
   let y = SENARAI_Y
   for (const b of baris) {
     lukisBaris(ctx, b, y, LEBAR_TARIKH, TEKS_X)
-    if (b.penceramah) lukisBulatSlot(ctx, b.slot, foto[b.penceramah], FOTO_X + FOTO / 2, y + b.tinggi / 2, FOTO / 2, b.rona)
+    if (b.penceramah) lukisBulatSlot(ctx, b.slot, foto[b.slot.id], FOTO_X + FOTO / 2, y + b.tinggi / 2, FOTO / 2, b.rona)
     y += b.tinggi + SELA
   }
 
