@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { LANGIT, lapisKertas } from "../../constants/langit.js"
 import { Awan, FotoMasjid, LangitBertukar, Suria, TepiKertas } from "../ui/Langit.jsx"
@@ -30,15 +30,6 @@ export default function BarTajuk({ tajuk, sub, amaran = false, onKembali, kanan 
       </div>
       {kanan && <div style={{ position: "relative", flexShrink: 0 }}>{kanan}</div>}
     </header>
-  )
-}
-
-/** Nama bulan sebagai `tajuk` BarTajuk: tekan untuk memilih bulan lain. Sama dalam Kuliah dan Pegawai. */
-export function TajukBulan({ label, onTekan }) {
-  return (
-    <button type="button" onClick={onTekan} style={{ minHeight: 44, margin: "-7px 0", maxWidth: "100%", border: "none", background: "none", padding: 0, color: "inherit", font: "inherit", letterSpacing: "inherit", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
-      {label}<ChevronDown size={24} aria-label="Pilih bulan" style={{ flexShrink: 0 }} />
-    </button>
   )
 }
 

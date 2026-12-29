@@ -38,10 +38,10 @@ export function kuota(data, peranan) {
 }
 
 /** Sasaran pembahagian sama rata bagi tiga orang ikut bilangan hari, cth. 31 hari → "Sasaran: 50, 50 dan 55 waktu". */
-export function ayatSasaran(data) {
+export function ayatSasaran(data, ringkas) {
   const hari = semuaSlot(data).length / NAMA_WAKTU.length, asas = Math.floor(hari / 3) * 5, lebih = hari % 3
-  if (!lebih) return `Sasaran: ${asas} waktu setiap orang`
-  return `Sasaran: ${asas}, ${lebih === 1 ? asas : asas + 5} dan ${asas + 5} waktu`
+  if (!lebih) return `Sasaran: ${asas}${ringkas ? "" : " waktu setiap orang"}`
+  return `Sasaran: ${asas}, ${lebih === 1 ? asas : asas + 5} dan ${asas + 5}${ringkas ? "" : " waktu"}`
 }
 
 export const belumDiisi = data => semuaSlot(data).filter(s => !s.imam || !s.bilal).length

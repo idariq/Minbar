@@ -26,7 +26,7 @@ const labelPeranan = Object.fromEntries(PERANAN)
  *  `portal` = diisi oleh Imam 1 / Bilal 1: nama dalam giliran sahaja, disimpan sendiri. `hanya` = satu-satunya peranan yang boleh diubah;
  *  peranan yang satu lagi tetap kelihatan (di telefon: nama kecil di bawah kotak).
  *  `onButiran(id)`: tekan kotak tanpa memilih nama dalam jadual yang sudah dikunci. */
-export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, lintang: modLintang, sasaran, portal, hanya, children }) {
+export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, lintang: modLintang, portal, hanya, children }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const { aktif: lintang, perluPusing, keluar } = modLintang
@@ -85,10 +85,13 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   const terpilih = { border: `1px solid ${C.navyTxt}`, boxShadow: `0 0 0 2px ${C.navyTxt}` }
   const garis = `48px repeat(7, minmax(0, 1fr))`
 
-  // Merancang di telefon: Undur dan Simpan mengambil tempat petunjuk, hanya selepas ada perubahan
+  // Merancang di telefon: Undur dan Simpan mengambil tempat petunjuk, hanya selepas ada perubahan.
+  // Suis Imam|Bilal berada bersama nama yang ditukarnya, supaya ruang di atas milik lima waktu
   const ringkas = !lebar && !dikunci
   const butangUndur = <button type="button" disabled={!bolehUndur} onClick={onUndur} style={{ ...alat, opacity: bolehUndur ? 1 : 0.5 }}><Undo2 size={17} aria-hidden="true" />Undur</button>
   const butangSimpan = onSimpan && <button type="button" disabled={menyimpan} onClick={onSimpan} style={{ ...alat, flex: 1.15, border: "none", background: C.navy, color: "white", opacity: menyimpan ? 0.6 : 1 }}>{menyimpan ? "Menyimpan…" : "Simpan"}</button>
+
+  const suis = !lebar && !hanya && <TabBaris padat label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label, ikon: <IkonPegawai jenis={kunci} cerah={kunci === peranan ? C.navy : undefined} saiz={22} /> }))} style={{ margin: 0, flex: "0 0 124px" }} />
 
   const barisAlat = (
     <div style={{ display: "flex", gap: 7, ...(lebar ? { flex: "0 1 640px" } : { marginTop: 7 }) }}>
@@ -124,9 +127,9 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
               {!portal && lain(p, l)}
             </div>
           ))}
-          {alatLintang("Undur", Undo2, onUndur, !bolehUndur)}
-          {!portal && alatLintang("Simpan", Save, simpanLintang, !onSimpan || menyimpan)}
-          {alatLintang(portal ? "Tutup" : "Siap", portal ? X : Check, keluar, false)}
+          {alatIkon("Undur", Undo2, onUndur, !bolehUndur)}
+          {!portal && alatIkon("Simpan", Save, simpanLintang, !onSimpan || menyimpan)}
+          {alatIkon(portal ? "Tutup" : "Siap", portal ? X : Check, keluar, false)}
         </div>
       </>}
     </div>
@@ -142,23 +145,19 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
       ) : (
         <GelungMinggu ke={mingguKe} onKe={onMinggu} jumlah={minggu.length} kaki={<div style={{ padding: "3px 20px" }}>{children}</div>} kepala={<>
           {tabMinggu}
-          <div style={{ padding: "0 20px 4px" }}>
-            {hanya ? <p style={{ margin: "0 2px 4px", fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}>Nama kecil di bawah ialah {hanya === "imam" ? "bilal" : "imam"} waktu itu.</p>
-              : <div style={{ display: "flex", gap: 8 }}>
-                <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} style={{ margin: 0, flex: 1, minWidth: 0 }} />
-                {!portal && !dikunci && <button type="button" onClick={modLintang.masuk} aria-label="Isi melintang" style={{ ...alat, flex: "none", padding: "0 13px", borderRadius: 19, color: C.navyTxt, fontSize: 15, fontFamily: "inherit" }}><RotateCw size={18} aria-hidden="true" />Melintang</button>}
-              </div>}
-          </div>
+          {hanya && <p style={{ margin: "0 22px 8px", fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}>Nama kecil di bawah ialah {hanya === "imam" ? "bilal" : "imam"} waktu itu.</p>}
         </>}>
           {minggu.map(papanMinggu)}
         </GelungMinggu>
       )}
 
       <div ref={refBar} role="group" aria-label="Nama untuk diisi" data-tiada-leret style={{ flexShrink: 0, padding: ringkas ? (portal ? "6px 12px calc(12px + env(safe-area-inset-bottom))" : "6px 12px 8px") : "8px 12px 10px", background: C.card, color: C.txt, borderTop: `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
-        <div style={{ display: "flex", alignItems: "center", gap: ringkas ? 7 : 12, marginBottom: ringkas ? 6 : 7, minHeight: ringkas ? 46 : undefined }}>
-          <p role="status" className={ringkas && onSimpan ? "sr-only" : undefined} style={ringkas && onSimpan ? undefined : { flex: 1, margin: "0 2px", fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}>{petunjuk}{ringkas && !kuas && <><br />{sasaran}</>}</p>
+        <div style={{ display: "flex", alignItems: "center", gap: ringkas ? 7 : 12, marginBottom: ringkas ? 6 : 7, minHeight: ringkas ? 50 : undefined }}>
+          {suis}
+          {ringkas && !portal && alatIkon("Pusing", RotateCw, modLintang.masuk, false, "Isi melintang")}
+          <p role="status" className={ringkas && (onSimpan || bolehUndur) ? "sr-only" : undefined} style={ringkas && (onSimpan || bolehUndur) ? undefined : { flex: 1, margin: "0 2px", fontSize: 14, lineHeight: 1.3, color: C.txtMuted }}>{petunjuk}</p>
           {lebar && barisAlat}
-          {ringkas && bolehUndur && butangUndur}
+          {ringkas && (bolehUndur || onSimpan) && (hanya ? butangUndur : alatIkon("Undur", Undo2, onUndur, !bolehUndur))}
           {ringkas && butangSimpan}
         </div>
         <div style={{ display: "flex", gap: 18 }}>
@@ -193,9 +192,10 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
     })
   }
 
-  function alatLintang(teks, Ikon, klik, mati) {
+  /** Ikon di atas label kecil; `nama` = nama penuh untuk pembaca skrin. */
+  function alatIkon(teks, Ikon, klik, mati, nama) {
     const utama = teks === "Simpan" && !mati
-    return <button type="button" disabled={mati} onClick={klik} style={{ ...alat, flex: "0 0 48px", padding: 0, flexDirection: "column", gap: 1, fontSize: 13, letterSpacing: "-0.03em", ...(utama && { background: C.navy, color: "white", border: "none" }), opacity: mati ? 0.5 : 1 }}><Ikon size={18} aria-hidden="true" />{teks}</button>
+    return <button type="button" aria-label={nama} disabled={mati} onClick={klik} style={{ ...alat, flex: "0 0 48px", padding: 0, flexDirection: "column", gap: 1, fontSize: 13, letterSpacing: "-0.03em", ...(utama && { background: C.navy, color: "white", border: "none" }), opacity: mati ? 0.5 : 1 }}><Ikon size={18} aria-hidden="true" />{teks}</button>
   }
 
   function lain(p, l) {
