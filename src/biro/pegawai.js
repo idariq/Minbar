@@ -8,16 +8,11 @@ export const PERANAN = [["imam", "Imam"], ["bilal", "Bilal"]]
 export const NAMA_WAKTU = ["Subuh", "Zohor", "Asar", "Maghrib", "Isyak"]
 /** Pengganti tanpa giliran: noja dan pengerusi. */
 const pengganti = (tim, peranan) => (peranan === "imam" ? [tim.pengerusi] : [tim.noja, tim.pengerusi])
-// Warna mengikut jawatan, sama dengan magnet di papan masjid
-const RONA = { imam1: "jingga", imam2: "kuning", imam3: "pekat", bilal1: "hijau", bilal2: "ungu", bilal3: "langit", pengerusi: "merah" }
-/** Warna magnet sebenar, daripada "Panduan Warna" jadual asal masjid. Digunakan pada papan (gambar dan "Tugas saya"). */
+/** Warna magnet sebenar, daripada "Panduan Warna" jadual asal masjid. Orang yang memegang dua giliran (cth. Imam 3 dan Bilal 3) mendapat warna mengikut peranannya. */
 const MAGNET = { imam1: "#FFA93A", imam2: "#FFE77A", imam3: "#5B9BF5", bilal1: "#B9EABF", bilal2: "#CABDFF", bilal3: "#C4E6FF", noja: "#F3F6F8", pengerusi: "#F0705F" }
 export const warnaMagnet = (nama, peranan, tim = TIM_ASAL) => MAGNET[jawatanBagi(tim, nama, peranan)] || "#ffffff"
 /** Label papan: nama hari, tarikh, tarikh hari ini dan waktu. */
 export const WARNA_PAPAN = { hari: "#f6f2c0", tarikh: "#e9e3da", kini: "#1e3a5f", waktu: "#f3d9ec" }
-/** Orang yang memegang dua giliran (cth. Imam 3 dan Bilal 3) mendapat warna mengikut peranannya. */
-export const ronaPegawai = (nama, peranan, tim = TIM_ASAL) => RONA[jawatanBagi(tim, nama, peranan)] || null
-
 /** Rancangan dan rekod penggantian bermula Januari 2027; bulan sebelumnya kekal diisi waktu demi waktu. */
 export const adaRancangan = bulan => (bulan || "") >= BULAN_MULA_RANCANGAN
 

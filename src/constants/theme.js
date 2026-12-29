@@ -7,7 +7,7 @@ const lightTheme = {
   // Rona [latar, teks] untuk lencana waktu, status dan petak ikon
   rona: {
     biru: ["#dbeafe", "#1e40af"], nila: ["#e0e7ff", "#3730a3"], kuning: ["#fef0b8", "#854d0e"], teal: ["#ccfbf1", "#115e59"],
-    jingga: ["#ffe0c2", "#9a3412"], hijau: ["#d3f8df", "#166534"], merah: ["#ffe0e3", "#9f1239"], ungu: ["#efe4ff", "#6b21a8"], langit: ["#cdeefe", "#075985"], pekat: ["#a9c8ff", "#1e3a8a"],
+    jingga: ["#ffe0c2", "#9a3412"], hijau: ["#d3f8df", "#166534"], merah: ["#ffe0e3", "#9f1239"], ungu: ["#efe4ff", "#6b21a8"], langit: ["#cdeefe", "#075985"],
   },
   primary: "#2563eb",
   primaryDk: "#1d4ed8",

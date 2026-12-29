@@ -1,5 +1,6 @@
 import { Check } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { gayaLabel } from "../../biro/magnet.js"
 import { WAKTU_RONA } from "../../constants/theme.js"
 
 /** Kad kumpulan baris (garis atas baris pertama disembunyikan oleh .kumpulan). `tonjol` = kumpulan hari ini. */
@@ -19,9 +20,10 @@ export function TajukHari({ children, hariIni = false }) {
   )
 }
 
-/** Waktu dengan warnanya sendiri (sepadan dengan jadual cetak). */
-export function LencanaWaktu({ waktu, besar }) {
+/** Waktu dengan warnanya sendiri (sepadan dengan jadual cetak). `papan` = label papan imam dan bilal. */
+export function LencanaWaktu({ waktu, besar, papan }) {
   const { C } = useTheme()
+  if (papan) return <span style={{ ...gayaLabel("waktu", 32), width: 74, flexShrink: 0, fontSize: 15 }}>{waktu || "—"}</span>
   const [latar, teks] = C.rona[WAKTU_RONA[waktu] || "biru"]
   return <span style={{ width: besar ? 80 : 72, flexShrink: 0, padding: "5px 0", borderRadius: 11, textAlign: "center", fontSize: besar ? 16 : 14, lineHeight: "20px", fontWeight: "700", background: latar, color: teks }}>{waktu || "—"}</span>
 }
