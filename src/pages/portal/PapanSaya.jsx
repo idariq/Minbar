@@ -1,9 +1,8 @@
 import { Fragment, useState } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { jenisIkon } from "../../biro/ikonPegawai.js"
-import { TINTA } from "../../biro/jana/kertas.js"
 import { gayaLabel, gayaMagnet, pudar } from "../../biro/magnet.js"
-import { PERANAN, diganti, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
+import { PERANAN, WARNA_PAPAN, diganti, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
 import { formatTarikh, hariDari } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
 import { ikutHari } from "../../biro/tugasSaya.js"
@@ -19,7 +18,7 @@ const HARI = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
 /** Papan sehari: lima waktu dengan imam dan bilalnya dalam warna magnet. Nama orang lain dipudarkan supaya tugas sendiri terus nampak. */
 function PapanHari({ slot, nama, tim }) {
   return (
-    <div style={{ margin: "0 -8px", display: "grid", gridTemplateColumns: "82px minmax(0, 1fr) minmax(0, 1fr)", gap: 6, color: TINTA }}>
+    <div style={{ margin: "0 -8px", display: "grid", gridTemplateColumns: "82px minmax(0, 1fr) minmax(0, 1fr)", gap: 6, color: WARNA_PAPAN.tinta }}>
       {PERANAN.map(([p, l], i) => <span key={p} aria-hidden="true" style={{ ...gayaLabel("hari", 30), gridColumn: i + 2, fontSize: 16 }}>{l}</span>)}
       {slot.map(s => <Fragment key={s.id}>
         <span style={{ ...gayaLabel("waktu", 34), gridColumn: 1, alignSelf: "center", fontSize: 16 }}>{s.waktu}</span>
@@ -63,7 +62,7 @@ export default function PapanSaya({ nama, bulan, baris, kini }) {
             style={{ gridColumn: petak % 7 + 1, gridRow: Math.floor(petak / 7) + 2, minWidth: 0, height: 66, padding: 0, border: "none", background: "none", borderRadius: 8, cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", gap: 2, boxShadow: kiniHari ? `0 0 0 2.5px ${C.gold}` : "none" }}>
             <span style={{ ...gayaLabel(kiniHari ? "kini" : "tarikh", 20), width: "100%", fontSize: 15, fontWeight: "800" }}>{i + 1}</span>
             <span style={{ flex: 1, width: "100%", display: "flex", gap: 1 }}>
-              {!peranan.length && <span style={{ flex: 1, boxSizing: "border-box", borderRadius: 8, border: ganti ? `3px solid ${TINTA}` : `1px dashed ${C.border}` }} />}
+              {!peranan.length && <span style={{ flex: 1, boxSizing: "border-box", borderRadius: 8, border: ganti ? `3px solid ${WARNA_PAPAN.garis}` : `1px dashed ${C.border}` }} />}
               {peranan.map(([p, l, n]) => {
                 const warna = warnaMagnet(nama, p, tim), berganti = tugas.some(k => k.peranan === p && k.jenis !== "tugas")
                 return (

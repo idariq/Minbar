@@ -4,8 +4,9 @@ import { NAMA_WAKTU, PERANAN, WARNA_PAPAN, diganti, kuota, semuaSlot, warnaMagne
 import { timData } from "../timPegawai.js"
 import { jenisIkon, lukisIkon } from "../ikonPegawai.js"
 import { muatImej } from "./foto.js"
-import { BLN, FON, KELABU, MERAH, TINTA, lukisLogo, pastikanFon, penulis } from "./kertas.js"
+import { BLN, FON, KELABU, MERAH, lukisLogo, pastikanFon, penulis } from "./kertas.js"
 
+const { tinta: TINTA } = WARNA_PAPAN
 const L = 2400, T = 1697, TEPI = 40, HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const KEPALA = 122, BAR_HARI = 78, KAKI = 104, LAJUR_WAKTU = 150
 
