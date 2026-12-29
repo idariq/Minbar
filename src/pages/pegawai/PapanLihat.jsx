@@ -27,7 +27,7 @@ export default function PapanLihat({ data, bulan, hariIni, onPenuh }) {
   const gambar = (x, y) => ({ position: "absolute", left: -x * SKALA, top: -y * SKALA, height: TINGGI, maxWidth: "none", display: "block" })
   const { L, T, kiri, kepala, atas, bawah } = UKURAN
   return (
-    <div ref={bekas} data-tiada-leret className="papan-lihat" role="region" aria-label="Papan sebulan" tabIndex={0} style={{ flex: 1, minHeight: 0, overflow: "auto", overscrollBehavior: "contain", background: "white", borderTop: `1px solid ${C.border}` }}>
+    <div ref={bekas} data-leret-hujung className="papan-lihat" role="region" aria-label="Papan sebulan" tabIndex={0} style={{ flex: 1, minHeight: 0, overflow: "auto", overscrollBehavior: "contain", background: "white", borderTop: `1px solid ${C.border}` }}>
       <div style={{ position: "relative", width: L * SKALA, height: (T - kepala) * SKALA, margin: "0 auto" }}>
         {/* Salinan lajur waktu dan baris hari yang melekat pada tepi */}
         <div aria-hidden="true" style={{ position: "sticky", top: 0, height: 0, zIndex: 2, pointerEvents: "none" }}>

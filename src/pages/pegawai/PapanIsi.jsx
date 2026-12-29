@@ -138,7 +138,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   return (
     <>
       {lebar ? (
-        <div data-tiada-leret className="papan-lebar" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "clip" }}>
+        <div className="papan-lebar" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "clip" }}>
           <div style={{ padding: "4px 20px 10px" }}>{children}</div>
           {minggu.map(papanMinggu)}
         </div>
@@ -151,7 +151,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
         </GelungMinggu>
       )}
 
-      <div ref={refBar} role="group" aria-label="Nama untuk diisi" data-tiada-leret style={{ flexShrink: 0, padding: ringkas ? (portal ? "6px 12px calc(12px + env(safe-area-inset-bottom))" : "6px 12px 8px") : "8px 12px 10px", background: C.card, color: C.txt, borderTop: `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
+      <div ref={refBar} role="group" aria-label="Nama untuk diisi" style={{ flexShrink: 0, padding: ringkas ? (portal ? "6px 12px calc(12px + env(safe-area-inset-bottom))" : "6px 12px 8px") : "8px 12px 10px", background: C.card, color: C.txt, borderTop: `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
         <div style={{ display: "flex", alignItems: "center", gap: ringkas ? 7 : 12, marginBottom: ringkas ? 6 : 7, minHeight: ringkas ? 50 : undefined }}>
           {suis}
           {ringkas && !portal && alatIkon("Pusing", RotateCw, modLintang.masuk, false, "Isi melintang")}
