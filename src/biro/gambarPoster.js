@@ -15,7 +15,7 @@ export const LATAR = {
   masjid: { nama: "Masjid kita" },
   "masjid-bintang": { nama: "Masjid kita, langit berbintang", langit: { telefon: [-20, -30, 0.72], tv: [0, -700, 1.225] }, gelap: "4,20,38", isi: "40,90,130", emas: "#f5d9a4" },
   "masjid-sabit": { nama: "Masjid kita, anak bulan", langit: { telefon: [-260, -255, 0.85], tv: [340, -760, 1.12] }, gelap: "38,34,62", isi: "104,92,140", emas: "#ffd9a8" },
-  "aqsa-malam": { nama: "Kubah Batu, Al-Aqsa (malam)", suci: true, failTv: true, fx: 0.5, fy: 0, jaga: [0.33, 0.72], tvX: 520, tvY: 0.3, gelap: "3,16,32", isi: "40,90,130", emas: "#f7cfa0" },
+  "aqsa-malam": { nama: "Kubah Batu, Al-Aqsa (malam)", suci: true, failTv: true, fx: 0.5, fy: 0, jaga: [0.3, 0.57], tvX: 300, gelap: "3,16,32", isi: "40,90,130", emas: "#f7cfa0" },
   aqsa: { nama: "Kubah Batu, Al-Aqsa (senja)", suci: true, fx: 0.51, fy: 0, naik: 140, jaga: [0.37, 0.74], tvX: 500, tvY: 0.62, gelap: "16,28,62", isi: "74,96,150", emas: "#ffd58f" },
   "anak-bulan": { nama: "Anak bulan dan menara", fx: 0.5, naik: 60, tvX: 600, tvY: 0.42, gelap: "18,38,46", isi: "78,120,128", emas: "#ffd999" },
   purnama: { nama: "Bulan penuh", fx: 0.55, fy: 0.6, naik: 60, tvX: 560, tvY: 0.42, gelap: "8,14,34", isi: "60,70,110", emas: "#ffdf9e" },
