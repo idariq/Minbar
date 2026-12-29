@@ -27,6 +27,7 @@ import { NAMA_WAKTU, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, kunci
 import { sesuaikanTim, timBulan, timData } from "../biro/timPegawai.js"
 import { ayatSiap, gabung, hariLengkap, ubahan } from "../biro/isiJadual.js"
 import PapanIsi from "./pegawai/PapanIsi.jsx"
+import PapanLihat from "./pegawai/PapanLihat.jsx"
 import TabMinggu from "../components/TabMinggu.jsx"
 import GantiWaktu from "./pegawai/GantiWaktu.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
@@ -100,7 +101,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const [adaUbah, setAdaUbah] = useState(false)
   const [mingguKe, setMingguKe] = useState(0)
   const [pilih, setPilih] = useState(null) // id waktu (atau tarikh, semasa merancang) yang sedang diisi
-  const [tab, setTab] = useState("jadual") // jadual | rekod (bulan yang sudah dikunci)
+  const [tab, setTab] = useState("jadual") // papan | jadual | rekod (bulan yang sudah dikunci dibuka pada papan)
   const [modalBulanBaru, setModalBulanBaru] = useState(false)
   const [formBulan, setFormBulan] = useState({ bulan: "" })
   const [pegawaiList, setPegawaiList] = useState([])
@@ -115,7 +116,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
 
   // Tab ini dibuka terus pada bulan semasa; senarai bulan dicapai melalui nama bulan
   // eslint-disable-next-line react-hooks/exhaustive-deps -- sekali sahaja semasa tab dibuka
-  useEffect(() => { muatSemua(!buka?.senarai); onBukaDiguna?.() }, [])
+  useEffect(() => { muatSemua(!buka?.senarai, buka?.ubah); onBukaDiguna?.() }, [])
 
   // Bar bawah kekal seperti tab lain; disorok hanya semasa telefon dipusing melintang untuk mengisi
   const skrinLebar = useSkrinLebar()
@@ -136,6 +137,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     if (!data) return
     const kini = mingguPaparan(data).findIndex(m => m.slots.some(s => s.tarikh === hariIni))
     if (kini >= 0) setMingguKe(kini)
+    if (data.dikunci) setTab("papan")
     setView("bulan")
   }
   async function keSenarai() {
@@ -154,7 +156,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   useKembaliSistem(!!papan, () => setPapan(null))
   useKembaliSistem(!!laporan, () => setLaporan(null))
 
-  async function muatSemua(keBulanIni = false) {
+  async function muatSemua(keBulanIni = false, ubah = false) {
     setLoading(true)
     const [{ data: b }, { data: p }, t] = await Promise.all([
       supabase.from("pegawai_bulan").select("id,bulan,label,dikemas_pada").order("bulan", { ascending: false }),
@@ -165,11 +167,12 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     setBulanList(b || [])
     setPegawaiList(p || [])
     const kini = keBulanIni && b?.find(x => x.bulan === hariIni.slice(0, 7))
-    if (kini) return bukaBulan(kini)
+    if (kini) return bukaBulan(kini, ubah)
     setLoading(false)
   }
 
-  async function bukaBulan(rekod) {
+  /** `ubah` = terus ke jadual yang boleh diubah, bukan papan. */
+  async function bukaBulan(rekod, ubah = false) {
     setLoading(true)
     const { data: d, error: ralatBuka } = await supabase.from("pegawai_bulan").select("*").eq("id", rekod.id).single()
     if (ralatBuka || !d) {
@@ -185,7 +188,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     setAdaUbah(false)
     setPilih(null)
     setLalu([])
-    setTab("jadual")
+    setTab(d.data.dikunci && !ubah ? "papan" : "jadual")
     if (bulanAktif?.id !== rekod.id) setMingguKe(Math.max(0, mingguPaparan(d.data).findIndex(m => m.slots.some(s => s.tarikh === hariIni))))
     setView("bulan")
     setLoading(false)
@@ -271,7 +274,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     setData(baru)
     setAdaUbah(true)
     setLalu([])
-    setTab("jadual")
+    setTab(baru.dikunci ? "papan" : "jadual")
     simpan(null, baru)
   }
 
@@ -358,7 +361,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   async function muatSemulaBulanAktif() {
     setStatusSimpan(null)
     setAdaUbah(false)
-    if (bulanAktif) await bukaBulan(bulanAktif)
+    if (bulanAktif) await bukaBulan(bulanAktif, true)
   }
 
   async function timpaDenganVersiSaya() {
@@ -388,7 +391,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
         <DuaButang style={{ marginBottom: 16 }} senarai={[{ label: "Bulan baharu", ikon: Plus, klik: () => { setFormBulan({ bulan: bulanDepan(hariIni) }); setModalBulanBaru(true) } }, { label: "Tukar pegawai", ikon: Users2, klik: () => onPintas("tim", { senarai: true }) }]} />
         {bulanList.length === 0
           ? <KeadaanKosong ikon={Calendar} mesej="Belum ada jadual" petunjuk={"Tekan \"Bulan baharu\" untuk mula."} />
-          : <SenaraiBulan bulanList={bulanList} onBuka={bukaBulan} onPadam={padamBulan} amaranPadam="Jika dipadam, jadual imam dan bilal bulan ini hilang dan tidak boleh dikembalikan." />}
+          : <SenaraiBulan bulanList={bulanList} onBuka={b => bukaBulan(b)} onPadam={padamBulan} amaranPadam="Jika dipadam, jadual imam dan bilal bulan ini hilang dan tidak boleh dikembalikan." />}
       </div>
       {modalBulanBaru && (
         <Helaian tajuk="Bulan baharu" sub={adaRancangan(formBulan.bulan) ? "Isi papan ikut papan magnet, kemudian kunci rancangan." : "Jadual bermula kosong. Isi imam dan bilal bagi setiap waktu."} onTutup={() => setModalBulanBaru(false)}>
@@ -420,12 +423,12 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
 
   return (
     <div data-tiada-leret={(mengisi && (!skrinLebar || sorok)) || undefined} style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <BarTajuk tajuk={<TajukBulan label={bulanAktif?.label} onTekan={keSenarai} />} kanan={<ButangTajuk aria-label="Lihat papan" disabled={menjana} onClick={lihatPapan}>Papan</ButangTajuk>}
+      <BarTajuk tajuk={<TajukBulan label={bulanAktif?.label} onTekan={keSenarai} />} kanan={<ButangTajuk aria-label={dikunci ? "Kongsi papan" : "Lihat papan"} disabled={menjana} onClick={lihatPapan}>{dikunci ? "Kongsi" : "Papan"}</ButangTajuk>}
         amaran={!!statusSimpan} sub={statusSimpan ? "Gagal simpan" : simpanLoading ? "Menyimpan…" : adaUbah ? "Belum disimpan" : merancang ? ayatSiap(data) || "Rancangan disimpan" : dikunci ? "Sudah dikunci" : `${sudahIsi} daripada ${semua.length} waktu diisi`} />
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
-      {dikunci && <TabBaris label="Paparan" aktif={tab} onTukar={setTab} tab={[{ kunci: "jadual", label: "Jadual" }, { kunci: "rekod", label: "Rekod" }]} />}
-      {dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} /></div> : <>
+      {dikunci && <TabBaris label="Paparan" aktif={tab} onTukar={setTab} tab={[{ kunci: "papan", label: "Papan" }, { kunci: "jadual", label: "Ganti" }, { kunci: "rekod", label: "Rekod" }]} />}
+      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onPenuh={lihatPapan} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} /></div> : <>
       {papanIsi ? (
         <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={tabMinggu}
           lintang={lintang} sasaran={ayatSasaran(data)}>
@@ -459,7 +462,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       </div>
       </>}
       </>}
-      {adaUbah && !(papanIsi && tab !== "rekod") && <BarisTindakan onBatal={keSenarai} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
+      {adaUbah && !(papanIsi && tab === "jadual") && <BarisTindakan onBatal={keSenarai} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
 
       {laporan && <PratontonPdf dok={laporan} tajuk="Laporan" onTutup={() => setLaporan(null)} />}
       {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
