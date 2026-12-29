@@ -9,7 +9,7 @@ import Lungsur from "../../components/ui/Lungsur.jsx"
 import Muka from "./Muka.jsx"
 import { WAKTU_OPTS } from "../konstanta.js"
 import { muatNaikGambar } from "../muatNaik.js"
-import { bertindih, cadanganNama, denganTetamu, teksProgram, tetamuSlot } from "../programBesar.js"
+import { bertindih, cadanganNama, denganTetamu, saguhatiPengerusi, teksProgram, tetamuSlot } from "../programBesar.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari, tarikhKeISO } from "../tarikh.js"
 
@@ -18,6 +18,7 @@ import { hariDari, tarikhKeISO } from "../tarikh.js"
 export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, penceramahList, onUbah, onSiap, onTutup, onPadam, onBiasa, onPoster, posterSedia }) {
   const { C } = useTheme()
   const { notis } = useUi()
+  const [kadarBiro, setKadarBiro] = useState(0) // jumlah sebelum bertukar kepada Pengerusi, jika tersalah tekan
   const [memuat, setMemuat] = useState("") // "poster" atau id penceramah yang gambarnya sedang dimuat naik
   const [adaSarapan] = useState(slot.sarapan > 0) // hanya kuliah yang dijadikan program besar
   const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
@@ -45,6 +46,12 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
       <input type="file" accept="image/*" aria-label={label} className="sr-only" onChange={onPilih} disabled={!!memuat} />
     </label>
   )
+  const terus = saguhatiPengerusi(slot)
+  function pemberi(pengerusi) {
+    if (pengerusi === terus) return
+    if (pengerusi) setKadarBiro(Number(slot.kadar) || 0)
+    onUbah({ saguhatiPengerusi: pengerusi, kadar: pengerusi ? 0 : kadarBiro })
+  }
   async function salin() {
     try { await navigator.clipboard.writeText(teksProgram(slot, { iso, masa: slot.masaKustom || masaLalai, masjid: data.masjid })); notis("Maklumat disalin. Tampal dalam WhatsApp.", "ok") }
     catch { notis("Maklumat tidak dapat disalin.") }
@@ -100,10 +107,19 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
         <div style={{ fontSize: 13, color: C.txtMuted, marginTop: 4, lineHeight: 1.4 }}>Nama baharu disimpan dalam program ini sahaja.</div>
       </section>
 
-      <div style={dua}>
-        {nombor("Saguhati (RM)", "kadar")}
-        {adaSarapan && nombor("Sarapan (RM)", "sarapan")}
-      </div>
+      <Baris label="Saguhati diberi oleh" petunjuk={terus ? "Pengerusi memberi terus kepada penceramah. Tiada saguhati ditolak daripada baki Biro." : null}>
+        <div role="group" aria-label="Saguhati diberi oleh" style={{ display: "flex", gap: 5, padding: 5, borderRadius: 19, background: C.bg, border: `1px solid ${C.border}` }}>
+          {[[false, "Biro"], [true, "Pengerusi"]].map(([nilai, label]) => (
+            <button key={label} type="button" aria-pressed={terus === nilai} onClick={() => pemberi(nilai)} style={{ flex: 1, minHeight: 46, borderRadius: 14, border: "none", cursor: "pointer", fontSize: 15, fontWeight: "700", fontFamily: "inherit", background: terus === nilai ? C.navy : "transparent", color: terus === nilai ? "white" : C.txt }}>{label}</button>
+          ))}
+        </div>
+      </Baris>
+      {(!terus || adaSarapan) && (
+        <div style={dua}>
+          {!terus && nombor("Saguhati (RM)", "kadar")}
+          {adaSarapan && nombor("Sarapan (RM)", "sarapan")}
+        </div>
+      )}
       <Baris label="Nota ringkas" petunjuk="Dipaparkan di jadual dan portal.">
         <input aria-label="Nota ringkas" value={slot.notaProgram || ""} onChange={e => onUbah({ notaProgram: e.target.value })} placeholder="cth: Jamuan selepas Maghrib" style={medan} />
       </Baris>
@@ -125,7 +141,7 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
 
       {!baharu && (
         <div style={seksyen}>
-          {(slot.sebenar || slot.status) && <Tanda label="Saguhati sudah diberikan" nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} />}
+          {(slot.sebenar || slot.status) && (!terus || slot.sarapan > 0) && <Tanda label={terus ? "Sarapan sudah dibayar" : "Saguhati sudah diberikan"} nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} />}
           <Tanda label="Tangguhkan dalam jadual (dipaparkan sebagai ditangguhkan)" nilai={slot.ditangguhJadual} onUbah={v => onUbah({ ditangguhJadual: v })} />
           {slot.ditangguhJadual && (
             <Baris label="Sebab ditangguhkan"><input aria-label="Sebab ditangguhkan" value={slot.ganti || ""} onChange={e => onUbah({ ganti: e.target.value })} placeholder="Jika perlu" style={medan} /></Baris>

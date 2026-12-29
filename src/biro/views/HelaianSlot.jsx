@@ -3,12 +3,14 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { adaLejar } from "../lejar.js"
+import { saguhatiPengerusi } from "../programBesar.js"
 import { bolehSerahan } from "../serahan.js"
 
 function teksWang(slot, data) {
   if (slot.muslimat) return "Saguhati diuruskan HELWA."
   const saguhati = Number(slot.kadar) || 0, sarapan = Number(slot.sarapan) || 0, kos = saguhati + sarapan
   const pecahan = [saguhati > 0 && `saguhati RM ${saguhati}`, sarapan > 0 && `sarapan RM ${sarapan}`].filter(Boolean).join(" dan ").replace(/^s/, "S")
+  if (saguhatiPengerusi(slot) && slot.status !== "Tangguh") return `Saguhati diberi terus oleh Pengerusi.${kos ? ` ${pecahan}${slot.sebenar ? " dibayar" : ""}.` : ""}`
   if (!kos) return "Tiada saguhati."
   if (slot.status === "Tangguh") return adaLejar(data) ? `Tidak dibayar. RM ${kos} kekal dalam baki.` : `Tidak dibayar. ${pecahan} dianjak ke slot lain.`
   return `${pecahan}${slot.sebenar ? " dibayar" : ""}.`

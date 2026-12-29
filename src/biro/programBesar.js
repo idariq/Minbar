@@ -63,3 +63,6 @@ export function teksProgram(slot, { iso, masa, masjid }) {
     ...(slot.notaProgram?.trim() ? ["", slot.notaProgram.trim()] : []),
   ].filter(b => b || b === "").join("\n")
 }
+
+/** Saguhati penceramah diberi terus oleh Pengerusi: tidak melalui Biro, jadi `kadar` = 0 dan baki tidak terjejas. */
+export const saguhatiPengerusi = slot => !!(slot.programRasmi && slot.saguhatiPengerusi)
