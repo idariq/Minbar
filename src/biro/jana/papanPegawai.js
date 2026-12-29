@@ -2,6 +2,7 @@
 // Setiap nama ada ikon jawatannya, seperti magnet. Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
 import { NAMA_WAKTU, PERANAN, WARNA_PAPAN, diganti, kuota, semuaSlot, warnaMagnet } from "../pegawai.js"
 import { timData } from "../timPegawai.js"
+import { belumNampak } from "../paparanAwal.js"
 import { jenisIkon, lukisIkon } from "../ikonPegawai.js"
 import { muatImej } from "./foto.js"
 import { BLN, FON, KELABU, MERAH, lukisLogo, pastikanFon, penulis } from "./kertas.js"
@@ -53,7 +54,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   lukisLogo(ctx, logo, TEPI, KEPALA / 2 + 6, 44)
   tulis(`${tajuk} ${label}`, TEPI + 112, 66, 800, 54, TINTA)
   tulis(masjid, TEPI + 112, 106, 600, 30, KELABU)
-  if (draf) { kotak(L - TEPI - 300, 28, 300, 72, "#fff3cd", "#8a5a00", 3, 36); tulis("Belum muktamad", L - TEPI - 150, 75, 800, 32, "#6b4500", "center") }
+  if (draf || data.awal) { kotak(L - TEPI - 300, 28, 300, 72, "#fff3cd", "#8a5a00", 3, 36); tulis(data.awal ? "Belum dikunci" : "Belum muktamad", L - TEPI - 150, 75, 800, 32, "#6b4500", "center") }
 
   const gx = TEPI + LAJUR_WAKTU, lajur = (L - TEPI - gx) / 7, gy = KEPALA + BAR_HARI
   const minggu = barisPapan(bulan), baris = (T - gy - KAKI) / minggu.length, tarikhT = 46, petak = (baris - tarikhT - 10) / 5
@@ -100,6 +101,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   let x = TEPI; const ky = T - KAKI + 28
   for (const [p, l] of PERANAN) {
     tulis(l, x, ky + 36, 800, 30, TINTA); x += ctx.measureText(l).width + 14
+    if (belumNampak(data).includes(p)) { tulis("belum siap", x, ky + 35, 600, 28, KELABU); x += ctx.measureText("belum siap").width + 36; continue }
     for (const k of kuota(data, p)) {
       const t = `${k.nama} ${k.waktu}`; ctx.font = `700 28px ${FON}`; const lb = ctx.measureText(t).width + 28, jenis = jenisIkon(tim, k.nama, p), iq = jenis ? 34 : 0
       kotak(x, ky, lb + iq, 50, magnet(k.nama, p), TINTA); if (jenis) lukisIkon(ctx, jenis, x + 8, ky + 8, 34, TINTA)
