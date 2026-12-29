@@ -4,6 +4,7 @@ import { NAMA_WAKTU, PERANAN, WARNA_PAPAN, diganti, kuota, semuaSlot, warnaMagne
 import { timData } from "../timPegawai.js"
 import { belumNampak } from "../paparanAwal.js"
 import { jenisIkon, lukisIkon } from "../ikonPegawai.js"
+import { importSelamat } from "../../importSelamat.js"
 import { muatImej } from "./foto.js"
 import { BLN, FON, KELABU, MERAH, lukisLogo, pastikanFon, penulis } from "./kertas.js"
 
@@ -119,4 +120,14 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
 export async function janaPapanPegawai(butiran) {
   const canvas = await lukisPapan(butiran), label = labelBulan(butiran.bulan)
   return { dataUrl: canvas.toDataURL("image/png"), filename: `Jadual Imam dan Bilal ${label}.png`, tajuk: `Jadual imam dan bilal ${label}`, lebar: true }
+}
+
+/** Papan yang sama sebagai PDF A4 melintang satu helai. `dijana` = ayat tarikh dan masa di bawah papan, supaya salinan lama mudah dikenali. */
+export async function janaPdfPapan(butiran, dijana) {
+  const [canvas, { jsPDF }] = await Promise.all([lukisPapan(butiran), importSelamat(() => import("jspdf"))])
+  const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" }), lebar = 279, x = (297 - lebar) / 2
+  pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", x, 5, lebar, lebar * T / L)
+  pdf.setFontSize(10); pdf.setTextColor(74, 85, 104)
+  pdf.text(dijana, 297 - x - lebar * TEPI / L, 206, { align: "right" })
+  return new File([pdf.output("blob")], `Jadual Imam dan Bilal ${labelBulan(butiran.bulan)}${butiran.data.awal ? " (belum dikunci)" : ""}.pdf`, { type: "application/pdf" })
 }
