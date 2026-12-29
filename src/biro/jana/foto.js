@@ -142,6 +142,18 @@ export function lukisKepalaTimbul(ctx, img, cx, cy, r) {
   ctx.restore()
 }
 
+/** Penceramah tanpa bingkai: kepala dan badan di dalam petak selebar 2.1 jejari dan setinggi 2.6 jejari yang berakhir di `bawah`; hujung bawahnya pudar. */
+export function lukisTanpaBingkai(ctx, img, cx, bawah, r) {
+  const k = kotakKepala(img), b = kotakLutsinar(img), tinggi = r * 2.6
+  const sk = Math.min((r * 1.3) / k.t, (r * 2.1) / (b.w * img.naturalWidth)), h = Math.min(tinggi, (k.bawah - (k.y - k.t / 2)) * sk)
+  const c = document.createElement("canvas"); c.width = Math.ceil(r * 2.1); c.height = Math.ceil(h)
+  const x = c.getContext("2d")
+  x.drawImage(img, c.width / 2 - (b.x + b.w / 2) * img.naturalWidth * sk, -(k.y - k.t / 2) * sk, img.naturalWidth * sk, img.naturalHeight * sk)
+  const g = x.createLinearGradient(0, h * 0.8, 0, h); g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)")
+  x.globalCompositeOperation = "destination-in"; x.fillStyle = g; x.fillRect(0, 0, c.width, c.height)
+  ctx.drawImage(c, cx - c.width / 2, bawah - h)
+}
+
 // Gambar penceramah di dalam lengkung (ax, ay, aw, ah); pemanggil sudah memotong (clip) ke bentuk bingkai.
 export function lukisFotoDalam(ctx, fotoImg, ax, ay, aw, ah) {
   const CX = ax + aw / 2

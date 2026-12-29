@@ -1,12 +1,13 @@
 // Poster program besar yang dijana: latar gambar (gambarPoster.js) atau foto masjid sendiri, dalam bentuk telefon (1080×1440) dan TV (1920×1080).
 // Tulisan penting ≥ 38px pada telefon. Pada TV, tulisan dan gambar penceramah dijauhkan daripada tepi kerana sesetengah TV memotong tepi gambar.
 import { BLN, FON, muatTeks, penulis, lukisLogo, pastikanFon } from "./kertas.js"
-import { lukisKepalaDalam, lukisKepalaTimbul, muatImej, muatkanBaris, skalaTimbul } from "./foto.js"
+import { lukisKepalaDalam, lukisKepalaTimbul, lukisTanpaBingkai, muatImej, muatkanBaris, skalaTimbul } from "./foto.js"
 import { LATAR, failLatar } from "../gambarPoster.js"
 import { getNamaProgram } from "../program.js"
 import { tetamuSlot } from "../programBesar.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari } from "../tarikh.js"
+import { SKALA } from "../drafPoster.js"
 
 const TELEFON = { W: 1080, H: 1440 }, TV = { W: 1920, H: 1080 }
 const PUTIH = "#ffffff"
@@ -62,11 +63,12 @@ function susunKepala(ctx, m, { lebar, x, jajar, emas, z, maks }) {
   }
 }
 
-function lukisOrang(ctx, foto, cx, cy, r, { emas, isi }, timbul) {
+function lukisOrang(ctx, foto, cx, cy, r, { emas, isi }, gaya) {
+  if (gaya === "bebas" && skalaTimbul(foto)) return lukisTanpaBingkai(ctx, foto, cx, cy + r * 1.07, r)
   const bulat = j => { ctx.beginPath(); ctx.arc(cx, cy, j, 0, Math.PI * 2) }, tepi = Math.max(4, r * 0.045)
   ctx.save(); bulat(r + tepi); ctx.fillStyle = emas; ctx.fill()
   bulat(r); ctx.fillStyle = `rgb(${isi})`; ctx.fill()
-  if (timbul) { lukisKepalaTimbul(ctx, foto, cx, cy, r); return ctx.restore() }
+  if (gaya !== "bulat" && skalaTimbul(foto)) { lukisKepalaTimbul(ctx, foto, cx, cy, r); return ctx.restore() }
   ctx.clip()
   if (foto) lukisKepalaDalam(ctx, foto, cx, cy, r)
   else {
@@ -78,25 +80,26 @@ function lukisOrang(ctx, foto, cx, cy, r, { emas, isi }, timbul) {
 }
 
 /** Penceramah: seorang dengan bulatan besar (kepalanya terkeluar sedikit jika gambarnya tanpa latar), atau senarai bagi forum. Bulatan tidak dilukis jika tiada seorang pun yang bergambar. */
-function susunPenceramah(ctx, tetamu, palet, { x, lebar, saiz, r: jejari, label, z }) {
+function susunPenceramah(ctx, tetamu, palet, { x, lebar, saiz, r: jejari, label, z, gaya: pilihan, skala = 1 }) {
   const n = tetamu.length
   if (!n) return { tinggi: 0, lukis() {} }
-  const tulis = penulis(ctx), bergambar = n <= 4 && tetamu.some(t => t.foto)
-  const timbul = n === 1 && !!skalaTimbul(tetamu[0].foto)
-  const r = bergambar ? jejari[Math.min(n, 4) - 1] * z : 0, naik = timbul ? r * 0.3 : 0, X = r ? x + r * 2.07 + 38 * z : x
+  const tulis = penulis(ctx), bergambar = pilihan !== "tiada" && n <= 4 && tetamu.some(t => t.foto)
+  // Lalai: kepala terkeluar untuk seorang, bulatan untuk ramai. Gambar yang tidak sesuai sentiasa dalam bulatan.
+  const gaya = (pilihan === "bebas" && palet.suci ? "timbul" : pilihan) || (n === 1 ? "timbul" : "bulat"), keluar = gaya !== "bulat" && tetamu.some(t => skalaTimbul(t.foto))
+  const r = bergambar ? jejari[Math.min(n, 4) - 1] * z * skala : 0, naik = !r || !keluar ? 0 : r * (gaya === "bebas" ? 0.46 : 0.3), X = r ? x + r * 2.07 + 38 * z : x
   const [mula, min] = saiz[n > 1 ? 1 : 0].map(s => Math.round(s * z)), sl = saiz[2]
   const muat = had => tetamu.map(t => muatTeks(ctx, t.nama, 800, lebar - (X - x), had, min))
   const baris = muat(Math.min(...muat(mula).map(b => b.saiz)))   // semua nama sama besar
   const adaLabel = label || !bergambar, lb = adaLabel ? Math.round(sl * z) : 0, sebaris = n === 1   // seorang: label di sebelah bulatan juga
   const teks = b => b.baris.length * b.saiz * 1.2, sela = (r ? 18 : 12) * z
-  const tinggi = baris.map(b => Math.max(r * 2.14, teks(b) + (sebaris && lb ? lb * 1.35 : 0)))
+  const tinggi = baris.map(b => Math.max(r * 2.14 + (sebaris ? 0 : naik), teks(b) + (sebaris && lb ? lb * 1.35 : 0)))
   return {
-    tinggi: naik + tinggi.reduce((a, b) => a + b, 0) + sela * (n - 1) + (sebaris ? 0 : lb * 1.6),
+    tinggi: (sebaris ? naik : 0) + tinggi.reduce((a, b) => a + b, 0) + sela * (n - 1) + (sebaris ? 0 : lb * 1.6),
     lukis(y) {
-      y += naik
+      if (sebaris) y += naik
       if (lb && !sebaris) { tulis("Penceramah", x, y + lb * 0.8, 600, lb, palet.emas); y += lb * 1.6 }
       baris.forEach((b, i) => {
-        if (r) lukisOrang(ctx, tetamu[i].foto, x + r * 1.07, y + tinggi[i] / 2, r, palet, timbul)
+        if (r) lukisOrang(ctx, tetamu[i].foto, x + r * 1.07, y + tinggi[i] / 2 + (sebaris ? 0 : naik / 2), r, palet, gaya)
         let ty = y + (tinggi[i] - teks(b) - (sebaris && lb ? lb * 1.35 : 0)) / 2
         if (sebaris && lb) { tulis("Penceramah", X, ty + lb * 0.8, 600, lb, palet.emas); ty += lb * 1.35 }
         for (const s of b.baris) { tulis(s, X, ty + b.saiz * 0.9, 800, b.saiz, PUTIH); ty += b.saiz * 1.2 }
@@ -112,9 +115,13 @@ function tulisanTelefon(ctx, m, palet, logo) {
   ctx.font = `800 44px ${FON}`
   const sebaris = ctx.measureText(m.tarikh).width + ctx.measureText(m.masa).width + 50 <= had
   const masa = sebaris ? null : muatTeks(ctx, m.masa, 800, had, 44, 38), tarikh = muatTeks(ctx, m.tarikh, 800, had, 44, 38)
-  const yT = 1314 - (masa ? masa.baris.length * 58 : 0), garis = yT - 68
-  const orang = susunPenceramah(ctx, m.tetamu, palet, { x: 60, lebar: had, saiz: [[54, 48], [46, 38], 36], r: [116, 64, 58, 52], label: true, z: 1 })
-  const atas = orang.tinggi ? garis - 30 - orang.tinggi : garis - 20
+  const tambah = m.tambahan && muatTeks(ctx, m.tambahan, 600, had, 40, 36), tinggiTambah = tambah ? tambah.baris.length * 50 + 4 : 0
+  const yT = 1314 - tinggiTambah - (masa ? masa.baris.length * 58 : 0), garis = yT - 68
+  const susun = skala => susunPenceramah(ctx, m.tetamu, palet, { x: 60, lebar: had, saiz: [[54, 48], [46, 38], 36], r: [116, 64, 58, 52], label: true, z: 1, gaya: m.gaya, skala })
+  const cariAtas = o => (o.tinggi ? garis - 30 - o.tinggi : garis - 20)
+  let skala = SKALA[m.saiz] || 1, orang = susun(skala)
+  while (cariAtas(orang) < 110 + kepala.tinggi && skala > 0.8) orang = susun(skala -= 0.07)   // gambar besar dikecilkan jika tajuk panjang
+  const atas = cariAtas(orang)
   return {
     bawahKepala: 80 + kepala.tinggi, atas,
     lukis() {
@@ -123,30 +130,33 @@ function tulisanTelefon(ctx, m, palet, logo) {
       tulis(tarikh.baris.join(" "), 60, yT, 800, tarikh.saiz, PUTIH)
       if (masa) masa.baris.forEach((b, i) => tulis(b, 60, yT + 58 * (i + 1), 800, masa.saiz, palet.emas))
       else tulis(m.masa, W - 60, yT, 800, 44, palet.emas, "right")
-      lukisLogo(ctx, logo, 60, H - 50, 27)
-      tulis(m.masjid, 128, H - 40, 700, 28, PUTIH); tulis(m.jemputan, W - 60, H - 40, 700, 28, PUTIH, "right")
+      if (tambah) tambah.baris.forEach((b, i) => tulis(b, 60, 1314 - tinggiTambah + 54 + i * 50, 600, tambah.saiz, PUTIH))
+      lukisLogo(ctx, logo, 60, H - 50, 27); tulis(m.masjid, 128, H - 40, 700, 28, PUTIH)
+      const ruang = W - 60 - 128 - ctx.measureText(m.masjid).width - 28
+      if (m.jemputan) tulis(m.jemputan, W - 60, H - 40, 700, muatkanBaris(ctx, m.jemputan, s => `700 ${s}px ${FON}`, ruang, 28, 20).saiz, PUTIH, "right")
     },
   }
 }
 
 function tulisanTv(ctx, m, palet, logo) {
   const x = 84, lebar = 880, atasTeks = 84, tulis = penulis(ctx)
-  const susun = z => {
+  const susun = (z, skala) => {
     const kepala = susunKepala(ctx, m, { lebar, x, jajar: "left", emas: palet.emas, z, maks: Math.round(166 * z) })
-    const orang = susunPenceramah(ctx, m.tetamu, palet, { x, lebar, saiz: [[62, 56], [54, 42], 42], r: [112, 82, 62, 48], z: Math.max(z, 0.88) })   // nama kekal besar walaupun tajuk mengecil
-    const kaki = [[m.tarikh, palet.emas], [m.masa, PUTIH]].filter(([t]) => t).map(([t, warna]) => ({ warna, ...muatTeks(ctx, t, 800, lebar, Math.round(60 * z), Math.round(46 * z)) }))
+    const orang = susunPenceramah(ctx, m.tetamu, palet, { x, lebar, saiz: [[62, 56], [54, 42], 42], r: [112, 82, 62, 48], z: Math.max(z, 0.88), gaya: m.gaya, skala })   // nama kekal besar walaupun tajuk mengecil
+    const kaki = [[m.tarikh, palet.emas, 800, 60], [m.masa, PUTIH, 800, 60], [m.tambahan, PUTIH, 600, 48]].filter(([t]) => t).map(([t, warna, berat, s]) => ({ warna, berat, ...muatTeks(ctx, t, berat, lebar, Math.max(36, Math.round(s * z)), Math.max(34, Math.round(Math.min(s, 46) * z))) }))
     const tinggiKaki = kaki.reduce((n, b) => n + b.baris.length * b.saiz * 1.36, 0)
     return { kepala, orang, kaki, tinggiKaki, jumlah: kepala.tinggi + orang.tinggi + tinggiKaki + (orang.tinggi ? 92 : 46) * z }
   }
   const bawah = 946   // tepi atas nama masjid
-  let z = 1, s = susun(z)
-  while (s.jumlah > bawah - atasTeks && z > 0.6) s = susun(z -= 0.04)
+  let z = 1, skala = SKALA[m.saiz] || 1, s = susun(z, skala)
+  const had = m.tetamu.length === 1 ? 0.8 : 1   // seorang dengan gambar besar: tajuk dikecilkan sedikit dahulu, kemudian gambarnya
+  while (s.jumlah > bawah - atasTeks && (skala > 1 || z > 0.6)) s = skala > 1 && z <= had ? susun(z, skala = Math.max(1, skala - 0.07)) : susun(z -= 0.04, skala)
   return {
     lukis() {
       s.kepala.lukis(atasTeks)
       let y = bawah - s.tinggiKaki
       s.orang.lukis((atasTeks + s.kepala.tinggi + y - s.orang.tinggi) / 2)
-      for (const b of s.kaki) for (const t of b.baris) { tulis(t, x, y + b.saiz * 0.95, 800, b.saiz, b.warna); y += b.saiz * 1.36 }
+      for (const b of s.kaki) for (const t of b.baris) { tulis(t, x, y + b.saiz * 0.95, b.berat, b.saiz, b.warna); y += b.saiz * 1.36 }
       lukisLogo(ctx, logo, x, 1000, 36); tulis(m.masjid, x + 90, 1015, 700, 44, PUTIH)
     },
   }
@@ -240,4 +250,10 @@ export async function lukisPosterProgram(m, id, tv) {
   else latarGambar(ctx, foto, l, tv, teks)
   teks.lukis()
   return canvas.toDataURL("image/jpeg", 0.92)
+}
+
+/** Gambar yang boleh dipaparkan pada poster: ada gambar (paling ramai empat penceramah), dan ada yang tanpa latar. */
+export async function semakGambar(m) {
+  const foto = m.tetamu.length > 4 ? [] : (await Promise.all(m.tetamu.map(t => (t.url ? muatImej(t.url) : null)))).filter(Boolean)
+  return { ada: foto.length > 0, tanpaLatar: foto.some(f => skalaTimbul(f)) }
 }

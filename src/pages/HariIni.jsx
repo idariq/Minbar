@@ -17,6 +17,7 @@ import KepingKuliah from "../biro/views/KepingKuliah.jsx"
 import HelaianSlot from "../biro/views/HelaianSlot.jsx"
 import PosterProgram from "../biro/views/PosterProgram.jsx"
 import { janaPosterId } from "../biro/jana/poster.js"
+import { simpanDraf } from "../biro/gambarPoster.js"
 import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
 import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
@@ -147,7 +148,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
       const pengisian = pengisianSlot(x.slot, aktif) // tajuk asal kekal melainkan pengganti membawa pengisian sendiri
       const getPengisian = () => pengisian
       const getMasaSlot = s => masaSlot(s, { data: rekod.data, pengisian: getPengisian(s), ...masa })
-      await janaPosterId({ bulanAktif: rekod, data: rekod.data, getMasaSlot, getPengisian, semPenceramah: penceramah, setPratontonPoster: setPoster, simpanLatar: id => ubahSlot(x.rekodId, x.slot.id, s => { s.latarPoster = id }) }, { ...x.slot, penceramah: namaSebenar(x.slot) }, x.mIdx + 1)
+      await janaPosterId({ bulanAktif: rekod, data: rekod.data, getMasaSlot, getPengisian, semPenceramah: penceramah, setPratontonPoster: setPoster, simpanPoster: draf => ubahSlot(x.rekodId, x.slot.id, s => simpanDraf(s, draf)) }, { ...x.slot, penceramah: namaSebenar(x.slot) }, x.mIdx + 1)
     } catch (e) {
       notis("Poster gagal dijana: " + (e?.message || "cuba lagi."))
     } finally {

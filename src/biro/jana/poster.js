@@ -79,7 +79,7 @@ async function paparPosterSiap(slot, setPratontonPoster) {
 
 /** Poster kuliah; bagi kuliah yang ditangguhkan, poster makluman: warna redup, cop, tanpa ayat, masa dan jemputan. */
 export async function janaPosterId(ruj, slot, mingguKe = 1) {
-  const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster, simpanLatar } = ruj
+  const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster, simpanPoster } = ruj
 
   if (posterSiap(slot)) return paparPosterSiap(slot, setPratontonPoster)
   // Program besar: gambar latar dan bentuknya dipilih pada skrin pratonton (PosterProgram.jsx)
@@ -87,7 +87,7 @@ export async function janaPosterId(ruj, slot, mingguKe = 1) {
     const maklumat = maklumatPoster({ ...slot, pengisian: getPengisian(slot) }, {
       iso: tarikhKeISO(slot.tarikh, bulanAktif?.bulan), masa: getMasaSlot(slot) || majlisBesar(getNamaProgram(slot))?.masa, masjid: data?.masjid, senarai: semPenceramah,
     })
-    return setPratontonPoster({ program: maklumat, pilihan: susunLatar(slot), latar: latarSlot(slot), simpanLatar })
+    return setPratontonPoster({ program: maklumat, pilihan: susunLatar(slot), latar: latarSlot(slot), ubah: slot.ubahPoster || {}, simpanPoster })
   }
 
   // ── Data ──

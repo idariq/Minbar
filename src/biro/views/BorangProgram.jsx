@@ -114,7 +114,7 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
       <section style={seksyen}>
         <h3 style={tajuk}>Poster</h3>
         {onPoster && !slot.posterUrl && <Butang ikon={Image} onClick={onPoster} disabled={!posterSedia} style={{ marginBottom: 10 }}>{posterSedia ? "Lihat poster" : "Menjana…"}</Butang>}
-        <div style={{ fontSize: 14, lineHeight: 1.45, color: C.txtMuted, marginBottom: 10 }}>{slot.posterUrl ? "Poster yang dimuat naik digunakan." : baharu ? "Minbar menyediakan poster selepas program ditambah. Jika ada poster sendiri, muat naik di sini." : "Jika ada poster sendiri, muat naik di sini untuk menggantikannya."}</div>
+        <div style={{ fontSize: 14, lineHeight: 1.45, color: C.txtMuted, marginBottom: 10 }}>{slot.posterUrl ? "Poster yang dimuat naik digunakan." : baharu ? "Minbar menyediakan poster selepas program ditambah, dan boleh diubah. Jika ada poster sendiri, muat naik di sini." : "Jika ada poster sendiri, muat naik di sini untuk menggantikannya."}</div>
         <Butang varian="sekunder" ikon={Copy} onClick={salin} style={{ color: C.navyTxt, fontSize: 15 }}>Salin maklumat untuk pereka</Butang>
         {slot.posterUrl && <img src={slot.posterUrl} alt="Poster program" style={{ display: "block", maxWidth: "100%", maxHeight: 280, margin: "14px auto 0", borderRadius: 12, border: `1px solid ${C.border}` }} />}
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0 16px", marginTop: 8 }}>
