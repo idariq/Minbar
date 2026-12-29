@@ -21,11 +21,11 @@ function SehariPenuh({ kini, onTutup }) {
             <li key={x.waktu} aria-current={ini || undefined} style={{ minHeight: 58, padding: "8px 12px", display: "flex", alignItems: "center", gap: 12, borderRadius: ini ? 14 : 0, background: tonjol ? C.warningLt : ini ? C.rona.biru[0] : "none", color: tonjol ? C.warningTxt : ini ? C.rona.biru[1] : C.txt, borderTop: `1px solid ${i && !ini && semua[i - 1].waktu !== waktu ? C.border : "transparent"}` }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 18, fontWeight: "700", lineHeight: 1.3 }}>{x.waktu}</span>
-                {ini && <span style={{ display: "block", fontSize: 14, fontWeight: "600", lineHeight: 1.4 }}>{jenis === "azan" ? "Seterusnya" : "Sekarang"}</span>}
+                {ini && <span style={{ display: "block", fontSize: 16, fontWeight: "600", lineHeight: 1.4 }}>{jenis === "azan" ? "Seterusnya" : "Sekarang"}</span>}
               </span>
               <span style={{ textAlign: "right" }}>
                 <span style={{ display: "block", fontSize: 18, fontWeight: "700", lineHeight: 1.3 }}>{jam12(x.minit)}</span>
-                {x.iqamah !== null && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: ini ? "inherit" : C.txtMuted }}>Iqamah {jam12(x.iqamah).split(" ")[0]}</span>}
+                {x.iqamah !== null && <span style={{ display: "block", fontSize: 16, lineHeight: 1.4, color: ini ? "inherit" : C.txtMuted }}>Iqamah {jam12(x.iqamah).split(" ")[0]}</span>}
               </span>
             </li>
           )

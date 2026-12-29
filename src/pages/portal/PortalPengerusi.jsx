@@ -69,7 +69,7 @@ function HariIni({ nama, token, pin, jadual }) {
     {!ralat && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
     {ini.length > 0 && <section aria-label="Tugas anda" style={{ marginBottom: 26 }}>
       <TajukHari>Anda bertugas hari ini</TajukHari>
-      <Kumpulan tonjol>{ini.map(t => <BarisTugas key={t.id} t={t} nama={nama} tim={t.tim} />)}</Kumpulan>
+      <Kumpulan tonjol>{ikutHari(ini)[0].kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} />)}</Kumpulan>
     </section>}
     <section aria-label="Imam dan bilal hari ini">
       <TajukHari>Imam dan bilal</TajukHari>
@@ -89,7 +89,7 @@ function HariIni({ nama, token, pin, jadual }) {
     </section>
     {depan && <section aria-label="Tugas anda seterusnya" style={jarak}>
       <TajukHari>Tugas anda: {depan.hari}, {formatTarikh(depan.tarikh)}</TajukHari>
-      <Kumpulan>{depan.kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} waktu={k.waktu} />)}</Kumpulan>
+      <Kumpulan>{depan.kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} />)}</Kumpulan>
     </section>}
   </>
 }

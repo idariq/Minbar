@@ -4,8 +4,8 @@ import { LANGIT, lapisKertas } from "../../constants/langit.js"
 import { Awan, FotoMasjid, LangitBertukar, Suria, TepiKertas } from "../ui/Langit.jsx"
 
 /** Kepala skrin seragam: jalur langit nipis ikut waktu, tajuk besar, butang kembali bulat (pilihan) dan `sub` (satu baris kecil, cth. status simpan).
- *  `kanan` = satu butang di hujung kanan (lihat ButangTajuk). Skrin tanpa kedua-dua butang itu memaparkan masjid kecil. `amaran` = `sub` ialah masalah yang perlu dilihat. */
-export default function BarTajuk({ tajuk, sub, amaran = false, onKembali, kanan }) {
+ *  `kanan` = satu butang di hujung kanan (lihat ButangTajuk). Skrin tanpa kedua-dua butang itu memaparkan masjid kecil. `amaran` = `sub` ialah masalah yang perlu dilihat. `besar` = `sub` bertulisan besar (pautan pegawai). */
+export default function BarTajuk({ tajuk, sub, amaran = false, besar, onKembali, kanan }) {
   const { C, langit } = useTheme()
   const berbutang = !!(onKembali || kanan)
   return (
@@ -26,7 +26,7 @@ export default function BarTajuk({ tajuk, sub, amaran = false, onKembali, kanan 
       )}
       <div style={{ position: "relative", flex: 1, minWidth: 0, paddingRight: berbutang ? 0 : 88 }}>
         <h1 style={{ fontWeight: "800", fontSize: kanan ? "clamp(18px, 5.4vw, 25px)" : 25, lineHeight: 1.2, letterSpacing: kanan ? "-0.035em" : "-0.02em", overflowWrap: "break-word" }}>{tajuk}</h1>
-        {sub && <div role="status" style={{ fontSize: 14, lineHeight: 1.4, fontWeight: amaran ? "700" : "500", color: amaran ? "#ffe08a" : "white", marginTop: 2 }}>{sub}</div>}
+        {sub && <div role="status" style={{ fontSize: besar ? 16 : 14, lineHeight: 1.4, fontWeight: amaran ? "700" : "500", color: amaran ? "#ffe08a" : "white", marginTop: 2 }}>{sub}</div>}
       </div>
       {kanan && <div style={{ position: "relative", flexShrink: 0 }}>{kanan}</div>}
     </header>

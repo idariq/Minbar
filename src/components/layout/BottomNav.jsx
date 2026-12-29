@@ -8,8 +8,8 @@ const TAB_UTAMA = [
   { kunci: "wang", label: "Bendahari", ikon: Wallet },
 ]
 
-/** Bar navigasi bawah (corak Idariq): 4 tab, ikon tab aktif dalam pil navy. */
-export default function BottomNav({ aktif, onTukar, senarai = TAB_UTAMA, label: labelNav = "Navigasi utama" }) {
+/** Bar navigasi bawah (corak Idariq): 4 tab, ikon tab aktif dalam pil navy. `besar` = label lebih besar (pautan pegawai). */
+export default function BottomNav({ aktif, onTukar, senarai = TAB_UTAMA, besar, label: labelNav = "Navigasi utama" }) {
   const { C } = useTheme()
   return (
     <nav aria-label={labelNav} style={{
@@ -24,7 +24,7 @@ export default function BottomNav({ aktif, onTukar, senarai = TAB_UTAMA, label: 
             style={{
               flex: 1, minHeight: 66, border: "none", background: "none", cursor: "pointer", position: "relative",
               display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
-              color: on ? C.navyTxt : C.txtMuted, fontSize: 14, lineHeight: "18px", fontWeight: on ? "800" : "600",
+              color: on ? C.navyTxt : C.txtMuted, fontSize: besar ? 16 : 14, lineHeight: besar ? "20px" : "18px", fontWeight: on ? "800" : "600",
             }}>
             <span aria-hidden="true" style={{ width: 58, height: 30, borderRadius: 15, display: "grid", placeItems: "center", background: on ? C.navy : "transparent", color: on ? "white" : "inherit" }}><Ikon size={22} strokeWidth={on ? 2.4 : 2} /></span>
             {label}

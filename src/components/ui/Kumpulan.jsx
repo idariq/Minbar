@@ -20,10 +20,10 @@ export function TajukHari({ children, hariIni = false }) {
 }
 
 /** Waktu dengan warnanya sendiri (sepadan dengan jadual cetak). */
-export function LencanaWaktu({ waktu }) {
+export function LencanaWaktu({ waktu, besar }) {
   const { C } = useTheme()
   const [latar, teks] = C.rona[WAKTU_RONA[waktu] || "biru"]
-  return <span style={{ width: 72, flexShrink: 0, padding: "5px 0", borderRadius: 11, textAlign: "center", fontSize: 14, lineHeight: "20px", fontWeight: "700", background: latar, color: teks }}>{waktu || "—"}</span>
+  return <span style={{ width: besar ? 80 : 72, flexShrink: 0, padding: "5px 0", borderRadius: 11, textAlign: "center", fontSize: besar ? 16 : 14, lineHeight: "20px", fontWeight: "700", background: latar, color: teks }}>{waktu || "—"}</span>
 }
 
 /** Status kuliah: Hadir = tanda hijau; Ganti = biru; Tangguh = kuning; Batal = kelabu. `selesai` = pengganti sudah hadir (✓ Ganti). */
