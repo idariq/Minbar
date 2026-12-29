@@ -101,7 +101,7 @@ function Pegawai({ jadual }) {
   if (!senarai) return <SkeSenarai />
   if (!senarai.length) return <KeadaanKosong ikon={Users2} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini selepas dimuktamadkan." />
   return <>
-    <PilihBulan senarai={[...senarai].reverse()} nilai={id} onUbah={setId} />
+    <PilihBulan senarai={senarai} nilai={id} onUbah={setId} />
     <TabBaris label="Paparan pegawai" aktif={lihat} onTukar={setLihat} style={{ margin: "12px 0 16px" }}
       tab={[{ kunci: "papan", label: "Papan", ikon: <CalendarDays size={18} aria-hidden="true" /> }, { kunci: "rekod", label: "Kehadiran", ikon: <ClipboardCheck size={18} aria-hidden="true" /> }]} />
     {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} /> : <RekodPegawai data={bulan.data} hariIni={kini.iso} />}

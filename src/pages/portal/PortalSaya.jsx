@@ -4,6 +4,7 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { janaPapanPegawai } from "../../biro/jana/papanPegawai.js"
+import { jenisIkon } from "../../biro/ikonPegawai.js"
 import { PERANAN, gantiBerkira, prestasi, ronaPegawai } from "../../biro/pegawai.js"
 import { formatTarikh, hariDari } from "../../biro/tarikh.js"
 import { labelDariBulan } from "../../biro/kosong.js"
@@ -19,6 +20,7 @@ import Butang from "../../components/ui/Butang.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
+import IkonPegawai from "../pegawai/IkonPegawai.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import SayaGanti from "./SayaGanti.jsx"
 import IsiJadual, { KadIsi } from "./IsiJadual.jsx"
@@ -36,7 +38,7 @@ const TAJUK = { hari: "Hari ini", jadual: "Jadual saya", papan: "Papan penuh", r
 // Buka terus pada hari ini (kepala skrin melekat di atas)
 const keHariIni = el => { if (el) { el.style.scrollMarginTop = "100px"; el.scrollIntoView({ block: "start" }) } }
 
-/** Satu baris tugas: waktu, tugas (warna magnet), dan rakan bertugas. */
+/** Satu baris tugas: waktu, tugas (warna dan ikon magnet), dan rakan bertugas. */
 export function BarisTugas({ t, nama, tim, waktu = t.waktu }) {
   const { C } = useTheme()
   const rona = t.jenis !== "diganti" && ronaPegawai(nama, t.peranan, tim), [latar, teks] = rona ? C.rona[rona] : [C.bg, C.txt]
@@ -46,7 +48,7 @@ export function BarisTugas({ t, nama, tim, waktu = t.waktu }) {
       {!Array.isArray(waktu) && <LencanaWaktu waktu={waktu} />}
       <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
         {Array.isArray(waktu) && <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.4, marginBottom: 5 }}>{penuh ? "Semua waktu" : waktu.join(", ")}</span>}
-        <span style={{ display: "inline-block", padding: "4px 11px", borderRadius: 11, background: latar, color: teks, border: `1px solid ${rona ? "transparent" : C.border}`, fontSize: 16, lineHeight: 1.35, fontWeight: "700" }}>{ayatTugas(t)}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "4px 11px", borderRadius: 11, background: latar, color: teks, border: `1px solid ${rona ? "transparent" : C.border}`, fontSize: 16, lineHeight: 1.35, fontWeight: "700" }}>{t.jenis !== "diganti" && <IkonPegawai jenis={jenisIkon(tim, nama, t.peranan) || t.peranan} saiz={24} />}<span>{ayatTugas(t)}</span></span>
         {ayatRakan(t) && <span style={{ display: "block", marginTop: 3, fontSize: 15, lineHeight: 1.4, color: C.txtMuted }}>{ayatRakan(t)}</span>}
       </span>
     </div>
@@ -186,8 +188,7 @@ export default function PortalSaya({ token, pin, nama }) {
             {!senarai && !ralat && <SkeSenarai />}
             {sedia && tab === "hari" && <HariIni nama={nama} saya={jawatan[0]} isi={isi} kini={kini} onTanda={tanda} />}
             {sedia && tab !== "hari" && (!senarai.length ? <KeadaanKosong ikon={Users2} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini selepas dimuktamadkan." /> : <>
-              {senarai.length > 1 ? <div style={{ marginBottom: 16 }}><PilihBulan senarai={[...senarai].reverse()} nilai={id} onUbah={setId} /></div>
-                : <p style={{ margin: "0 2px 12px", fontSize: 17, fontWeight: "700", color: C.txt }}>{senarai[0].label}</p>}
+              <div style={{ marginBottom: 14 }}><PilihBulan senarai={senarai} nilai={id} onUbah={setId} /></div>
               {!bulan ? <SkeSenarai /> : tab === "jadual" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} /> : tab === "papan" ? <Papan bulan={bulan} /> : <RekodSaya nama={nama} bulan={bulan} kini={kini} />}
             </>)}
           </div>
