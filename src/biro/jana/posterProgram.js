@@ -1,7 +1,7 @@
 // Poster program besar yang dijana: latar gambar (gambarPoster.js) atau foto masjid sendiri, dalam bentuk telefon (1080×1440) dan TV (1920×1080).
 // Tulisan penting ≥ 38px pada telefon. Pada TV, tulisan dan gambar penceramah dijauhkan daripada tepi kerana sesetengah TV memotong tepi gambar.
 import { BLN, FON, muatTeks, penulis, lukisLogo, pastikanFon } from "./kertas.js"
-import { lukisKepalaDalam, muatImej, muatkanBaris } from "./foto.js"
+import { lukisKepalaDalam, lukisKepalaTimbul, muatImej, muatkanBaris, skalaTimbul } from "./foto.js"
 import { LATAR, failLatar } from "../gambarPoster.js"
 import { getNamaProgram } from "../program.js"
 import { tetamuSlot } from "../programBesar.js"
@@ -62,10 +62,12 @@ function susunKepala(ctx, m, { lebar, x, jajar, emas, z, maks }) {
   }
 }
 
-function lukisOrang(ctx, foto, cx, cy, r, { emas, isi }) {
-  const bulat = j => { ctx.beginPath(); ctx.arc(cx, cy, j, 0, Math.PI * 2) }
-  ctx.save(); bulat(r + r * 0.07); ctx.fillStyle = emas; ctx.fill()
-  bulat(r); ctx.fillStyle = `rgb(${isi})`; ctx.fill(); ctx.clip()
+function lukisOrang(ctx, foto, cx, cy, r, { emas, isi }, timbul) {
+  const bulat = j => { ctx.beginPath(); ctx.arc(cx, cy, j, 0, Math.PI * 2) }, tepi = Math.max(4, r * 0.045)
+  ctx.save(); bulat(r + tepi); ctx.fillStyle = emas; ctx.fill()
+  bulat(r); ctx.fillStyle = `rgb(${isi})`; ctx.fill()
+  if (timbul) { lukisKepalaTimbul(ctx, foto, cx, cy, r); return ctx.restore() }
+  ctx.clip()
   if (foto) lukisKepalaDalam(ctx, foto, cx, cy, r)
   else {
     ctx.fillStyle = "rgba(255,255,255,0.55)"
@@ -75,12 +77,13 @@ function lukisOrang(ctx, foto, cx, cy, r, { emas, isi }) {
   ctx.restore()
 }
 
-/** Penceramah: seorang dengan bulatan besar, atau senarai bagi forum. Bulatan tidak dilukis jika tiada seorang pun yang bergambar. */
+/** Penceramah: seorang dengan bulatan besar (kepalanya terkeluar sedikit jika gambarnya tanpa latar), atau senarai bagi forum. Bulatan tidak dilukis jika tiada seorang pun yang bergambar. */
 function susunPenceramah(ctx, tetamu, palet, { x, lebar, saiz, r: jejari, label, z }) {
   const n = tetamu.length
   if (!n) return { tinggi: 0, lukis() {} }
   const tulis = penulis(ctx), bergambar = n <= 4 && tetamu.some(t => t.foto)
-  const r = bergambar ? jejari[Math.min(n, 4) - 1] * z : 0, X = r ? x + r * 2.07 + 38 * z : x
+  const timbul = n === 1 && !!skalaTimbul(tetamu[0].foto)
+  const r = bergambar ? jejari[Math.min(n, 4) - 1] * z : 0, naik = timbul ? r * 0.3 : 0, X = r ? x + r * 2.07 + 38 * z : x
   const [mula, min] = saiz[n > 1 ? 1 : 0].map(s => Math.round(s * z)), sl = saiz[2]
   const muat = had => tetamu.map(t => muatTeks(ctx, t.nama, 800, lebar - (X - x), had, min))
   const baris = muat(Math.min(...muat(mula).map(b => b.saiz)))   // semua nama sama besar
@@ -88,11 +91,12 @@ function susunPenceramah(ctx, tetamu, palet, { x, lebar, saiz, r: jejari, label,
   const teks = b => b.baris.length * b.saiz * 1.2, sela = (r ? 18 : 12) * z
   const tinggi = baris.map(b => Math.max(r * 2.14, teks(b) + (sebaris && lb ? lb * 1.35 : 0)))
   return {
-    tinggi: tinggi.reduce((a, b) => a + b, 0) + sela * (n - 1) + (sebaris ? 0 : lb * 1.6),
+    tinggi: naik + tinggi.reduce((a, b) => a + b, 0) + sela * (n - 1) + (sebaris ? 0 : lb * 1.6),
     lukis(y) {
+      y += naik
       if (lb && !sebaris) { tulis("Penceramah", x, y + lb * 0.8, 600, lb, palet.emas); y += lb * 1.6 }
       baris.forEach((b, i) => {
-        if (r) lukisOrang(ctx, tetamu[i].foto, x + r * 1.07, y + tinggi[i] / 2, r, palet)
+        if (r) lukisOrang(ctx, tetamu[i].foto, x + r * 1.07, y + tinggi[i] / 2, r, palet, timbul)
         let ty = y + (tinggi[i] - teks(b) - (sebaris && lb ? lb * 1.35 : 0)) / 2
         if (sebaris && lb) { tulis("Penceramah", X, ty + lb * 0.8, 600, lb, palet.emas); ty += lb * 1.35 }
         for (const s of b.baris) { tulis(s, X, ty + b.saiz * 0.9, 800, b.saiz, PUTIH); ty += b.saiz * 1.2 }
@@ -109,7 +113,7 @@ function tulisanTelefon(ctx, m, palet, logo) {
   const sebaris = ctx.measureText(m.tarikh).width + ctx.measureText(m.masa).width + 50 <= had
   const masa = sebaris ? null : muatTeks(ctx, m.masa, 800, had, 44, 38), tarikh = muatTeks(ctx, m.tarikh, 800, had, 44, 38)
   const yT = 1314 - (masa ? masa.baris.length * 58 : 0), garis = yT - 68
-  const orang = susunPenceramah(ctx, m.tetamu, palet, { x: 60, lebar: had, saiz: [[54, 48], [46, 38], 36], r: [92, 62, 56, 50], label: true, z: 1 })
+  const orang = susunPenceramah(ctx, m.tetamu, palet, { x: 60, lebar: had, saiz: [[54, 48], [46, 38], 36], r: [116, 64, 58, 52], label: true, z: 1 })
   const atas = orang.tinggi ? garis - 30 - orang.tinggi : garis - 20
   return {
     bawahKepala: 80 + kepala.tinggi, atas,

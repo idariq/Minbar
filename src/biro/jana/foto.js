@@ -90,7 +90,7 @@ function kotakLutsinar(img) {
 }
 
 // Anggar kedudukan kepala (termasuk kopiah, serban atau tudung) daripada garis luar PNG tanpa latar.
-// Pulangkan {x, y, t, bawah} dalam piksel gambar asal: pusat kepala, tinggi kepala dan hujung bawah badan; null jika tidak yakin.
+// Pulangkan {x, y, t, bawah} dalam piksel gambar asal: pusat kepala, tinggi kepala dan hujung bawah badan (`terpotong` = puncak kepala dipotong tepi gambar); null jika tidak yakin.
 function kotakKepala(img) {
   if (img._kepala !== undefined) return img._kepala
   img._kepala = null
@@ -114,7 +114,7 @@ function kotakKepala(img) {
   const tinggi = Math.min(lebar * 1.75, Math.max(lebar * 1.3, (bahu < 0 ? bawah : bahu) - atas))
   const muka = baris.slice(atas + Math.round(lebar * 0.3), mata + 1)
   const pusat = muka.reduce((n, b) => n + b.kiri + b.lebar / 2, 0) / muka.length
-  return (img._kepala = { x: pusat * f, y: (atas + tinggi / 2) * f, t: tinggi * f, bawah: bawah * f })
+  return (img._kepala = { x: pusat * f, y: (atas + tinggi / 2) * f, t: tinggi * f, bawah: bawah * f, terpotong: atas === 0 && baris[0].lebar > lebar * 0.35 })
 }
 
 /** Gambar penceramah dalam bulatan: kepala di tengah-tengah. Pemanggil sudah memotong (clip) ke bentuk bulatan. */
@@ -125,6 +125,21 @@ export function lukisKepalaDalam(ctx, img, cx, cy, r) {
   const sk = Math.min((r * 1.7) / k.t, Math.max((r * 1.4) / k.t, r / (k.bawah - k.y)))
   const y = Math.max(cy, cy + r - (k.bawah - k.y) * sk)
   ctx.drawImage(img, cx - k.x * sk, y - k.y * sk, img.naturalWidth * sk, img.naturalHeight * sk)
+}
+
+/** Skala untuk kepala yang terkeluar di atas bulatan berjejari 1; 0 jika gambar tidak sesuai (ada latar, puncak kepala atau badan terpotong). */
+export function skalaTimbul(img) {
+  const k = img && adaLutsinarAtas(img) && kotakKepala(img)
+  if (!k || k.terpotong) return 0
+  const sk = Math.max(1.25 / k.t, 2.32 / (k.bawah - k.y + k.t / 2))   // badan mesti sampai ke bawah bulatan
+  return sk * k.t > 1.8 ? 0 : sk
+}
+/** Penceramah di dalam bulatan dengan kepala terkeluar di atasnya (0.3 jejari). Bulatan sudah dilukis oleh pemanggil. */
+export function lukisKepalaTimbul(ctx, img, cx, cy, r) {
+  const k = kotakKepala(img), sk = skalaTimbul(img) * r
+  ctx.save(); ctx.beginPath(); ctx.rect(cx - r * 0.72, cy - r * 2, r * 1.44, r * 2); ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip()
+  ctx.drawImage(img, cx - k.x * sk, cy - r * 1.3 - (k.y - k.t / 2) * sk, img.naturalWidth * sk, img.naturalHeight * sk)
+  ctx.restore()
 }
 
 // Gambar penceramah di dalam lengkung (ax, ay, aw, ah); pemanggil sudah memotong (clip) ke bentuk bingkai.
