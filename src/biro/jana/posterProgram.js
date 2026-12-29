@@ -7,7 +7,8 @@ import { getNamaProgram } from "../program.js"
 import { tetamuSlot } from "../programBesar.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari } from "../tarikh.js"
-import { SKALA } from "../drafPoster.js"
+import { SKALA, hiasanAwal } from "../drafPoster.js"
+import { lukisHiasan, lukisPemisah } from "./hiasan.js"
 
 const TELEFON = { W: 1080, H: 1440 }, TV = { W: 1920, H: 1080 }
 const PUTIH = "#ffffff"
@@ -20,7 +21,7 @@ export function maklumatPoster(slot, { iso, masa, masjid, senarai }) {
   const [thn, bln, hari] = (iso || "").split("-").map(Number)
   const malam = ["Maghrib", "Isyak"].includes(slot.waktu)
   return {
-    nama, jenis, tajuk: nama.slice(jenis.length).trim(), topik: slot.pengisian === nama ? "" : (slot.pengisian || "").trim(),
+    nama, jenis, hiasan: hiasanAwal(nama), tajuk: nama.slice(jenis.length).trim(), topik: slot.pengisian === nama ? "" : (slot.pengisian || "").trim(),
     tarikh: iso ? `${hariDari(iso)}${malam ? " malam" : ""}, ${hari} ${BLN[bln - 1]} ${thn}` : "",
     masa: masa || slot.waktu || "", masjid: masjid || "Masjid Parit Setongkat", siang: !malam && slot.waktu !== "Subuh",
     jemputan: /muslimat/i.test(nama) ? "Muslimat dijemput hadir" : "Muslimin dan Muslimat dijemput hadir",
@@ -51,7 +52,11 @@ function susunKepala(ctx, m, { lebar, x, jajar, emas, z, maks }) {
   for (let s = Math.round(maks * 0.78); t.baris.length > 1 && s >= maks * 0.4; s -= 2) { t = muatkanBaris(ctx, m.tajuk, fon, lebar, s, s); if (t.baris.length <= 2) break }
   const p = m.topik && muatTeks(ctx, m.topik, 600, lebar, Math.round((jajar === "center" ? 42 : 50) * z), Math.round((jajar === "center" ? 38 : 42) * z))
   const j = m.jenis ? (jajar === "center" ? 46 : 58) * z : 0, barisT = t.saiz * 1.02, barisP = p ? p.saiz * 1.24 : 0
+  ctx.font = fon(t.saiz)
+  const lebarBaris = t.baris.map(b => ctx.measureText(b).width)
   return {
+    /** Jarak dari tepi atas ke baris tajuk pertama yang lebih lebar daripada `l`; bahagian bawah tajuk jika tiada. */
+    batas(l) { const i = lebarBaris.findIndex(w => w > l); return j * 0.95 + t.saiz * 0.28 + (i < 0 ? t.baris.length : i) * barisT },
     tinggi: j * 0.95 + t.saiz * 0.2 + t.baris.length * barisT + (p ? p.saiz * 0.75 + p.baris.length * barisP : 0),
     lukis(y) {
       if (j) { tulis(m.jenis, x, y + j * 0.8, 700, j, emas, jajar); y += j * 0.95 }
@@ -122,11 +127,14 @@ function tulisanTelefon(ctx, m, palet, logo) {
   let skala = SKALA[m.saiz] || 1, orang = susun(skala)
   while (cariAtas(orang) < 110 + kepala.tinggi && skala > 0.8) orang = susun(skala -= 0.07)   // gambar besar dikecilkan jika tajuk panjang
   const atas = cariAtas(orang)
+  // tanpa jenis program, tajuk lebar diturunkan supaya tidak menyentuh hiasan di penjuru
+  const mula = !m.jenis && ["pelita", "ukiran"].includes(m.hiasan) && kepala.batas(W - 270) < 60 && atas >= 180 + kepala.tinggi ? 150 : 80
   return {
-    bawahKepala: 80 + kepala.tinggi, atas,
+    bawahKepala: mula + kepala.tinggi, atas, batas: l => mula + kepala.batas(l),
     lukis() {
-      kepala.lukis(80); orang.lukis(atas)
-      ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(60, garis, had, 2)
+      kepala.lukis(mula); orang.lukis(atas)
+      if (m.hiasan === "tiada") { ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(60, garis, had, 2) }
+      else lukisPemisah(ctx, W / 2, garis, had / 2, palet.emas)
       tulis(tarikh.baris.join(" "), 60, yT, 800, tarikh.saiz, PUTIH)
       if (masa) masa.baris.forEach((b, i) => tulis(b, 60, yT + 58 * (i + 1), 800, masa.saiz, palet.emas))
       else tulis(m.masa, W - 60, yT, 800, 44, palet.emas, "right")
@@ -248,6 +256,7 @@ export async function lukisPosterProgram(m, id, tv) {
   const ctx = canvas.getContext("2d"), teks = (tv ? tulisanTv : tulisanTelefon)(ctx, isi, l, logo)
   if (masjid) latarMasjid(ctx, foto, l, tv, teks, siang, fotoLangit)
   else latarGambar(ctx, foto, l, tv, teks)
+  if (m.hiasan !== "tiada") lukisHiasan(ctx, m.hiasan, { ...teks, W, H, tv, emas: l.emas, gelap: l.gelap })
   teks.lukis()
   return canvas.toDataURL("image/jpeg", 0.92)
 }

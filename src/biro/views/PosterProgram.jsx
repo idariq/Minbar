@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react"
-import { RotateCcw, Smartphone, Tv, Undo2 } from "lucide-react"
+import { RotateCcw, Undo2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import Medan from "../../components/ui/Medan.jsx"
-import { GAYA, SAIZ, TULISAN, terapUbahan, tukarTulisan, tulisanPoster, ubahanPoster } from "../drafPoster.js"
+import { GAYA, HIASAN, SAIZ, TULISAN, terapUbahan, tukarTulisan, tulisanPoster, ubahanPoster } from "../drafPoster.js"
 import { LATAR, failLatar } from "../gambarPoster.js"
+import { contohHiasan } from "../jana/hiasan.js"
 import { lukisPosterProgram, semakGambar } from "../jana/posterProgram.js"
 import PratontonPoster from "./PratontonPoster.jsx"
 
@@ -15,7 +16,9 @@ export default function PosterProgram({ poster, onTutup }) {
   return poster?.program ? <Draf poster={poster} onTutup={onTutup} /> : <PratontonPoster poster={poster} onTutup={onTutup} />
 }
 
-const BAHAGIAN = [["latar", "Latar"], ["gambar", "Gambar"], ["tulisan", "Tulisan"]]
+const BAHAGIAN = [["latar", "Latar"], ["hiasan", "Hiasan"], ["gambar", "Gambar"], ["tulisan", "Tulisan"]]
+
+const lukisContoh = kanvas => { if (kanvas) contohHiasan(kanvas, kanvas.dataset.id) }
 
 function Draf({ poster: { program, pilihan, latar, ubah: ubahAsal, simpanPoster }, onTutup }) {
   const { C } = useTheme()
@@ -69,10 +72,8 @@ function Draf({ poster: { program, pilihan, latar, ubah: ubahAsal, simpanPoster 
   const gelap = "rgba(8,18,32,0.72)"
   const pil = aktif => ({ minHeight: 44, border: "none", fontFamily: "inherit", fontWeight: "700", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap", flexShrink: 0, background: aktif ? "white" : "transparent", color: aktif ? C.navy : "white" })
   const kumpulan = { display: "flex", padding: 3, borderRadius: 25, background: gelap }
-  const segmen = (label, Ikon, nilai) => (
-    <button key={label} type="button" aria-pressed={tv === nilai} onClick={() => setTv(nilai)} style={{ ...pil(tv === nilai), padding: "0 16px", borderRadius: 22, fontSize: 16, gap: 8 }}>
-      <Ikon size={20} aria-hidden="true" /> {label}
-    </button>
+  const segmen = (label, nilai) => (
+    <button key={label} type="button" aria-pressed={tv === nilai} onClick={() => setTv(nilai)} style={{ ...pil(tv === nilai), padding: "0 16px", borderRadius: 22, fontSize: 16 }}>{label}</button>
   )
 
   // Gambar penceramah
@@ -89,21 +90,36 @@ function Draf({ poster: { program, pilihan, latar, ubah: ubahAsal, simpanPoster 
   return (
     <PratontonPoster onTutup={onTutup} sibuk={!siap} onLeret={d => setPilih(pilihan[(pilihan.indexOf(pilih) + d + pilihan.length) % pilihan.length])}
       poster={{ dataUrl: hasil.dataUrl, mesej: siap ? hasil.mesej : "", kekal: true, filename: `${program.nama}${tv ? " (TV)" : ""}.jpg` }}
-      atas={<div role="group" aria-label="Bentuk poster" style={kumpulan}>{segmen("Telefon", Smartphone, false)}{segmen("TV", Tv, true)}</div>}
+      atas={<div style={{ display: "flex", gap: 8 }}>
+        <div role="group" aria-label="Bentuk poster" style={kumpulan}>{segmen("Telefon", false)}{segmen("TV", true)}</div>
+        {(diubah || dahulu) && <button type="button" onClick={asal} aria-label={dahulu ? "Batal, guna semula ubahan saya" : "Kembali kepada poster asal"} style={{ ...pil(false), minHeight: 50, padding: "0 12px", borderRadius: 25, background: gelap, fontSize: 15, gap: 5 }}>
+              {dahulu ? <Undo2 size={18} aria-hidden="true" /> : <RotateCcw size={18} aria-hidden="true" />} {dahulu ? "Batal" : "Asal"}
+            </button>}
+      </div>}
       bawah={
         <div style={{ position: "relative", flexShrink: 0, paddingTop: 10, width: "100%", maxWidth: 760, margin: "0 auto" }}>
           <div style={{ display: "flex", justifyContent: "center", gap: 8, padding: "0 12px", marginBottom: 8 }}>
             <div role="group" aria-label="Ubah poster" style={kumpulan}>
               {BAHAGIAN.map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={bahagian === k} aria-haspopup={k === "tulisan" ? "dialog" : undefined} onClick={() => { setBahagian(k); if (k === "tulisan") setTulis(true) }}
-                  style={{ ...pil(bahagian === k), padding: "0 14px", borderRadius: 22, fontSize: 16 }}>{label}</button>
+                  style={{ ...pil(bahagian === k), padding: "0 13px", borderRadius: 22, fontSize: 16 }}>{label}</button>
               ))}
             </div>
-            {(diubah || dahulu) && <button type="button" onClick={asal} aria-label={dahulu ? "Batal, guna semula ubahan saya" : "Kembali kepada poster asal"} style={{ ...pil(false), minHeight: 50, padding: "0 12px", borderRadius: 25, background: gelap, fontSize: 15, gap: 5 }}>
-              {dahulu ? <Undo2 size={18} aria-hidden="true" /> : <RotateCcw size={18} aria-hidden="true" />} {dahulu ? "Batal" : "Asal"}
-            </button>}
           </div>
-          {bahagian === "gambar" ? (
+          {bahagian === "hiasan" ? (
+            <div role="group" aria-label="Hiasan poster" style={{ minHeight: 96, display: "flex", justifyContent: "center", gap: 8, padding: "4px 12px 0" }}>
+              {HIASAN.map(([h, label, penuh]) => {
+                const aktif = (ubah.hiasan || program.hiasan) === h
+                return (
+                  <button key={h} type="button" aria-label={penuh} aria-pressed={aktif} onClick={() => setUbah({ hiasan: h === program.hiasan ? undefined : h })}
+                    style={{ padding: 0, border: "none", background: "none", fontFamily: "inherit", fontSize: 14, fontWeight: "700", color: "white", cursor: "pointer", textAlign: "center" }}>
+                    <canvas ref={lukisContoh} data-id={h} width={168} height={168} style={{ display: "block", boxSizing: "border-box", width: 60, height: 60, borderRadius: 14, border: `3px solid ${aktif ? "white" : C.navy}`, marginBottom: 4 }} />
+                    <span style={{ display: "inline-block", padding: "1px 6px", borderRadius: 10, background: gelap }}>{label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          ) : bahagian === "gambar" ? (
             <div style={{ minHeight: 96, display: "flex", flexDirection: "column", justifyContent: "center", gap: 8 }}>
               {foto?.ada && <div role="group" aria-label="Gaya gambar penceramah" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "0 12px", scrollbarWidth: "none" }}>{gayaBoleh.map(([g, label, penuh]) => cip(label, gaya === g, () => setUbah({ gaya: g }), penuh))}</div>}
               {foto?.ada && gaya !== "tiada" && <div role="group" aria-label="Saiz gambar penceramah" style={{ display: "flex", gap: 6, padding: "0 12px" }}>{SAIZ.map(([s, label]) => cip(label, (ubah.saiz || "sedang") === s, () => setUbah({ saiz: s })))}</div>}

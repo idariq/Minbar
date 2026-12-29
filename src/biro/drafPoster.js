@@ -5,6 +5,9 @@
 export const GAYA = [["timbul", "Timbul", "Timbul, kepala terkeluar daripada bulatan"], ["bulat", "Bulatan"], ["bebas", "Tanpa bingkai"], ["tiada", "Tiada", "Tiada gambar"]]
 export const SAIZ = [["kecil", "Kecil"], ["sedang", "Sedang"], ["besar", "Besar"]]
 export const SKALA = { kecil: 0.8, sedang: 1, besar: 1.22 }
+export const HIASAN = [["bintang", "Bintang", "Corak bintang"], ["pelita", "Pelita", "Bintang dan pelita"], ["bingkai", "Bingkai", "Bingkai halus"], ["ukiran", "Ukiran", "Ukiran awan larat"], ["tiada", "Tiada", "Tiada hiasan"]]
+/** Hiasan awal: pelita untuk majlis sekitar Rejab, Syaaban dan Ramadan; corak bintang untuk yang lain. Iftar sudah ada pelita dalam gambarnya. */
+export const hiasanAwal = teks => (/israk|mikraj|nisfu|syaaban|ramadan|terawih|nuzul/i.test(teks) && !/iftar|berbuka/i.test(teks) ? "pelita" : "bintang")
 /** `wajib` = kosong bermaksud guna tulisan asal; yang lain boleh dikosongkan supaya tidak dipaparkan. */
 export const TULISAN = [
   { kunci: "tajuk", label: "Tajuk", had: 90, wajib: true },
@@ -26,13 +29,13 @@ export function tukarTulisan(m, ubah, kunci, teks) {
 
 /** Maklumat poster selepas diubah suai. */
 export function terapUbahan(m, ubah) {
-  const h = { ...m, gaya: ubah?.gaya, saiz: ubah?.saiz }
+  const h = { ...m, gaya: ubah?.gaya, saiz: ubah?.saiz, hiasan: HIASAN.some(([k]) => k === ubah?.hiasan) ? ubah.hiasan : m.hiasan }
   for (const { kunci, wajib } of TULISAN) { const t = tulisanPoster(m, ubah, kunci).trim(); h[kunci] = t || (wajib ? m[kunci] : "") }
   return h
 }
 
 /** `ubah` tanpa bahagian yang kosong, atau undefined jika tiada apa-apa yang diubah. */
-export function ubahanPoster({ gaya, saiz, tulisan } = {}) {
-  const u = { ...(gaya && { gaya }), ...(saiz && saiz !== "sedang" && { saiz }), ...(tulisan && Object.keys(tulisan).length && { tulisan }) }
+export function ubahanPoster({ hiasan, gaya, saiz, tulisan } = {}) {
+  const u = { ...(hiasan && { hiasan }), ...(gaya && { gaya }), ...(saiz && saiz !== "sedang" && { saiz }), ...(tulisan && Object.keys(tulisan).length && { tulisan }) }
   return Object.keys(u).length ? u : undefined
 }
