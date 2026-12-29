@@ -438,7 +438,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const dalamPapan = papanIsi && !skrinLebar && (!dikunci || tab === "jadual")
 
   return (
-    <div data-tiada-leret={(mengisi && (!skrinLebar || sorok)) || undefined} style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <BarTajuk tajuk="Pegawai" kanan={<ButangTajuk aria-label={dikunci ? "Kongsi papan" : "Lihat papan"} disabled={menjana} onClick={lihatPapan}>{dikunci ? "Kongsi" : "Papan"}</ButangTajuk>}
         amaran={!!statusSimpan} sub={statusSimpan ? "Gagal simpan" : simpanLoading ? "Menyimpan…" : adaUbah ? "Belum disimpan" : merancang ? ayatSiap(data) || "Rancangan disimpan" : dikunci ? "Sudah dikunci" : `${sudahIsi} daripada ${semua.length} waktu diisi`} />
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />

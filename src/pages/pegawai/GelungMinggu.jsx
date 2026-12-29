@@ -77,7 +77,7 @@ export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children 
 
   const lekat = { overflowY: "auto", overflowX: "clip", scrollSnapType: "y mandatory", overscrollBehaviorY: "contain" }
   return (
-    <div ref={luar} data-tiada-leret onScroll={tatal} onPointerDown={() => { sasaran.current = null }}
+    <div ref={luar} onScroll={tatal} onPointerDown={() => { sasaran.current = null }}
       style={{ flex: 1, minHeight: 0, ...(ringkas ? lekat : { overflow: "clip" }) }}>
       <div ref={refKepala} style={{ scrollSnapAlign: "start" }}>{kepala}</div>
       <div ref={dalam} onScroll={tatal} onTouchStart={() => { sentuh.current = { i: semasa.current, atas: dalam.current.scrollTop } }} onTouchEnd={lepas} className="gelung-minggu" style={{ "--tinggi-minggu": `${ukur?.tinggi ?? MIN}px`, ...(!ringkas && { ...lekat, height: ukur?.tinggi ?? MIN, scrollbarWidth: "none" }) }}>{children}</div>
