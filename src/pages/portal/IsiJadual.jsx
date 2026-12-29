@@ -119,10 +119,10 @@ export default function IsiJadual({ bulan, onSimpan, onTutup }) {
       <BarTajuk tajuk={bulan.label} onKembali={tutup} amaran={status === "gagal"} sub={status === "gagal" ? "Belum disimpan" : status === "menyimpan" || belum ? "Menyimpan…" : `Isi ${sebut(peranan)} · Disimpan`}
         kanan={!skrinLebar && <ButangTajuk aria-label="Pusing: isi melintang" onClick={lintang.masuk}>Pusing</ButangTajuk>} />
       <BannerSimpan status={status === "gagal" ? { jenis: "ralat" } : null} onCubaLagi={() => hantar()} />
-      <PapanIsi portal hanya={hanya} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={sekarangMalaysia().iso} onIsi={isi} onUndur={undur} bolehUndur={lalu.length > 0} lintang={lintang} sasaran={ayatSasaran(data)}
+      <PapanIsi portal hanya={hanya} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={sekarangMalaysia().iso} onIsi={isi} onUndur={undur} bolehUndur={lalu.length > 0} lintang={lintang}
         tabMinggu={<TabMinggu minggu={minggu} ke={mingguKe} onKe={setMingguKe} />}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <p style={{ flex: 1, margin: 0, fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}><strong style={{ color: C.txt }}>{sudah ? "Sudah ditanda siap" : `${siap} daripada ${jumlah} hari siap`}</strong>{skrinLebar && <><br />{ayatSasaran(data)}</>}</p>
+          <p style={{ flex: 1, margin: 0, fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}><strong style={{ color: C.txt }}>{sudah ? "Sudah ditanda siap" : `${siap} daripada ${jumlah} hari siap`}</strong>{skrinLebar ? <><br />{ayatSasaran(data)}</> : !penuh && ` · ${ayatSasaran(data, true)}`}</p>
           {penuh && !sudah && <Butang saiz="sm" ikon={Check} penuh={false} disabled={status === "menyimpan"} onClick={tandaSiap} style={{ flexShrink: 0, fontSize: 15 }}>Tandakan siap</Butang>}
         </div>
         {tindih.length > 0 && <p role="status" style={{ margin: "8px 0 0", padding: "8px 12px", borderRadius: 14, background: C.warningLt, color: C.warningTxt, fontSize: 15, lineHeight: 1.45 }}>Nama imam dan bilal sama: {tindih.slice(0, 5).join("; ")}{tindih.length > 5 && `; dan ${tindih.length - 5} hari lagi`}.</p>}

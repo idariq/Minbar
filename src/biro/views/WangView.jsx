@@ -1,9 +1,10 @@
 import { useState } from "react"
-import { ArrowDownLeft, ArrowUpRight, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, FileText, Link2, Plus, Wallet } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, CheckCheck, ChevronDown, ChevronUp, Eye, FileText, Link2, Plus, Wallet } from "lucide-react"
 import { Kumpulan, PetakIkon } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import DuaButang from "../../components/ui/DuaButang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
+import BarisBulan from "../../components/BarisBulan.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BarisKuliah from "./BarisKuliah.jsx"
 import HelaianAgihan from "./HelaianAgihan.jsx"
@@ -65,13 +66,8 @@ export default function WangView(p) {
   }
 
   const h2 = { fontSize: 19, fontWeight: "800", color: C.txt, lineHeight: 1.35 }
-  const bulat = aktif => ({ width: 44, height: 44, borderRadius: 22, border: `1px solid ${C.border}`, background: C.card, color: C.txt, cursor: aktif ? "pointer" : "default", opacity: aktif ? 1 : 0.35, display: "grid", placeItems: "center", flexShrink: 0 })
   const butang = { minHeight: 52, borderRadius: 16, fontSize: 16, padding: "8px 10px" }
   const pautan = { minHeight: 46, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }
-  const anak = arah => {
-    const b = bulanSebelah(arah)
-    return <button type="button" disabled={!b} onClick={() => tukarBulan(b)} aria-label={arah < 0 ? "Bulan sebelum" : "Bulan berikut"} style={bulat(!!b)}>{arah < 0 ? <ChevronLeft size={22} aria-hidden="true" /> : <ChevronRight size={22} aria-hidden="true" />}</button>
-  }
   const bukaSlot = id => setHelai({ jenis: "slot", slotId: id })
   const barisKuliah = x => <BarisKuliah key={x.slot.id} slot={x.slot} iso={x.iso} {...butiranSlot(x.slot, penceramahList)} atas={[x.iso ? `${hariDari(x.iso)}, ${formatTarikh(x.iso)}` : "Tiada tarikh", labelKelas(x.slot)].filter(Boolean).join(", ")} onClick={() => bukaSlot(x.slot.id)} />
   const baris = (kunci, tajuk, sub, jumlah, masuk, kanan, klik) => (
@@ -101,11 +97,7 @@ export default function WangView(p) {
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
       <BarTajuk tajuk="Bendahari" sub={teksSimpan} amaran={!!statusSimpan} />
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 20px 28px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "2px 0 14px" }}>
-        {anak(-1)}
-        <button type="button" onClick={bukaSenarai} style={{ ...pautan, flex: 1, minWidth: 0, justifyContent: "center", fontSize: 17, color: C.txt }}>{bulanAktif.label}<ChevronDown size={18} color={C.txtMuted} aria-label="Pilih bulan" /></button>
-        {anak(1)}
-      </div>
+      <BarisBulan label={bulanAktif.label} sebelah={bulanSebelah} onTukar={b => tukarBulan(b)} onSenarai={bukaSenarai} style={{ margin: "2px auto 14px" }} />
 
       <section aria-label={utama.label} style={{ background: kurang ? C.warningLt : C.rona.hijau[0], margin: "0 -6px", border: "4px solid white", borderRadius: 26, padding: "18px 20px 8px", boxShadow: "0 6px 16px rgba(15,35,64,0.22)" }}>
         <div style={{ fontSize: 16, fontWeight: "700", color: C.txt }}>{utama.label}</div>

@@ -1,11 +1,12 @@
 import { useState } from "react"
-import { CalendarDays, MoonStar, ChevronRight, FileText, Image, Megaphone, MessageCircle, Plus, Share2, Users } from "lucide-react"
+import { CalendarDays, MoonStar, ChevronRight, FileText, Image, Megaphone, MessageCircle, Plus, Users } from "lucide-react"
 import { PetakIkon, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { BarisPilih } from "../../components/ui/Borang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
-import BarTajuk, { TajukBulan } from "../../components/layout/BarTajuk.jsx"
+import BarisBulan from "../../components/BarisBulan.jsx"
+import BarTajuk, { ButangTajuk } from "../../components/layout/BarTajuk.jsx"
 import TabMinggu from "../../components/TabMinggu.jsx"
 import KepingKuliah from "./KepingKuliah.jsx"
 import BorangProgram from "./BorangProgram.jsx"
@@ -112,11 +113,9 @@ export default function JadualView(p) {
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-      <BarTajuk sub={teksSimpan} amaran={!!statusSimpan} tajuk={<TajukBulan label={bulanAktif.label} onTekan={bukaSenarai} />} />
+      <BarTajuk sub={teksSimpan} amaran={!!statusSimpan} tajuk="Kuliah" kanan={<ButangTajuk onClick={() => setHelai({ jenis: "kongsi" })}>Kongsi</ButangTajuk>} />
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "6px 20px 28px" }}>
-      <div style={{ display: "flex", gap: 10, margin: "0 0 18px" }}>
-        <button type="button" onClick={() => setHelai({ jenis: "kongsi" })} style={butangAtas}><Share2 size={20} aria-hidden="true" /> Kongsi</button>
-      </div>
+      <BarisBulan label={bulanAktif.label} sebelah={bulanSebelah} onTukar={b => tukarBulan(b)} onSenarai={bukaSenarai} style={{ margin: "0 auto 12px" }} />
 
       <div ref={bekas}>
       <TabMinggu minggu={semuaMinggu} ke={ke - 1} onKe={keMinggu} style={{ padding: 0 }} />

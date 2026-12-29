@@ -10,7 +10,8 @@ import { Kumpulan, LencanaWaktu, TajukHari } from "../components/ui/Kumpulan.jsx
 import { useTheme } from "../context/ThemeContext.jsx"
 import BannerSimpan from "../components/BannerSimpan.jsx"
 import SenaraiBulan from "../components/SenaraiBulan.jsx"
-import BarTajuk, { ButangTajuk, TajukBulan } from "../components/layout/BarTajuk.jsx"
+import BarisBulan from "../components/BarisBulan.jsx"
+import BarTajuk, { ButangTajuk } from "../components/layout/BarTajuk.jsx"
 import BarisTindakan from "../components/ui/BarisTindakan.jsx"
 import { Baris } from "../components/ui/Borang.jsx"
 import Butang from "../components/ui/Butang.jsx"
@@ -196,6 +197,13 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     setLoading(false)
   }
 
+  // Senarai bulan: terbaharu dahulu
+  function bulanSebelah(arah) {
+    const i = bulanList.findIndex(b => b.id === bulanAktif?.id)
+    return i < 0 ? undefined : bulanList[i - arah]
+  }
+  async function tukarBulan(b) { if (await bolehTutup()) bukaBulan(b) }
+
   async function buatBulanBaru() {
     if (!formBulan.bulan) return
     setSimpanLoading(true)
@@ -380,7 +388,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   // ── MEMUAT ──
   if (loading) return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: C.bg }}>
-      <BarTajuk tajuk="Imam dan bilal" sub="Jadual setiap bulan" />
+      <BarTajuk tajuk="Pegawai" sub="Jadual imam dan bilal" />
       <SkeSenarai />
     </div>
   )
@@ -422,21 +430,27 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const { siap: hariSiap, jumlah: jumlahHari } = hariLengkap(data)
 
   const tabMinggu = <TabMinggu minggu={senaraiMinggu} ke={mingguKe} onKe={setMingguKe} />
+  const atasan = <>
+    <BarisBulan label={bulanAktif?.label} sebelah={bulanSebelah} onTukar={tukarBulan} onSenarai={keSenarai} style={{ margin: "0 auto", padding: "2px 20px 6px" }} />
+    {dikunci && <TabBaris label="Paparan" aktif={tab} onTukar={setTab} tab={[{ kunci: "papan", label: "Papan" }, { kunci: "jadual", label: "Ganti" }, { kunci: "rekod", label: "Rekod" }]} />}
+  </>
+  // Di telefon, baris ini ditatal bersama papan jika skrin terlalu pendek untuk lima waktu
+  const dalamPapan = papanIsi && !skrinLebar && (!dikunci || tab === "jadual")
 
   return (
     <div data-tiada-leret={(mengisi && (!skrinLebar || sorok)) || undefined} style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <BarTajuk tajuk={<TajukBulan label={bulanAktif?.label} onTekan={keSenarai} />} kanan={<ButangTajuk aria-label={dikunci ? "Kongsi papan" : "Lihat papan"} disabled={menjana} onClick={lihatPapan}>{dikunci ? "Kongsi" : "Papan"}</ButangTajuk>}
+      <BarTajuk tajuk="Pegawai" kanan={<ButangTajuk aria-label={dikunci ? "Kongsi papan" : "Lihat papan"} disabled={menjana} onClick={lihatPapan}>{dikunci ? "Kongsi" : "Papan"}</ButangTajuk>}
         amaran={!!statusSimpan} sub={statusSimpan ? "Gagal simpan" : simpanLoading ? "Menyimpan…" : adaUbah ? "Belum disimpan" : merancang ? ayatSiap(data) || "Rancangan disimpan" : dikunci ? "Sudah dikunci" : `${sudahIsi} daripada ${semua.length} waktu diisi`} />
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
-      {dikunci && <TabBaris label="Paparan" aktif={tab} onTukar={setTab} tab={[{ kunci: "papan", label: "Papan" }, { kunci: "jadual", label: "Ganti" }, { kunci: "rekod", label: "Rekod" }]} />}
+      {!dalamPapan && atasan}
       {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onPenuh={lihatPapan} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} /></div> : <>
       {papanIsi ? (
-        <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={tabMinggu}
-          lintang={lintang} sasaran={ayatSasaran(data)}>
+        <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={dalamPapan ? <>{atasan}{tabMinggu}</> : tabMinggu}
+          lintang={lintang}>
           {merancang && (
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <p style={{ flex: 1, margin: 0, fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}><strong style={{ color: C.txt }}>{hariSiap} daripada {jumlahHari} hari siap</strong>{skrinLebar && <><br />{ayatSasaran(data)}</>}</p>
+              <p style={{ flex: 1, margin: 0, fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}><strong style={{ color: C.txt }}>{hariSiap} daripada {jumlahHari} hari siap</strong>{skrinLebar ? <><br />{ayatSasaran(data)}</> : hariSiap < jumlahHari && ` · ${ayatSasaran(data, true)}`}</p>
               {(skrinLebar || hariSiap === jumlahHari) && <Butang varian={hariSiap === jumlahHari ? "utama" : "sekunder"} saiz="sm" ikon={Lock} penuh={false} aria-label="Kunci sebagai Jadual Asal" disabled={simpanLoading} onClick={kunci} style={{ flexShrink: 0, fontSize: 15 }}>Kunci</Butang>}
             </div>
           )}
