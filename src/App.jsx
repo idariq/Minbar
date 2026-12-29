@@ -39,7 +39,7 @@ function AppDalaman() {
   const [sorokNav, setSorokNav] = useState(false) // skrin kerja penuh (mengisi jadual pegawai di telefon)
   const penjagaRef = useRef(null) // fungsi daftar halaman aktif: pulang ke aras atas / sahkan perubahan belum simpan; false = batal
   const daftarPenjaga = useCallback(fn => { penjagaRef.current = fn }, [])
-  const [buka, setBuka] = useState(null) // { id?, tab?, slotId?, senarai? } — apa yang diminta dibuka dalam tab Kuliah/Pegawai/Bendahari
+  const [buka, setBuka] = useState(null) // { id?, tab?, slotId?, senarai?, ubah? } — apa yang diminta dibuka dalam tab Kuliah/Pegawai/Bendahari
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -48,7 +48,8 @@ function AppDalaman() {
   }, [])
 
   // Butang kembali sistem pada tab selain Utama → pulang ke Utama (bukan keluar apl)
-  useKembaliSistem(!!session && !pautanLama && !portalToken && tab !== "utama", () => setTab("utama"))
+  // Jadual pegawai disimpan dengan butang Simpan, jadi perubahan yang belum disimpan ditanya dahulu
+  useKembaliSistem(!!session && !pautanLama && !portalToken && tab !== "utama", () => (tab === "pegawai" ? tukarTab("utama") : setTab("utama")))
 
   // (Templat dan rujukan mendaftarkan butang kembalinya sendiri dalam BiroPendidikan.)
   const dalamBulan = tab === "kuliah" || tab === "wang"
@@ -106,7 +107,7 @@ function AppDalaman() {
           daftarPenjaga={daftarPenjaga}
           onBukaBulan={(id, sasaran) => { setBuka({ id, ...sasaran }); setTab(sasaran?.tab === "kewangan" ? "wang" : "kuliah") }}
           onKeKuliah={() => setTab("kuliah")}
-          onKePegawai={() => setTab("pegawai")}
+          onKePegawai={() => { setBuka({ ubah: true }); setTab("pegawai") }}
           onKeTetapan={() => setTab("tetapan")}
         />
       )}

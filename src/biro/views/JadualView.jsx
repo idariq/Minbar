@@ -1,11 +1,12 @@
 import { useState } from "react"
-import { CalendarDays, MoonStar, ChevronDown, ChevronLeft, ChevronRight, FileText, Image, Megaphone, MessageCircle, Plus, Share2, Users } from "lucide-react"
+import { CalendarDays, MoonStar, ChevronRight, FileText, Image, Megaphone, MessageCircle, Plus, Share2, Users } from "lucide-react"
 import { PetakIkon, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { BarisPilih } from "../../components/ui/Borang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
-import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import BarTajuk, { TajukBulan } from "../../components/layout/BarTajuk.jsx"
+import TabMinggu from "../../components/TabMinggu.jsx"
 import KepingKuliah from "./KepingKuliah.jsx"
 import BorangProgram from "./BorangProgram.jsx"
 import BorangSlot from "./BorangSlot.jsx"
@@ -50,6 +51,9 @@ export default function JadualView(p) {
     const hari = [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(dari, arah * 7 + n)).filter(dalamBulan)
     return hari.includes(hariIni) ? hariIni : hari[0]
   }
+  const akhirBulan = new Date(+bulan.slice(0, 4), +bulan.slice(5), 0).getDate()
+  const semuaMinggu = Array.from({ length: Math.ceil(akhirBulan / 7) }, (_, i) => ({ ke: i + 1, julat: [...new Set([i * 7 + 1, Math.min(i * 7 + 7, akhirBulan)])].join("–") }))
+  const keMinggu = i => { if (i !== ke - 1) setHariPilih(hariSebelah(i - ke + 1)) }
   function pindah(arah) {
     const hari = hariSebelah(arah)
     if (hari) return setHariPilih(hari)
@@ -80,7 +84,6 @@ export default function JadualView(p) {
   const mingguWa = helai?.jenis === "wa" ? mingguJadual(data, bulan).sort((a, b) => kiniDalam(b) - kiniDalam(a) || a.ke - b.ke) : []
 
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
-  const bulat = aktif => ({ width: 44, height: 44, borderRadius: 22, border: `1px solid ${C.border}`, background: C.card, color: C.txt, cursor: aktif ? "pointer" : "default", opacity: aktif ? 1 : 0.35, display: "grid", placeItems: "center", flexShrink: 0 })
   const pautan = { minHeight: 44, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }
   const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} {...butiranSlot(x.slot, penceramahList)} gambarUrl={gambarSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
   const jalurHari = (hari7, dipilih) => (
@@ -109,29 +112,16 @@ export default function JadualView(p) {
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-      <BarTajuk sub={teksSimpan} amaran={!!statusSimpan} tajuk={
-        <button type="button" onClick={bukaSenarai} style={{ minHeight: 44, border: "none", background: "none", padding: 0, color: "inherit", font: "inherit", letterSpacing: "inherit", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
-          {bulanAktif.label}<ChevronDown size={24} aria-label="Pilih bulan" style={{ flexShrink: 0 }} />
-        </button>
-      } />
+      <BarTajuk sub={teksSimpan} amaran={!!statusSimpan} tajuk={<TajukBulan label={bulanAktif.label} onTekan={bukaSenarai} />} />
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "6px 20px 28px" }}>
       <div style={{ display: "flex", gap: 10, margin: "0 0 18px" }}>
         <button type="button" onClick={() => setHelai({ jenis: "kongsi" })} style={butangAtas}><Share2 size={20} aria-hidden="true" /> Kongsi</button>
       </div>
 
       <div ref={bekas}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <button type="button" onClick={() => pindah(-1)} disabled={!bolehUndur} aria-label="Minggu sebelum" style={bulat(bolehUndur)}><ChevronLeft size={22} aria-hidden="true" /></button>
-        <div style={{ flex: 1, textAlign: "center" }}>
-          <div aria-live="polite" style={{ color: C.txt }}>
-            <div style={{ fontSize: 18, lineHeight: 1.3, fontWeight: "800" }}>Minggu {ke}</div>
-            <div style={{ fontSize: 15, lineHeight: 1.3, fontWeight: "600" }}>{+hariMinggu[0].slice(8)}{hariMinggu.length > 1 ? " – " : " "}{hariMinggu.length > 1 ? formatTarikh(hariMinggu[hariMinggu.length - 1]) : formatTarikh(hariMinggu[0]).split(" ")[1]}</div>
-          </div>
-        </div>
-        <button type="button" onClick={() => pindah(1)} disabled={!bolehMaju} aria-label="Minggu berikut" style={bulat(bolehMaju)}><ChevronRight size={22} aria-hidden="true" /></button>
-      </div>
+      <TabMinggu minggu={semuaMinggu} ke={ke - 1} onKe={keMinggu} style={{ padding: 0 }} />
 
-      <div style={{ overflowX: "clip", margin: "12px -20px 8px", padding: "0 20px" }}>
+      <div style={{ overflowX: "clip", margin: "10px -20px 8px", padding: "0 20px" }}>
         <div ref={landasan} style={{ position: "relative" }}>
           {jalurHari(minggu, hariPilih)}
           {jiran && <div inert aria-hidden="true" style={jiran.gaya}>{hariSebelah(jiran.arah) ? jalurHari(minggu.map(iso => tambahHari(iso, jiran.arah * 7)), hariSebelah(jiran.arah))

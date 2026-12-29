@@ -4,6 +4,7 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 import { useSkrinLebar } from "../../hooks/useSkrinLebar.js"
+import IkonPegawai from "./IkonPegawai.jsx"
 import GelungMinggu from "./GelungMinggu.jsx"
 import { NAMA_WAKTU, PERANAN, diganti, gantiAuto, kuota, mingguPaparan, namaPapan, ronaPegawai, semuaPegawai } from "../../biro/pegawai.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
@@ -36,14 +37,14 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   const kolumNama = hanya ? PERANAN.filter(([p]) => p === hanya) : kolum, bersama = hanya && !lebar
 
   useKembaliSistem(lintang, keluar)
-  // Tanpa bar bawah, nama berada di hujung skrin: notis dinaikkan supaya tidak menutup nama yang perlu ditekan
-  const refBar = useRef(null), sorokNav = lintang || (!lebar && !dikunci)
+  // Nama berada di bawah skrin: notis dinaikkan supaya tidak menutup nama yang perlu ditekan
+  const refBar = useRef(null), naikNotis = lintang || (!lebar && !dikunci)
   useEffect(() => {
     const akar = document.documentElement
-    if (!sorokNav || !refBar.current) return undefined
-    akar.style.setProperty("--ruang-notis", `${refBar.current.offsetHeight}px`)
+    if (!naikNotis || !refBar.current) return undefined
+    akar.style.setProperty("--ruang-notis", `${Math.round(window.innerHeight - refBar.current.getBoundingClientRect().top)}px`)
     return () => akar.style.removeProperty("--ruang-notis")
-  }, [sorokNav, lintang, perluPusing])
+  }, [naikNotis, lintang, perluPusing])
   // Mod melintang bermula pada baris papan yang mengandungi minggu yang sedang dibuka
   const refBaris = useRef(null)
   const terbuka = lintang && !perluPusing
@@ -143,14 +144,17 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
           {tabMinggu}
           <div style={{ padding: "0 20px 4px" }}>
             {hanya ? <p style={{ margin: "0 2px 4px", fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}>Nama kecil di bawah ialah {hanya === "imam" ? "bilal" : "imam"} waktu itu.</p>
-              : <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} style={{ margin: 0 }} />}
+              : <div style={{ display: "flex", gap: 8 }}>
+                <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} style={{ margin: 0, flex: 1, minWidth: 0 }} />
+                {!portal && !dikunci && <button type="button" onClick={modLintang.masuk} aria-label="Isi melintang" style={{ ...alat, flex: "none", padding: "0 13px", borderRadius: 19, color: C.navyTxt, fontSize: 15, fontFamily: "inherit" }}><RotateCw size={18} aria-hidden="true" />Melintang</button>}
+              </div>}
           </div>
         </>}>
           {minggu.map(papanMinggu)}
         </GelungMinggu>
       )}
 
-      <div ref={refBar} role="group" aria-label="Nama untuk diisi" data-tiada-leret style={{ flexShrink: 0, padding: ringkas ? "6px 12px calc(12px + env(safe-area-inset-bottom))" : "8px 12px 10px", background: C.card, color: C.txt, borderTop: `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
+      <div ref={refBar} role="group" aria-label="Nama untuk diisi" data-tiada-leret style={{ flexShrink: 0, padding: ringkas ? (portal ? "6px 12px calc(12px + env(safe-area-inset-bottom))" : "6px 12px 8px") : "8px 12px 10px", background: C.card, color: C.txt, borderTop: `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
         <div style={{ display: "flex", alignItems: "center", gap: ringkas ? 7 : 12, marginBottom: ringkas ? 6 : 7, minHeight: ringkas ? 46 : undefined }}>
           <p role="status" className={ringkas && onSimpan ? "sr-only" : undefined} style={ringkas && onSimpan ? undefined : { flex: 1, margin: "0 2px", fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}>{petunjuk}{ringkas && !kuas && <><br />{sasaran}</>}</p>
           {lebar && barisAlat}
@@ -183,7 +187,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
       const pilih = kuas?.p === p && kuas.nama === n, [latar, teks] = ronaPegawai(n, p, tim) ? C.rona[ronaPegawai(n, p, tim)] : [C.bg, C.txt]
       return (
         <button key={n} type="button" aria-pressed={pilih} onClick={() => setKuas(pilih ? null : { p, nama: n })} style={{ flex: 1, minWidth: 0, minHeight: 50, padding: lintang ? "4px 0" : "4px 2px", borderRadius: 13, border: `1px solid ${C.border}`, background: latar, color: teks, fontSize: lintang ? "clamp(13px, 1.7vw, 14px)" : 15, lineHeight: 1.2, fontWeight: "700", letterSpacing: lintang ? "-0.04em" : "-0.02em", cursor: "pointer", overflowWrap: "anywhere", ...(pilih && terpilih) }}>
-          {n}{!dikunci && <span style={{ display: "block", fontSize: 13, fontWeight: "600" }}>{k[n] || 0}</span>}
+          {n}<span style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 4, fontSize: 13, fontWeight: "600" }}><IkonPegawai nama={n} peranan={p} tim={tim} saiz={20} />{!dikunci && (k[n] || 0)}</span>
         </button>
       )
     })
@@ -234,7 +238,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
                       aria-label={`${s.hari}, ${formatTarikh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama || "belum diisi"}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}${sama ? ", nama imam dan bilal sama" : ""}${rakan ? `, ${p === "imam" ? "bilal" : "imam"} ${rakan}` : ""}`}
                       style={{ flex: 1, minWidth: 0, padding: 1.5, border: "none", background: "none", cursor: "pointer", ...(bersama && { display: "flex", flexDirection: "column" }) }}>
                       <span style={{ ...(bersama ? { flex: 1, minHeight: 0, width: "100%", boxSizing: "border-box" } : { height: "100%" }), borderRadius: 8, background: kunciRakan ? "transparent" : latar, color: kunciRakan ? C.txtMuted : teks, border: kunciRakan ? (awas || sama ? `2px solid ${C.danger}` : `1px solid ${C.border}`) : sama ? `3px solid ${C.danger}` : ganti ? `2.5px solid ${C.txt}` : nama ? `1px solid ${rona ? "transparent" : C.medanTepi}` : `1px dashed ${C.medanTepi}`,
-                        display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.1, fontSize: nama.length > 7 && !lebar ? 11.5 : lintang ? "clamp(11.5px, 1.65vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: "-0.05em" }}>{nama}</span>
+                        display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.1, fontSize: nama.length > 7 && !lebar ? 11.5 : lintang ? "clamp(11.5px, 1.65vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: "-0.05em", ...(!bersama && { flexDirection: "column", gap: 1 }) }}>{!bersama && <IkonPegawai className="ikon-kotak" nama={nama} peranan={p} tim={tim} saiz={20} />}{nama}</span>
                       {bersama && <span aria-hidden="true" style={{ width: "100%", height: 15, borderRadius: 5, overflow: "hidden", whiteSpace: "nowrap", textAlign: "center", fontSize: 11.5, lineHeight: "15px", letterSpacing: "-0.04em", fontWeight: awas || sama ? "800" : "500", color: awas || sama ? C.danger : C.txtMuted }}>{rakan}</span>}
                     </button>
                   )

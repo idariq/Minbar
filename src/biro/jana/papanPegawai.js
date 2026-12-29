@@ -1,7 +1,8 @@
 // Papan imam dan bilal: satu gambar melintang (nisbah A4) yang meniru papan magnet di masjid.
-// Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
+// Setiap nama ada ikon jawatannya, seperti magnet. Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
 import { NAMA_WAKTU, PERANAN, diganti, kuota, semuaSlot } from "../pegawai.js"
 import { jawatanBagi, timData } from "../timPegawai.js"
+import { jenisIkon, lukisIkon } from "../ikonPegawai.js"
 import { muatImej } from "./foto.js"
 import { BLN, FON, KELABU, MERAH, TINTA, lukisLogo, pastikanFon, penulis } from "./kertas.js"
 
@@ -20,8 +21,18 @@ export function barisPapan(bulan) {
   return Array.from({ length: 5 }, (_, i) => petak.slice(i * 7, i * 7 + 7)).filter(m => m.some(Boolean))
 }
 
-/** Lukis papan sebulan. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
-export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, tajuk = "Jadual Imam dan Bilal" }) {
+/** Ukuran gambar papan: `kepala` = mula baris nama hari, `atas`/`bawah` = sempadan petak, `kiri` = tepi kanan lajur waktu. */
+export const UKURAN = { L, T, kiri: TEPI + LAJUR_WAKTU, kepala: KEPALA - 8, atas: KEPALA + BAR_HARI, bawah: T - KAKI }
+
+/** Titik tengah hari itu dalam gambar, atau null jika di luar bulan. */
+export function letakHari(bulan, iso) {
+  if (!iso?.startsWith(bulan)) return null
+  const minggu = barisPapan(bulan), r = minggu.findIndex(m => m.includes(+iso.slice(8))), c = minggu[r].indexOf(+iso.slice(8))
+  return { x: UKURAN.kiri + (c + 0.5) * (L - TEPI - UKURAN.kiri) / 7, y: UKURAN.atas + (r + 0.5) * (UKURAN.bawah - UKURAN.atas) / minggu.length }
+}
+
+/** Lukis papan sebulan. `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
+export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, hariIni, tajuk = "Jadual Imam dan Bilal" }) {
   const data = asal ? { tim: semasa.tim, minggu: [{ slots: semuaSlot(semasa).map(s => ({ ...s, imam: s.imamAsal, bilal: s.bilalAsal })) }] } : semasa
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), tulis = penulis(ctx)
@@ -63,8 +74,9 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
     m.forEach((h, c) => {
       if (!h) return
       const x = gx + c * lajur
-      kotak(x + 6, y + 6, lajur - 12, tarikhT - 10, "#e9e3da", TINTA)
-      tulis(String(h), x + lajur / 2, y + 34, 800, 30, TINTA, "center")
+      const kini = hariIni === `${bulan}-${String(h).padStart(2, "0")}`
+      kotak(x + 6, y + 6, lajur - 12, tarikhT - 10, kini ? "#1e3a5f" : "#e9e3da", TINTA)
+      tulis(kini ? `${h}  Hari ini` : String(h), x + lajur / 2, y + 34, 800, 30, kini ? "#ffffff" : TINTA, "center")
       NAMA_WAKTU.forEach((w, i) => {
         const s = cari.get(`${bulan}-${String(h).padStart(2, "0")} ${w}`), py = y + tarikhT + i * petak + 3, pl = lajur / 2 - 9
         PERANAN.forEach(([p], k) => {
@@ -72,7 +84,9 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
           if (!n) { ctx.setLineDash([6, 6]); kotak(px, py, pl, petak - 6, "#ffffff", "#b6bcc6"); ctx.setLineDash([]); return }
           if (sama) tindih.push([px, py, pl])
           kotak(px, py, pl, petak - 6, warnaMagnet(n, p), TINTA, ganti ? 6 : 2)
-          nama(n, px + pl / 2, py + (petak - 6) / 2, pl - 14)
+          const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0
+          if (jenis) lukisIkon(ctx, jenis, px + 3, py + (petak - 6 - 34) / 2, 34, TINTA)
+          nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12)
         })
       })
     })
@@ -88,8 +102,9 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   for (const [p, l] of PERANAN) {
     tulis(l, x, ky + 36, 800, 30, TINTA); x += ctx.measureText(l).width + 14
     for (const k of kuota(data, p)) {
-      const t = `${k.nama} ${k.waktu}`; ctx.font = `700 28px ${FON}`; const lb = ctx.measureText(t).width + 28
-      kotak(x, ky, lb, 50, warnaMagnet(k.nama, p), TINTA); tulis(t, x + lb / 2, ky + 35, 700, 28, TINTA, "center"); x += lb + 10
+      const t = `${k.nama} ${k.waktu}`; ctx.font = `700 28px ${FON}`; const lb = ctx.measureText(t).width + 28, jenis = jenisIkon(tim, k.nama, p), iq = jenis ? 34 : 0
+      kotak(x, ky, lb + iq, 50, warnaMagnet(k.nama, p), TINTA); if (jenis) lukisIkon(ctx, jenis, x + 8, ky + 8, 34, TINTA)
+      tulis(t, x + iq + lb / 2, ky + 35, 700, 28, TINTA, "center"); x += lb + iq + 10
     }
     x += 26
   }
