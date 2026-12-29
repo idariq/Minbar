@@ -84,8 +84,8 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
           if (!n) { ctx.setLineDash([6, 6]); kotak(px, py, pl, petak - 6, "#ffffff", "#b6bcc6"); ctx.setLineDash([]); return }
           if (sama) tindih.push([px, py, pl])
           kotak(px, py, pl, petak - 6, warnaMagnet(n, p), TINTA, ganti ? 6 : 2)
-          const jenis = jenisIkon(tim, n, p), ruang = jenis ? 31 : 0
-          if (jenis) lukisIkon(ctx, jenis, px + 4, py + (petak - 6 - 32) / 2, 32, TINTA)
+          const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0
+          if (jenis) lukisIkon(ctx, jenis, px + 3, py + (petak - 6 - 34) / 2, 34, TINTA)
           nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12)
         })
       })
