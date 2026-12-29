@@ -165,12 +165,19 @@ function latarGambar(ctx, foto, l, tv, teks) {
     ctx.fillStyle = kecerunan(ctx, [Math.max(0, X), 0], [Math.max(1240, X + 330), 0], [[0, 1], [0.35, 0.93], [0.6, 0.66], [0.8, 0.3], [0.92, 0.08], [1, 0]], gelap)
     return ctx.fillRect(0, 0, 1600, H)
   }
-  const s = Math.max(W / fw, H / fh), w = fw * s, h = fh * s, naik = l.naik || 0, hujung = Math.min(teks.atas + 90, H - naik)
-  const X = Math.min(0, Math.max(W - w, W / 2 - l.fx * w)), Y = (H - h) * fy - naik
+  const s = Math.max(W / fw, H / fh), w = fw * s, h = fh * s, X = Math.min(0, Math.max(W - w, W / 2 - l.fx * w))
+  let Y = (H - h) * fy - (l.naik || 0), tutup = teks.atas + 90
+  if (l.jaga) {
+    // muat antara tajuk dengan penceramah; jika tulisan terlalu panjang, bahagian yang dijaga ditutup sepenuhnya di tempat bertindih
+    const [a, b] = l.jaga.map(n => n * h)
+    Y = Math.max(Math.min(Y, teks.atas - 16 - b), teks.bawahKepala + 8 - a)
+    if (Y + b > teks.atas) tutup = teks.atas - 24
+  }
+  const naik = (H - h) * fy - Y, hujung = Math.min(tutup, Y + h)
   if (Y > 0) ctx.drawImage(foto, 0, 0, fw, 4, X, 0, w, Y + 1)   // langit disambung ke atas
   ctx.drawImage(foto, X, Y, w, h)
-  const mula = Math.min(teks.atas - 240, hujung - 200)
-  ctx.fillStyle = kecerunan(ctx, [0, mula], [0, hujung], [[0, 0], [0.2, 0.14], [0.6, 0.8], [1, naik ? 1 : 0.95]], gelap); ctx.fillRect(0, mula, W, H)
+  const mula = tutup < teks.atas ? hujung - 130 : Math.min(teks.atas - 240, hujung - 200)
+  ctx.fillStyle = kecerunan(ctx, [0, mula], [0, hujung], [[0, 0], [0.2, 0.14], [0.6, 0.8], [1, naik || l.jaga ? 1 : 0.95]], gelap); ctx.fillRect(0, mula, W, H)
   const had = Math.max(640, teks.bawahKepala * 1.6)
   ctx.fillStyle = kecerunan(ctx, [0, 0], [0, had], [[0, 0.88], [0.55, 0.62], [0.82, 0.2], [1, 0]], l.atas || gelap); ctx.fillRect(0, 0, W, had)
 }
@@ -180,14 +187,21 @@ const MASJID = {
   siang: { gelap: "9,48,84", isi: "78,140,184", emas: "#ffe3a3", langit: [[0, "#0a3f70"], [0.34, "#1c6aa6"], [0.62, "#5ba9d8"], [0.85, "#b5def2"], [1, "#e6f5fb"]], cahaya: "rgba(255,255,255,0.4)" },
 }
 
-/** Foto Masjid Parit Setongkat di bawah langit senja (malam dan Subuh) atau langit cerah (siang). */
-function latarMasjid(ctx, foto, l, tv, teks, siang) {
-  const { W, H } = tv ? TV : TELEFON, g = ctx.createLinearGradient(0, 0, 0, tv ? H : 1000)
-  for (const [k, w] of l.langit) g.addColorStop(k, w)
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+/** Foto Masjid Parit Setongkat di bawah langit senja (malam dan Subuh) atau langit cerah (siang), atau di bawah gambar langit `langit`. */
+function latarMasjid(ctx, foto, l, tv, teks, siang, langit) {
+  const { W, H } = tv ? TV : TELEFON
   let benih = 11
   const rawak = () => (benih = (benih * 16807) % 2147483647) / 2147483647
-  if (!siang) for (let i = 0; i < 80; i++) { ctx.fillStyle = `rgba(255,248,225,${0.2 + rawak() * 0.6})`; ctx.beginPath(); ctx.arc(rawak() * W, rawak() * 400, 0.8 + rawak() * 1.8, 0, Math.PI * 2); ctx.fill() }
+  if (langit) {
+    const [x, y, s] = l.langit[tv ? "tv" : "telefon"]
+    ctx.fillStyle = `rgb(${l.gelap})`; ctx.fillRect(0, 0, W, H); ctx.drawImage(langit, x, y, langit.width * s, langit.height * s)
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, tv ? H : 1000)
+    for (const [k, w] of l.langit) g.addColorStop(k, w)
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+  }
+  if (langit) { /* bintang dan bulan sudah ada dalam gambar */ }
+  else if (!siang) for (let i = 0; i < 80; i++) { ctx.fillStyle = `rgba(255,248,225,${0.2 + rawak() * 0.6})`; ctx.beginPath(); ctx.arc(rawak() * W, rawak() * 400, 0.8 + rawak() * 1.8, 0, Math.PI * 2); ctx.fill() }
   else for (let i = 0; i < 16; i++) {   // awan nipis
     const w = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); w.addColorStop(0, "rgba(255,255,255,0.34)"); w.addColorStop(1, "rgba(255,255,255,0)")
     ctx.save(); ctx.translate(rawak() * W, (tv ? 120 : 420) + rawak() * 380); ctx.scale(260 + rawak() * 160, 20 + rawak() * 26); ctx.fillStyle = w; ctx.fillRect(-1, -1, 2, 2); ctx.restore()
@@ -196,8 +210,9 @@ function latarMasjid(ctx, foto, l, tv, teks, siang) {
   const y = tv ? H - h + 6 : Math.max(teks.bawahKepala - 40, 398 - Math.max(0, 1030 - teks.atas))
   ctx.save(); ctx.shadowColor = l.cahaya; ctx.shadowBlur = 40; ctx.drawImage(foto, tv ? W - w + 8 : -36, y, w, h); ctx.restore()
   if (tv) {
-    ctx.fillStyle = kecerunan(ctx, [560, 0], [1080, 0], [[0, 1], [1, 0]], l.gelap); ctx.fillRect(0, 0, 1080, H)
+    ctx.fillStyle = kecerunan(ctx, [560, 0], [1080, 0], [[0, 1], [langit ? 0.6 : 0, langit ? 0.75 : 1], [1, 0]], l.gelap); ctx.fillRect(0, 0, 1080, H)
   } else {
+    if (langit) { ctx.fillStyle = kecerunan(ctx, [0, 0], [0, teks.bawahKepala + 60], [[0, 0.72], [0.6, 0.6], [1, 0]], l.gelap); ctx.fillRect(0, 0, W, teks.bawahKepala + 60) }
     // masjid masih kelihatan samar di belakang senarai penceramah yang panjang
     const hujung = y + h - 2, mula = Math.min(teks.atas - 200, hujung - 230), gelapDi = Math.min(0.9, (teks.atas + 20 - mula) / (hujung - mula))
     ctx.fillStyle = kecerunan(ctx, [0, mula], [0, hujung], [[0, 0], [gelapDi, 0.86], [1, 1]], l.gelap); ctx.fillRect(0, mula, W, H)
@@ -206,18 +221,18 @@ function latarMasjid(ctx, foto, l, tv, teks, siang) {
 
 /** Lukis poster program dengan latar `id`; mengembalikan data URL JPEG. */
 export async function lukisPosterProgram(m, id, tv) {
-  const masjid = id === "masjid", siang = masjid && m.siang
-  const [foto, logo, ...orang] = await Promise.all([
-    muatImej(siang ? "/poster/masjid-siang.webp" : failLatar(id)), muatImej("/logo-masjid.jpg"),
+  const langit = !!LATAR[id].langit, masjid = langit || id === "masjid", siang = id === "masjid" && m.siang
+  const [foto, fotoLangit, logo, ...orang] = await Promise.all([
+    muatImej(siang ? "/poster/masjid-siang.webp" : failLatar(langit ? "masjid" : tv && LATAR[id].failTv ? `${id}-tv` : id)), langit ? muatImej(failLatar(id)) : null, muatImej("/logo-masjid.jpg"),
     ...m.tetamu.map(t => (t.url ? muatImej(t.url) : null)), pastikanFon(), pastikanMarcellus(),
   ])
-  if (!foto) throw new Error("Gambar poster tidak dapat dibuka. Semak sambungan internet, kemudian cuba lagi.")
+  if (!foto || (langit && !fotoLangit)) throw new Error("Gambar poster tidak dapat dibuka. Semak sambungan internet, kemudian cuba lagi.")
   const isi = { ...m, tetamu: m.tetamu.map((t, i) => ({ ...t, foto: orang[i] })) }
-  const l = masjid ? MASJID[siang ? "siang" : "malam"] : LATAR[id]
+  const l = id === "masjid" ? MASJID[siang ? "siang" : "malam"] : { cahaya: MASJID.malam.cahaya, ...LATAR[id] }
   const canvas = document.createElement("canvas"), { W, H } = tv ? TV : TELEFON
   canvas.width = W; canvas.height = H
   const ctx = canvas.getContext("2d"), teks = (tv ? tulisanTv : tulisanTelefon)(ctx, isi, l, logo)
-  if (masjid) latarMasjid(ctx, foto, l, tv, teks, siang)
+  if (masjid) latarMasjid(ctx, foto, l, tv, teks, siang, fotoLangit)
   else latarGambar(ctx, foto, l, tv, teks)
   teks.lukis()
   return canvas.toDataURL("image/jpeg", 0.92)
