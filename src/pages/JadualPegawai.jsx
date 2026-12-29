@@ -114,7 +114,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const { notis, sahkan } = useUi()
   const hariIni = sekarangMalaysia().iso
 
-  // Tab ini dibuka terus pada bulan semasa; senarai bulan dicapai melalui nama bulan
+  // Tab ini dibuka terus pada bulan semasa atau yang terdekat; senarai bulan dicapai melalui nama bulan
   // eslint-disable-next-line react-hooks/exhaustive-deps -- sekali sahaja semasa tab dibuka
   useEffect(() => { muatSemua(!buka?.senarai, buka?.ubah); onBukaDiguna?.() }, [])
 
@@ -166,7 +166,9 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     pertukaran.current = t.error ? (/column|schema cache/i.test(t.error.message) ? [] : null) : t.data?.pertukaran_pegawai || []
     setBulanList(b || [])
     setPegawaiList(p || [])
-    const kini = keBulanIni && b?.find(x => x.bulan === hariIni.slice(0, 7))
+    // Tiada jadual bulan ini (cth. akhir Disember, jadual bermula Januari): buka bulan akan datang yang terdekat, atau yang terakhir
+    const ini = hariIni.slice(0, 7)
+    const kini = keBulanIni && b && (b.find(x => x.bulan === ini) || (!ubah && (b.filter(x => x.bulan > ini).at(-1) || b[0])))
     if (kini) return bukaBulan(kini, ubah)
     setLoading(false)
   }
