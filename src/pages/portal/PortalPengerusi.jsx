@@ -4,7 +4,8 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
-import { semuaSlot } from "../../biro/pegawai.js"
+import { diganti, semuaSlot } from "../../biro/pegawai.js"
+import { belumNampak, labelBelum } from "../../biro/paparanAwal.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
 import { ikutHari, tugasSebulan } from "../../biro/tugasSaya.js"
@@ -24,6 +25,7 @@ import RekodPegawai from "../pegawai/RekodPegawai.jsx"
 import KuliahPortal from "./KuliahPortal.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import PortalJadual from "./PortalJadual.jsx"
+import NotaAwal from "./NotaAwal.jsx"
 import BarisTugas from "./BarisTugas.jsx"
 import { Papan } from "./PortalSaya.jsx"
 import SayaGanti from "./SayaGanti.jsx"
@@ -64,6 +66,7 @@ function HariIni({ nama, token, pin, jadual }) {
   const ini = saya.filter(t => t.tarikh === kini.iso), depan = ikutHari(saya.filter(t => t.tarikh > kini.iso))[0]
   const bulanIni = bulan.find(b => b.bulan === kini.iso.slice(0, 7))
   const waktu = semuaSlot(bulanIni?.data).filter(s => s.tarikh === kini.iso), tim = timData(bulanIni?.data)
+  const awal = bulanIni?.data.awal, kosong = p => (awal ? labelBelum(bulanIni.data, p) : undefined)
   const jarak = { marginTop: 26 }
   return <>
     <BarisSolat style={{ marginBottom: 20 }} />
@@ -74,12 +77,13 @@ function HariIni({ nama, token, pin, jadual }) {
     </section>}
     <section aria-label="Imam dan bilal hari ini">
       <TajukHari>Imam dan bilal</TajukHari>
-      {ralat ? <Ralat mesej={ralat} onCuba={cuba} /> : !senarai ? <SkeSenarai bilangan={5} /> : !waktu.length ? <p style={nota}>Jadual imam dan bilal bulan ini belum dimuktamadkan.</p> : (
+      {!ralat && <NotaAwal data={bulanIni?.data} />}
+      {ralat ? <Ralat mesej={ralat} onCuba={cuba} /> : !senarai ? <SkeSenarai bilangan={5} /> : !waktu.length ? <p style={nota}>Jadual imam dan bilal bulan ini belum dimuktamadkan.</p> : belumNampak(bulanIni.data).length < 2 && (
         <Kumpulan>{waktu.map(s => (
           <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
             <LencanaWaktu papan waktu={s.waktu} />
-            <PilNama nama={s.imam} peranan="Imam" tim={tim} nota={s.imamAsal !== s.imam ? `ganti ${s.imamAsal}` : ""} />
-            <PilNama nama={s.bilal} peranan="Bilal" tim={tim} nota={s.bilalAsal !== s.bilal ? `ganti ${s.bilalAsal}` : ""} />
+            <PilNama nama={s.imam} peranan="Imam" tim={tim} kosong={kosong("imam")} nota={diganti(s, "imam") ? `ganti ${s.imamAsal}` : ""} />
+            <PilNama nama={s.bilal} peranan="Bilal" tim={tim} kosong={kosong("bilal")} nota={diganti(s, "bilal") ? `ganti ${s.bilalAsal}` : ""} />
           </div>
         ))}</Kumpulan>
       )}
@@ -105,7 +109,8 @@ function Pegawai({ jadual }) {
     <PilihBulan senarai={senarai} nilai={id} onUbah={setId} />
     <TabBaris label="Paparan pegawai" aktif={lihat} onTukar={setLihat} style={{ margin: "12px 0 16px" }}
       tab={[{ kunci: "papan", label: "Papan", ikon: <CalendarDays size={18} aria-hidden="true" /> }, { kunci: "rekod", label: "Kehadiran", ikon: <ClipboardCheck size={18} aria-hidden="true" /> }]} />
-    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} /> : <RekodPegawai data={bulan.data} hariIni={kini.iso} />}
+    {lihat === "papan" && <NotaAwal data={bulan?.data} />}
+    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} hariIni={kini.iso} />}
   </>
 }
 

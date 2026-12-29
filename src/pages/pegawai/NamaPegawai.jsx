@@ -5,12 +5,12 @@ import IkonPegawai from "./IkonPegawai.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 
 /** Nama sebagai magnet papan masjid. `nota` = penggantian, cth. "ganti Haziq" (garis tebal). */
-export function PilNama({ nama, peranan, tim, nota, style }) {
+export function PilNama({ nama, peranan, tim, nota, kosong = "Belum diisi", style }) {
   const { C } = useTheme()
   const rupa = nama ? gayaMagnet(warnaMagnet(nama, peranan?.toLowerCase(), tim), !!nota) : { borderRadius: 8, border: `1px dashed ${C.medanTepi}`, color: C.txtMuted }
   return (
     <span style={{ flex: 1, minWidth: 0, padding: "6px 8px", ...rupa, fontSize: 16, lineHeight: 1.3, fontWeight: "700", overflowWrap: "anywhere", textAlign: "left", ...style }}>
-      <span className="sr-only">{peranan} </span><IkonPegawai nama={nama} peranan={peranan?.toLowerCase()} tim={tim} saiz={20} style={{ display: "inline-block", verticalAlign: "-4px", marginRight: 4 }} />{nama || "Belum diisi"}
+      <span className="sr-only">{peranan} </span><IkonPegawai nama={nama} peranan={peranan?.toLowerCase()} tim={tim} saiz={20} style={{ display: "inline-block", verticalAlign: "-4px", marginRight: 4 }} />{nama || kosong}
       {nota && <span style={{ display: "block", fontSize: 14, fontWeight: "500" }}>{nota}</span>}
     </span>
   )

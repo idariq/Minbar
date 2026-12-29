@@ -31,7 +31,8 @@ fungsi baca-sahaja `portal_*` (security definer) yang menapis kewangan daripada 
 Migrasi: `supabase/migrations/00000011_akses_portal.sql` (jalankan manual di Supabase SQL Editor).
 
 **Pautan peribadi pegawai:** setiap imam, bilal dan noja mendapat pautan sendiri (`akses_portal.pegawai` = namanya) yang memaparkan
-tugas sendiri, papan penuh dan rekod sendiri (`src/pages/portal/PortalSaya.jsx`). Portal hanya memaparkan jadual yang sudah dikunci.
+tugas sendiri, papan penuh dan rekod sendiri (`src/pages/portal/PortalSaya.jsx`). Pautan portal biasa hanya memaparkan jadual yang sudah dikunci;
+pautan peribadi juga memaparkan bahagian yang sudah ditanda siap (lihat "Paparan awal").
 Pautan pengerusi (ketiga-tiga skop) melihat semuanya: `src/pages/portal/PortalPengerusi.jsx`.
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
@@ -44,6 +45,10 @@ Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql` (
 masing-masing (`src/pages/portal/IsiJadual.jsx`). Isian disimpan sendiri, dan hanya kotak yang berubah dihantar; `src/biro/isiJadual.js`
 menggabungkan kerja serentak, termasuk dengan pentadbir. "Tandakan siap" disimpan dalam `data.siap`; hanya pentadbir boleh mengunci.
 SQL: `supabase/migrations/00000020_isi_jadual.sql` (jalankan manual).
+
+**Paparan awal:** sebaik bahagian imam atau bilal ditanda siap, ia kelihatan di pautan peribadi pegawai lain dengan nota "belum dikunci",
+tanpa menunggu bahagian yang satu lagi. Bahagian yang belum siap dikosongkan di pelayan; keadaannya dalam `data.awal` (`src/biro/paparanAwal.js`).
+"Saya ganti", rekod dan kehadiran kekal menunggu jadual dikunci. SQL: `supabase/migrations/00000021_paparan_awal.sql` (jalankan manual).
 
 ## Ramadan dan raya
 

@@ -56,6 +56,7 @@ export function senaraiBertindih(data) {
 export function kunciRancangan(data, bila) {
   data.dikunci = bila
   delete data.siap
+  delete data.pernahSiap
   for (const s of semuaSlot(data)) { s.imamAsal = s.imam; s.bilalAsal = s.bilal }
 }
 

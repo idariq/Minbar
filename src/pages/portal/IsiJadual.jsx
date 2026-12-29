@@ -26,7 +26,7 @@ export function KadIsi({ bulan, onBuka }) {
     <section aria-label={`Isi jadual ${bulan.label}`} style={{ marginBottom: 26 }}>
       <TajukHari>Jadual {bulan.label}</TajukHari>
       <Kumpulan tonjol={!sudah} style={{ padding: 14, color: C.txt }}>
-        <p style={{ margin: "0 0 12px", fontSize: 17, lineHeight: 1.45 }}>{sudah ? `Bahagian ${sebut(bulan.peranan)} sudah siap dan menunggu disahkan oleh Biro Pendidikan.` : `Bahagian ${sebut(bulan.peranan)}: ${siap} daripada ${jumlah} hari sudah diisi.`}</p>
+        <p style={{ margin: "0 0 12px", fontSize: 17, lineHeight: 1.45 }}>{sudah ? `Bahagian ${sebut(bulan.peranan)} sudah siap dan kelihatan di pautan pegawai lain. Biro Pendidikan akan mengunci jadual apabila imam dan bilal lengkap.` : bulan.peranan.some(p => bulan.data.pernahSiap?.[p] && !bulan.data.siap?.[p]) ? `Bahagian ${sebut(bulan.peranan)} sedang dibetulkan dan tidak kelihatan kepada pegawai lain. Tandakan siap semula apabila selesai.` : `Bahagian ${sebut(bulan.peranan)}: ${siap} daripada ${jumlah} hari sudah diisi.`}</p>
         <Butang varian={sudah ? "sekunder" : "utama"} ikon={PencilLine} onClick={onBuka}>{sudah ? "Lihat atau ubah" : `Isi jadual ${sebut(bulan.peranan)}`}</Butang>
       </Kumpulan>
     </section>
@@ -108,7 +108,7 @@ export default function IsiJadual({ bulan, onSimpan, onTutup }) {
     const tindih = senaraiBertindih(data), lebih = tindih.length - 5
     if (tindih.length && !(await sahkan({ tajuk: "Nama imam dan bilal sama", mesej: `${tindih.slice(0, 5).join("; ")}${lebih > 0 ? `; dan ${lebih} hari lagi` : ""}. Tandakan siap juga?`, labelYa: "Tandakan siap" }))) return
     const s = await hantar(true)
-    if (s === "ok") notis("Ditanda siap. Terima kasih.", "ok")
+    if (s === "ok") notis("Ditanda siap. Pegawai lain kini boleh melihatnya.", "ok")
     else if (s === "belum_lengkap") notis("Masih ada waktu yang belum diisi.")
   }
 
