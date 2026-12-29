@@ -64,6 +64,14 @@ export function terapStatus(s, val, berlangsung) {
   return baru
 }
 
+/** Program besar yang masih berjalan pada hari dan waktu yang sama dengan slot ini, atau undefined. */
+export function programTindih(slot, data, bulan) {
+  const iso = tarikhKeISO(slot.tarikh, bulan)
+  return iso ? (data?.minggu || []).flatMap(m => m.slots || []).find(s => s.programRasmi && s.id !== slot.id && s.waktu === slot.waktu && !ditangguh(s) && tarikhKeISO(s.tarikh, bulan) === iso) : undefined
+}
+/** Program besar yang bertindih dengan kuliah biasa yang belum diputuskan (tiada status): pengguna diingatkan supaya membatalkannya. */
+export const perluBatal = (slot, data, bulan) => (slot.programRasmi || slot.status || slot.ditangguhJadual ? undefined : programTindih(slot, data, bulan))
+
 /** Tanda Hadir (auto) pada slot yang masanya sudah lepas (mengubah `data` terus), dan pulihkan auto yang termati
  *  sebelum kuliahnya berlangsung. Mengembalikan { tanda, ubah }: bilangan ditanda Hadir, dan bilangan slot yang berubah. */
 export function terapHadirAuto(data, bulan, getMasa, sekarang) {
@@ -71,7 +79,7 @@ export function terapHadirAuto(data, bulan, getMasa, sekarang) {
   for (const m of data?.minggu || []) for (const s of m.slots || []) {
     const iso = tarikhKeISO(s.tarikh, bulan)
     if (s.autoTutup && iso && !sudahBerlangsung(s, iso, getMasa(s), sekarang)) { s.autoTutup = false; ubah++ }
-    if (!patutHadirAuto(s, iso, getMasa(s), sekarang)) continue
+    if (!patutHadirAuto(s, iso, getMasa(s), sekarang) || perluBatal(s, data, bulan)) continue // yang bertindih menunggu keputusan pengguna
     s.status = "Hadir"; s.sebenar = true; s.hadirAuto = true
     tanda++; ubah++
   }

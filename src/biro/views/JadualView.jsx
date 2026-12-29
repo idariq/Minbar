@@ -18,7 +18,7 @@ import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { AMARAN_BIASA, gambarSlot, jadiBesar, jadiBiasa } from "../programBesar.js"
-import { butiranSlot } from "../slot.js"
+import { butiranSlot, perluBatal } from "../slot.js"
 import { formatTarikh, hariDari, mingguBulan, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
@@ -92,7 +92,7 @@ export default function JadualView(p) {
 
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const pautan = { minHeight: 44, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer" }
-  const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} {...butiranSlot(x.slot, penceramahList)} gambarUrl={gambarSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
+  const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} tindih={perluBatal(x.slot, data, bulan)} {...butiranSlot(x.slot, penceramahList)} gambarUrl={gambarSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
   const jalurHari = (hari7, dipilih) => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
       {hari7.map(iso => {

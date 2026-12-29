@@ -4,7 +4,7 @@ import { hariDari, tarikhKeISO } from "./tarikh.js"
 import { MAJLIS_BESAR_DATA, PROGRAM_OPTS, majlisBesar } from "./konstanta.js"
 import { getNamaProgram } from "./program.js"
 import { tarikhHijri } from "./hijri.js"
-import { butiranSlot, cariPenceramahDalam, ditangguh, namaSebenar } from "./slot.js"
+import { butiranSlot, cariPenceramahDalam, ditangguh, namaSebenar, programTindih } from "./slot.js"
 
 /** "Ustaz A, Ustaz B dan Ustaz C" */
 export const gabungNama = tetamu => {
@@ -37,12 +37,19 @@ export function cadanganNama(iso) {
   return Object.keys(MAJLIS_BESAR_DATA).map(n => (/Maal Hijrah$/.test(n) && tahun ? `${n} ${+tahun + (bulan === "Zulhijjah" ? 1 : 0)}H` : n))
 }
 
-/** Sebab kuliah dibatalkan, untuk dibaca oleh penceramah: yang ditulis, atau program besar pada hari dan waktu yang sama; "" jika tiada. */
+export const LALUAN = "Memberi laluan kepada "
+
+/** Sebab kuliah dibatalkan, untuk dibaca oleh penceramah: yang dipilih atau ditulis, jika tiada program besar yang bertindih; "" jika kedua-duanya tiada. */
 export function sebabBatal(slot, data, bulan) {
   if (slot.ganti && slot.ganti !== "Tiada Pengganti") return slot.ganti
-  const iso = tarikhKeISO(slot.tarikh, bulan)
-  const program = iso && (data?.minggu || []).flatMap(m => m.slots || []).find(s => s.programRasmi && s.id !== slot.id && s.waktu === slot.waktu && !ditangguh(s) && tarikhKeISO(s.tarikh, bulan) === iso)
-  return program ? `Memberi laluan kepada ${getNamaProgram(program)}` : ""
+  const program = programTindih(slot, data, bulan)
+  return program ? LALUAN + getNamaProgram(program) : ""
+}
+
+/** Nama program untuk ayat sebab: yang bertindih dahulu, kemudian program besar lain bulan itu, kemudian nama yang dicadangkan. */
+export function pilihanLaluan(slot, data, bulan) {
+  const program = [programTindih(slot, data, bulan), ...(data?.minggu || []).flatMap(m => m.slots || []).filter(s => s.programRasmi && s.id !== slot.id)]
+  return [...new Set([...program.filter(Boolean).map(getNamaProgram), ...cadanganNama(tarikhKeISO(slot.tarikh, bulan))])]
 }
 
 /** Nama kuliah lain yang masih berjalan pada hari dan waktu yang sama; "" jika tiada. */

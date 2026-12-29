@@ -5,8 +5,9 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import { Baris } from "../../components/ui/Borang.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { adaLejar } from "../lejar.js"
-import { saguhatiPengerusi, sebabBatal } from "../programBesar.js"
-import { statusSlot } from "../slot.js"
+import { getNamaProgram } from "../program.js"
+import { LALUAN, pilihanLaluan, saguhatiPengerusi, sebabBatal } from "../programBesar.js"
+import { perluBatal, statusSlot } from "../slot.js"
 import { bolehSerahan } from "../serahan.js"
 
 function teksWang(slot, data) {
@@ -19,17 +20,34 @@ function teksWang(slot, data) {
   return `${pecahan}${slot.sebenar ? " dibayar" : ""}.`
 }
 
-/** Sebab disimpan apabila selesai ditaip (keluar dari medan atau helaian ditutup), bukan setiap huruf. */
-function MedanSebab({ asal, onSimpan }) {
+const LAIN = "\0lain"
+/** Sebab batal: "Memberi laluan kepada" + nama program yang dipilih, atau ayat sendiri.
+ *  Ayat sendiri disimpan apabila selesai ditaip (keluar dari medan atau helaian ditutup), bukan setiap huruf. */
+function SebabBatal({ slot, data, bulan, onSimpan }) {
   const { C } = useTheme()
-  const [teks, setTeks] = useState(asal)
+  const asal = slot.ganti === "Tiada Pengganti" ? "" : slot.ganti || ""
+  const auto = sebabBatal({ ...slot, ganti: "" }, data, bulan)
+  const [lain, setLain] = useState(!!asal && !asal.startsWith(LALUAN))
+  const [teks, setTeks] = useState(lain ? asal : "")
   const belum = useRef(null)
   const refSimpan = useRef(onSimpan)
   useEffect(() => { refSimpan.current = onSimpan })
   const simpan = () => { if (belum.current !== null) refSimpan.current(belum.current.trim()); belum.current = null }
   useEffect(() => simpan, [])
-  return <input aria-label="Sebab dibatalkan" value={teks} placeholder="cth: Gotong-royong masjid" onChange={e => { setTeks(e.target.value); belum.current = e.target.value }} onBlur={simpan}
-    style={{ width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }} />
+  function pilih(v) {
+    setLain(v === LAIN)
+    belum.current = null
+    onSimpan(v === LAIN ? teks.trim() : !v || LALUAN + v === auto ? "" : LALUAN + v)
+  }
+  const kini = (lain ? teks.trim() : asal) || auto
+  return (
+    <Baris label={lain ? "Sebab" : "Sebab: memberi laluan kepada"} petunjuk={kini ? `Kad penceramah menulis: Ditangguhkan. ${kini}.` : "Dipaparkan dalam kad penceramah."}>
+      <Lungsur bebas penuh label="Memberi laluan kepada" tajuk="Memberi laluan kepada" kosong="Pilih program" nilai={lain ? LAIN : kini.startsWith(LALUAN) ? kini.slice(LALUAN.length) : ""} onUbah={pilih}
+        pilihan={[...pilihanLaluan(slot, data, bulan), { nilai: LAIN, label: "Sebab lain" }]} style={{ minHeight: 52, borderRadius: 14, fontSize: 16 }} />
+      {lain && <input aria-label="Sebab lain" value={teks} placeholder="cth: Gotong-royong masjid" onChange={e => { setTeks(e.target.value); belum.current = e.target.value }} onBlur={simpan}
+        style={{ width: "100%", minHeight: 50, marginTop: 10, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }} />}
+    </Baris>
+  )
 }
 
 /** Semua tindakan satu kuliah: kehadiran, pengganti, poster, ubah butiran. */
@@ -37,10 +55,16 @@ export default function HelaianSlot({ slot, data, bulan, atas, tajuk, sub, pence
   const { C } = useTheme()
   const kedua = { minHeight: 52, borderRadius: 16, border: `1px solid ${C.border}`, background: C.bg, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const batal = !!slot.ditangguhJadual
-  const sebabAuto = batal ? sebabBatal({ ...slot, ganti: "" }, data, bulan) : ""
+  const tindih = perluBatal(slot, data, bulan)
   const pengganti = penceramahList.map(p => p.nama)
   return (
     <Helaian atas={atas} tajuk={tajuk} sub={sub} onTutup={onTutup}>
+      {tindih && (
+        <div role="note" style={{ padding: 14, borderRadius: 16, background: C.warningLt, color: C.warningTxt, fontSize: 15, fontWeight: "600", lineHeight: 1.45 }}>
+          Bertindih dengan {getNamaProgram(tindih)}. Batalkan kuliah ini jika program itu menggantikannya.
+          <button type="button" onClick={() => onStatus("Batal")} style={{ ...kedua, width: "100%", minHeight: 48, marginTop: 12, background: C.card }}>Batalkan kuliah ini</button>
+        </div>
+      )}
       <div role="group" aria-label="Status kehadiran" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 5, padding: 5, borderRadius: 19, background: C.bg, border: `1px solid ${C.border}` }}>
         {["Hadir", "Ganti", "Tangguh", "Batal"].map(v => {
           const pilih = statusSlot(slot) === v
@@ -54,11 +78,7 @@ export default function HelaianSlot({ slot, data, bulan, atas, tajuk, sub, pence
         })}
       </div>
       {batal && <div style={{ fontSize: 15, fontWeight: "600", lineHeight: 1.45 }}>Kuliah tidak diadakan. Tiada peruntukan, dan tidak dipaparkan dalam jadual A2.</div>}
-      {batal && (
-        <Baris label="Sebab" petunjuk={sebabAuto ? `Jika kosong, kad penceramah menulis: ${sebabAuto}.` : "Dipaparkan dalam kad penceramah."}>
-          <MedanSebab asal={slot.ganti === "Tiada Pengganti" ? "" : slot.ganti || ""} onSimpan={onSebab} />
-        </Baris>
-      )}
+      {batal && <SebabBatal key={slot.id} {...{ slot, data, bulan }} onSimpan={onSebab} />}
       {!batal && slot.status === "Ganti" && (
         <div>
           <div style={{ fontSize: 15, fontWeight: "700", marginBottom: 6 }}>Siapa yang ganti?</div>

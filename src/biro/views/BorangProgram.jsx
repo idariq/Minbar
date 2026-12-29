@@ -76,7 +76,7 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
       </div>
       {kuliahSama && (
         <div role="note" style={{ padding: 14, borderRadius: 16, background: C.warningLt, color: C.warningTxt, fontSize: 15, fontWeight: "600", lineHeight: 1.45 }}>
-          {kuliahSama} juga ada pada waktu ini. Batalkan kuliah itu jika program ini menggantikannya.
+          {kuliahSama} juga ada pada waktu ini. Program ini boleh disimpan, dan kuliah itu akan memaparkan ingatan supaya dibatalkan.
         </div>
       )}
       <Baris label="Masa">
