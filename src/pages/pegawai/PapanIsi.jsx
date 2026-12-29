@@ -36,14 +36,14 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
   const kolumNama = hanya ? PERANAN.filter(([p]) => p === hanya) : kolum, bersama = hanya && !lebar
 
   useKembaliSistem(lintang, keluar)
-  // Tanpa bar bawah, nama berada di hujung skrin: notis dinaikkan supaya tidak menutup nama yang perlu ditekan
-  const refBar = useRef(null), sorokNav = lintang || (!lebar && !dikunci)
+  // Nama berada di bawah skrin: notis dinaikkan supaya tidak menutup nama yang perlu ditekan
+  const refBar = useRef(null), naikNotis = lintang || (!lebar && !dikunci)
   useEffect(() => {
     const akar = document.documentElement
-    if (!sorokNav || !refBar.current) return undefined
-    akar.style.setProperty("--ruang-notis", `${refBar.current.offsetHeight}px`)
+    if (!naikNotis || !refBar.current) return undefined
+    akar.style.setProperty("--ruang-notis", `${Math.round(window.innerHeight - refBar.current.getBoundingClientRect().top)}px`)
     return () => akar.style.removeProperty("--ruang-notis")
-  }, [sorokNav, lintang, perluPusing])
+  }, [naikNotis, lintang, perluPusing])
   // Mod melintang bermula pada baris papan yang mengandungi minggu yang sedang dibuka
   const refBaris = useRef(null)
   const terbuka = lintang && !perluPusing
@@ -150,7 +150,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
         </GelungMinggu>
       )}
 
-      <div ref={refBar} role="group" aria-label="Nama untuk diisi" data-tiada-leret style={{ flexShrink: 0, padding: ringkas ? "6px 12px calc(12px + env(safe-area-inset-bottom))" : "8px 12px 10px", background: C.card, color: C.txt, borderTop: `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
+      <div ref={refBar} role="group" aria-label="Nama untuk diisi" data-tiada-leret style={{ flexShrink: 0, padding: ringkas ? (portal ? "6px 12px calc(12px + env(safe-area-inset-bottom))" : "6px 12px 8px") : "8px 12px 10px", background: C.card, color: C.txt, borderTop: `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
         <div style={{ display: "flex", alignItems: "center", gap: ringkas ? 7 : 12, marginBottom: ringkas ? 6 : 7, minHeight: ringkas ? 46 : undefined }}>
           <p role="status" className={ringkas && onSimpan ? "sr-only" : undefined} style={ringkas && onSimpan ? undefined : { flex: 1, margin: "0 2px", fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}>{petunjuk}{ringkas && !kuas && <><br />{sasaran}</>}</p>
           {lebar && barisAlat}

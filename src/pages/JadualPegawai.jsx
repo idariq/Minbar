@@ -117,11 +117,11 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   // eslint-disable-next-line react-hooks/exhaustive-deps -- sekali sahaja semasa tab dibuka
   useEffect(() => { muatSemua(!buka?.senarai); onBukaDiguna?.() }, [])
 
-  // Mengisi rancangan di telefon: bar bawah disorok supaya jadual mendapat ruang; keluar melalui nama bulan
+  // Bar bawah kekal seperti tab lain; disorok hanya semasa telefon dipusing melintang untuk mengisi
   const skrinLebar = useSkrinLebar()
   const mengisi = view === "bulan" && !!data && adaRancangan(bulanAktif?.bulan) && !data.dikunci
   const lintang = useLintang(mengisi)
-  const sorok = mengisi && (!skrinLebar || lintang.aktif)
+  const sorok = mengisi && lintang.aktif
   useEffect(() => { onSorokNav?.(sorok) }, [onSorokNav, sorok])
   useEffect(() => () => onSorokNav?.(false), [onSorokNav])
 
@@ -419,7 +419,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const tabMinggu = <TabMinggu minggu={senaraiMinggu} ke={mingguKe} onKe={setMingguKe} />
 
   return (
-    <div data-tiada-leret={sorok || undefined} style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
+    <div data-tiada-leret={(mengisi && (!skrinLebar || sorok)) || undefined} style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <BarTajuk tajuk={<TajukBulan label={bulanAktif?.label} onTekan={keSenarai} />} kanan={<ButangTajuk aria-label="Lihat papan" disabled={menjana} onClick={lihatPapan}>Papan</ButangTajuk>}
         amaran={!!statusSimpan} sub={statusSimpan ? "Gagal simpan" : simpanLoading ? "Menyimpan…" : adaUbah ? "Belum disimpan" : merancang ? ayatSiap(data) || "Rancangan disimpan" : dikunci ? "Sudah dikunci" : `${sudahIsi} daripada ${semua.length} waktu diisi`} />
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
