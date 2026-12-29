@@ -24,7 +24,8 @@ import RekodPegawai from "../pegawai/RekodPegawai.jsx"
 import KuliahPortal from "./KuliahPortal.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import PortalJadual from "./PortalJadual.jsx"
-import { BarisTugas, Papan } from "./PortalSaya.jsx"
+import BarisTugas from "./BarisTugas.jsx"
+import { Papan } from "./PortalSaya.jsx"
 import SayaGanti from "./SayaGanti.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
 import { useJadualSaya } from "./useJadualSaya.js"
@@ -69,14 +70,14 @@ function HariIni({ nama, token, pin, jadual }) {
     {!ralat && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
     {ini.length > 0 && <section aria-label="Tugas anda" style={{ marginBottom: 26 }}>
       <TajukHari>Anda bertugas hari ini</TajukHari>
-      <Kumpulan tonjol>{ini.map(t => <BarisTugas key={t.id} t={t} nama={nama} tim={t.tim} />)}</Kumpulan>
+      <Kumpulan tonjol>{ikutHari(ini)[0].kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} />)}</Kumpulan>
     </section>}
     <section aria-label="Imam dan bilal hari ini">
       <TajukHari>Imam dan bilal</TajukHari>
       {ralat ? <Ralat mesej={ralat} onCuba={cuba} /> : !senarai ? <SkeSenarai bilangan={5} /> : !waktu.length ? <p style={nota}>Jadual imam dan bilal bulan ini belum dimuktamadkan.</p> : (
         <Kumpulan>{waktu.map(s => (
           <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
-            <LencanaWaktu waktu={s.waktu} />
+            <LencanaWaktu papan waktu={s.waktu} />
             <PilNama nama={s.imam} peranan="Imam" tim={tim} nota={s.imamAsal !== s.imam ? `ganti ${s.imamAsal}` : ""} />
             <PilNama nama={s.bilal} peranan="Bilal" tim={tim} nota={s.bilalAsal !== s.bilal ? `ganti ${s.bilalAsal}` : ""} />
           </div>
@@ -89,7 +90,7 @@ function HariIni({ nama, token, pin, jadual }) {
     </section>
     {depan && <section aria-label="Tugas anda seterusnya" style={jarak}>
       <TajukHari>Tugas anda: {depan.hari}, {formatTarikh(depan.tarikh)}</TajukHari>
-      <Kumpulan>{depan.kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} waktu={k.waktu} />)}</Kumpulan>
+      <Kumpulan>{depan.kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} />)}</Kumpulan>
     </section>}
   </>
 }

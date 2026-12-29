@@ -53,7 +53,7 @@ export default function SayaGanti({ nama, isi, onTanda }) {
     <section aria-label="Saya ganti" style={{ marginBottom: 26 }}>
       <TajukHari>{x.waktu} {x.bila}</TajukHari>
       <Kumpulan tonjol={semasa} style={{ padding: "14px 14px 8px", color: C.txt }}>
-        <div style={{ fontSize: 15, lineHeight: 1.4, color: C.txtMuted }}>{hariDari(x.tarikh)}, {formatTarikh(x.tarikh)}</div>
+        <div style={{ fontSize: 16, lineHeight: 1.4, color: C.txtMuted }}>{hariDari(x.tarikh)}, {formatTarikh(x.tarikh)}</div>
         {!keadaan.length && <div style={ayat}>Imam {x.slot.imam}, Bilal {x.slot.bilal}</div>}
         {keadaan.map(k => k.jenis === "boleh" ? (
           <Butang key={k.peranan} ikon={UserCheck} disabled={!!sibuk} onClick={() => tanda(k.peranan, false)} style={{ marginTop: 10, minHeight: 58, fontSize: 18 }}>{sibuk === k.peranan ? "Menyimpan…" : `Saya ganti ${k.label} ${k.asal}`}</Butang>
@@ -74,10 +74,10 @@ export default function SayaGanti({ nama, isi, onTanda }) {
         <Helaian tajuk="Terlupa tanda?" sub="Pilih waktu yang anda ganti." onTutup={() => setBuka(false)}>
           <div>{terlupa.map((y, i) => (
             <button key={y.slot.id} type="button" onClick={() => tukar(y.slot.id)} style={{ width: "100%", minHeight: 60, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", border: "none", borderTop: i ? `1px solid ${C.border}` : "none", background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
-              <LencanaWaktu waktu={y.waktu} />
+              <LencanaWaktu besar waktu={y.waktu} />
               <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.4, overflowWrap: "anywhere" }}>
                 {y.tanda.map(k => <span key={k.peranan} style={{ display: "block", fontWeight: "700" }}>{k.batal ? "Anda ganti " : ""}{k.label} {k.asal}</span>)}
-                <span style={{ display: "block", fontSize: 15, color: C.txtMuted }}>{y.bila === "semalam" ? "Semalam" : "Hari ini"}, {formatTarikh(y.tarikh)}</span>
+                <span style={{ display: "block", fontSize: 16, color: C.txtMuted }}>{y.bila === "semalam" ? "Semalam" : "Hari ini"}, {formatTarikh(y.tarikh)}</span>
               </span>
               <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
             </button>
