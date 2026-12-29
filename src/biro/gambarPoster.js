@@ -1,20 +1,22 @@
 // Latar poster program besar: foto masjid sendiri dan koleksi gambar dalam /public/poster (dimuat apabila diperlukan sahaja).
 // Setiap `id` ada dua fail: `id`.webp (penuh) dan `id`-kecil.webp (pilihan).
 import { getNamaProgram } from "./program.js"
+import { ubahanPoster } from "./drafPoster.js"
 
 /** `fx`, `fy` = titik tumpuan gambar (0–1). `naik` = gambar dianjak ke atas (px) pada poster telefon supaya bahagian bawahnya tidak dilindungi tulisan; negatif = diturunkan.
  *  `balik` = dicermin pada poster TV supaya tumpuannya di sebelah kanan; jangan sekali-kali untuk tempat sebenar atau gambar bertulisan.
  *  `tvX`, `tvY` = tepi kiri dan kedudukan menegak (0–1) gambar pada TV. `gelap` = warna di belakang tulisan, `atas` = khas untuk bahagian atas,
  *  `isi` = latar bulatan penceramah, `emas` = warna aksen.
  *  `jaga` = [atas, bawah] (0–1) bahagian gambar yang tidak boleh berada di belakang tulisan (mushaf, dinding berayat); gambar dianjak ikut panjang tulisan.
+ *  `suci` = tempat suci yang dikenali: gambar penceramah sentiasa dalam bulatan, supaya tidak nampak seolah-olah bergambar di sana.
  *  `failTv` = ada gambar berasingan untuk TV. `langit` = gambar ini ialah langit di belakang foto masjid kita: [x, y, skala] pada telefon dan TV.
  * "menara": ayat al-Quran pada dinding di bahagian bawah gambar mesti kekal di luar atau tertutup sepenuhnya, bukan di belakang tulisan. */
 export const LATAR = {
   masjid: { nama: "Masjid kita" },
   "masjid-bintang": { nama: "Masjid kita, langit berbintang", langit: { telefon: [-20, -30, 0.72], tv: [0, -700, 1.225] }, gelap: "4,20,38", isi: "40,90,130", emas: "#f5d9a4" },
   "masjid-sabit": { nama: "Masjid kita, anak bulan", langit: { telefon: [-260, -255, 0.85], tv: [340, -760, 1.12] }, gelap: "38,34,62", isi: "104,92,140", emas: "#ffd9a8" },
-  "aqsa-malam": { nama: "Kubah Batu, Al-Aqsa (malam)", failTv: true, fx: 0.5, fy: 0, jaga: [0.33, 0.72], tvX: 520, tvY: 0.3, gelap: "3,16,32", isi: "40,90,130", emas: "#f7cfa0" },
-  aqsa: { nama: "Kubah Batu, Al-Aqsa (senja)", fx: 0.51, fy: 0, naik: 140, jaga: [0.37, 0.74], tvX: 500, tvY: 0.62, gelap: "16,28,62", isi: "74,96,150", emas: "#ffd58f" },
+  "aqsa-malam": { nama: "Kubah Batu, Al-Aqsa (malam)", suci: true, failTv: true, fx: 0.5, fy: 0, jaga: [0.33, 0.72], tvX: 520, tvY: 0.3, gelap: "3,16,32", isi: "40,90,130", emas: "#f7cfa0" },
+  aqsa: { nama: "Kubah Batu, Al-Aqsa (senja)", suci: true, fx: 0.51, fy: 0, naik: 140, jaga: [0.37, 0.74], tvX: 500, tvY: 0.62, gelap: "16,28,62", isi: "74,96,150", emas: "#ffd58f" },
   "anak-bulan": { nama: "Anak bulan dan menara", fx: 0.5, naik: 60, tvX: 600, tvY: 0.42, gelap: "18,38,46", isi: "78,120,128", emas: "#ffd999" },
   purnama: { nama: "Bulan penuh", fx: 0.55, fy: 0.6, naik: 60, tvX: 560, tvY: 0.42, gelap: "8,14,34", isi: "60,70,110", emas: "#ffdf9e" },
   iftar: { nama: "Pelita dan kurma", fx: 0.52, fy: 0, naik: 10, tvX: 560, tvY: 0.52, gelap: "26,16,16", isi: "120,72,56", emas: "#ffc48a" },
@@ -31,8 +33,8 @@ export const LATAR = {
   sungai: { nama: "Sungai dan bukit", fx: 0.62, naik: 280, gelap: "22,28,36", isi: "84,100,116", emas: "#ffdcae" },
   tasik: { nama: "Tasik berkabus", fx: 0.5, naik: 260, gelap: "22,30,50", isi: "84,100,130", emas: "#ffd9b0" },
   zaitun: { nama: "Dahan zaitun", fx: 0.45, gelap: "36,36,22", isi: "112,112,78", emas: "#ffe2a0" },
-  payung: { nama: "Payung Masjid Nabawi", fx: 0.5, fy: 1, tvX: 600, tvY: 0.76, gelap: "14,46,66", isi: "66,120,142", emas: "#ffdfae" },
-  "menara-nabawi": { nama: "Menara Masjid Nabawi", fx: 0.52, fy: 0, naik: -90, tvY: 0.3, gelap: "18,36,48", isi: "70,112,130", emas: "#ffdfae" },
+  payung: { nama: "Payung Masjid Nabawi", suci: true, fx: 0.5, fy: 1, tvX: 600, tvY: 0.76, gelap: "14,46,66", isi: "66,120,142", emas: "#ffdfae" },
+  "menara-nabawi": { nama: "Menara Masjid Nabawi", suci: true, fx: 0.52, fy: 0, naik: -90, tvY: 0.3, gelap: "18,36,48", isi: "70,112,130", emas: "#ffdfae" },
   menara: { nama: "Menara dan langit", fx: 0.5, fy: 0, naik: -240, tvX: 560, gelap: "20,32,36", isi: "78,106,114", emas: "#ffe2b4" },
 }
 export const failLatar = (id, kecil) => `/poster/${kecil ? `${id}-kecil` : id === "masjid" ? "masjid-malam" : id}.webp`
@@ -66,3 +68,10 @@ export function susunLatar(slot) {
 
 /** Latar yang dipilih untuk program itu, atau cadangan pertama. */
 export const latarSlot = slot => (LATAR[slot.latarPoster] ? slot.latarPoster : susunLatar(slot)[0])
+
+/** Simpan draf poster ke dalam program; pilihan yang sama dengan asal tidak disimpan supaya poster terus mengikut maklumat program. */
+export function simpanDraf(slot, { latar, ubah }) {
+  if (latar === susunLatar(slot)[0]) delete slot.latarPoster; else slot.latarPoster = latar
+  const u = ubahanPoster(ubah)
+  if (u) slot.ubahPoster = u; else delete slot.ubahPoster
+}

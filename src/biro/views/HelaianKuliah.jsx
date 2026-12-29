@@ -50,7 +50,7 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
   const programBiasa = nama => !majlisBesar(nama) && [...PROGRAM_OPTS, ...senaraiProgram].includes(nama)
   async function jadiBiasa() {
     if (await sahkan({ tajuk: "Tukar kepada kuliah biasa?", mesej: "Gambar jemputan, atur cara dan poster program ini akan dibuang.", labelYa: "Tukar", bahaya: true }))
-      ubah(s => { Object.assign(s, { programRasmi: false, jenisProgram: programBiasa(s.jenisProgram) ? s.jenisProgram : "", posterUrl: "", aturCara: "", notaProgram: "" }); delete s.tetamu; delete s.latarPoster })
+      ubah(s => { Object.assign(s, { programRasmi: false, jenisProgram: programBiasa(s.jenisProgram) ? s.jenisProgram : "", posterUrl: "", aturCara: "", notaProgram: "" }); delete s.tetamu; delete s.latarPoster; delete s.ubahPoster })
   }
   if (slot.programRasmi) return (
     <BorangProgram key={slot.id} {...{ slot, bulan, data, penceramahList }} masaLalai={getMasaSlot({ ...slot, masaKustom: "" })}
