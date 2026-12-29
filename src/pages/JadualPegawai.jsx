@@ -267,15 +267,15 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   }
 
   // Kunci/buka rancangan disimpan terus, supaya jadual asal tidak tergantung pada butang Simpan
-  function ubahKunci(fn) {
+  async function ubahKunci(fn) {
     const baru = structuredClone(data)
     fn(baru)
     dataTerkini.current = baru
     setData(baru)
     setAdaUbah(true)
     setLalu([])
-    setTab(baru.dikunci ? "papan" : "jadual")
-    simpan(null, baru)
+    setTab("jadual")
+    if ((await simpan(null, baru)) && baru.dikunci) setTab("papan") // kunci boleh ditahan jika pegawai baru sahaja mengisi
   }
 
   async function kunci() {
