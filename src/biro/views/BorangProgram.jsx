@@ -3,13 +3,13 @@ import { Copy, Image, Trash2, Upload, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
-import { Baris, Tanda } from "../../components/ui/Borang.jsx"
+import { Baris, PilihSatu, Tanda } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import Muka from "./Muka.jsx"
 import { WAKTU_OPTS } from "../konstanta.js"
 import { muatNaikGambar } from "../muatNaik.js"
-import { bertindih, cadanganNama, denganTetamu, teksProgram, tetamuSlot } from "../programBesar.js"
+import { JENIS_KULIAH, bertindih, cadanganNama, denganTetamu, saguhatiPengerusi, teksProgram, tetamuSlot } from "../programBesar.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari, tarikhKeISO } from "../tarikh.js"
 
@@ -18,6 +18,7 @@ import { hariDari, tarikhKeISO } from "../tarikh.js"
 export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, penceramahList, onUbah, onSiap, onTutup, onPadam, onBiasa, onPoster, posterSedia }) {
   const { C } = useTheme()
   const { notis } = useUi()
+  const [kadarBiro, setKadarBiro] = useState(0) // jumlah sebelum bertukar kepada Pengerusi, jika tersalah tekan
   const [memuat, setMemuat] = useState("") // "poster" atau id penceramah yang gambarnya sedang dimuat naik
   const [adaSarapan] = useState(slot.sarapan > 0) // hanya kuliah yang dijadikan program besar
   const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
@@ -45,6 +46,11 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
       <input type="file" accept="image/*" aria-label={label} className="sr-only" onChange={onPilih} disabled={!!memuat} />
     </label>
   )
+  const terus = saguhatiPengerusi(slot)
+  function pemberi(pengerusi) {
+    if (pengerusi) setKadarBiro(Number(slot.kadar) || 0)
+    onUbah({ saguhatiPengerusi: pengerusi, kadar: pengerusi ? 0 : kadarBiro })
+  }
   async function salin() {
     try { await navigator.clipboard.writeText(teksProgram(slot, { iso, masa: slot.masaKustom || masaLalai, masjid: data.masjid })); notis("Maklumat disalin. Tampal dalam WhatsApp.", "ok") }
     catch { notis("Maklumat tidak dapat disalin.") }
@@ -56,7 +62,8 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
   )
 
   return (
-    <Helaian tajuk="Program besar" sub={baharu ? null : "Perubahan disimpan secara automatik"} onTutup={onTutup}>
+    <Helaian tajuk={baharu ? "Tambah program besar" : "Program besar"} sub={baharu ? null : "Perubahan disimpan secara automatik"} onTutup={onTutup}>
+      <PilihSatu label="Jenis" pilihan={JENIS_KULIAH} nilai={true} onUbah={onBiasa} disabled={!!memuat} />
       <Baris label="Nama program">
         <Lungsur bebas penuh label="Nama program" tajuk="Pilih atau taip nama" kosong="Pilih atau taip nama" nilai={slot.jenisProgram || ""} onUbah={v => onUbah({ jenisProgram: v.trim() })} pilihan={cadanganNama(iso)} style={medan} />
       </Baris>
@@ -69,7 +76,7 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
       </div>
       {kuliahSama && (
         <div role="note" style={{ padding: 14, borderRadius: 16, background: C.warningLt, color: C.warningTxt, fontSize: 15, fontWeight: "600", lineHeight: 1.45 }}>
-          {kuliahSama} juga ada pada waktu ini. Tangguhkan kuliah itu jika program ini menggantikannya.
+          {kuliahSama} juga ada pada waktu ini. Program ini boleh disimpan, dan kuliah itu akan memaparkan ingatan supaya dibatalkan.
         </div>
       )}
       <Baris label="Masa">
@@ -100,10 +107,14 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
         <div style={{ fontSize: 13, color: C.txtMuted, marginTop: 4, lineHeight: 1.4 }}>Nama baharu disimpan dalam program ini sahaja.</div>
       </section>
 
-      <div style={dua}>
-        {nombor("Saguhati (RM)", "kadar")}
-        {adaSarapan && nombor("Sarapan (RM)", "sarapan")}
-      </div>
+      <PilihSatu label="Saguhati diberi oleh" petunjuk={terus ? "Pengerusi memberi terus kepada penceramah. Tiada saguhati ditolak daripada baki Biro." : null}
+        pilihan={[[false, "Biro"], [true, "Pengerusi"]]} nilai={terus} onUbah={pemberi} />
+      {(!terus || adaSarapan) && (
+        <div style={dua}>
+          {!terus && nombor("Saguhati (RM)", "kadar")}
+          {adaSarapan && nombor("Sarapan (RM)", "sarapan")}
+        </div>
+      )}
       <Baris label="Nota ringkas" petunjuk="Dipaparkan di jadual dan portal.">
         <input aria-label="Nota ringkas" value={slot.notaProgram || ""} onChange={e => onUbah({ notaProgram: e.target.value })} placeholder="cth: Jamuan selepas Maghrib" style={medan} />
       </Baris>
@@ -123,17 +134,10 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
         </div>
       </section>
 
-      {!baharu && (
-        <div style={seksyen}>
-          {(slot.sebenar || slot.status) && <Tanda label="Saguhati sudah diberikan" nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} />}
-          <Tanda label="Tangguhkan dalam jadual (dipaparkan sebagai ditangguhkan)" nilai={slot.ditangguhJadual} onUbah={v => onUbah({ ditangguhJadual: v })} />
-          {slot.ditangguhJadual && (
-            <Baris label="Sebab ditangguhkan"><input aria-label="Sebab ditangguhkan" value={slot.ganti || ""} onChange={e => onUbah({ ganti: e.target.value })} placeholder="Jika perlu" style={medan} /></Baris>
-          )}
-        </div>
+      {!baharu && (slot.sebenar || slot.status) && (!terus || slot.sarapan > 0) && (
+        <div style={seksyen}><Tanda label={terus ? "Sarapan sudah dibayar" : "Saguhati sudah diberikan"} nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} /></div>
       )}
       <Butang onClick={onSiap} disabled={!!memuat || (baharu && !slot.jenisProgram)} style={{ minHeight: 52, borderRadius: 16, fontSize: 16 }}>{memuat ? "Memuat naik…" : baharu ? "Tambah ke jadual" : "Siap"}</Butang>
-      {onBiasa && <Butang varian="hantu" onClick={onBiasa} style={{ color: C.navyTxt, fontSize: 15 }}>Tukar kepada kuliah biasa</Butang>}
       {onPadam && <Butang varian="hantu" ikon={Trash2} onClick={onPadam} style={{ color: C.danger, fontSize: 15 }}>Padam program</Butang>}
     </Helaian>
   )

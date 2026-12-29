@@ -8,7 +8,7 @@ import { ditangguh, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import {
-  FON, KELABU, KERTAS, MERAH, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisBulatSlot, lukisCop, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
+  FON, KELABU, KERTAS, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisBulatSlot, lukisCop, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
 } from "./kertas.js"
 import { ronaPoster } from "./ronaPoster.js"
 
@@ -71,7 +71,7 @@ function susunSlot(ctx, x, lebar, f, elak) {
     const baris = bungkus(ctx, t, berat, z, hadBaris)
     ctx.font = `${berat} ${z}px ${FON}`
     if (baris.some((b, i) => ctx.measureText(b).width > hadBaris(i) + 1)) melimpah = true
-    baris.forEach(b => teks.push({ b, berat, z, warna: ditangguh(slot) && jenis !== "sebab" ? PUDAR : warna }))
+    baris.forEach(b => teks.push({ b, berat, z, warna: ditangguh(slot) ? PUDAR : warna }))
     bilangan[jenis] = baris.length
     tinggiTeks += baris.length * z * JARAK
   }
@@ -85,7 +85,6 @@ function susunSlot(ctx, x, lebar, f, elak) {
     tambah(masa, 600, 18, KELABU, "masa")
   }
   tambah(slot.notaProgram, 600, 18, KELABU, "nota")
-  if (slot.ditangguhJadual && slot.ganti !== "Tiada Pengganti") tambah(slot.ganti, 600, 18, MERAH, "sebab")
   return { ...x, teks, tinggiTeks, foto, teksX, f, melimpah, banyakBaris: bilangan.nama > 3 || bilangan.program > 1, tinggi: Math.max(tinggiTeks, foto) + 16 * f }
 }
 const jumlahTinggi = senarai => senarai.reduce((n, s) => n + s.tinggi + SELA_SLOT, -SELA_SLOT)
@@ -156,7 +155,7 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
   const ikutHari = {}, jelas = new Set()
   for (const slot of (data.minggu || []).flatMap(m => m.slots || [])) {
     const iso = tarikhKeISO(slot.tarikh, bulan)
-    if (!iso?.startsWith(bulan)) continue
+    if (!iso?.startsWith(bulan) || slot.ditangguhJadual) continue // kuliah yang dibatalkan tidak dikeluarkan
     const program = getNamaProgram(slot), { topik, kitab } = pecahPengisian(getPengisian(slot), program), masa = getMasaSlot(slot) || ""
     const sembunyi = masaJelas(slot, masa)
     if (sembunyi) jelas.add(slot.waktu)

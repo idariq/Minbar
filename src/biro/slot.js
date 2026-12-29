@@ -38,9 +38,19 @@ export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
   return masaWaktu[slot.waktu] || ""
 }
 
+/** Status untuk paparan. Batal dan Tangguh berbeza:
+ *  Batal (`ditangguhJadual`, dirancang): tiada peruntukan, tiada dalam jadual A2 dan poster; dimaklumkan dalam kad penceramah. `ganti` = sebabnya.
+ *  Tangguh (tiba-tiba): peruntukan kekal dalam baki, dicop dalam jadual A2, dan ada poster makluman. */
+export const statusSlot = s => (s.ditangguhJadual ? "Batal" : s.status)
+
 /** Tetapkan status kehadiran (mengubah `s` terus). Ketuk status yang sama = kosongkan;
  *  Hadir (auto) yang diketuk Hadir semula = disahkan. `berlangsung` = kuliah sudah lepas. Mengembalikan status baharu. */
 export function terapStatus(s, val, berlangsung) {
+  if (val === "Batal" && !s.ditangguhJadual) {
+    Object.assign(s, { ditangguhJadual: true, status: "", ganti: "", pengisianGanti: "", programGanti: "", sebenar: false, hadirAuto: false, autoTutup: false })
+    return "Batal"
+  }
+  if (s.ditangguhJadual) { s.ditangguhJadual = false; s.ganti = ""; s.status = val === "Batal" ? val : "" } // Batal diketuk semula, atau diganti status lain
   const baru = s.hadirAuto && val === "Hadir" ? "Hadir" : s.status === val ? "" : val
   // Pengganti mesti dipilih setiap kali: nama/nota lama tidak dibawa masuk atau keluar daripada status Ganti
   if ((s.status === "Ganti") !== (baru === "Ganti")) { s.ganti = ""; s.pengisianGanti = ""; s.programGanti = "" }
@@ -54,6 +64,14 @@ export function terapStatus(s, val, berlangsung) {
   return baru
 }
 
+/** Program besar yang masih berjalan pada hari dan waktu yang sama dengan slot ini, atau undefined. */
+export function programTindih(slot, data, bulan) {
+  const iso = tarikhKeISO(slot.tarikh, bulan)
+  return iso ? (data?.minggu || []).flatMap(m => m.slots || []).find(s => s.programRasmi && s.id !== slot.id && s.waktu === slot.waktu && !ditangguh(s) && tarikhKeISO(s.tarikh, bulan) === iso) : undefined
+}
+/** Program besar yang bertindih dengan kuliah biasa yang belum diputuskan (tiada status): pengguna diingatkan supaya membatalkannya. */
+export const perluBatal = (slot, data, bulan) => (slot.programRasmi || slot.status || slot.ditangguhJadual ? undefined : programTindih(slot, data, bulan))
+
 /** Tanda Hadir (auto) pada slot yang masanya sudah lepas (mengubah `data` terus), dan pulihkan auto yang termati
  *  sebelum kuliahnya berlangsung. Mengembalikan { tanda, ubah }: bilangan ditanda Hadir, dan bilangan slot yang berubah. */
 export function terapHadirAuto(data, bulan, getMasa, sekarang) {
@@ -61,7 +79,7 @@ export function terapHadirAuto(data, bulan, getMasa, sekarang) {
   for (const m of data?.minggu || []) for (const s of m.slots || []) {
     const iso = tarikhKeISO(s.tarikh, bulan)
     if (s.autoTutup && iso && !sudahBerlangsung(s, iso, getMasa(s), sekarang)) { s.autoTutup = false; ubah++ }
-    if (!patutHadirAuto(s, iso, getMasa(s), sekarang)) continue
+    if (!patutHadirAuto(s, iso, getMasa(s), sekarang) || perluBatal(s, data, bulan)) continue // yang bertindih menunggu keputusan pengguna
     s.status = "Hadir"; s.sebenar = true; s.hadirAuto = true
     tanda++; ubah++
   }
@@ -135,9 +153,10 @@ export const digantikan = s => (s.status === "Ganti" && s.ganti && s.ganti !== s
 export const LABEL_POSTER = { poster: "Poster", makluman: "Poster makluman" }
 export const ditangguh = s => s.ditangguhJadual || s.status === "Tangguh"
 
-/** Poster yang boleh dijana: "makluman" bagi kuliah yang ditangguhkan (hari ini dan akan datang sahaja),
+/** Poster yang boleh dijana: tiada bagi kuliah yang dibatalkan; "makluman" bagi yang ditangguhkan (hari ini dan akan datang sahaja),
  *  "poster" bagi kuliah yang berlangsung dan penceramahnya bergambar (program besar: sentiasa, dengan poster siap atau poster yang dijana); "" jika tiada. */
 export function jenisPoster(slot, iso, hariIni, semPenceramah) {
+  if (slot.ditangguhJadual) return ""
   if (ditangguh(slot)) return iso >= hariIni && namaSebenar(slot) ? "makluman" : ""
   return posterSiap(slot) || adaPosterSlot(slot, semPenceramah) ? "poster" : ""
 }

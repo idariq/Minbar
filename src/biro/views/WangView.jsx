@@ -14,7 +14,7 @@ import { KADAR_HELWA, ringkasHelwa } from "../helwa.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { ramalLejar } from "../lejar.js"
 import { belumLepas, ringkasWang, rm } from "../ringkasan.js"
-import { butiranSlot, labelKelas } from "../slot.js"
+import { butiranSlot, labelKelas, perluBatal } from "../slot.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
@@ -51,7 +51,7 @@ export default function WangView(p) {
   const biro = kuliah.filter(x => !x.slot.muslimat)
   const dilapor = biro.filter(x => x.slot.status).length
   const perluLapor = kuliah.filter(x => !x.slot.status && x.iso && !belumLepas(x, kini))
-  const bolehHadir = perluLapor.filter(x => !x.slot.muslimat).map(x => x.slot.id)
+  const bolehHadir = perluLapor.filter(x => !x.slot.muslimat && !perluBatal(x.slot, data, bulan)).map(x => x.slot.id)
   const helwa = ringkasHelwa(data)
 
   // Keluar masuk, terbaharu dahulu. Bulan lejar ada baki berjalan; bulan lama hanya senarai bayaran.

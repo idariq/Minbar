@@ -14,6 +14,21 @@ export function Baris({ label, petunjuk, children }) {
   )
 }
 
+/** Pilih satu daripada beberapa jawapan pendek yang sentiasa nampak. `pilihan` = [[nilai, label]]. */
+export function PilihSatu({ label, petunjuk, pilihan, nilai, onUbah, disabled }) {
+  const { C } = useTheme()
+  return (
+    <Baris label={label} petunjuk={petunjuk}>
+      <div role="group" aria-label={label} style={{ display: "flex", gap: 5, padding: 5, borderRadius: 19, background: C.bg, border: `1px solid ${C.border}` }}>
+        {pilihan.map(([v, teks]) => (
+          <button key={teks} type="button" aria-pressed={v === nilai} disabled={disabled} onClick={() => v !== nilai && onUbah(v)}
+            style={{ flex: 1, minHeight: 46, borderRadius: 14, border: "none", cursor: "pointer", fontSize: 15, fontWeight: "700", fontFamily: "inherit", background: v === nilai ? C.navy : "transparent", color: v === nilai ? "white" : C.txt }}>{teks}</button>
+        ))}
+      </div>
+    </Baris>
+  )
+}
+
 /** Kotak semak berlabel, boleh ditekan pada seluruh baris. */
 export function Tanda({ label, nilai, onUbah }) {
   const { C } = useTheme()

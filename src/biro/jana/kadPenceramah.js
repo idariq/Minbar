@@ -1,13 +1,15 @@
 // Kad penceramah: senarai semua kuliah seorang penceramah dalam sebulan, gaya sama dengan poster.
 // Tinggi kad ikut bilangan kuliah; setiap baris berwarna ikut programnya.
 import { getNamaProgram } from "../program.js"
+import { sebabBatal } from "../programBesar.js"
+import { ditangguh } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
-import { BLN, KAKI, SELA, TEPI, TINTA, W, lukisBaris, lukisKaki, pastikanFon, pecahPengisian, susunBaris } from "./kertas.js"
+import { BLN, KAKI, KELABU, SELA, TEPI, TINTA, W, lukisBaris, lukisKaki, pastikanFon, pecahPengisian, susunBaris } from "./kertas.js"
 import { MALAM, lukisLatarPoster, mulaMaklumat } from "./latarPoster.js"
 import { muatImej } from "./foto.js"
-import { ronaPoster } from "./ronaPoster.js"
+import { redupkan, ronaPoster } from "./ronaPoster.js"
 
-const LEBAR_TARIKH = 172
+const LEBAR_TARIKH = 172, JINGGA = "#8a4b00" // Batal dan Tangguh sama-sama ditulis "Ditangguhkan": kad ini dibaca oleh penceramah sendiri
 const KAD_Y = 700   // lebih tinggi daripada poster: tiada ayat di atas tajuk
 const TEKS_X = TEPI + LEBAR_TARIKH + 28, LEBAR_TEKS = W - TEKS_X - 76
 
@@ -16,15 +18,15 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const iso = s => tarikhKeISO(s.tarikh, bulanAktif?.bulan)
   const senarai = (data?.minggu || [])
     .flatMap(mg => mg.slots || [])
-    .filter(s => s.penceramah === namaPenceramah && !s.ditangguhJadual)
-    .map(s => ({ ...s, ganti: "" })) // takwim penceramah asal: pengisiannya sendiri, bukan pengisian pengganti
+    .filter(s => s.penceramah === namaPenceramah)
+    .map(s => ({ ...s, ganti: "", sebab: s.ditangguhJadual ? sebabBatal(s, data, bulanAktif?.bulan) : "" })) // takwim penceramah asal: pengisiannya sendiri, bukan pengisian pengganti
     .sort((a, b) => iso(a).localeCompare(iso(b)))
   if (!senarai.length) return
 
   // Tajuk dan warna kad ikut program yang paling kerap; jika seri, kuliah didahulukan
   const kuliah = n => /^(Kuliah|Tazkirah) /.test(n)
-  const kira = {}
-  senarai.forEach(s => { const n = getNamaProgram(s); kira[n] = (kira[n] || 0) + 1 })
+  const kira = {}, berlangsung = senarai.filter(s => !ditangguh(s))
+  ;(berlangsung.length ? berlangsung : senarai).forEach(s => { const n = getNamaProgram(s); kira[n] = (kira[n] || 0) + 1 })
   const program = Object.keys(kira).sort((a, b) => kira[b] - kira[a] || kuliah(b) - kuliah(a))[0]
   const slotUtama = senarai.find(s => getNamaProgram(s) === program)
   const rona = ronaPoster(slotUtama)
@@ -38,6 +40,7 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const padat = senarai.length > 5, malam = MALAM.includes(slotUtama.waktu)
   const baris = senarai.map(s => {
     const nama = getNamaProgram(s)
+    if (ditangguh(s)) return susunBaris(ctx, { slot: s, rona: redupkan(ronaPoster(s)), atas: [[nama, 700, 34, 30, KELABU], ["Ditangguhkan", 800, 34, 30, JINGGA], [s.sebab, 600, 29, 27, TINTA]], lebar: LEBAR_TEKS, padat, minTinggi: padat ? 118 : 136 })
     return susunBaris(ctx, { slot: s, rona: ronaPoster(s), atas: [[nama, 800, 38, 32, TINTA]], ...pecahPengisian(getPengisian(s), nama), masa: getMasaSlot(s), lebar: LEBAR_TEKS, padat, minTinggi: padat ? 118 : 136 })
   })
   const nama = namaPenceramah.trim()

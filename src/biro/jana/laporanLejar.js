@@ -1,5 +1,6 @@
 // Laporan kewangan bulan lejar (A4 menegak): muka 1 = jumlah besar, terimaan dan bayaran mingguan; muka seterusnya = senarai kuliah.
 // Dikongsi aplikasi pentadbir dan pautan bendahari. Bulan agihan lama kekal dalam laporanPdf.js / LaporanBendahari.jsx.
+import { saguhatiPengerusi } from "../programBesar.js"
 import { teksSah } from "../serahan.js"
 import { KADAR_HELWA, helwaBerlangsung, ringkasHelwa } from "../helwa.js"
 import { kiraLejar } from "../lejar.js"
@@ -122,6 +123,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
   function ukur(s) {
     const p = lejar.perSlot[s.id], pengganti = s.status === "Ganti" && s.ganti
     const ket = s.status === "Tangguh" ? [["Tangguh", true], ["tidak dibayar"]]
+      : saguhatiPengerusi(s) ? [["Saguhati terus"], ["oleh Pengerusi"], p && [`sarapan ${s.sarapan}`]].filter(Boolean)
       : !p ? [[(s.kadar || 0) + (s.sarapan || 0) > 0 ? "Tidak dibayar" : "Tiada saguhati"]]
         : [s.sarapan > 0 && [`${s.kadar || 0} + sarapan ${s.sarapan}`], p.dahulu > 0 && [p.dahulu < p.kos ? `${rm(p.dahulu)} wang sendiri` : "wang sendiri", true]].filter(Boolean)
     const lebar = X.ket - X.nama - 2 - Math.max(0, ...ket.map(([t, b]) => lebarTeks(t, b ? 700 : 500, 9.5)))

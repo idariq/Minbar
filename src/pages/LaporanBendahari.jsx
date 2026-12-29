@@ -8,6 +8,7 @@ import { FileText, Lock } from "lucide-react"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import PratontonPdf from "../components/PratontonPdf.jsx"
 import { Kumpulan } from "../components/ui/Kumpulan.jsx"
+import { saguhatiPengerusi } from "../biro/programBesar.js"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import Butang from "../components/ui/Butang.jsx"
 import KeadaanKosong from "../components/ui/KeadaanKosong.jsx"
@@ -521,6 +522,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
                 <p style={nota}>Dibayar RM {slots.reduce((a, s) => (s.sebenar ? a + kos(s) : a), 0)}</p>
                 <Kumpulan>{slots.map(s => baris(s.id, bila(s), s.penceramah || "Belum ditetapkan", [], [
                   s.status && s.status !== "Hadir" && [s.status === "Tangguh" ? "Ditangguh" : s.status, s.ganti].filter(Boolean).join(": "),
+                  saguhatiPengerusi(s) && s.status !== "Tangguh" && "Saguhati diberi terus oleh Pengerusi",
                   s.sebenar && s.sarapan > 0 && `Termasuk RM ${s.sarapan} sarapan`,
                   modLejar && lejar.perSlot[s.id]?.dahulu > 0 && `RM ${lejar.perSlot[s.id].dahulu} didahulukan dengan wang sendiri`,
                   s.anjakanDari && `Dianjak dari ${s.anjakanDari}`, s.anjakanKe && `Dianjak ke ${s.anjakanKe}`,

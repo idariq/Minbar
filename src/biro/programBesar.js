@@ -1,10 +1,10 @@
 // Program besar (`slot.programRasmi`): penceramah jemputan (`slot.tetamu`) dan poster siap (`slot.posterUrl`) disimpan bersama program itu,
 // bukan dalam senarai penceramah tetap. `slot.penceramah` kekal diisi (semua nama) untuk jadual, laporan dan portal.
 import { hariDari, tarikhKeISO } from "./tarikh.js"
-import { MAJLIS_BESAR_DATA } from "./konstanta.js"
+import { MAJLIS_BESAR_DATA, PROGRAM_OPTS, majlisBesar } from "./konstanta.js"
 import { getNamaProgram } from "./program.js"
 import { tarikhHijri } from "./hijri.js"
-import { butiranSlot, cariPenceramahDalam, ditangguh, namaSebenar } from "./slot.js"
+import { butiranSlot, cariPenceramahDalam, ditangguh, namaSebenar, programTindih } from "./slot.js"
 
 /** "Ustaz A, Ustaz B dan Ustaz C" */
 export const gabungNama = tetamu => {
@@ -37,6 +37,21 @@ export function cadanganNama(iso) {
   return Object.keys(MAJLIS_BESAR_DATA).map(n => (/Maal Hijrah$/.test(n) && tahun ? `${n} ${+tahun + (bulan === "Zulhijjah" ? 1 : 0)}H` : n))
 }
 
+export const LALUAN = "Memberi laluan kepada "
+
+/** Sebab kuliah dibatalkan, untuk dibaca oleh penceramah: yang dipilih atau ditulis, jika tiada program besar yang bertindih; "" jika kedua-duanya tiada. */
+export function sebabBatal(slot, data, bulan) {
+  if (slot.ganti && slot.ganti !== "Tiada Pengganti") return slot.ganti
+  const program = programTindih(slot, data, bulan)
+  return program ? LALUAN + getNamaProgram(program) : ""
+}
+
+/** Nama program untuk ayat sebab: yang bertindih dahulu, kemudian program besar lain bulan itu, kemudian nama yang dicadangkan. */
+export function pilihanLaluan(slot, data, bulan) {
+  const program = [programTindih(slot, data, bulan), ...(data?.minggu || []).flatMap(m => m.slots || []).filter(s => s.programRasmi && s.id !== slot.id)]
+  return [...new Set([...program.filter(Boolean).map(getNamaProgram), ...cadanganNama(tarikhKeISO(slot.tarikh, bulan))])]
+}
+
 /** Nama kuliah lain yang masih berjalan pada hari dan waktu yang sama; "" jika tiada. */
 export function bertindih(data, slot, bulan) {
   const iso = tarikhKeISO(slot.tarikh, bulan)
@@ -63,3 +78,21 @@ export function teksProgram(slot, { iso, masa, masjid }) {
     ...(slot.notaProgram?.trim() ? ["", slot.notaProgram.trim()] : []),
   ].filter(b => b || b === "").join("\n")
 }
+
+/** Saguhati penceramah diberi terus oleh Pengerusi: tidak melalui Biro, jadi `kadar` = 0 dan baki tidak terjejas. */
+export const saguhatiPengerusi = slot => !!(slot.programRasmi && slot.saguhatiPengerusi)
+
+export const JENIS_KULIAH = [[false, "Kuliah biasa"], [true, "Program besar"]]
+
+/** Patch menukar kuliah biasa kepada program besar. Nama kuliah mingguan dikosongkan supaya nama program dipilih. */
+export const jadiBesar = slot => ({
+  programRasmi: true, muslimat: false, solatTasbih: false,
+  jenisProgram: PROGRAM_OPTS.includes(slot.jenisProgram) && !majlisBesar(slot.jenisProgram) ? "" : slot.jenisProgram || "",
+})
+
+/** Patch menukar program besar kepada kuliah biasa: semua maklumat khas program dibuang. */
+export const jadiBiasa = (slot, senaraiProgram) => ({
+  programRasmi: false, posterUrl: "", aturCara: "", notaProgram: "", tetamu: undefined, saguhatiPengerusi: undefined, latarPoster: undefined, ubahPoster: undefined,
+  jenisProgram: !majlisBesar(slot.jenisProgram) && [...PROGRAM_OPTS, ...senaraiProgram].includes(slot.jenisProgram) ? slot.jenisProgram : "",
+})
+export const AMARAN_BIASA = { tajuk: "Tukar kepada kuliah biasa?", mesej: "Gambar jemputan, atur cara dan poster program ini akan dibuang.", labelYa: "Tukar", bahaya: true }
