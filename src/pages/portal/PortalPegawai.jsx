@@ -4,8 +4,10 @@ import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import Butang from "../../components/ui/Butang.jsx"
+import { PilNama } from "../pegawai/NamaPegawai.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
+import { timData } from "../../biro/timPegawai.js"
 import { formatTarikh } from "../../biro/tarikh.js"
 import { isoHariIni } from "../../biro/ringkasan.js"
 import { Users2 } from "lucide-react"
@@ -19,6 +21,7 @@ export default function PortalPegawai({ token, pin }) {
   const { senarai, id, setId, bulan, ralat, cuba } = useBulanPortal("portal_pegawai", token, pin)
   const hari = isoHariIni()
 
+  const tim = timData(bulan?.data)
   const harian = []
   if (bulan) {
     const peta = new Map()
@@ -45,12 +48,12 @@ export default function PortalPegawai({ token, pin }) {
         {harian.map(h => (
           <section key={h.tarikh} ref={h.tarikh === hari ? keHariIni : undefined} style={{ marginTop: 20 }}>
             <TajukHari hariIni={h.tarikh === hari}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
-            <div aria-hidden="true" style={{ display: "flex", gap: 12, fontSize: 14, color: C.txtMuted, padding: "0 8px 4px 9px" }}><span style={{ width: 72, flexShrink: 0 }} /><span style={{ flex: 1 }}>Imam</span><span style={{ flex: 1 }}>Bilal</span></div>
+            <div aria-hidden="true" style={{ display: "flex", gap: 8, fontSize: 14, color: C.txtMuted, padding: "0 8px 4px 9px" }}><span style={{ width: 72, flexShrink: 0 }} /><span style={{ flex: 1 }}>Imam</span><span style={{ flex: 1 }}>Bilal</span></div>
             <Kumpulan tonjol={h.tarikh === hari}>{h.slots.map((s, i) => (
-              <div key={s.id || i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: `1px solid ${C.border}`, fontSize: 15, lineHeight: 1.35, color: C.txt }}>
+              <div key={s.id || i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 0", borderTop: `1px solid ${C.border}`, fontSize: 15, lineHeight: 1.35, color: C.txt }}>
                 <LencanaWaktu waktu={s.waktu} />
-                <span style={{ flex: 1, minWidth: 0, fontWeight: "600", overflowWrap: "anywhere" }}><span className="sr-only">Imam </span>{s.imam || "—"}</span>
-                <span style={{ flex: 1, minWidth: 0, color: C.txtMuted, overflowWrap: "anywhere" }}><span className="sr-only">Bilal </span>{s.bilal || "—"}</span>
+                <PilNama nama={s.imam} peranan="Imam" tim={tim} />
+                <PilNama nama={s.bilal} peranan="Bilal" tim={tim} />
               </div>
             ))}</Kumpulan>
           </section>
