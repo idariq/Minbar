@@ -13,7 +13,7 @@ import BarTajuk, { ButangTajuk } from "../../components/layout/BarTajuk.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import { Kumpulan, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import PapanIsi from "../pegawai/PapanIsi.jsx"
-import TabMinggu from "../pegawai/TabMinggu.jsx"
+import TabMinggu from "../../components/TabMinggu.jsx"
 
 const TUNGGU = 1200 // simpan sendiri selepas pengguna berhenti menekan
 const sebut = peranan => peranan.join(" dan ")

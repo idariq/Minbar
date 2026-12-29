@@ -48,7 +48,8 @@ function AppDalaman() {
   }, [])
 
   // Butang kembali sistem pada tab selain Utama → pulang ke Utama (bukan keluar apl)
-  useKembaliSistem(!!session && !pautanLama && !portalToken && tab !== "utama", () => setTab("utama"))
+  // Jadual pegawai disimpan dengan butang Simpan, jadi perubahan yang belum disimpan ditanya dahulu
+  useKembaliSistem(!!session && !pautanLama && !portalToken && tab !== "utama", () => (tab === "pegawai" ? tukarTab("utama") : setTab("utama")))
 
   // (Templat dan rujukan mendaftarkan butang kembalinya sendiri dalam BiroPendidikan.)
   const dalamBulan = tab === "kuliah" || tab === "wang"
