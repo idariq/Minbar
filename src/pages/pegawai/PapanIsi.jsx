@@ -143,7 +143,10 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
           {tabMinggu}
           <div style={{ padding: "0 20px 4px" }}>
             {hanya ? <p style={{ margin: "0 2px 4px", fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}>Nama kecil di bawah ialah {hanya === "imam" ? "bilal" : "imam"} waktu itu.</p>
-              : <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} style={{ margin: 0 }} />}
+              : <div style={{ display: "flex", gap: 8 }}>
+                <TabBaris label="Tugas" aktif={peranan} onTukar={tukarPeranan} tab={PERANAN.map(([kunci, label]) => ({ kunci, label }))} style={{ margin: 0, flex: 1, minWidth: 0 }} />
+                {!portal && !dikunci && <button type="button" onClick={modLintang.masuk} aria-label="Isi melintang" style={{ ...alat, flex: "none", padding: "0 13px", borderRadius: 19, color: C.navyTxt, fontSize: 15, fontFamily: "inherit" }}><RotateCw size={18} aria-hidden="true" />Melintang</button>}
+              </div>}
           </div>
         </>}>
           {minggu.map(papanMinggu)}

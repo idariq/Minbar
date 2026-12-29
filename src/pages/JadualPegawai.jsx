@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { Calendar, ChevronRight, Lock, Plus, RotateCw, Users2 } from "lucide-react"
+import { Calendar, ChevronRight, Lock, Plus, Users2 } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { simpanBulan, versiTerkini } from "../simpanBulan.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
@@ -462,7 +462,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       {adaUbah && !(papanIsi && tab !== "rekod") && <BarisTindakan onBatal={keSenarai} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
 
       {laporan && <PratontonPdf dok={laporan} tajuk="Laporan" onTutup={() => setLaporan(null)} />}
-      {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} tindakan={merancang && !skrinLebar ? { label: "Isi melintang", ikon: RotateCw, onTekan: () => { setPapan(null); lintang.masuk() } } : undefined} />}
+      {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
       {dikunci && dipilih && <GantiWaktu slot={dipilih.slot} tim={timData(data)} onGanti={(p, n) => kemasSlot(dipilih.slot.id, p, n)} onTutup={() => setPilih(null)} />}
       {!papanIsi && dipilih && (
         <Helaian atas={`${dipilih.slot.hari}, ${formatTarikh(dipilih.slot.tarikh)}`} tajuk={dipilih.slot.waktu} onTutup={() => setPilih(null)}>

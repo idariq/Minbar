@@ -13,11 +13,10 @@ const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.pn
 
 /** Pratonton skrin penuh poster / jadual mingguan / kad penceramah: poster dan jadual dikongsi sebagai gambar melalui menu kongsi telefon
  *  `poster.pdf` = { url, namaFail }: muat turun memberi PDF, bukan gambar.
- *  `tindakan` = { label, ikon, onTekan }: butang tambahan di atas gambar.
  *  `atas` / `bawah` = kawalan tambahan di atas dan di bawah gambar; `onLeret(±1)` = gambar dileret ke kiri atau kanan; `sibuk` = gambar sedang disediakan.
  *  Gambar melintang (`poster.lebar`) dibuka setinggi skrin dan dileret ke sisi; tekan gambar untuk melihat semuanya.
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp. */
-export default function PratontonPoster({ poster, onTutup, tindakan, atas, bawah, onLeret, sibuk }) {
+export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret, sibuk }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const [penuh, setPenuh] = useState(false)
@@ -52,9 +51,8 @@ export default function PratontonPoster({ poster, onTutup, tindakan, atas, bawah
   return (
     <div role="dialog" aria-modal="true" aria-label={poster.tajuk || (poster.isKad ? "Kad penceramah" : "Poster")} style={{ position: "fixed", inset: 0, zIndex: 10000, background: C.navyDk, color: "white", display: "flex", flexDirection: "column" }}>
       <LatarLangit />
-      <div style={{ position: "relative", display: "flex", justifyContent: tindakan || atas ? "space-between" : "flex-end", alignItems: "center", padding: `8px 12px ${tindakan || atas ? 10 : 4}px 20px`, flexShrink: 0 }}>
+      <div style={{ position: "relative", display: "flex", justifyContent: atas ? "space-between" : "flex-end", alignItems: "center", padding: `8px 12px ${atas ? 10 : 4}px 20px`, flexShrink: 0 }}>
         {atas}
-        {tindakan && <button type="button" onClick={tindakan.onTekan} style={{ ...butang, flex: "none", minHeight: 48, padding: "0 18px", background: "white", color: C.navy }}><tindakan.ikon size={20} aria-hidden="true" /> {tindakan.label}</button>}
         <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: 48, height: 48, border: "none", background: "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
       </div>
       {poster.lebar && !penuh ? (
