@@ -1,7 +1,8 @@
 // Papan imam dan bilal: satu gambar melintang (nisbah A4) yang meniru papan magnet di masjid.
-// Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
+// Setiap nama ada ikon jawatannya, seperti magnet. Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
 import { NAMA_WAKTU, PERANAN, diganti, kuota, semuaSlot } from "../pegawai.js"
 import { jawatanBagi, timData } from "../timPegawai.js"
+import { jenisIkon, lukisIkon } from "../ikonPegawai.js"
 import { muatImej } from "./foto.js"
 import { BLN, FON, KELABU, MERAH, TINTA, lukisLogo, pastikanFon, penulis } from "./kertas.js"
 
@@ -83,7 +84,9 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
           if (!n) { ctx.setLineDash([6, 6]); kotak(px, py, pl, petak - 6, "#ffffff", "#b6bcc6"); ctx.setLineDash([]); return }
           if (sama) tindih.push([px, py, pl])
           kotak(px, py, pl, petak - 6, warnaMagnet(n, p), TINTA, ganti ? 6 : 2)
-          nama(n, px + pl / 2, py + (petak - 6) / 2, pl - 14)
+          const jenis = jenisIkon(tim, n, p), ruang = jenis ? 31 : 0
+          if (jenis) lukisIkon(ctx, jenis, px + 4, py + (petak - 6 - 32) / 2, 32, TINTA)
+          nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12)
         })
       })
     })
@@ -99,8 +102,9 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   for (const [p, l] of PERANAN) {
     tulis(l, x, ky + 36, 800, 30, TINTA); x += ctx.measureText(l).width + 14
     for (const k of kuota(data, p)) {
-      const t = `${k.nama} ${k.waktu}`; ctx.font = `700 28px ${FON}`; const lb = ctx.measureText(t).width + 28
-      kotak(x, ky, lb, 50, warnaMagnet(k.nama, p), TINTA); tulis(t, x + lb / 2, ky + 35, 700, 28, TINTA, "center"); x += lb + 10
+      const t = `${k.nama} ${k.waktu}`; ctx.font = `700 28px ${FON}`; const lb = ctx.measureText(t).width + 28, jenis = jenisIkon(tim, k.nama, p), iq = jenis ? 34 : 0
+      kotak(x, ky, lb + iq, 50, warnaMagnet(k.nama, p), TINTA); if (jenis) lukisIkon(ctx, jenis, x + 8, ky + 8, 34, TINTA)
+      tulis(t, x + iq + lb / 2, ky + 35, 700, 28, TINTA, "center"); x += lb + iq + 10
     }
     x += 26
   }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { UKURAN, janaPapanPegawai, letakHari } from "../../biro/jana/papanPegawai.js"
 
-const TINGGI = 700, SKALA = TINGGI / UKURAN.T // nama dalam papan kekal boleh dibaca; selebihnya ditatal
+const TINGGI = 770, SKALA = TINGGI / UKURAN.T // nama dalam papan kekal boleh dibaca; selebihnya ditatal
 
 /** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. `onPenuh` = lihat dan muat turun. */
 export default function PapanLihat({ data, bulan, hariIni, onPenuh }) {

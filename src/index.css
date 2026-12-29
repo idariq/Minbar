@@ -94,4 +94,7 @@ input, select, button {
 /* Papan imam dan bilal: skrin lebar guna lebar penuh; kotak lebih rendah jika ada tetikus */
 #root:has(.papan-lebar, .papan-lihat) { max-width: 1320px; }
 .papan-lebar .kotak-papan { height: 44px; }
+.papan-lebar .ikon-kotak { width: 15px; height: 15px; }
+@media (max-width: 1099px) { .papan-lebar .ikon-kotak { display: none; } }
+.papan-lebar .kotak-papan > span { flex-direction: row !important; gap: 4px !important; }
 @media (pointer: fine) { .papan-lebar .kotak-papan { height: 34px; } }
