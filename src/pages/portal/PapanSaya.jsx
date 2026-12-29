@@ -1,13 +1,13 @@
 import { useRef, useState } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { jenisIkon } from "../../biro/ikonPegawai.js"
-import { PERANAN, ronaPegawai } from "../../biro/pegawai.js"
+import { PERANAN, diganti, ronaPegawai, semuaSlot } from "../../biro/pegawai.js"
 import { formatTarikh, hariDari } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
 import { ikutHari } from "../../biro/tugasSaya.js"
-import { Kumpulan, TajukHari } from "../../components/ui/Kumpulan.jsx"
+import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import IkonPegawai from "../pegawai/IkonPegawai.jsx"
-import BarisTugas from "./BarisTugas.jsx"
+import { PilNama } from "../pegawai/NamaPegawai.jsx"
 
 const SEHARI = 5 // waktu solat
 /** Bilangan waktu bertugas (bukan yang diganti orang lain) bagi satu peranan dalam sehari. */
@@ -17,6 +17,26 @@ const bilang = (kumpulan, peranan) => kumpulan.reduce((n, k) => n + (k.peranan =
 const pudar = hex => `#${[1, 3, 5].map(i => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * 0.4).toString(16).padStart(2, "0")).join("")}`
 
 const HARI = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
+
+/** Papan sehari: lima waktu dengan imam dan bilalnya. Nama pegawai pautan ini sahaja yang berwarna supaya tugasnya terus nampak. */
+function PapanHari({ slot, nama, tim, hariIni }) {
+  const { C } = useTheme()
+  const lain = { background: "transparent", color: C.txt, border: `1px solid ${C.border}`, fontWeight: "500" }
+  return (
+    <Kumpulan tonjol={hariIni} style={{ padding: "8px 10px 4px", margin: "0 -12px" }}>
+      <div aria-hidden="true" style={{ display: "flex", gap: 8, paddingBottom: 6, fontSize: 16, lineHeight: 1.3, fontWeight: "700", color: C.txtMuted, textAlign: "center" }}><span style={{ width: 80, flexShrink: 0 }} />{PERANAN.map(([p, l]) => <span key={p} style={{ flex: 1 }}>{l}</span>)}</div>
+      {slot.map(s => (
+        <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderTop: `1px solid ${C.border}` }}>
+          <LencanaWaktu besar waktu={s.waktu} />
+          {PERANAN.map(([p, l]) => {
+            const asal = s[`${p}Asal`]
+            return <PilNama key={p} nama={s[p]} peranan={l} tim={tim} nota={diganti(s, p) && <span style={{ fontSize: 15 }}>ganti {asal === nama ? "anda" : asal}</span>} style={{ padding: "8px 9px", fontSize: 17, ...(s[p] === nama ? { boxShadow: `0 0 0 2px ${C.navyTxt}` } : lain) }} />
+          })}
+        </div>
+      ))}
+    </Kumpulan>
+  )
+}
 
 /** Papan sebulan untuk seorang pegawai: susunan papan masjid (Ahad–Sabtu, lima baris; hujung bulan yang berlebihan masuk ke baris pertama),
  *  tetapi hanya tugasnya sendiri. Hari ditekan → butirannya di bawah. `baris` = hasil tugasSebulan. */
@@ -34,7 +54,7 @@ export default function PapanSaya({ nama, bulan, baris, kini }) {
   // Hari pertama yang bertugas sebahagian waktu sahaja, untuk contoh dalam penerangan
   const separa = [...hari.values()].map(h => PERANAN.map(([p]) => bilang(h.kumpulan, p)).filter(Boolean)).find(n => n.length === 1 && n[0] < SEHARI)?.[0]
   const nota = { display: "flex", alignItems: "center", gap: 8, margin: "10px 2px 0", fontSize: 16, lineHeight: 1.4, color: C.txtMuted }
-  const dipilih = hari.get(pilih), adaGanti = baris.some(t => t.jenis !== "tugas")
+  const bertugas = hari.get(pilih)?.kumpulan.some(k => k.jenis !== "diganti"), adaGanti = baris.some(t => t.jenis !== "tugas")
   const titik = <span aria-hidden="true" style={{ display: "block", width: 11, height: 11, borderRadius: 5, boxSizing: "border-box", background: C.danger, border: `1.5px solid ${C.card}`, flexShrink: 0 }} />
 
   return <>
@@ -69,8 +89,8 @@ export default function PapanSaya({ nama, bulan, baris, kini }) {
     {adaGanti && <p style={{ ...nota, marginTop: separa ? 4 : 10 }}>{titik}Ada penggantian pada hari itu</p>}
     <section ref={butiran} aria-live="polite" aria-label="Butiran hari" style={{ marginTop: 18, scrollMarginBottom: 90 }}>
       <TajukHari hariIni={pilih === kini.iso}>{hariDari(pilih)}, {formatTarikh(pilih)}</TajukHari>
-      {dipilih ? <Kumpulan tonjol={pilih === kini.iso}>{dipilih.kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={tim} />)}</Kumpulan>
-        : <p style={{ margin: "0 2px", fontSize: 17, lineHeight: 1.45, color: C.txt }}>Anda tidak bertugas pada hari ini.</p>}
+      {!bertugas && <p style={{ margin: "0 2px 10px", fontSize: 17, lineHeight: 1.45, color: C.txt }}>Anda tidak bertugas pada hari ini.</p>}
+      <PapanHari slot={semuaSlot(bulan.data).filter(s => s.tarikh === pilih)} nama={nama} tim={tim} hariIni={pilih === kini.iso} />
     </section>
   </>
 }
