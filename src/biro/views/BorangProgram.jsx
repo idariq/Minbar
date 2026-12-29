@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Copy, Trash2, Upload, X } from "lucide-react"
+import { Copy, Image, Trash2, Upload, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
@@ -15,7 +15,7 @@ import { hariDari, tarikhKeISO } from "../tarikh.js"
 
 /** Borang satu program besar: penceramah jemputan dan poster disimpan dalam program itu sahaja.
  *  `baharu` dan `onSiap` sama dengan BorangSlot; `onUbah` menerima patch, atau fungsi (slot terkini → patch). */
-export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, penceramahList, onUbah, onSiap, onTutup, onPadam, onBiasa }) {
+export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, penceramahList, onUbah, onSiap, onTutup, onPadam, onBiasa, onPoster, posterSedia }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const [memuat, setMemuat] = useState("") // "poster" atau id penceramah yang gambarnya sedang dimuat naik
@@ -113,6 +113,8 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
 
       <section style={seksyen}>
         <h3 style={tajuk}>Poster</h3>
+        {onPoster && !slot.posterUrl && <Butang ikon={Image} onClick={onPoster} disabled={!posterSedia} style={{ marginBottom: 10 }}>{posterSedia ? "Lihat poster" : "Menjana…"}</Butang>}
+        <div style={{ fontSize: 14, lineHeight: 1.45, color: C.txtMuted, marginBottom: 10 }}>{slot.posterUrl ? "Poster yang dimuat naik digunakan." : baharu ? "Minbar menyediakan poster selepas program ditambah. Jika ada poster sendiri, muat naik di sini." : "Jika ada poster sendiri, muat naik di sini untuk menggantikannya."}</div>
         <Butang varian="sekunder" ikon={Copy} onClick={salin} style={{ color: C.navyTxt, fontSize: 15 }}>Salin maklumat untuk pereka</Butang>
         {slot.posterUrl && <img src={slot.posterUrl} alt="Poster program" style={{ display: "block", maxWidth: "100%", maxHeight: 280, margin: "14px auto 0", borderRadius: 12, border: `1px solid ${C.border}` }} />}
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0 16px", marginTop: 8 }}>

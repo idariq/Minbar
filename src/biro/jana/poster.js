@@ -7,6 +7,8 @@ import { ditangguh, ikonSlot, posterSiap } from "../slot.js"
 import { gambarSlot } from "../programBesar.js"
 import { bolehTasbih } from "../templat.js"
 import { BLN, KAKI, KELABU, KERTAS, LUKIS_IKON, MERAH, TINTA, W, berbayang, lukisCop, lukisKaki, muatTeks, pastikanFon, pecahPengisian, penulis } from "./kertas.js"
+import { maklumatPoster } from "./posterProgram.js"
+import { latarSlot, susunLatar } from "../gambarPoster.js"
 import { lukisLatarPoster } from "./latarPoster.js"
 import { muatImej } from "./foto.js"
 import { redupkan, ronaPoster } from "./ronaPoster.js"
@@ -77,9 +79,16 @@ async function paparPosterSiap(slot, setPratontonPoster) {
 
 /** Poster kuliah; bagi kuliah yang ditangguhkan, poster makluman: warna redup, cop, tanpa ayat, masa dan jemputan. */
 export async function janaPosterId(ruj, slot, mingguKe = 1) {
-  const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster } = ruj
+  const { bulanAktif, data, getMasaSlot, getPengisian, semPenceramah, setPratontonPoster, simpanLatar } = ruj
 
   if (posterSiap(slot)) return paparPosterSiap(slot, setPratontonPoster)
+  // Program besar: gambar latar dan bentuknya dipilih pada skrin pratonton (PosterProgram.jsx)
+  if (slot.programRasmi && !ditangguh(slot)) {
+    const maklumat = maklumatPoster({ ...slot, pengisian: getPengisian(slot) }, {
+      iso: tarikhKeISO(slot.tarikh, bulanAktif?.bulan), masa: getMasaSlot(slot) || majlisBesar(getNamaProgram(slot))?.masa, masjid: data?.masjid, senarai: semPenceramah,
+    })
+    return setPratontonPoster({ program: maklumat, pilihan: susunLatar(slot), latar: latarSlot(slot), simpanLatar })
+  }
 
   // ── Data ──
   const program = getNamaProgram(slot)

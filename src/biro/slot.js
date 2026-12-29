@@ -136,7 +136,7 @@ export const LABEL_POSTER = { poster: "Poster", makluman: "Poster makluman" }
 export const ditangguh = s => s.ditangguhJadual || s.status === "Tangguh"
 
 /** Poster yang boleh dijana: "makluman" bagi kuliah yang ditangguhkan (hari ini dan akan datang sahaja),
- *  "poster" bagi kuliah yang berlangsung dan penceramahnya bergambar (program besar: poster siap yang dimuat naik); "" jika tiada. */
+ *  "poster" bagi kuliah yang berlangsung dan penceramahnya bergambar (program besar: sentiasa, dengan poster siap atau poster yang dijana); "" jika tiada. */
 export function jenisPoster(slot, iso, hariIni, semPenceramah) {
   if (ditangguh(slot)) return iso >= hariIni && namaSebenar(slot) ? "makluman" : ""
   return posterSiap(slot) || adaPosterSlot(slot, semPenceramah) ? "poster" : ""
@@ -144,4 +144,4 @@ export function jenisPoster(slot, iso, hariIni, semPenceramah) {
 /** Poster siap program besar masih boleh digunakan (program berlangsung, penceramahnya tidak diganti). */
 export const posterSiap = s => !!s.programRasmi && !!s.posterUrl && !ditangguh(s) && s.status !== "Ganti"
 const adaPosterSlot = (slot, semPenceramah) =>
-  !slot.programRasmi && !(slot.status === "Ganti" && !slot.ganti) && !!semPenceramah.find(p => p.nama === namaSebenar(slot))?.gambar_url
+  !(slot.status === "Ganti" && !slot.ganti) && (slot.programRasmi ? !!slot.jenisProgram : !!semPenceramah.find(p => p.nama === namaSebenar(slot))?.gambar_url)

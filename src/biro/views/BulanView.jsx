@@ -13,7 +13,7 @@ import JadualView from "./JadualView.jsx"
 import { cariPenceramahDalam, pegawaiBertugas } from "../slot.js"
 import Muka from "./Muka.jsx"
 import PengurusPenceramah from "./PengurusPenceramah.jsx"
-import PratontonPoster from "./PratontonPoster.jsx"
+import PosterProgram from "./PosterProgram.jsx"
 import WangView from "./WangView.jsx"
 
 /** Satu bulan: tab Kuliah atau Bendahari, bersama pratonton dan helaian yang dikongsi keduanya. */
@@ -61,7 +61,7 @@ export default function BulanView(p) {
           <PengurusPenceramah {...p} />
         </Helaian>
       )}
-      <PratontonPoster poster={pratontonPoster} onTutup={() => setPratontonPoster(null)} />
+      <PosterProgram poster={pratontonPoster} onTutup={() => setPratontonPoster(null)} />
     </div>
   )
 }

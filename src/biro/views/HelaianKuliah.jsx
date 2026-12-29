@@ -50,11 +50,11 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
   const programBiasa = nama => !majlisBesar(nama) && [...PROGRAM_OPTS, ...senaraiProgram].includes(nama)
   async function jadiBiasa() {
     if (await sahkan({ tajuk: "Tukar kepada kuliah biasa?", mesej: "Gambar jemputan, atur cara dan poster program ini akan dibuang.", labelYa: "Tukar", bahaya: true }))
-      ubah(s => { Object.assign(s, { programRasmi: false, jenisProgram: programBiasa(s.jenisProgram) ? s.jenisProgram : "", posterUrl: "", aturCara: "", notaProgram: "" }); delete s.tetamu })
+      ubah(s => { Object.assign(s, { programRasmi: false, jenisProgram: programBiasa(s.jenisProgram) ? s.jenisProgram : "", posterUrl: "", aturCara: "", notaProgram: "" }); delete s.tetamu; delete s.latarPoster })
   }
   if (slot.programRasmi) return (
     <BorangProgram key={slot.id} {...{ slot, bulan, data, penceramahList }} masaLalai={getMasaSlot({ ...slot, masaKustom: "" })}
-      onUbah={patch => ubah(s => { Object.assign(s, typeof patch === "function" ? patch(s) : patch) })} onSiap={tutup} onTutup={tutup} onPadam={padam} onBiasa={jadiBiasa} />
+      onUbah={patch => ubah(s => { Object.assign(s, typeof patch === "function" ? patch(s) : patch) })} onSiap={tutup} onTutup={tutup} onPadam={padam} onBiasa={jadiBiasa} onPoster={jenis === "poster" ? poster : null} posterSedia={!menjana} />
   )
   return (
     <BorangSlot {...{ slot, bulan, penceramahList, senaraiProgram, cariPenceramah }} modLejar={adaLejar(data)} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...slot, masaKustom: "" })}

@@ -15,7 +15,7 @@ import FotoBulat from "../components/ui/FotoBulat.jsx"
 import Pemandangan from "../components/ui/Pemandangan.jsx"
 import KepingKuliah from "../biro/views/KepingKuliah.jsx"
 import HelaianSlot from "../biro/views/HelaianSlot.jsx"
-import PratontonPoster from "../biro/views/PratontonPoster.jsx"
+import PosterProgram from "../biro/views/PosterProgram.jsx"
 import { janaPosterId } from "../biro/jana/poster.js"
 import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
@@ -147,7 +147,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
       const pengisian = pengisianSlot(x.slot, aktif) // tajuk asal kekal melainkan pengganti membawa pengisian sendiri
       const getPengisian = () => pengisian
       const getMasaSlot = s => masaSlot(s, { data: rekod.data, pengisian: getPengisian(s), ...masa })
-      await janaPosterId({ bulanAktif: rekod, data: rekod.data, getMasaSlot, getPengisian, semPenceramah: penceramah, setPratontonPoster: setPoster }, { ...x.slot, penceramah: namaSebenar(x.slot) }, x.mIdx + 1)
+      await janaPosterId({ bulanAktif: rekod, data: rekod.data, getMasaSlot, getPengisian, semPenceramah: penceramah, setPratontonPoster: setPoster, simpanLatar: id => ubahSlot(x.rekodId, x.slot.id, s => { s.latarPoster = id }) }, { ...x.slot, penceramah: namaSebenar(x.slot) }, x.mIdx + 1)
     } catch (e) {
       notis("Poster gagal dijana: " + (e?.message || "cuba lagi."))
     } finally {
@@ -296,7 +296,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           onUbah={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId })}
           onTutup={() => setPilih(null)} />
       )}
-      <PratontonPoster poster={poster} onTutup={() => setPoster(null)} />
+      <PosterProgram poster={poster} onTutup={() => setPoster(null)} />
       </div>
     </div>
   )
