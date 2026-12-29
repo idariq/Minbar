@@ -1,11 +1,12 @@
 import { Trash2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
-import { Baris, Tanda } from "../../components/ui/Borang.jsx"
+import { Baris, PilihSatu, Tanda } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
-import { WAKTU_OPTS } from "../konstanta.js"
+import { WAKTU_OPTS, majlisBesar } from "../konstanta.js"
 import { kitabTeks, nilaiProgram, pilihanProgram } from "../program.js"
+import { JENIS_KULIAH } from "../programBesar.js"
 import { hariDari, tarikhKeISO } from "../tarikh.js"
 import { bolehSarapan, bolehTasbih, ubahanProgram } from "../templat.js"
 
@@ -13,7 +14,7 @@ const teksPengisian = x => [x.pengisian, kitabTeks(x)].filter(Boolean).join(" â€
 
 /** Borang butiran satu kuliah. `onUbah(patch)` dipanggil setiap perubahan (kuliah sedia ada disimpan automatik).
  *  `baharu` = draf: hanya ditambah ke jadual bila `onSiap` ditekan. */
-export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat, modLejar, penceramahList, senaraiProgram, cariPenceramah, onUbah, onTambahPenceramah, onSiap, onTutup, onPadam }) {
+export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat, modLejar, penceramahList, senaraiProgram, cariPenceramah, onUbah, onBesar, onTambahPenceramah, onSiap, onTutup, onPadam }) {
   const { C } = useTheme()
   const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
   const dua = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }
@@ -34,6 +35,7 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
 
   return (
     <Helaian tajuk={baharu ? "Tambah kuliah" : "Ubah butiran"} sub={baharu ? null : "Perubahan disimpan secara automatik"} onTutup={onTutup}>
+      <PilihSatu label="Jenis" pilihan={JENIS_KULIAH} nilai={false} onUbah={onBesar} />
       <div style={dua}>
         <Baris label="Tarikh">
           <input aria-label="Tarikh kuliah" type="date" value={tarikhKeISO(slot.tarikh, bulan)} min={`${bulan}-01`} max={`${bulan}-${new Date(+bulan.slice(0, 4), +bulan.slice(5), 0).getDate()}`}
@@ -43,7 +45,7 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
       </div>
       <Baris label="Program">
         <Lungsur label="Program" nilai={nilaiProgram(slot.waktu, slot.jenisProgram)} onUbah={v => onUbah({ jenisProgram: v, ...ubahanProgram(v) })} style={medan}
-          pilihan={pilihanProgram(slot.waktu, slot.jenisProgram, senaraiProgram)} />
+          pilihan={pilihanProgram(slot.waktu, slot.jenisProgram, senaraiProgram).filter(x => typeof x !== "string" || x === slot.jenisProgram || !majlisBesar(x))} />
       </Baris>
       <Baris label="Penceramah">
         <Lungsur cari label="Penceramah" tajuk="Pilih penceramah" kosong="Belum ada penceramah" nilai={profil?.nama ?? slot.penceramah} onUbah={pilihPenceramah} style={medan}
@@ -72,7 +74,6 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
         {!baharu && !slot.muslimat && (slot.sebenar || slot.status) && <Tanda label="Saguhati sudah diberikan" nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} />}
         {(slot.jenisProgram === "Kelas Muslimat" || slot.muslimat) && <Tanda label="Kuliah muslimat (saguhati diuruskan HELWA)" nilai={slot.muslimat} onUbah={v => onUbah({ muslimat: v })} />}
         {bolehTasbih(slot.waktu, slot.jenisProgram) && <Tanda label="Didahului solat tasbih" nilai={slot.solatTasbih} onUbah={v => onUbah({ solatTasbih: v })} />}
-        <Tanda label="Program besar (penceramah jemputan dan poster sendiri)" nilai={false} onUbah={v => onUbah({ programRasmi: v })} />
         {!baharu && <Tanda label="Tangguhkan dalam jadual (dipaparkan sebagai ditangguhkan)" nilai={slot.ditangguhJadual} onUbah={v => onUbah({ ditangguhJadual: v })} />}
       </div>
       {(slot.jenisProgram || "").startsWith("Program ") && (

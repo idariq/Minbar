@@ -3,13 +3,13 @@ import { Copy, Image, Trash2, Upload, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
-import { Baris, Tanda } from "../../components/ui/Borang.jsx"
+import { Baris, PilihSatu, Tanda } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import Muka from "./Muka.jsx"
 import { WAKTU_OPTS } from "../konstanta.js"
 import { muatNaikGambar } from "../muatNaik.js"
-import { bertindih, cadanganNama, denganTetamu, saguhatiPengerusi, teksProgram, tetamuSlot } from "../programBesar.js"
+import { JENIS_KULIAH, bertindih, cadanganNama, denganTetamu, saguhatiPengerusi, teksProgram, tetamuSlot } from "../programBesar.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari, tarikhKeISO } from "../tarikh.js"
 
@@ -48,7 +48,6 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
   )
   const terus = saguhatiPengerusi(slot)
   function pemberi(pengerusi) {
-    if (pengerusi === terus) return
     if (pengerusi) setKadarBiro(Number(slot.kadar) || 0)
     onUbah({ saguhatiPengerusi: pengerusi, kadar: pengerusi ? 0 : kadarBiro })
   }
@@ -63,7 +62,8 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
   )
 
   return (
-    <Helaian tajuk="Program besar" sub={baharu ? null : "Perubahan disimpan secara automatik"} onTutup={onTutup}>
+    <Helaian tajuk={baharu ? "Tambah program besar" : "Program besar"} sub={baharu ? null : "Perubahan disimpan secara automatik"} onTutup={onTutup}>
+      <PilihSatu label="Jenis" pilihan={JENIS_KULIAH} nilai={true} onUbah={onBiasa} disabled={!!memuat} />
       <Baris label="Nama program">
         <Lungsur bebas penuh label="Nama program" tajuk="Pilih atau taip nama" kosong="Pilih atau taip nama" nilai={slot.jenisProgram || ""} onUbah={v => onUbah({ jenisProgram: v.trim() })} pilihan={cadanganNama(iso)} style={medan} />
       </Baris>
@@ -107,13 +107,8 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
         <div style={{ fontSize: 13, color: C.txtMuted, marginTop: 4, lineHeight: 1.4 }}>Nama baharu disimpan dalam program ini sahaja.</div>
       </section>
 
-      <Baris label="Saguhati diberi oleh" petunjuk={terus ? "Pengerusi memberi terus kepada penceramah. Tiada saguhati ditolak daripada baki Biro." : null}>
-        <div role="group" aria-label="Saguhati diberi oleh" style={{ display: "flex", gap: 5, padding: 5, borderRadius: 19, background: C.bg, border: `1px solid ${C.border}` }}>
-          {[[false, "Biro"], [true, "Pengerusi"]].map(([nilai, label]) => (
-            <button key={label} type="button" aria-pressed={terus === nilai} onClick={() => pemberi(nilai)} style={{ flex: 1, minHeight: 46, borderRadius: 14, border: "none", cursor: "pointer", fontSize: 15, fontWeight: "700", fontFamily: "inherit", background: terus === nilai ? C.navy : "transparent", color: terus === nilai ? "white" : C.txt }}>{label}</button>
-          ))}
-        </div>
-      </Baris>
+      <PilihSatu label="Saguhati diberi oleh" petunjuk={terus ? "Pengerusi memberi terus kepada penceramah. Tiada saguhati ditolak daripada baki Biro." : null}
+        pilihan={[[false, "Biro"], [true, "Pengerusi"]]} nilai={terus} onUbah={pemberi} />
       {(!terus || adaSarapan) && (
         <div style={dua}>
           {!terus && nombor("Saguhati (RM)", "kadar")}
@@ -149,7 +144,6 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
         </div>
       )}
       <Butang onClick={onSiap} disabled={!!memuat || (baharu && !slot.jenisProgram)} style={{ minHeight: 52, borderRadius: 16, fontSize: 16 }}>{memuat ? "Memuat naik…" : baharu ? "Tambah ke jadual" : "Siap"}</Butang>
-      {onBiasa && <Butang varian="hantu" onClick={onBiasa} style={{ color: C.navyTxt, fontSize: 15 }}>Tukar kepada kuliah biasa</Butang>}
       {onPadam && <Butang varian="hantu" ikon={Trash2} onClick={onPadam} style={{ color: C.danger, fontSize: 15 }}>Padam program</Butang>}
     </Helaian>
   )

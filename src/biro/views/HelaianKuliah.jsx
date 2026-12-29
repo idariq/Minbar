@@ -3,7 +3,7 @@ import BorangProgram from "./BorangProgram.jsx"
 import BorangSlot from "./BorangSlot.jsx"
 import SerahanWang from "./SerahanWang.jsx"
 import HelaianSlot from "./HelaianSlot.jsx"
-import { PROGRAM_OPTS, majlisBesar } from "../konstanta.js"
+import { AMARAN_BIASA, jadiBesar, jadiBiasa } from "../programBesar.js"
 import { adaLejar } from "../lejar.js"
 import { LABEL_POSTER, butiranAsal, jenisPoster, labelKelas, pilihanPengisianGanti, terapGanti, terapProgramGanti, terapStatus } from "../slot.js"
 import { pilihanProgramGanti } from "../program.js"
@@ -47,18 +47,17 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
       onUbah={() => setHelai({ jenis: "borang", slotId: slot.id })}
       onTutup={tutup} />
   )
-  const programBiasa = nama => !majlisBesar(nama) && [...PROGRAM_OPTS, ...senaraiProgram].includes(nama)
-  async function jadiBiasa() {
-    if (await sahkan({ tajuk: "Tukar kepada kuliah biasa?", mesej: "Gambar jemputan, atur cara dan poster program ini akan dibuang.", labelYa: "Tukar", bahaya: true }))
-      ubah(s => { Object.assign(s, { programRasmi: false, jenisProgram: programBiasa(s.jenisProgram) ? s.jenisProgram : "", posterUrl: "", aturCara: "", notaProgram: "" }); delete s.tetamu; delete s.saguhatiPengerusi; delete s.latarPoster; delete s.ubahPoster })
+  async function tukarJenis() {
+    if (slot.programRasmi ? await sahkan(AMARAN_BIASA) : await sahkan({ tajuk: "Tukar kepada program besar?", mesej: "Pilih nama program, penceramah jemputan dan poster selepas ini.", labelYa: "Tukar" }))
+      ubah(s => { Object.assign(s, s.programRasmi ? jadiBiasa(s, senaraiProgram) : jadiBesar(s)) })
   }
   if (slot.programRasmi) return (
     <BorangProgram key={slot.id} {...{ slot, bulan, data, penceramahList }} masaLalai={getMasaSlot({ ...slot, masaKustom: "" })}
-      onUbah={patch => ubah(s => { Object.assign(s, typeof patch === "function" ? patch(s) : patch) })} onSiap={tutup} onTutup={tutup} onPadam={padam} onBiasa={jadiBiasa} onPoster={jenis === "poster" ? poster : null} posterSedia={!menjana} />
+      onUbah={patch => ubah(s => { Object.assign(s, typeof patch === "function" ? patch(s) : patch) })} onSiap={tutup} onTutup={tutup} onPadam={padam} onBiasa={tukarJenis} onPoster={jenis === "poster" ? poster : null} posterSedia={!menjana} />
   )
   return (
     <BorangSlot {...{ slot, bulan, penceramahList, senaraiProgram, cariPenceramah }} modLejar={adaLejar(data)} masaTemplat={data.masaTemplat} masaLalai={getMasaSlot({ ...slot, masaKustom: "" })}
-      onUbah={patch => ubah(s => { Object.assign(s, patch) })} onTambahPenceramah={() => setModalPenceramah(true)}
+      onBesar={tukarJenis} onUbah={patch => ubah(s => { Object.assign(s, patch) })} onTambahPenceramah={() => setModalPenceramah(true)}
       onSiap={tutup} onTutup={tutup} onPadam={padam} />
   )
 }
