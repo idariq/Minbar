@@ -74,7 +74,6 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
         {!baharu && !slot.muslimat && (slot.sebenar || slot.status) && <Tanda label="Saguhati sudah diberikan" nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} />}
         {(slot.jenisProgram === "Kelas Muslimat" || slot.muslimat) && <Tanda label="Kuliah muslimat (saguhati diuruskan HELWA)" nilai={slot.muslimat} onUbah={v => onUbah({ muslimat: v })} />}
         {bolehTasbih(slot.waktu, slot.jenisProgram) && <Tanda label="Didahului solat tasbih" nilai={slot.solatTasbih} onUbah={v => onUbah({ solatTasbih: v })} />}
-        {!baharu && <Tanda label="Tangguhkan dalam jadual (dipaparkan sebagai ditangguhkan)" nilai={slot.ditangguhJadual} onUbah={v => onUbah({ ditangguhJadual: v })} />}
       </div>
       {(slot.jenisProgram || "").startsWith("Program ") && (
         <Baris label="Nota program" petunjuk="Dipaparkan di jadual dan portal.">
@@ -89,11 +88,6 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
       )}
       {!baharu && !modLejar && slot.sebenar && (
         <Baris label="Saguhati dianjak dari" petunjuk="Jika dibayar guna saguhati kuliah yang ditangguh."><input aria-label="Saguhati dianjak dari" value={slot.anjakanDari || ""} onChange={e => onUbah({ anjakanDari: e.target.value })} placeholder="cth: 1 Jun Isnin Maghrib" style={medan} /></Baris>
-      )}
-      {slot.ditangguhJadual && (
-        <Baris label="Sebab ditangguhkan">
-          <input aria-label="Sebab ditangguhkan" value={slot.ganti || ""} onChange={e => onUbah({ ganti: e.target.value })} placeholder="Jika perlu" style={medan} />
-        </Baris>
       )}
       <Butang onClick={onSiap} style={{ minHeight: 52, borderRadius: 16, fontSize: 16 }}>{baharu ? "Tambah ke jadual" : "Siap"}</Butang>
       {!baharu && <Butang varian="hantu" ikon={Trash2} onClick={onPadam} style={{ color: C.danger, fontSize: 15 }}>Padam kuliah</Butang>}

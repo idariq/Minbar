@@ -1,14 +1,14 @@
 import { ChevronRight } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useKini } from "../../hooks/useKini.js"
-import { gantiSelesai } from "../slot.js"
+import { gantiSelesai, statusSlot } from "../slot.js"
 import { LencanaStatus, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 
 /** Satu baris kuliah: waktu, nama, pengisian dan status. `atas` = tarikh (bila senarai tidak dikumpulkan ikut hari). */
 export default function BarisKuliah({ slot, iso, atas, tajuk, sub, onClick }) {
   const { C } = useTheme()
   const kini = useKini()
-  const status = slot.ditangguhJadual ? "Tangguh" : slot.status
+  const status = statusSlot(slot)
   return (
     <button type="button" onClick={onClick} style={{ width: "100%", minHeight: 68, padding: "12px 0", display: "flex", alignItems: "center", gap: 12, border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
       <LencanaWaktu waktu={slot.waktu} />

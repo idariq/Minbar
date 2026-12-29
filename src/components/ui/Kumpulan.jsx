@@ -26,11 +26,11 @@ export function LencanaWaktu({ waktu }) {
   return <span style={{ width: 72, flexShrink: 0, padding: "5px 0", borderRadius: 11, textAlign: "center", fontSize: 14, lineHeight: "20px", fontWeight: "700", background: latar, color: teks }}>{waktu || "—"}</span>
 }
 
-/** Status kuliah: Hadir = tanda hijau; Ganti = biru; Tangguh = kuning. `selesai` = pengganti sudah hadir (✓ Ganti). */
+/** Status kuliah: Hadir = tanda hijau; Ganti = biru; Tangguh = kuning; Batal = kelabu. `selesai` = pengganti sudah hadir (✓ Ganti). */
 export function LencanaStatus({ status, label = status, selesai }) {
   const { C } = useTheme()
   if (status === "Hadir") return <span role="img" aria-label="Hadir" style={{ width: 30, height: 30, borderRadius: 15, flexShrink: 0, display: "grid", placeItems: "center", background: C.rona.hijau[0], color: C.rona.hijau[1] }}><Check size={20} strokeWidth={3} aria-hidden="true" /></span>
-  const [latar, teks] = status === "Ganti" ? C.rona.biru : [C.warningLt, C.warningTxt]
+  const [latar, teks] = status === "Ganti" ? C.rona.biru : status === "Batal" ? [C.bg, C.txtMuted] : [C.warningLt, C.warningTxt]
   const tanda = selesai && status === "Ganti"
   return <span role={tanda ? "img" : undefined} aria-label={tanda ? "Ganti, sudah berlangsung" : undefined} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 14, lineHeight: "20px", fontWeight: "700", padding: tanda ? "4px 10px 4px 7px" : "4px 10px", borderRadius: 12, background: latar, color: teks, flexShrink: 0 }}>{tanda && <Check size={16} strokeWidth={3} aria-hidden="true" />}{label}</span>
 }

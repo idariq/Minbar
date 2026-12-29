@@ -37,6 +37,14 @@ export function cadanganNama(iso) {
   return Object.keys(MAJLIS_BESAR_DATA).map(n => (/Maal Hijrah$/.test(n) && tahun ? `${n} ${+tahun + (bulan === "Zulhijjah" ? 1 : 0)}H` : n))
 }
 
+/** Sebab kuliah dibatalkan, untuk dibaca oleh penceramah: yang ditulis, atau program besar pada hari dan waktu yang sama; "" jika tiada. */
+export function sebabBatal(slot, data, bulan) {
+  if (slot.ganti && slot.ganti !== "Tiada Pengganti") return slot.ganti
+  const iso = tarikhKeISO(slot.tarikh, bulan)
+  const program = iso && (data?.minggu || []).flatMap(m => m.slots || []).find(s => s.programRasmi && s.id !== slot.id && s.waktu === slot.waktu && !ditangguh(s) && tarikhKeISO(s.tarikh, bulan) === iso)
+  return program ? `Memberi laluan kepada ${getNamaProgram(program)}` : ""
+}
+
 /** Nama kuliah lain yang masih berjalan pada hari dan waktu yang sama; "" jika tiada. */
 export function bertindih(data, slot, bulan) {
   const iso = tarikhKeISO(slot.tarikh, bulan)

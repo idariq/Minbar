@@ -76,7 +76,7 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
       </div>
       {kuliahSama && (
         <div role="note" style={{ padding: 14, borderRadius: 16, background: C.warningLt, color: C.warningTxt, fontSize: 15, fontWeight: "600", lineHeight: 1.45 }}>
-          {kuliahSama} juga ada pada waktu ini. Tangguhkan kuliah itu jika program ini menggantikannya.
+          {kuliahSama} juga ada pada waktu ini. Batalkan kuliah itu jika program ini menggantikannya.
         </div>
       )}
       <Baris label="Masa">
@@ -134,14 +134,8 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
         </div>
       </section>
 
-      {!baharu && (
-        <div style={seksyen}>
-          {(slot.sebenar || slot.status) && (!terus || slot.sarapan > 0) && <Tanda label={terus ? "Sarapan sudah dibayar" : "Saguhati sudah diberikan"} nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} />}
-          <Tanda label="Tangguhkan dalam jadual (dipaparkan sebagai ditangguhkan)" nilai={slot.ditangguhJadual} onUbah={v => onUbah({ ditangguhJadual: v })} />
-          {slot.ditangguhJadual && (
-            <Baris label="Sebab ditangguhkan"><input aria-label="Sebab ditangguhkan" value={slot.ganti || ""} onChange={e => onUbah({ ganti: e.target.value })} placeholder="Jika perlu" style={medan} /></Baris>
-          )}
-        </div>
+      {!baharu && (slot.sebenar || slot.status) && (!terus || slot.sarapan > 0) && (
+        <div style={seksyen}><Tanda label={terus ? "Sarapan sudah dibayar" : "Saguhati sudah diberikan"} nilai={slot.sebenar} onUbah={v => onUbah({ sebenar: v })} /></div>
       )}
       <Butang onClick={onSiap} disabled={!!memuat || (baharu && !slot.jenisProgram)} style={{ minHeight: 52, borderRadius: 16, fontSize: 16 }}>{memuat ? "Memuat naik…" : baharu ? "Tambah ke jadual" : "Siap"}</Butang>
       {onPadam && <Butang varian="hantu" ikon={Trash2} onClick={onPadam} style={{ color: C.danger, fontSize: 15 }}>Padam program</Butang>}

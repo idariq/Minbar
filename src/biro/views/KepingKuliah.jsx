@@ -3,7 +3,7 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import FotoBulat from "../../components/ui/FotoBulat.jsx"
 import { LencanaStatus } from "../../components/ui/Kumpulan.jsx"
 import { useKini } from "../../hooks/useKini.js"
-import { digantikan, gantiSelesai, ikonSlot, labelKelas } from "../slot.js"
+import { digantikan, gantiSelesai, ikonSlot, labelKelas, statusSlot } from "../slot.js"
 import { useKeping } from "./keping.js"
 
 /** Satu kuliah sebagai kepingan kertas berwarna ikut program (sama seperti poster), dengan gambar penceramah.
@@ -14,7 +14,7 @@ export default function KepingKuliah({ slot, iso, tajuk, sub, gambarUrl, foto = 
   const kini = useKini()
   const { rona, kad, jalur, label } = useKeping(slot)
   const Bekas = onClick ? "button" : "div"
-  const status = slot.ditangguhJadual ? "Tangguh" : slot.status
+  const status = statusSlot(slot)
   return (
     <Bekas type={onClick && "button"} onClick={onClick} style={{
       width: "100%", minHeight: foto ? 78 : 66, padding: "12px 14px 12px 18px", display: "flex", alignItems: "center", gap: 13,

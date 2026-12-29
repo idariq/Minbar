@@ -285,10 +285,11 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
       )}
 
       {dipilih && (
-        <HelaianSlot slot={dipilih.slot} data={rekodPilih.data} {...butiranAsal(dipilih.slot, aktif)}
+        <HelaianSlot slot={dipilih.slot} data={rekodPilih.data} bulan={rekodPilih.bulan} {...butiranAsal(dipilih.slot, aktif)}
           atas={[...new Set([hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu, labelKelas({ ...dipilih.slot, ganti: "" })].filter(Boolean))].join(", ")}
           penceramahList={aktif.filter(p => p.nama !== dipilih.slot.penceramah)} posterSedia={!menjana}
           onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v, sudahBerlangsung(s, dipilih.iso, masaSlot(s, { data: rekodPilih.data, pengisian: pengisianSlot(s, aktif), ...masa }), sekarangMalaysia())) })}
+          onSebab={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { if (s.ditangguhJadual) s.ganti = v })}
           onGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapGanti(s, v, aktif) })}
           pilihanPengisian={pilihanPengisianGanti(dipilih.slot, aktif)} onPengisianGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { s.pengisianGanti = v })}
           pilihanProgram={pilihanProgramGanti(dipilih.slot, senaraiProgram)} onProgramGanti={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapProgramGanti(s, v, aktif) })}
