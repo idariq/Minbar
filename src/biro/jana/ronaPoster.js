@@ -11,7 +11,7 @@ import { campur } from "./kertas.js"
 const RONA_WAKTU = {
   Subuh: { gelap: "#14205c", utama: "#2b4bb5", cerah: "#d5dfff", pudar: "#fff0e2", awan: "#cfc3dc", kad: "#e4ebff", busur: "#1d3589",
     langit: [[0, "#0d1740"], [0.34, "#1f357f"], [0.5, "#4a549f"], [0.62, "#a77c9c"], [0.74, "#eba386"]] },
-  Duha: { gelap: "#5f4000", utama: "#a06e00", cerah: "#fff0b8", pudar: "#fff9e3", awan: "#ffffff",
+  Duha: { gelap: "#5f4000", utama: "#8f6200", cerah: "#fff0b8", pudar: "#fff9e3", awan: "#ffffff",
     langit: [[0, "#8a5c00"], [0.36, "#ad7800"], [0.6, "#dba21f"], [0.8, "#f6cb57"], [1, "#ffeaa3"]] },
   Zohor: { gelap: "#0b4a55", utama: "#0e7490", cerah: "#b5eefa", pudar: "#e2f8fd" },
   Asar: { gelap: "#702206", utama: "#c2410c", cerah: "#ffe2c2", pudar: "#fff1e0", awan: "#fff3e0",

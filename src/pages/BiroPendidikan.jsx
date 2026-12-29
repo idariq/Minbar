@@ -664,7 +664,8 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
 
   async function janaPosterId(slot, mingguKe) {
     const pengisian = getPengisian(slot) // tajuk asal kekal melainkan pengganti membawa pengisian sendiri
-    return janaPosterIdImpl({ bulanAktif, data, getMasaSlot, getPengisian: () => pengisian, semPenceramah, setPratontonPoster }, { ...slot, penceramah: namaSebenar(slot) }, mingguKe)
+    const simpanLatar = id => kemas(d => { const s = d.minggu.flatMap(m => m.slots).find(x => x.id === slot.id); if (s) s.latarPoster = id })
+    return janaPosterIdImpl({ bulanAktif, data, getMasaSlot, getPengisian: () => pengisian, semPenceramah, setPratontonPoster, simpanLatar }, { ...slot, penceramah: namaSebenar(slot) }, mingguKe)
   }
 
   async function janaKadPenceramah(namaPenceramah) {
