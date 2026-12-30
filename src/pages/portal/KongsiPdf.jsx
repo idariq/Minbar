@@ -8,18 +8,18 @@ import Butang from "../../components/ui/Butang.jsx"
 
 /** Kongsi papan sebulan sebagai PDF melalui menu kongsi telefon; dimuat turun jika peranti tidak menyokongnya.
  *  PDF disediakan lebih awal kerana telefon hanya membuka menu kongsi serta-merta selepas ditekan. */
-export default function KongsiPdf({ bulan }) {
+export default function KongsiPdf({ bulan, hanya }) {
   const { notis } = useUi()
-  const [siap, setSiap] = useState(null) // { bulan, fail } atau { bulan, gagal }
+  const [siap, setSiap] = useState(null) // { bulan, hanya, fail } atau { bulan, hanya, gagal }
   const [cuba, setCuba] = useState(0)
   useEffect(() => {
     let batal = false
     const { iso, minit } = sekarangMalaysia()
-    janaPdfPapan({ bulan: bulan.bulan, data: bulan.data }, `Dijana pada ${formatTarikh(iso)} ${iso.slice(0, 4)}, ${jam12(minit)}`)
-      .then(fail => { if (!batal) setSiap({ bulan, fail }) }, () => { if (!batal) setSiap({ bulan, gagal: true }) })
+    janaPdfPapan({ bulan: bulan.bulan, data: bulan.data, hanya }, `Dijana pada ${formatTarikh(iso)} ${iso.slice(0, 4)}, ${jam12(minit)}`)
+      .then(fail => { if (!batal) setSiap({ bulan, hanya, fail }) }, () => { if (!batal) setSiap({ bulan, hanya, gagal: true }) })
     return () => { batal = true }
-  }, [bulan, cuba])
-  const kini = siap?.bulan === bulan ? siap : null, fail = kini?.fail
+  }, [bulan, hanya, cuba])
+  const kini = siap?.bulan === bulan && siap.hanya === hanya ? siap : null, fail = kini?.fail
   const boleh = !!fail && !!navigator.canShare?.({ files: [fail] })
 
   function muatTurun() {
