@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ChevronRight, Users2, LogOut, Eye, EyeOff, Link2 } from "lucide-react"
+import { ChevronRight, Users2, LogOut, Eye, EyeOff } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { TETAPAN_KULIAH } from "../constants/tetapanKuliah.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
@@ -14,22 +14,22 @@ import AksesPortal from "../components/AksesPortal.jsx"
 // Setiap skrin bermula di atas (bekas tatal dikongsi dalam App)
 const keAtas = el => el?.scrollIntoView({ block: "start" })
 
-/** Pautan tanpa log masuk untuk pegawai, ahli jawatankuasa dan penerima lain. */
+/** Pegawai dan ahli jawatankuasa: nama, pautan tanpa log masuk dan pertukaran orang; juga pautan penerima lain. */
 export function PautanSkrin({ onPulang }) {
   const { C } = useTheme()
   useKembaliSistem(true, onPulang)
   return (
     <div ref={keAtas}>
-      <BarTajuk tajuk="Pautan" onKembali={onPulang} />
+      <BarTajuk tajuk="Pegawai dan AJK" onKembali={onPulang} />
       <div style={{ padding: "4px 20px 32px" }}>
-        <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Dibuka tanpa log masuk, jadi hantar setiap pautan kepada orangnya sahaja.</p>
+        <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Tekan satu nama untuk mengubah nama, menghantar pautan atau menukar orangnya. Pautan dibuka tanpa log masuk, jadi hantar kepada orangnya sahaja.</p>
         <AksesPortal />
       </div>
     </div>
   )
 }
 
-/** Tetapan: kuliah (templat, musim, penceramah), pegawai bertugas, pautan baca sahaja, log keluar (sahkan kata laluan) dan mod paparan. */
+/** Tetapan: kuliah (templat, musim, penceramah), pegawai dan AJK, log keluar (sahkan kata laluan) dan mod paparan. */
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const { C } = useTheme()
   const [dialog, setDialog] = useState(false)
@@ -73,12 +73,11 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
 
       <h2 style={h2}>Pegawai</h2>
       <Kumpulan>
-      {baris(Users2, "Pegawai bertugas", "Tukar nama imam, bilal, noja atau pengerusi", () => onBuka("tim"), "ungu")}
+      {baris(Users2, "Pegawai dan AJK", "Nama, pautan dan pertukaran orang", () => onBuka("pautan"), "ungu")}
       </Kumpulan>
 
-      <h2 style={h2}>Akses</h2>
+      <h2 style={h2}>Akaun</h2>
       <Kumpulan>
-      {baris(Link2, "Pautan pegawai dan AJK", "Dibuka tanpa log masuk", () => onBuka("pautan"), "teal")}
       {baris(LogOut, "Log keluar", "Perlu kata laluan", () => setDialog(true), "merah")}
       </Kumpulan>
 

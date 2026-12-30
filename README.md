@@ -24,7 +24,7 @@ kini hanya digunakan oleh pratonton pentadbir yang log masuk.
 
 ## Akses Portal (baca sahaja, pautan berasingan)
 
-Pentadbir mencipta pautan setiap penerima di **Tetapan → Pautan pegawai dan AJK**: `https://<domain>/?portal=<token>`.
+Pentadbir mencipta pautan setiap penerima di **Tetapan → Pegawai dan AJK**: `https://<domain>/?portal=<token>`.
 Setiap pautan ada skop paparan (`jadual` / `pegawai` / `bendahari`), PIN pilihan (di-hash bcrypt, dikunci
 selepas 5 percubaan salah), boleh dibatalkan, dan merekod "terakhir dibuka". Data hanya keluar melalui
 fungsi baca-sahaja `portal_*` (security definer) yang menapis kewangan daripada skop `jadual`.
@@ -81,7 +81,7 @@ waktu lain 10 minit, Jumaat tiada (`solatSeterusnya` dalam `src/biro/waktuSolat.
 
 ## Pertukaran imam dan bilal
 
-**Tetapan → Pegawai bertugas** menukar pemegang jawatan (Imam 1–3, Bilal 1–3, noja, pengerusi) mulai bulan tertentu.
+**Tetapan → Pegawai dan AJK** → nama → "Orangnya bertukar" menukar pemegang jawatan (Imam 1–3, Bilal 1–3, noja, pengerusi) mulai bulan tertentu.
 Disimpan dalam `tetapan.pertukaran_pegawai`; migrasi `supabase/migrations/00000016_pertukaran_pegawai.sql` (jalankan manual).
 Nama asal dan peraturannya: `src/biro/timPegawai.js`. Setiap bulan menyimpan salinan timnya (`data.tim`); bulan yang dikunci tidak berubah.
 
