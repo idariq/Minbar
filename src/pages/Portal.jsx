@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { BookOpen, Users2, Wallet, Lock } from "lucide-react"
 import { supabase } from "../supabase.js"
-import { ingatPautan } from "../pasang.js"
+import { ingatPautan, lihatSahaja } from "../pasang.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useLeretGelongsor } from "../hooks/useLeret.js"
 import PratontonTab from "../components/layout/PratontonTab.jsx"
@@ -49,6 +49,16 @@ export function PautanLama({ onKeLogMasuk }) {
 /** Ikon yang dipasang dibuka selepas data pelayar dipadam, jadi pautannya tiada lagi pada telefon. */
 export function PautanHilang() {
   return <Skrin ikon={Lock} tajuk="Buka semula pautan anda" mesej="Tekan pautan Minbar dalam mesej WhatsApp anda sekali lagi. Selepas itu ikon ini boleh digunakan semula." />
+}
+
+/** Jalur di atas pautan pegawai yang dibuka oleh biro. */
+function PaparanPegawai({ nama, children }) {
+  const { C } = useTheme()
+  if (!lihatSahaja) return children
+  return <div style={{ "--jalur-atas": "42px" }}>
+    <p role="status" style={{ position: "sticky", top: 0, zIndex: 500, height: 42, boxSizing: "border-box", padding: "0 16px", background: C.warningLt, color: C.warningTxt, fontSize: 16, fontWeight: "700", lineHeight: "42px", textAlign: "center" }}>Paparan {nama}. Lihat sahaja.</p>
+    {children}
+  </div>
 }
 
 /** Portal baca-sahaja untuk penerima pautan `?portal=<token>` (PIN pilihan). Kandungan ditapis di pelayan mengikut skop. */
@@ -113,8 +123,8 @@ export default function Portal({ token, onKeLogMasuk }) {
 
   const paparan = info.paparan
   if (!paparan.length) return <Skrin ikon={Lock} tajuk="Tiada paparan" mesej="Pautan ini belum diberi sebarang akses. Sila hubungi pentadbir." />
-  if (info.pegawai && paparan.length === PAPARAN.length) return <PortalPengerusi token={token} pin={pinSah} nama={info.pegawai} onKeLogMasuk={onKeLogMasuk} />
-  if (info.pegawai) return <PortalSaya token={token} pin={pinSah} nama={info.pegawai} />
+  if (info.pegawai && paparan.length === PAPARAN.length) return <PaparanPegawai nama={info.pegawai}><PortalPengerusi token={token} pin={pinSah} nama={info.pegawai} onKeLogMasuk={onKeLogMasuk} /></PaparanPegawai>
+  if (info.pegawai) return <PaparanPegawai nama={info.pegawai}><PortalSaya token={token} pin={pinSah} nama={info.pegawai} /></PaparanPegawai>
   const banyak = paparan.length > 1
   return (
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: banyak ? RUANG_NAV : 0, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>

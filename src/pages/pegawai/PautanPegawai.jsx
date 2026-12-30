@@ -78,7 +78,7 @@ export default function PautanPegawai({ pautan, pertukaran, masaLalu, onUbah }) 
             {!pilih.id && <>
               <Butang ikon={Send} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(mesej)}`, "_blank", "noopener")}>Hantar melalui WhatsApp</Butang>
               <Butang varian="sekunder" ikon={Copy} onClick={salin}>Salin pautan</Butang>
-              <Butang varian="sekunder" ikon={ExternalLink} onClick={() => window.open(pautanDari(a.token), "_blank", "noopener")}>Lihat seperti {nama}</Butang>
+              <Butang varian="sekunder" ikon={ExternalLink} onClick={() => window.open(`${pautanDari(a.token)}&lihat=1`, "_blank", "noopener")}>Lihat seperti {nama}</Butang>
               {pengerusi && <form onSubmit={e => { e.preventDefault(); simpanPin(pin) }} style={{ display: "flex", gap: 8, alignItems: "flex-end", margin: "4px 0" }}>
                 <div style={{ flex: 1 }}><Medan label={a.perlu_pin ? "Tukar PIN" : "PIN (pilihan)"} type="password" inputMode="numeric" autoComplete="off" value={pin} jarak={0} placeholder="4–8 digit" onChange={e => setPin(e.target.value.replace(/\D/g, ""))} /></div>
                 <Butang type="submit" penuh={false} disabled={!pin || sibuk}>Simpan</Butang>

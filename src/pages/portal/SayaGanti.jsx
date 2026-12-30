@@ -3,12 +3,14 @@ import { Check, ChevronRight, History, UserCheck } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { keadaanWaktu, slotLalu } from "../../biro/gantiSendiri.js"
 import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
+import { PESAN_LIHAT } from "../../pasang.js"
 import { useKini } from "../../hooks/useKini.js"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
 
 const RALAT = {
+  lihat: PESAN_LIHAT,
   sudah_diganti: "Waktu ini baru sahaja ditanda oleh orang lain.",
   luar_masa: "Waktu ini tidak boleh ditanda. Hanya waktu hari ini dan semalam.",
   tidak_boleh: "Waktu ini tidak boleh ditanda. Beritahu Biro Pendidikan jika perlu dibetulkan.",

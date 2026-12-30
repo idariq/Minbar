@@ -9,7 +9,8 @@ const UiContext = createContext(null)
  *    const { sahkan, notis } = useUi()
  *    if (await sahkan({ tajuk, mesej, labelYa: "Padam", bahaya: true })) ...
  *    notis("Gagal simpan: ...")            // ralat (lalai)
- *    notis("Disalin", "ok")                // berjaya */
+ *    notis("Disalin", "ok")                // berjaya
+ *    notis("Ini paparan sahaja.", "info")  // makluman */
 export function UiProvider({ children }) {
   const { C, langit } = useTheme()
   const [dlg, setDlg] = useState(null)
@@ -30,7 +31,7 @@ export function UiProvider({ children }) {
 
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(null), toast.jenis === "ok" ? 3000 : 7000)
+    const t = setTimeout(() => setToast(null), toast.jenis === "ralat" ? 7000 : 3000)
     return () => clearTimeout(t)
   }, [toast])
 
@@ -61,7 +62,7 @@ export function UiProvider({ children }) {
       {toast && (
         <div role={toast.jenis === "ok" ? "status" : "alert"} onClick={() => setToast(null)} style={{
           position: "fixed", left: 12, right: 12, bottom: "calc(16px + var(--ruang-notis, 0px))", zIndex: 10001, maxWidth: 576, margin: "0 auto",
-          background: toast.jenis === "ok" ? C.hijauPadat : C.danger, color: "white", padding: "14px 18px", borderRadius: 16,
+          background: toast.jenis === "ok" ? C.hijauPadat : toast.jenis === "info" ? C.navy : C.danger, color: "white", padding: "14px 18px", borderRadius: 16,
           fontSize: 15, lineHeight: 1.4, fontWeight: "600", boxShadow: C.shadowMd, cursor: "pointer",
         }}>{toast.mesej}</div>
       )}

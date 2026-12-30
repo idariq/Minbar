@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
 import { CalendarDays, ClipboardCheck, ListChecks, Maximize2, Sun, Users2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { useUi } from "../../context/UiContext.jsx"
+import { PESAN_LIHAT, lihatSahaja } from "../../pasang.js"
 import { RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { janaPapanPegawai } from "../../biro/jana/papanPegawai.js"
@@ -168,6 +170,7 @@ function RekodSaya({ nama, bulan, kini }) {
 export default function PortalSaya({ token, pin, nama }) {
   const { C } = useTheme()
   const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda, tukarTugas } = useJadualSaya(token, pin)
+  const { notis } = useUi()
   const isian = useIsiJadual(token, pin), [mengisi, setMengisi] = useState(null) // bulan yang sedang diisi
   const [tab, setTab] = useState("hari"), [lihat, setLihat] = useState("saya") // Jadual: tugas sendiri atau papan penuh
   const { muat: muatIsian } = isian
@@ -187,7 +190,7 @@ export default function PortalSaya({ token, pin, nama }) {
           <BarTajuk besar tajuk={TAJUK[tab]} sub={sub} />
           <div style={{ padding: "8px 20px 32px" }}>
             {tab === "hari" && <BarisSolat style={{ marginBottom: 20 }} />}
-            {tab === "hari" && isian.senarai.map(b => <KadIsi key={b.id} bulan={b} onBuka={() => setMengisi(b)} />)}
+            {tab === "hari" && isian.senarai.map(b => <KadIsi key={b.id} bulan={b} onBuka={() => (lihatSahaja ? notis(PESAN_LIHAT, "info") : setMengisi(b))} />)}
             {ralat && <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45 }}>{ralat}<div style={{ marginTop: 10 }}><Butang varian="bahayaHalus" onClick={cuba}>Cuba lagi</Butang></div></div>}
             {!senarai && !ralat && <SkeSenarai />}
             {sedia && tab === "hari" && <HariIni nama={nama} saya={jawatan[0]} isi={isi} kini={kini} />}

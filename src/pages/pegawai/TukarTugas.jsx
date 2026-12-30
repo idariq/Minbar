@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { ArrowLeftRight } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { PESAN_LIHAT } from "../../pasang.js"
 import { PERANAN } from "../../biro/pegawai.js"
 import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
@@ -14,6 +15,7 @@ import { PilihNama } from "./NamaPegawai.jsx"
 import { BahagianTukar } from "./SenaraiTukar.jsx"
 
 const RALAT = {
+  lihat: PESAN_LIHAT,
   berubah: "Jadual ini baru sahaja berubah, jadi tukaran belum disimpan. Tutup, kemudian semak semula.",
   luar_masa: "Waktu yang sudah masuk tidak boleh ditukar. Pilih waktu lain.",
   tidak_boleh: "Tukaran ini tidak boleh dibuat. Beritahu Biro Pendidikan.",
