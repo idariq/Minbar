@@ -22,6 +22,9 @@ export default function HelaianAgihan({ data, kemas, sahkan, slotPermulaan, tota
   async function kiraSemula() {
     if (await sahkan({ tajuk: "Kira semula agihan?", mesej: "Agihan akan diganti dengan jumlah saguhati dan sarapan setiap minggu mengikut jadual semasa. Jumlah yang anda ubah akan hilang.", labelYa: "Kira semula" })) kemas(d => { d.agihan = janaAgihanDariJadual(d) })
   }
+  async function buang(a, i) {
+    if (await sahkan({ tajuk: "Buang agihan ini?", mesej: `Agihan ${i + 1}, RM ${a.jumlah || 0}, akan dibuang dan baki dikira semula.`, labelYa: "Buang", bahaya: true })) kemas(d => { d.agihan = d.agihan.filter((_, k) => k !== i) })
+  }
   return (
     <Helaian tajuk="Agihan bendahari" sub="Perubahan disimpan secara automatik" onTutup={onTutup}>
       {(data.agihan || []).map((a, i) => {
@@ -29,7 +32,7 @@ export default function HelaianAgihan({ data, kemas, sahkan, slotPermulaan, tota
         return (
           <div key={a.id} style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
             {nombor(`Agihan ${i + 1} (RM), dari ${sp ? `${[sp.hari, formatTarikh(sp.tarikh) || sp.tarikh].filter(Boolean).join(" ")}, ${sp.waktu}` : i === 0 ? "kuliah pertama" : "belum digunakan"}`, a.jumlah, v => kemas(d => { d.agihan[i].jumlah = v }))}
-            <button type="button" aria-label={`Buang agihan ${i + 1}`} onClick={() => kemas(d => { d.agihan.splice(i, 1) })} style={{ width: 48, height: 50, border: "none", background: "none", color: C.danger, cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}><Trash2 size={20} aria-hidden="true" /></button>
+            <button type="button" aria-label={`Buang agihan ${i + 1}`} onClick={() => buang(a, i)} style={{ width: 48, height: 50, border: "none", background: "none", color: C.danger, cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}><Trash2 size={20} aria-hidden="true" /></button>
           </div>
         )
       })}

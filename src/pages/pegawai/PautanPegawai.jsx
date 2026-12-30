@@ -111,6 +111,9 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
     if (error) return notis("PIN tidak dapat disimpan. Cuba lagi.")
     setPin(""); notis(nilai ? "PIN ditetapkan" : "PIN dibuang", "ok"); onUbah()
   }
+  async function buangPin() {
+    if (await sahkan({ tajuk: "Buang PIN?", mesej: `Sesiapa yang mendapat pautan ${nama} boleh melihat laporan kewangan tanpa PIN.`, labelYa: "Buang PIN", bahaya: true })) simpanPin(null)
+  }
   /** Selepas pertukaran: terus ke orang baharu supaya pautannya dicipta. */
   async function selepasTukar(baharu) {
     const lamaBerpautan = !!a
@@ -173,7 +176,7 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
                 <div style={{ flex: 1 }}><Medan label={a.cuba_gagal >= 5 ? "PIN baharu (buka kunci)" : a.perlu_pin ? "Tukar PIN" : "PIN (pilihan)"} type="password" inputMode="numeric" autoComplete="off" value={pin} jarak={0} placeholder="4–8 digit" onChange={e => setPin(e.target.value.replace(/\D/g, ""))} /></div>
                 <Butang type="submit" penuh={false} disabled={!pin || sibuk}>Simpan</Butang>
               </form>}
-              {berPin && a.perlu_pin && <Butang varian="hantu" disabled={sibuk} onClick={() => simpanPin(null)}>Buang PIN</Butang>}
+              {berPin && a.perlu_pin && <Butang varian="hantu" disabled={sibuk} onClick={buangPin}>Buang PIN</Butang>}
             </>}
             <Butang varian="bahayaHalus" ikon={Link2Off} disabled={sibuk} onClick={batal}>Batalkan pautan</Butang>
           </>}

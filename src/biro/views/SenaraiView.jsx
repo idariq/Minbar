@@ -2,6 +2,7 @@ import { Calendar, Check, Plus, Settings, X } from "lucide-react"
 import { useState } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import { isiBulanKuliah } from "../../ringkasBulan.js"
 import SenaraiBulan from "../../components/SenaraiBulan.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import { TETAPAN_KULIAH } from "../../constants/tetapanKuliah.js"
@@ -38,7 +39,7 @@ export default function SenaraiView({ onKembali, onTetapan, buatBulanBaru, bukaB
         <DuaButang style={{ marginBottom: 16 }} senarai={[{ label: "Bulan baharu", ikon: Plus, klik: () => setModalBulanBaru(true) }, { label: "Tetapan kuliah", ikon: Settings, klik: () => setTetapan(true) }]} />
         {bulanList.length === 0
           ? <KeadaanKosong ikon={Calendar} mesej="Belum ada jadual" petunjuk={"Tekan \"Bulan baharu\" untuk mula."} />
-          : <SenaraiBulan bulanList={bulanList} onBuka={bukaBulan} onPadam={padamBulan} amaranPadam="Jika dipadam, semua kuliah dan kewangan bulan ini hilang dan tidak boleh dikembalikan." />}
+          : <SenaraiBulan bulanList={bulanList} onBuka={bukaBulan} onPadam={padamBulan} jadual="biro_bulan" isi={isiBulanKuliah} amaranPadam="Jika dipadam, semua kuliah dan kewangan bulan ini hilang dan tidak boleh dikembalikan." />}
       </div>
 
       {tetapan && (
