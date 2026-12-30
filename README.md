@@ -48,9 +48,10 @@ SQL: `supabase/migrations/00000020_isi_jadual.sql` (jalankan manual).
 
 **Tukar tugas:** dua pegawai dalam peranan yang sama boleh bertukar waktu yang sama banyak dalam bulan yang sudah dikunci. Pegawai
 merekodnya sendiri di pautan peribadi (Jadual → tekan hari → Tukar tugas; waktu yang belum tiba sahaja) selepas ditanya sama ada sudah
-berbincang; tiada kelulusan pihak kedua. Biro merekod ikut papan fizikal di tab Pegawai → Tukar, termasuk tarikh lepas. Bukan penggantian:
+berbincang; tiada kelulusan pihak kedua. Biro melihat dan boleh membatalkannya di tab Rekod. Bukan penggantian:
 rancangan turut bertukar, jadi kehadiran tidak terjejas. Jadual Asal dalam laporan kekal seperti semasa dikunci.
-SQL: `supabase/migrations/00000022_tukar_tugas.sql` (jalankan manual).
+Perubahan pada papan fizikal disalin oleh biro di tab Ubah seperti penggantian biasa; tidak perlu tahu siapa bertukar dengan siapa, kerana
+waktu yang dibalas dalam bulan yang sama dikira hadir. SQL: `supabase/migrations/00000022_tukar_tugas.sql` (jalankan manual).
 
 **Paparan awal:** sebaik bahagian imam atau bilal ditanda siap, ia kelihatan di pautan peribadi pegawai lain dengan nota "belum dikunci",
 tanpa menunggu bahagian yang satu lagi. Bahagian yang belum siap dikosongkan di pelayan; keadaannya dalam `data.awal` (`src/biro/paparanAwal.js`).

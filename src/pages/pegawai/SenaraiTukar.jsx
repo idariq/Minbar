@@ -33,8 +33,8 @@ export default function SenaraiTukar({ data, nama, tarikh, kini, sibuk, onBatal 
       <Kumpulan key={t.id} style={{ marginTop: 10, padding: "0 14px 12px" }}>
         <BahagianTukar bahagian={t.bahagian} peranan={label} tim={data.tim} />
         <div style={{ display: "flex", alignItems: "center", gap: 10, borderTop: `1px solid ${C.border}`, paddingTop: 10 }}>
-          <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.4, color: C.txtMuted, overflowWrap: "anywhere" }}>Ditukar oleh {t.oleh || "Biro Pendidikan"}, {masaSah(t.pada)}</span>
-          {onBatal && bolehBatalTukar(data, t.rekod, kini) && <Butang varian="sekunder" saiz="sm" penuh={false} disabled={!!sibuk} aria-label={`Batal tukaran ${t.a} dan ${t.b}, ${formatTarikh(t.bahagian[0].tarikh)}`} onClick={() => onBatal(t.rekod)} style={{ fontSize: 16 }}>{sibuk === t.id ? "Membatalkan…" : "Batal"}</Butang>}
+          <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.4, color: C.txtMuted, overflowWrap: "anywhere" }}>Ditukar oleh {t.oleh}, {masaSah(t.pada)}</span>
+          {onBatal && bolehBatalTukar(data, t.rekod, kini) && <Butang varian="sekunder" saiz="sm" penuh={false} disabled={!!sibuk} aria-label={`Batal tukaran ${t.a} dan ${t.b}, ${formatTarikh(t.bahagian[0].tarikh)}`} onClick={() => onBatal(t.rekod)} style={{ fontSize: 16 }}>Batal</Butang>}
         </div>
       </Kumpulan>
     )

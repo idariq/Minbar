@@ -1,13 +1,14 @@
 // Tukar tugas secara sukarela: dua pegawai dalam peranan yang sama bertukar waktu yang sama banyak dalam bulan yang sama, selepas jadual dikunci.
 // Bukan penggantian: rancangan (`imamAsal` / `bilalAsal`) turut bertukar, jadi kehadiran, "Saya ganti" dan laporan terus mengikut pegawai baharu.
-// Setiap tukaran disimpan dalam `data.tukaran`: { id, peranan, a, b, slotA, slotB, oleh, pada } — slotA milik a kini milik b, dan sebaliknya; `oleh` "" = biro.
+// Setiap tukaran disimpan dalam `data.tukaran`: { id, peranan, a, b, slotA, slotB, oleh, pada } — slotA milik a kini milik b, dan sebaliknya; `oleh` = pegawai yang merekod.
+// Direkod oleh pegawai sendiri di pautan peribadi; biro hanya menyalin perubahan papan fizikal sebagai penggantian (tab Ubah), tanpa perlu tahu pasangannya.
 // Had yang sama disemak semula di pelayan (portal_tukar dalam 00000022_tukar_tugas.sql).
 import { NAMA_WAKTU, semuaSlot } from "./pegawai.js"
 import { waktuSolatMuar } from "./waktuSolat.js"
 
 const LAWAN = { imam: "bilal", bilal: "imam" }
 
-/** `kini` = { iso, minit }: waktu yang azannya sudah masuk tidak boleh ditukar. Tanpa `kini` (biro) semua waktu boleh. */
+/** `kini` = { iso, minit }: waktu yang azannya sudah masuk tidak boleh ditukar. Tanpa `kini` (biro membatalkan) semua waktu boleh. */
 const belumTiba = (slot, kini) => !kini || slot.tarikh > kini.iso || (slot.tarikh === kini.iso && waktuSolatMuar(kini.iso)[slot.waktu] > kini.minit)
 const milik = (slot, peranan, nama) => slot[peranan] === nama && slot[`${peranan}Asal`] === nama
 
@@ -35,13 +36,6 @@ export function tukarBertindih(data, { peranan, a, b, slotA, slotB }) {
   return [...semak(slotA, b), ...semak(slotB, a)]
 }
 
-/** Mengubah `data` terus. */
-export function terapTukar(data, tukar) {
-  const slot = cari(data), { peranan: p, a, b, slotA, slotB } = tukar
-  for (const [ids, nama] of [[slotA, b], [slotB, a]]) for (const id of ids) { const s = slot.get(id); s[p] = nama; s[`${p}Asal`] = nama }
-  data.tukaran = [...(data.tukaran || []), tukar]
-}
-
 /** Boleh dibatalkan jika semua waktunya belum tiba (biro: bila-bila), belum diganti orang lain dan belum ditukar sekali lagi. */
 export function bolehBatalTukar(data, t, kini) {
   const slot = cari(data)
@@ -49,6 +43,7 @@ export function bolehBatalTukar(data, t, kini) {
     && !(data.tukaran || []).slice((data.tukaran || []).indexOf(t) + 1).some(x => x.peranan === t.peranan && [...x.slotA, ...x.slotB].some(id => t.slotA.includes(id) || t.slotB.includes(id)))
 }
 
+/** Mengubah `data` terus. */
 export function batalTukar(data, id) {
   const t = (data.tukaran || []).find(x => x.id === id), slot = cari(data)
   if (!t) return
