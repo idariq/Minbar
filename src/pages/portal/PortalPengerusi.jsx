@@ -71,7 +71,7 @@ function HariIni({ nama, token, pin, jadual }) {
   const jarak = { marginTop: 26 }
   return <>
     <BarisSolat style={{ marginBottom: 20 }} />
-    {!ralat && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
+    {!ralat && <SayaGanti tempat="atas" nama={nama} isi={isi} onTanda={tanda} />}
     {ini.length > 0 && <section aria-label="Tugas anda" style={{ marginBottom: 26 }}>
       <TajukHari>Anda bertugas hari ini</TajukHari>
       <Kumpulan tonjol>{ikutHari(ini)[0].kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} />)}</Kumpulan>
@@ -89,6 +89,7 @@ function HariIni({ nama, token, pin, jadual }) {
         ))}</Kumpulan>
       )}
     </section>
+    {!ralat && <SayaGanti tempat="bawah" nama={nama} isi={isi} onTanda={tanda} style={{ margin: "26px 0 0" }} />}
     <section aria-label="Kuliah hari ini" style={jarak}>
       <TajukHari>Kuliah</TajukHari>
       <KuliahHariIni key={`${kini.iso} ${kini.minit}`} token={token} pin={pin} iso={kini.iso} />

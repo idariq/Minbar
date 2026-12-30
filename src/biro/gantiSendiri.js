@@ -6,12 +6,13 @@ import { giliran, timData } from "./timPegawai.js"
 import { waktuSolatMuar } from "./waktuSolat.js"
 
 const AWAL = 15 // minit sebelum azan
+const BERLALU = 60 // minit selepas azan: solatnya sudah selesai, jadi kad beralih ke bawah
 
 /** Waktu yang sudah bermula hari ini dan semalam, terbaru dahulu: [{ tarikh, waktu, bila }]. Yang pertama ialah waktu semasa. */
 export function waktuLalu({ iso, minit }) {
   const w = waktuSolatMuar(iso), semalam = tambahHari(iso, -1)
   const ini = NAMA_WAKTU.filter(n => minit >= w[n] - AWAL).reverse()
-  const bila = (n, i) => (minit < w[n] ? "sebentar lagi" : i || (n === "Subuh" && minit >= w.Syuruk) ? "tadi" : "sekarang")
+  const bila = (n, i) => (minit < w[n] ? "sebentar lagi" : i || minit >= w[n] + BERLALU ? "tadi" : "sekarang")
   return [
     ...ini.map((n, i) => ({ tarikh: iso, waktu: n, bila: bila(n, i) })),
     ...[...NAMA_WAKTU].reverse().map(n => ({ tarikh: semalam, waktu: n, bila: "semalam" })),
@@ -24,6 +25,9 @@ export const slotLalu = (senaraiBulan, kini) => waktuLalu(kini).flatMap(x => {
   const slot = semuaSlot(bulan?.data).find(s => s.tarikh === x.tarikh && s.waktu === x.waktu)
   return slot ? [{ ...x, bulan, slot }] : []
 })
+
+/** Solat waktu semasa sudah selesai (lebih sejam selepas azan). */
+export const sudahBerlalu = x => x.bila === "tadi" || x.bila === "semalam"
 
 /** Peranan yang boleh diganti oleh seseorang: noja bilal sahaja; pengerusi imam dan bilal; pegawai lain peranan gilirannya. */
 const perananGanti = (tim, nama, p) => nama === tim.pengerusi || (p === "bilal" && nama === tim.noja) || giliran(tim, p).includes(nama)

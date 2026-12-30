@@ -57,7 +57,7 @@ function HariIni({ nama, saya, isi, kini, onTanda }) {
   if (!bulanIni && !seterusnya && siap) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej={`Jadual ${labelDariBulan(siap.bulan).split(" ")[0]} sudah siap`} petunjuk={`Mulai ${tarikhPenuh(`${siap.bulan}-01`)}, butang "Saya ganti" akan muncul di sini${siap.data.dikunci ? "" : " selepas jadual dikunci"}. Jadual penuh ada dalam tab Jadual.`} /></>
   if (!bulanIni && !seterusnya) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej="Jadual belum tersedia" petunjuk={`Jadual ${labelDariBulan(kini.iso.slice(0, 7) < BULAN_MULA_RANCANGAN ? BULAN_MULA_RANCANGAN : kini.iso.slice(0, 7))} akan dipaparkan di sini selepas dimuktamadkan.`} /></>
   return <>
-    <SayaGanti nama={nama} isi={isi} onTanda={onTanda} />
+    <SayaGanti tempat="atas" nama={nama} isi={isi} onTanda={onTanda} />
     {bulanIni && <section aria-label="Tugas hari ini">
       <h2 style={tajuk}>{bertugas ? "Tugas anda hari ini" : belumIni.length ? "Tugas anda hari ini belum diketahui" : "Anda tidak bertugas hari ini"}</h2>
       <NotaAwal data={bulanIni.data} />
@@ -73,6 +73,7 @@ function HariIni({ nama, saya, isi, kini, onTanda }) {
       <Kumpulan style={{ padding: "12px 14px" }}><PapanHari bar="lain" tarikh={seterusnya.tarikh} nama={nama} data={bulanSeterusnya.data} /></Kumpulan>
     </section>)}
     {!seterusnya && ![bulanIni, ...depan].some(b => belum(b).length) && <p style={{ margin: "14px 2px 0", fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}>{saya === "Noja" ? "Tiada waktu ganti selepas ini setakat jadual yang ada." : "Tiada tugas selepas ini dalam jadual yang ada."}</p>}
+    <SayaGanti tempat="bawah" nama={nama} isi={isi} onTanda={onTanda} style={{ margin: "26px 0 0" }} />
   </>
 }
 
