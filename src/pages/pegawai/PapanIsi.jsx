@@ -9,7 +9,7 @@ import GelungMinggu from "./GelungMinggu.jsx"
 import { gayaLabel, gayaMagnet } from "../../biro/magnet.js"
 import { NAMA_WAKTU, PERANAN, diganti, gantiAuto, kuota, mingguPaparan, namaPapan, semuaPegawai, warnaMagnet } from "../../biro/pegawai.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
-import { formatTarikh } from "../../biro/tarikh.js"
+import { tarikhPenuh } from "../../biro/tarikh.js"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 
@@ -214,7 +214,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
         {hari.map((slots, h) => {
           const s = slots[0], kini = s?.tarikh === hariIni
           return s ? (
-            <button key={h} type="button" onClick={() => tekan(slots, lebar ? kuas?.p : peranan)} aria-label={`Isi sehari: ${s.hari}, ${formatTarikh(s.tarikh)}${kini ? " (hari ini)" : ""}`} style={{ minWidth: 0, minHeight: lebar && !lintang ? 50 : 44, padding: 1.5, border: "none", background: "none", color: "inherit", cursor: "pointer" }}>
+            <button key={h} type="button" onClick={() => tekan(slots, lebar ? kuas?.p : peranan)} aria-label={`Isi sehari: ${s.hari}, ${tarikhPenuh(s.tarikh)}${kini ? " (hari ini)" : ""}`} style={{ minWidth: 0, minHeight: lebar && !lintang ? 50 : 44, padding: 1.5, border: "none", background: "none", color: "inherit", cursor: "pointer" }}>
               <span style={{ height: "100%", ...gayaLabel(kini ? "kini" : "tarikh", "100%"), display: "flex", flexDirection: lebar ? "row" : "column", alignItems: "center", justifyContent: "center", gap: lebar ? 6 : 0, lineHeight: 1.15 }}>
                 <span style={{ fontSize: 13, fontWeight: "600" }}>{lebar ? s.hari : SINGKAT[h]}</span><span style={{ fontSize: 17, fontWeight: "800" }}>{+s.tarikh.slice(8)}</span>
               </span>
@@ -236,7 +236,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
                   const awas = !!kuas?.nama && (rakan || (kunciRakan ? nama : "")) === kuas.nama
                   return (
                     <button key={p} type="button" className="kotak-papan" onClick={() => tekan([s], p)}
-                      aria-label={`${s.hari}, ${formatTarikh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama || "belum diisi"}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}${sama ? ", nama imam dan bilal sama" : ""}${rakan ? `, ${p === "imam" ? "bilal" : "imam"} ${rakan}` : ""}`}
+                      aria-label={`${s.hari}, ${tarikhPenuh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama || "belum diisi"}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}${sama ? ", nama imam dan bilal sama" : ""}${rakan ? `, ${p === "imam" ? "bilal" : "imam"} ${rakan}` : ""}`}
                       style={{ flex: 1, minWidth: 0, padding: lebar ? 1.5 : "1.5px 0.75px", border: "none", background: "none", cursor: "pointer", ...(bersama && { display: "flex", flexDirection: "column" }) }}>
                       <span style={{ ...(bersama ? { flex: 1, minHeight: 0, width: "100%", boxSizing: "border-box" } : { height: "100%" }), borderRadius: 8, ...(kunciRakan ? { color: C.txtMuted, border: awas || sama ? `2px solid ${C.danger}` : `1px solid ${C.border}` } : nama ? { ...gayaMagnet(warnaMagnet(nama, p, tim), ganti), ...(sama && { border: `3px solid ${C.danger}` }) } : { color: C.txt, border: `1px dashed ${C.medanTepi}` }),
                         display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.1, fontSize: nama.length > 7 && !lebar ? 11.5 : lintang ? "clamp(11.5px, 1.65vw, 14px)" : nama.length > 6 ? "clamp(11.5px, 3.05vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: nama.length > 6 && !lebar ? "-0.06em" : "-0.05em", ...(!bersama && { flexDirection: "column", gap: 1 }) }}>{!bersama && <IkonPegawai className="ikon-kotak" nama={nama} peranan={p} tim={tim} saiz={20} />}{nama}</span>

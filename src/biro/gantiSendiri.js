@@ -6,12 +6,13 @@ import { giliran, timData } from "./timPegawai.js"
 import { waktuSolatMuar } from "./waktuSolat.js"
 
 const AWAL = 15 // minit sebelum azan
+const BERLALU = 60 // minit selepas azan: solatnya sudah selesai, jadi "sekarang" menjadi "tadi"
 
 /** Waktu yang sudah bermula hari ini dan semalam, terbaru dahulu: [{ tarikh, waktu, bila }]. Yang pertama ialah waktu semasa. */
 export function waktuLalu({ iso, minit }) {
   const w = waktuSolatMuar(iso), semalam = tambahHari(iso, -1)
   const ini = NAMA_WAKTU.filter(n => minit >= w[n] - AWAL).reverse()
-  const bila = (n, i) => (minit < w[n] ? "sebentar lagi" : i || (n === "Subuh" && minit >= w.Syuruk) ? "tadi" : "sekarang")
+  const bila = (n, i) => (minit < w[n] ? "sebentar lagi" : i || minit >= w[n] + BERLALU ? "tadi" : "sekarang")
   return [
     ...ini.map((n, i) => ({ tarikh: iso, waktu: n, bila: bila(n, i) })),
     ...[...NAMA_WAKTU].reverse().map(n => ({ tarikh: semalam, waktu: n, bila: "semalam" })),

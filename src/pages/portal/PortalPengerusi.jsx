@@ -6,7 +6,7 @@ import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
 import { diganti, semuaSlot } from "../../biro/pegawai.js"
 import { belumNampak, labelBelum } from "../../biro/paparanAwal.js"
-import { formatTarikh, hariDari, tarikhKeISO } from "../../biro/tarikh.js"
+import { tarikhPenuh, hariDari, tarikhKeISO } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
 import { ikutHari, tugasSebulan } from "../../biro/tugasSaya.js"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
@@ -61,7 +61,7 @@ function KuliahHariIni({ token, pin, iso }) {
 function HariIni({ nama, token, pin, jadual }) {
   const { C } = useTheme()
   const nota = useNota()
-  const { senarai, isi, ralat, cuba, kini, tanda } = jadual
+  const { senarai, isi, ralat, cuba, kini } = jadual
   const bulan = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan))
   const saya = bulan.flatMap(b => tugasSebulan(b.data, nama).filter(t => t.jenis !== "diganti").map(t => ({ ...t, tim: timData(b.data) })))
   const ini = saya.filter(t => t.tarikh === kini.iso), depan = ikutHari(saya.filter(t => t.tarikh > kini.iso))[0]
@@ -71,7 +71,6 @@ function HariIni({ nama, token, pin, jadual }) {
   const jarak = { marginTop: 26 }
   return <>
     <BarisSolat style={{ marginBottom: 20 }} />
-    {!ralat && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
     {ini.length > 0 && <section aria-label="Tugas anda" style={{ marginBottom: 26 }}>
       <TajukHari>Anda bertugas hari ini</TajukHari>
       <Kumpulan tonjol>{ikutHari(ini)[0].kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} />)}</Kumpulan>
@@ -97,8 +96,8 @@ function HariIni({ nama, token, pin, jadual }) {
   </>
 }
 
-function Pegawai({ jadual }) {
-  const { senarai, id, setId, bulan, ralat, cuba, kini } = jadual
+function Pegawai({ nama, jadual }) {
+  const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda } = jadual
   const [lihat, setLihat] = useState("papan")
   if (ralat) return <Ralat mesej={ralat} onCuba={cuba} />
   if (!senarai) return <SkeSenarai />
@@ -109,6 +108,7 @@ function Pegawai({ jadual }) {
       tab={[{ kunci: "papan", label: "Papan", ikon: <CalendarDays size={18} aria-hidden="true" /> }, { kunci: "rekod", label: "Kehadiran", ikon: <ClipboardCheck size={18} aria-hidden="true" /> }]} />
     {lihat === "papan" && <NotaAwal data={bulan?.data} />}
     {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} hariIni={kini.iso} />}
+    {bulan && lihat === "papan" && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
   </>
 }
 
@@ -126,9 +126,9 @@ export default function PortalPengerusi({ token, pin, nama, onKeLogMasuk }) {
       <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
           {tab === "kuliah" ? <PortalJadual token={token} pin={pin} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal onAdminLogin={onKeLogMasuk} /> : <>
-            <BarTajuk tajuk={TAJUK[tab]} sub={tab === "hari" ? `${nama} · ${hariDari(iso)}, ${formatTarikh(iso)}` : "Masjid Parit Setongkat"} />
+            <BarTajuk tajuk={TAJUK[tab]} sub={tab === "hari" ? `${nama} · ${hariDari(iso)}, ${tarikhPenuh(iso)}` : "Masjid Parit Setongkat"} />
             <div style={{ padding: "8px 20px 32px" }}>
-              {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} /> : <Pegawai jadual={jadual} />}
+              {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} /> : <Pegawai nama={nama} jadual={jadual} />}
             </div>
           </>}
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}

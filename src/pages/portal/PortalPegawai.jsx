@@ -8,7 +8,7 @@ import { PilNama } from "../pegawai/NamaPegawai.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
 import { timData } from "../../biro/timPegawai.js"
-import { formatTarikh } from "../../biro/tarikh.js"
+import { tarikhPenuh } from "../../biro/tarikh.js"
 import { isoHariIni } from "../../biro/ringkasan.js"
 import { Users2 } from "lucide-react"
 
@@ -47,7 +47,7 @@ export default function PortalPegawai({ token, pin }) {
         {senarai?.length > 0 && !bulan && !ralat && <SkeSenarai />}
         {harian.map(h => (
           <section key={h.tarikh} ref={h.tarikh === hari ? keHariIni : undefined} style={{ marginTop: 20 }}>
-            <TajukHari hariIni={h.tarikh === hari}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
+            <TajukHari hariIni={h.tarikh === hari}>{[h.hari, tarikhPenuh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
             <div aria-hidden="true" style={{ display: "flex", gap: 8, fontSize: 14, color: C.txtMuted, padding: "0 8px 4px 9px" }}><span style={{ width: 74, flexShrink: 0 }} /><span style={{ flex: 1 }}>Imam</span><span style={{ flex: 1 }}>Bilal</span></div>
             <Kumpulan tonjol={h.tarikh === hari}>{h.slots.map((s, i) => (
               <div key={s.id || i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 0", borderTop: `1px solid ${C.border}`, fontSize: 15, lineHeight: 1.35, color: C.txt }}>

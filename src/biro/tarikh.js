@@ -9,6 +9,13 @@ export function formatTarikh(t) {
   return t
 }
 
+const BULAN_PENUH = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
+/** "2027-01-03" → "3 Januari". Untuk tajuk dan ayat, supaya Jan dan Jun tidak tersilap; bentuk pendek (`formatTarikh`) untuk jadual padat dan cetakan. */
+export function tarikhPenuh(t) {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(t || "")
+  return m ? `${+m[2]} ${BULAN_PENUH[m[1] - 1]}` : formatTarikh(t)
+}
+
 export function tarikhKeISO(t, bulanYYYYMM) {
   if (!t) return ""
   if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t

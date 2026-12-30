@@ -1,7 +1,7 @@
 // Jadual imam dan bilal: rancangan sebulan → dikunci sebagai Jadual Asal → penggantian direkod.
 // `imamTanda` / `bilalTanda` = { oleh, pada } jika penggantinya menanda sendiri melalui pautan ("Saya ganti").
 // Setiap waktu: { imam, bilal } = yang bertugas; { imamAsal, bilalAsal } = rancangan (diisi semasa dikunci).
-import { formatTarikh } from "./tarikh.js"
+import { tarikhPenuh } from "./tarikh.js"
 import { BULAN_MULA_RANCANGAN, TIM_ASAL, giliran, jawatanBagi, timData } from "./timPegawai.js"
 
 export const PERANAN = [["imam", "Imam"], ["bilal", "Bilal"]]
@@ -50,7 +50,7 @@ export const belumDiisi = data => semuaSlot(data).filter(s => !s.imam || !s.bila
 export function senaraiBertindih(data) {
   const hari = new Map()
   for (const s of semuaSlot(data)) if (s.imam && s.imam === s.bilal) hari.set(s.tarikh, [...(hari.get(s.tarikh) || []), s])
-  return [...hari.values()].map(h => `${h[0].hari} ${formatTarikh(h[0].tarikh)}: ${h.length === NAMA_WAKTU.length ? "sehari" : h.map(s => s.waktu).join(", ")}`)
+  return [...hari.values()].map(h => `${h[0].hari} ${tarikhPenuh(h[0].tarikh)}: ${h.length === NAMA_WAKTU.length ? "sehari" : h.map(s => s.waktu).join(", ")}`)
 }
 
 export function kunciRancangan(data, bila) {

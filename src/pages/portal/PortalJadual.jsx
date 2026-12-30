@@ -8,7 +8,7 @@ import PilihBulan from "./PilihBulan.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
 import KuliahPortal from "./KuliahPortal.jsx"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
-import { formatTarikh, tarikhKeISO } from "../../biro/tarikh.js"
+import { tarikhPenuh, tarikhKeISO } from "../../biro/tarikh.js"
 import { isoHariIni } from "../../biro/ringkasan.js"
 import { BookOpen } from "lucide-react"
 
@@ -47,7 +47,7 @@ export default function PortalJadual({ token, pin }) {
         {senarai?.length > 0 && !bulan && !ralat && <SkeSenarai />}
         {hariKuliah.map(h => (
           <section key={h.kunci} ref={h.iso === hari ? keHariIni : undefined} style={{ marginTop: 20 }}>
-            <TajukHari hariIni={h.iso === hari}>{[h.hari, formatTarikh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
+            <TajukHari hariIni={h.iso === hari}>{[h.hari, tarikhPenuh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
             <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>
               {h.slots.map((s, i) => (
                 <KuliahPortal key={s.id || i} s={s} />
