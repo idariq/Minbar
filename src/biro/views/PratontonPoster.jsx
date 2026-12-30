@@ -36,10 +36,7 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret,
   }
 
   function hantarKad() {
-    const { namaPenceramah: np, noTel, bulanLabel, takwimLabel, dataUrl, filename } = poster
-    const sapaan = np.includes("Ustazah") ? "Ustazah" : "Ustaz"
-    const jenis = (takwimLabel || "Takwim Kuliah").replace("Takwim ", "").toLowerCase()
-    const mesej = `Assalamualaikum ${sapaan}, berikut disertakan takwim ${jenis} bulan ${bulanLabel} sebagai rujukan. Jika terdapat sebarang perubahan, mohon maklumkan kepada saya lebih awal. Terima kasih ${sapaan}.`
+    const { noTel, mesej, dataUrl, filename } = poster
     const no = (noTel || "").replace(/[^0-9]/g, "").replace(/^0/, "60")
     if (!no) { notis("Sila tambah nombor telefon penceramah ini dalam Tetapan."); return }
     window.open(`https://wa.me/${no}?text=${encodeURIComponent(mesej)}`, "_blank")
