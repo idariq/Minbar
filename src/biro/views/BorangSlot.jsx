@@ -87,7 +87,7 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
         <Baris label="Nota"><input aria-label="Nota" value={slot.ganti || ""} onChange={e => onUbah({ ganti: e.target.value })} placeholder="Jika perlu" style={medan} /></Baris>
       )}
       {!baharu && !modLejar && slot.status === "Tangguh" && (
-        <Baris label="Saguhati dianjak ke" petunjuk="Dikira sendiri jika kosong."><input aria-label="Saguhati dianjak ke" value={slot.anjakanKe || ""} onChange={e => onUbah({ anjakanKe: e.target.value })} placeholder="cth: 8 Jun Isnin Maghrib" style={medan} /></Baris>
+        <Baris label="Saguhati dianjak ke" petunjuk="Dipaparkan dalam laporan kewangan."><input aria-label="Saguhati dianjak ke" value={slot.anjakanKe || ""} onChange={e => onUbah({ anjakanKe: e.target.value })} placeholder="cth: 8 Jun Isnin Maghrib" style={medan} /></Baris>
       )}
       {!baharu && !modLejar && slot.sebenar && (
         <Baris label="Saguhati dianjak dari" petunjuk="Jika dibayar guna saguhati kuliah yang ditangguh."><input aria-label="Saguhati dianjak dari" value={slot.anjakanDari || ""} onChange={e => onUbah({ anjakanDari: e.target.value })} placeholder="cth: 1 Jun Isnin Maghrib" style={medan} /></Baris>

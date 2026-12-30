@@ -1,9 +1,10 @@
-// Laporan kewangan bulan lejar (A4 menegak): muka 1 = jumlah besar, terimaan dan bayaran mingguan; muka seterusnya = senarai kuliah.
-// Dikongsi aplikasi pentadbir dan pautan bendahari. Bulan agihan lama kekal dalam laporanPdf.js / LaporanBendahari.jsx.
+// Laporan kewangan sebulan (A4 menegak): muka 1 = jumlah besar, terimaan dan bayaran mingguan; muka seterusnya = senarai kuliah.
+// Dikongsi aplikasi pentadbir dan pautan bendahari. Bulan agihan lama ditukar kepada bentuk lejar dahulu (`sebagaiLejar`).
 import { saguhatiPengerusi } from "../programBesar.js"
 import { teksSah } from "../serahan.js"
 import { KADAR_HELWA, helwaBerlangsung, ringkasHelwa } from "../helwa.js"
-import { kiraLejar } from "../lejar.js"
+import { pecahBaki } from "../agihan.js"
+import { adaLejar, kiraLejar } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
 import { belumAda, namaSebenar, pengisianRekod } from "../slot.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
@@ -14,6 +15,19 @@ const ATAS = 12, BAWAH = TINGGI - 15, BIRU = "#0b4a6f", JINGGA = "#8a4b00"
 const HARI = { Isnin: "Isn", Selasa: "Sel", Rabu: "Rab", Khamis: "Kha", Jumaat: "Jum", Sabtu: "Sab", Ahad: "Ahd" }
 const rm = n => `RM ${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`
 const hariBulan = iso => Number(iso.slice(8))
+
+/** Bulan agihan lama dalam bentuk lejar, untuk laporan sahaja. Jumlahnya sama: baki lalu + agihan − bayaran.
+ *  Tarikh agihan diterima tidak pernah direkod, jadi semuanya dikira pada awal bulan dan kuliah permulaannya dipaparkan sebagai ganti. */
+export function sebagaiLejar(data, slotPermulaan = []) {
+  if (adaLejar(data)) return data
+  return {
+    ...data, lejar: { bukaan: pecahBaki(data.bakiLalu).total },
+    terimaan: (data.agihan || []).map((a, i) => {
+      const s = slotPermulaan[i]
+      return { id: a.id || `agihan-${i}`, tarikh: "", jumlah: a.jumlah, label: `Agihan ${i + 1}`, nota: s ? `Bermula ${[s.hari, formatTarikh(s.tarikh), s.waktu].filter(Boolean).join(", ")}` : "" }
+    }),
+  }
+}
 
 /** Kandungan laporan (tanpa lukisan). Semua jumlah datang daripada kiraLejar, sama seperti tab Bendahari. */
 export function susunLaporan(data, bulan) {
@@ -39,7 +53,8 @@ function julat(senarai) {
 }
 
 /** Jana dokumen jsPDF. `bulan` = "YYYY-MM", `label` = "Disember 2026". */
-export async function janaPdfLejar({ data, bulan, label }) {
+export async function janaPdfLejar({ data: asal, bulan, label, slotPermulaan }) {
+  const data = sebagaiLejar(asal, slotPermulaan), lama = data !== asal
   const { doc, tulis, pecah, lebarTeks, petak, garis, kepala, kaki } = await bukaPdf()
   const { lejar, minggu, terimaan, belum, iso } = susunLaporan(data, bulan)
 
@@ -105,7 +120,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
   kotak("Diterima daripada bendahari", terimaan.length ? [
     ...terimaan.map(t => {
       const ganti = lejar.perTerima[t.id]?.ganti
-      return { kiri: formatTarikh(t.tarikh) || "Tiada tarikh", sub: [ganti > 0 && `${rm(ganti)} daripadanya mengganti wang sendiri`, teksSah(t), t.nota].filter(Boolean).join(". "), kanan: rm(t.jumlah || 0) }
+      return { kiri: t.label || formatTarikh(t.tarikh) || "Tiada tarikh", sub: [ganti > 0 && `${rm(ganti)} daripadanya mengganti wang sendiri`, teksSah(t), t.nota].filter(Boolean).join(". "), kanan: rm(t.jumlah || 0) }
     }),
     { kiri: "Jumlah diterima", kanan: rm(lejar.totalTerima), tebal: true },
   ] : [{ kiri: "Belum ada terimaan bulan ini", kanan: "–" }])
@@ -129,6 +144,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
     const lebar = X.ket - X.nama - 2 - Math.max(0, ...ket.map(([t, b]) => lebarTeks(t, b ? 700 : 500, 9.5)))
     const nama = pecah(namaSebenar(s) || getNamaProgram(s), 700, 11.5, lebar)
     const sub = pecah(pengganti ? `Ganti ${s.penceramah || "–"}` : s.pengisian || getNamaProgram(s), 500, 9.2, lebar)
+    if (lama) for (const [k, teks] of [["anjakanKe", "Saguhati dianjak ke"], ["anjakanDari", "Saguhati dianjak dari"]]) if (s[k]) sub.push(...pecah(`${teks} ${s[k]}`, 500, 9.2, lebar))
     return { s, p, ket, nama, sub, t: Math.max(10.4, nama.length * 4.7 + sub.length * 4 + 2.2) }
   }
   function lukisKuliah({ s, p, ket, nama, sub, t }, bergaris) {
@@ -155,7 +171,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
   }
   const dilapor = minggu.filter(m => m.lapor.length)
   if (dilapor.length && doc.getNumberOfPages() === 1) mukaBaru()
-  let ti = 0
+  let ti = lama ? terimaan.length : 0   // agihan lama tiada tarikh: tidak diselitkan antara kuliah
   for (const m of dilapor) {
     if (y > ATAS) y += 4
     if (y + 9.5 + 9.5 + 22 > BAWAH) mukaBaru()   // jangan tinggalkan tajuk minggu sendirian di hujung muka
