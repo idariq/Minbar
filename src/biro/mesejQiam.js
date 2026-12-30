@@ -1,4 +1,4 @@
-// Jemputan WhatsApp kepada imam Qiamullail. Semua malam yang dipegangnya disebut dalam satu mesej.
+// Teks WhatsApp yang mengiringi kad imam Qiamullail, dihantar selepas imam bersetuju. Semua malam yang dipegangnya disebut dalam satu mesej.
 import { tahunHijri, tarikhQiam } from "./musim.js"
 import { hariDari, tambahHari, tarikhPenuh } from "./tarikh.js"
 
@@ -10,9 +10,9 @@ export function mesejImam(musim, nama) {
   const baris = malam.filter(x => x.penceramah === nama).map(x => `• Malam ${x.malam} Ramadan${tahun ? ` ${tahun}H` : ""}\n  ${bilaQiam(tarikhQiam(musim.mula, x.malam))}`)
   return [
     `Assalamualaikum ${nama}.`, "",
-    "Pihak Masjid Parit Setongkat menjemput Ustaz menjadi imam Qiamullail pada:", "", ...baris,
+    "Terima kasih atas persetujuan Ustaz menjadi imam Qiamullail di Masjid Parit Setongkat. Bersama ini disertakan tarikh dan masanya sebagai rujukan:", "", ...baris,
     ...(masa?.trim() ? ["", `Masa: ${masa.trim()}`] : []),
     ...(tentatif?.trim() ? ["", "Tentatif:", tentatif.trim()] : []),
-    "", "Mohon Ustaz sahkan kehadiran. Terima kasih Ustaz.",
+    "", "Jika ada sebarang perubahan di pihak Ustaz, mohon maklumkan kepada saya lebih awal. Terima kasih Ustaz.",
   ].join("\n")
 }

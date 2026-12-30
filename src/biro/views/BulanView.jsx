@@ -10,6 +10,7 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import LaporanBendahari from "../../pages/LaporanBendahari.jsx"
 import JadualView from "./JadualView.jsx"
+import { QIAM } from "../konstanta.js"
 import { cariPenceramahDalam, ditangguh, pegawaiBertugas } from "../slot.js"
 import Muka from "./Muka.jsx"
 import PengurusPenceramah from "./PengurusPenceramah.jsx"
@@ -29,7 +30,7 @@ export default function BulanView(p) {
   }
   const teksSimpan = statusSimpan ? "Gagal simpan" : simpanLoading || adaUbah ? "Menyimpan…" : "Tersimpan"
   const kiraKad = {}
-  if (showSenaraiKad) data.minggu.flatMap(m => m.slots || []).forEach(s => { if (s.penceramah && !(s.programRasmi && !cariPenceramahDalam(penceramahList, s.penceramah)) && !pegawaiBertugas(s.penceramah)) (kiraKad[s.penceramah] ||= [0, 0, 0])[s.ditangguhJadual ? 2 : ditangguh(s) ? 1 : 0]++ })
+  if (showSenaraiKad) data.minggu.flatMap(m => m.slots || []).forEach(s => { if (s.penceramah && s.waktu !== QIAM && !(s.programRasmi && !cariPenceramahDalam(penceramahList, s.penceramah)) && !pegawaiBertugas(s.penceramah)) (kiraKad[s.penceramah] ||= [0, 0, 0])[s.ditangguhJadual ? 2 : ditangguh(s) ? 1 : 0]++ })
   const kad = Object.entries(kiraKad).sort(([a], [b]) => a.localeCompare(b))
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>

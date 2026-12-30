@@ -18,10 +18,10 @@ const PETAK = 212   // tinggi minimum petak tarikh
 const TASBIH = { sela: 26, tinggi: 76, r: 53, ruang: 112, warna: "#0b5a43" }   // jalur solat tasbih: `r` = jejari bulatan ikon, `ruang` = jumlah tinggi diperlukan
 const MAKLUMAT_X = 366
 // `naik` = jarak pusat pelekat dari bar kaki (diturunkan hingga `min` jika teks panjang di atasnya), `kiri` = had kanan bagi tempat dan jalur tasbih
-const PELEKAT = { x: 934, naik: 82, min: 34, lebar: 230, kiri: 796 }
+export const PELEKAT = { x: 934, naik: 82, min: 34, lebar: 230, kiri: 796 }
 
 /** Jemputan sebagai pelekat bergaris putus di sudut kanan bawah, di atas bar kaki. `teksY` = bawah teks terakhir yang melepasi ruang pelekat. */
-function lukisPelekat(ctx, baris, warna, teksY) {
+export function lukisPelekat(ctx, baris, warna, teksY) {
   const tulis = penulis(ctx), dua = baris.length > 1, w = PELEKAT.lebar, h = dua ? 144 : 112
   const kotak = (d, r) => { ctx.beginPath(); ctx.roundRect(d - w / 2, d - h / 2, w - d * 2, h - d * 2, r) }
   const naik = Math.max(PELEKAT.min, Math.min(PELEKAT.naik, KAKI_Y - teksY - h / 2 - 22))   // 22 = senget, tepi putih dan jarak

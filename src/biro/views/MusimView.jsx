@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Send } from "lucide-react"
+import { Image, Send } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BarisTindakan from "../../components/ui/BarisTindakan.jsx"
@@ -10,7 +10,7 @@ import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import Medan from "../../components/ui/Medan.jsx"
 import { asarPerluSemak, kiraHari, ralatMusim, tarikhQiam } from "../musim.js"
-import { bilaQiam, mesejImam } from "../mesejQiam.js"
+import { bilaQiam } from "../mesejQiam.js"
 import { getNamaProgram } from "../program.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari, tarikhPenuh } from "../tarikh.js"
@@ -18,7 +18,7 @@ import Muka from "./Muka.jsx"
 import PratontonPoster from "./PratontonPoster.jsx"
 
 /** Tetapan Ramadan dan raya: tarikh, kuliah yang diteruskan, penceramah Kuliah Asar setiap hari, dan imam Qiamullail. */
-export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKembali, janaJadualAsar, penceramahList, pratontonPoster, setPratontonPoster, templatData }) {
+export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKembali, janaJadualAsar, janaQiam, penceramahList, pratontonPoster, setPratontonPoster, templatData }) {
   const { C } = useTheme()
   const [edit, setEdit] = useState(null) // indeks hari Kuliah Asar yang sedang diubah
   const [malam, setMalam] = useState(null) // indeks malam Qiamullail yang sedang diubah
@@ -39,6 +39,10 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
   async function simpan() {
     setMenyimpan(true)
     try { await onSimpan() } finally { setMenyimpan(false) }
+  }
+  async function gambarQiam(jenis, m) {
+    setMenjana(true)
+    try { await janaQiam(jenis, m) } finally { setMenjana(false) }
   }
   async function jana() {
     setMenjana(true)
@@ -73,13 +77,14 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
         <div style={{ marginTop: 16 }}><Medan label="Masa Kuliah Asar" jarak={0} value={musim.masaAsar} placeholder="cth: 5.00 – 5.45 petang" petunjuk="Jika kosong, masa tidak dipaparkan." onChange={e => onUbah({ masaAsar: e.target.value })} style={{ background: C.card }} /></div>
 
         <h2 style={h2}>Qiamullail</h2>
-        <p style={nota}>{tanpaImam ? `${tanpaImam} malam belum ada imam. Boleh diisi kemudian.` : "Malam ganjil 10 malam terakhir."}</p>
+        <p style={nota}>{tanpaImam ? `${tanpaImam} malam belum ada imam. Isi nama selepas imam bersetuju.` : "Malam ganjil 10 malam terakhir."}</p>
         <Kumpulan>
           {qiam.malam.map((x, i) => { const iso = tarikhQiam(musim.mula, x.malam); return <BarisPilih key={x.malam} kiri={<Muka nama={x.penceramah} url={cariPenceramahDalam(penceramahList, x.penceramah)?.gambar_url} saiz={44} />} tajuk={x.penceramah || "Belum ada imam"} sub={<>Malam {x.malam}, RM {x.kadar || 0}{iso && <span style={{ display: "block" }}>{hariDari(iso)}, {tarikhPenuh(iso)}</span>}</>} onClick={() => setMalam(i)} /> })}
         </Kumpulan>
         <div style={{ marginTop: 16 }}>
           <Medan label="Masa Qiamullail" value={qiam.masa} placeholder="cth: 4.00 – 5.30 pagi" onChange={e => ubahQiam({ masa: e.target.value })} style={{ background: C.card }} />
-          <Medan label="Tentatif" textarea rows={4} jarak={0} value={qiam.tentatif} petunjuk="Dihantar kepada imam bersama jemputan." onChange={e => ubahQiam({ tentatif: e.target.value })} style={{ background: C.card }} />
+          <Medan label="Tentatif" textarea rows={4} jarak={0} value={qiam.tentatif} petunjuk="Dipaparkan dalam kad imam dan poster." onChange={e => ubahQiam({ tentatif: e.target.value })} style={{ background: C.card }} />
+          {!ralat && <div style={{ marginTop: 14 }}><Butang ikon={Image} disabled={menjana} onClick={() => gambarQiam("semua")}>Poster semua malam</Butang></div>}
         </div>
       </div>
       {belumSimpan && <BarisTindakan onBatal={onKembali} batalLabel="Tutup" onSimpan={simpan} memuat={menyimpan || !!ralat} simpanLabel={menyimpan ? "Menyimpan…" : "Simpan"} />}
@@ -102,7 +107,10 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
           </Baris>
           <Medan label="Saguhati (RM)" jarak={0} type="number" inputMode="numeric" min={0} value={q.kadar} onFocus={e => e.target.select()} onChange={e => ubahMalam({ kadar: Number(e.target.value) || 0 })} />
           <Butang onClick={() => setMalam(null)}>Siap</Butang>
-          {q.penceramah && !ralat && <Butang varian="sekunder" ikon={Send} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(mesejImam(musim, q.penceramah))}`, "_blank", "noopener")}>Jemput melalui WhatsApp</Butang>}
+          {q.penceramah && !ralat && <>
+            <Butang varian="sekunder" ikon={Send} disabled={menjana} onClick={() => gambarQiam("imam", q)}>Kad imam</Butang>
+            <Butang varian="sekunder" ikon={Image} disabled={menjana} onClick={() => gambarQiam("malam", q)}>Poster malam {q.malam}</Butang>
+          </>}
         </Helaian>
       )}
     </div>
