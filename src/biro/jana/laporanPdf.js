@@ -13,7 +13,7 @@ export async function janaLaporanPDF(ctx) {
   autoAnjakan()
   setLaporanLoading(true)
   const papar = async doc => {
-    const namaFail = `Laporan_Sagu_Hati_${bulanAktif.label.replace(/\s/g, "_")}.pdf`
+    const namaFail = `Laporan_Kewangan_${bulanAktif.label.replace(/\s/g, "_")}.pdf`
     const blobUrl = doc.output("bloburl")
 
     // Render setiap halaman PDF jadi imej (pdf.js) supaya pratonton sama persis & berfungsi pada semua peranti

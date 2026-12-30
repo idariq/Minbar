@@ -33,7 +33,7 @@ export default function Butang({ varian = "utama", saiz = "md", ikon: Ikon, penu
         ...gayaVarian(varian, C), ...style,
       }}
       {...rest}>
-      {Ikon && <Ikon size={s.fontSize + 3} aria-hidden="true" />}
+      {Ikon && <Ikon size={s.fontSize + 3} aria-hidden="true" style={{ flexShrink: 0 }} />}
       {children}
     </button>
   )

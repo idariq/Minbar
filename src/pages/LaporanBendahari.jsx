@@ -91,7 +91,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
   const baki = totalAgihan + bakiLaluTotal - totalDibayar
 
   async function paparPDF(doc) {
-    const namaFail = `Laporan_Sagu_Hati_${(bulanLabel||"Kewangan").replace(/\s+/g,"_")}.pdf`
+    const namaFail = `Laporan_Kewangan_${(bulanLabel||"Bulan").replace(/\s+/g,"_")}.pdf`
     const blobUrl = URL.createObjectURL(doc.output("blob"))
     try {
       const pageImgs = await renderPdfKeImej(doc.output("arraybuffer"))
@@ -542,7 +542,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
           <div style={{ marginTop: 26, borderTop: `2px solid ${C.txt}`, paddingTop: 14, display: "flex", justifyContent: "space-between", gap: 12, fontSize: 17, fontWeight: "800", color: C.txt }}><span>Jumlah dibayar, {bulanLabel}</span><span style={{ whiteSpace: "nowrap" }}>RM {totalDibayar}</span></div>
         </>
       )}
-      {praState && <PratontonPdf dok={praState} tajuk="Laporan" onTutup={() => setPraState(null)} />}
+      {praState && <PratontonPdf dok={praState} tajuk="Laporan kewangan" onTutup={() => setPraState(null)} />}
     </>
   )
 }

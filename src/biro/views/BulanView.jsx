@@ -46,7 +46,7 @@ export default function BulanView(p) {
 
       {mod === "wang" ? <WangView key={bulanAktif?.id} {...p} teksSimpan={teksSimpan} /> : <JadualView key={bulanAktif?.id} {...p} teksSimpan={teksSimpan} />}
 
-      {praLaporanState && <PratontonPdf dok={praLaporanState} tajuk="Laporan" onTutup={() => setPraLaporanState(null)} />}
+      {praLaporanState && <PratontonPdf dok={praLaporanState} tajuk="Laporan kewangan" onTutup={() => setPraLaporanState(null)} />}
 
       {showSenaraiKad && (
         <Helaian tajuk="Kad penceramah" sub="Pilih penceramah untuk jana kad" onTutup={() => setShowSenaraiKad(false)}>

@@ -114,7 +114,7 @@ export default function WangView(p) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, margin: "14px 0 0" }}>
         {lejar ? <Butang ikon={Plus} onClick={() => setHelai({ jenis: "serahan" })} style={butang}>Terima wang</Butang>
           : <Butang ikon={Wallet} onClick={() => setHelai({ jenis: "agihan" })} style={butang}>Agihan</Butang>}
-        <Butang varian="sekunder" ikon={FileText} disabled={laporanLoading} onClick={janaLaporanPDF} style={{ ...butang, background: C.card, color: C.navyTxt }}>{laporanLoading ? "Menjana…" : "Laporan"}</Butang>
+        <Butang varian="sekunder" ikon={FileText} disabled={laporanLoading} onClick={janaLaporanPDF} style={{ ...butang, background: C.card, color: C.navyTxt }}>{laporanLoading ? "Menjana…" : "Laporan kewangan"}</Butang>
       </div>
 
       {perluLapor.length > 0 && (
