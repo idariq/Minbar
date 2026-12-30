@@ -1,4 +1,4 @@
-// Qiamullail Ramadan: kad jemputan imam (semua malamnya dalam satu kad), poster satu malam dan poster semua malam.
+// Qiamullail Ramadan: kad imam (semua malamnya dalam satu kad), poster satu malam dan poster semua malam.
 // Setiap tarikh menyebut "awal pagi" dan malamnya, kerana Qiamullail malam 23 berlangsung sebelum Subuh keesokan harinya.
 import { QIAM } from "../konstanta.js"
 import { mesejImam } from "../mesejQiam.js"
@@ -44,8 +44,8 @@ function lukisTentatif(ctx, { baris, lebar, tinggi }, x, y) {
 }
 const kanvas = () => { const canvas = document.createElement("canvas"); return [canvas, canvas.getContext("2d")] }
 
-/** Kad jemputan kepada seorang imam, dihantar kepadanya melalui WhatsApp bersama `mesejImam`. */
-export async function janaJemputanImam({ musim, nama, masjid = MASJID, semPenceramah, setPratontonPoster }) {
+/** Kad rujukan seorang imam yang sudah bersetuju, dihantar kepadanya melalui WhatsApp bersama `mesejImam`. */
+export async function janaKadImam({ musim, nama, masjid = MASJID, semPenceramah, setPratontonPoster }) {
   const { malam, masa, tentatif } = musim.qiam, p = cariPenceramahDalam(semPenceramah, nama)
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const [canvas, ctx] = kanvas(), KAD_Y = 700
@@ -56,12 +56,12 @@ export async function janaJemputanImam({ musim, nama, masjid = MASJID, semPencer
   })
   const tt = susunTentatif(ctx, tentatif, W - TEPI * 2), tinggiMasa = masa?.trim() ? 66 : 0
   canvas.width = W; canvas.height = Math.round(mulaMaklumat(ctx, nama, KAD_Y) + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + tinggiMasa + tt.tinggi + 30 + KAKI)
-  let y = await lukisLatarPoster(ctx, { H: canvas.height, rona: RONA, waktu: QIAM, tajuk: "Jemputan Imam Qiamullail", bulan: hijri(musim), kadY: KAD_Y, nama, gambarUrl: p?.gambar_url, ikon: lukisIkonQuran })
+  let y = await lukisLatarPoster(ctx, { H: canvas.height, rona: RONA, waktu: QIAM, tajuk: "Imam Jemputan Qiamullail", bulan: hijri(musim), kadY: KAD_Y, nama, gambarUrl: p?.gambar_url, ikon: lukisIkonQuran })
   for (const b of baris) { lukisBaris(ctx, b, y, LEBAR_TARIKH, TEKS_X, true); y += b.tinggi + SELA }
   if (tinggiMasa) { penulis(ctx)(`Masa: ${masa.trim()}`, CX, y + 42, 800, 38, RONA.gelap, "center"); y += tinggiMasa }
   lukisTentatif(ctx, tt, TEPI, y)
-  lukisKaki(ctx, logo, RONA.gelap, masjid, { nota: ["Mohon sahkan", "kehadiran"] })
-  setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename: `Jemputan Imam Qiamullail - ${nama}.png`, tajuk: "Kad jemputan imam", isKad: true, tanpaNombor: true, noTel: p?.no_tel || "", mesej: mesejImam(musim, nama) })
+  lukisKaki(ctx, logo, RONA.gelap, masjid, { nota: ["Mohon maklumkan", "jika ada perubahan"] })
+  setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename: `Imam Jemputan Qiamullail - ${nama}.png`, tajuk: "Kad imam", isKad: true, tanpaNombor: true, noTel: p?.no_tel || "", mesej: mesejImam(musim, nama) })
 }
 
 /** Poster jemaah bagi satu malam. `tajukMalam` = "Malam 23 Ramadan". */

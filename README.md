@@ -70,7 +70,7 @@ tanpa menunggu bahagian yang satu lagi. Bahagian yang belum siap dikosongkan di 
 (program yang diteruskan, Kuliah Asar mengikut hari, cuti raya). Disimpan dalam `tetapan.musim_ramadan`; migrasi
 `supabase/migrations/00000015_ramadan_raya.sql` (jalankan manual). Gambar kalendar Kuliah Asar: `src/biro/jana/jadualAsar.js`.
 Qiamullail (malam 21, 23, 25, 27 dan 29) disimpan dalam `musim_ramadan.qiam` dan masuk ke jadual sebagai waktu "Qiamullail" pada awal pagi, sebelum Subuh.
-Kad jemputan imam, poster satu malam dan poster semua malam: `src/biro/jana/posterQiam.js` (mesej jemputan: `src/biro/mesejQiam.js`). Qiamullail tidak dimasukkan
+Kad imam (dihantar selepas dia bersetuju), poster satu malam dan poster semua malam: `src/biro/jana/posterQiam.js` (mesej imam: `src/biro/mesejQiam.js`). Qiamullail tidak dimasukkan
 dalam kad penceramah. Jamuan sahur tidak direkodkan.
 
 **Pasang sebagai ikon:** pautan portal menawarkan "Pasang Minbar" (`src/pasang.js`, `src/components/PasangMinbar.jsx`). Ikonnya menggunakan

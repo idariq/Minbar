@@ -13,7 +13,7 @@ import { janaKadPenceramah as janaKadPenceramahImpl } from "../biro/jana/kadPenc
 import { janaLaporanPDF as janaLaporanPDFImpl } from "../biro/jana/laporanPdf.js"
 import { janaJadualCetak as janaJadualCetakImpl } from "../biro/jana/jadualCetak.js"
 import { janaJadualAsar as janaJadualAsarImpl } from "../biro/jana/jadualAsar.js"
-import { janaJemputanImam, janaPosterMalam, janaPosterSemuaMalam } from "../biro/jana/posterQiam.js"
+import { janaKadImam, janaPosterMalam, janaPosterSemuaMalam } from "../biro/jana/posterQiam.js"
 import { janaJadualWA as janaJadualWAImpl } from "../biro/jana/jadualWa.js"
 
 import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_OPTS, QIAM } from "../biro/konstanta.js"
@@ -664,11 +664,11 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
     setEditPenceramah(p => (p?.id === penceramahId ? { ...p, gambar_url: publicUrl + '?t=' + Date.now() } : p)) // borang mungkin sudah ditutup
   }
 
-  /** Kad jemputan imam dan poster Qiamullail daripada skrin Ramadan dan raya (termasuk yang belum disimpan). */
+  /** Kad imam dan poster Qiamullail daripada skrin Ramadan dan raya (termasuk yang belum disimpan). */
   async function janaQiam(jenis, m) {
     const asas = { musim: musimSkrin, masjid: data?.masjid, semPenceramah, setPratontonPoster }, { masa, tentatif } = musimSkrin.qiam
     try {
-      if (jenis === "jemputan") await janaJemputanImam({ ...asas, nama: m.penceramah })
+      if (jenis === "imam") await janaKadImam({ ...asas, nama: m.penceramah })
       else if (jenis === "malam") await janaPosterMalam({ ...asas, tajukMalam: `Malam ${m.malam} Ramadan`, iso: tarikhQiam(musimSkrin.mula, m.malam), imam: m.penceramah, masa, tentatif })
       else await janaPosterSemuaMalam(asas)
     } catch (e) {

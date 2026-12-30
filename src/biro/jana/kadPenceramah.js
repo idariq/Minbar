@@ -21,7 +21,7 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const iso = s => tarikhKeISO(s.tarikh, bulanAktif?.bulan)
   const senarai = (data?.minggu || [])
     .flatMap(mg => mg.slots || [])
-    .filter(s => s.penceramah === namaPenceramah && s.waktu !== QIAM) // imam Qiamullail mendapat kad jemputan sendiri (posterQiam.js)
+    .filter(s => s.penceramah === namaPenceramah && s.waktu !== QIAM) // imam Qiamullail mendapat kad sendiri (posterQiam.js)
     .map(s => ({ ...s, ganti: "", sebab: s.ditangguhJadual ? sebabBatal(s, data, bulanAktif?.bulan) : "" })) // takwim penceramah asal: pengisiannya sendiri, bukan pengisian pengganti
     .sort((a, b) => iso(a).localeCompare(iso(b)))
   if (!senarai.length) return
