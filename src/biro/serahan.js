@@ -76,12 +76,12 @@ export function cukupHingga(senarai, mulaId, wang) {
 }
 
 /** Masa pengesahan → "6 Jan, 9.40 pagi" (waktu Malaysia). */
-export function masaSah(isoMasa) {
+export function masaSah(isoMasa, format = formatTarikh) {
   const d = new Date(isoMasa || "")
   if (isNaN(d)) return ""
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map(x => [x.type, x.value]))
   const j = Number(p.hour)
-  return `${formatTarikh(`${p.year}-${p.month}-${p.day}`)}, ${j % 12 || 12}.${p.minute} ${j < 12 ? "pagi" : j < 14 ? "tengah hari" : j < 19 ? "petang" : "malam"}`
+  return `${format(`${p.year}-${p.month}-${p.day}`)}, ${j % 12 || 12}.${p.minute} ${j < 12 ? "pagi" : j < 14 ? "tengah hari" : j < 19 ? "petang" : "malam"}`
 }
 
 /** Teks ringkas untuk senarai dan laporan; "" jika belum disahkan. */

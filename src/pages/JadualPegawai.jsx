@@ -23,7 +23,7 @@ import Lungsur from "../components/ui/Lungsur.jsx"
 import Medan from "../components/ui/Medan.jsx"
 import TabBaris from "../components/ui/TabBaris.jsx"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
-import { formatTarikh } from "../biro/tarikh.js"
+import { tarikhPenuh } from "../biro/tarikh.js"
 import { sekarangMalaysia } from "../biro/waktuSolat.js"
 import { NAMA_WAKTU, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, kunciRancangan, mingguPaparan, semuaSlot, senaraiBertindih, senaraiGanti } from "../biro/pegawai.js"
 import { sesuaikanTim, timBulan, timData } from "../biro/timPegawai.js"
@@ -473,7 +473,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       <div key={mingguKe} style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}>
         {hari.map(h => (
           <section key={h.tarikh} ref={h.tarikh === hariIni ? keHariIni : undefined} style={{ marginTop: 18, scrollMarginTop: 0 }}>
-            <TajukHari hariIni={h.tarikh === hariIni}>{h.hari}, {formatTarikh(h.tarikh)}</TajukHari>
+            <TajukHari hariIni={h.tarikh === hariIni}>{h.hari}, {tarikhPenuh(h.tarikh)}</TajukHari>
             <Kumpulan tonjol={h.tarikh === hariIni}>{h.slots.map(s => (
               <button key={s.id} type="button" onClick={() => setPilih(s.id)} style={{ width: "100%", minHeight: 56, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", fontSize: 15, lineHeight: 1.35, textAlign: "left", cursor: "pointer" }}>
                 <LencanaWaktu waktu={s.waktu} />
@@ -496,7 +496,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
       {dikunci && dipilih && <GantiWaktu slot={dipilih.slot} tim={timData(data)} onGanti={(p, n) => kemasSlot(dipilih.slot.id, p, n)} onTutup={() => setPilih(null)} />}
       {!papanIsi && dipilih && (
-        <Helaian atas={`${dipilih.slot.hari}, ${formatTarikh(dipilih.slot.tarikh)}`} tajuk={dipilih.slot.waktu} onTutup={() => setPilih(null)}>
+        <Helaian atas={`${dipilih.slot.hari}, ${tarikhPenuh(dipilih.slot.tarikh)}`} tajuk={dipilih.slot.waktu} onTutup={() => setPilih(null)}>
           {[["imam", "Imam"], ["bilal", "Bilal"]].map(([k, l]) => (
             <Baris key={k} label={l}><Lungsur bebas label={l} tajuk={l} nilai={dipilih.slot[k]} onUbah={v => kemasSlot(dipilih.slot.id, k, v)} kosong="Pilih atau taip nama" pilihan={namaCadangan} /></Baris>
           ))}

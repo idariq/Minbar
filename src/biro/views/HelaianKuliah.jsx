@@ -7,7 +7,7 @@ import { AMARAN_BIASA, jadiBesar, jadiBiasa } from "../programBesar.js"
 import { adaLejar } from "../lejar.js"
 import { LABEL_POSTER, butiranAsal, jenisPoster, labelKelas, pilihanPengisianGanti, terapGanti, terapProgramGanti, terapStatus } from "../slot.js"
 import { pilihanProgramGanti } from "../program.js"
-import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
+import { tarikhPenuh, hariDari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia, sudahBerlangsung } from "../waktuSolat.js"
 
 /** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Kuliah dan Bendahari. */
@@ -29,14 +29,14 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
     try { await janaPosterId(slot, mIdx + 1) } finally { setMenjana(false) }
   }
   async function padam() {
-    if (!(await sahkan({ tajuk: slot.programRasmi ? "Padam program ini?" : "Padam kuliah ini?", mesej: `${iso ? `${hariDari(iso)} ${formatTarikh(iso)}, ` : ""}${slot.waktu}: ${tajuk}`, labelYa: "Padam", bahaya: true }))) return
+    if (!(await sahkan({ tajuk: slot.programRasmi ? "Padam program ini?" : "Padam kuliah ini?", mesej: `${iso ? `${hariDari(iso)} ${tarikhPenuh(iso)}, ` : ""}${slot.waktu}: ${tajuk}`, labelYa: "Padam", bahaya: true }))) return
     tutup()
     kemas(d => { d.minggu.forEach(m => { m.slots = m.slots.filter(s => s.id !== slot.id) }) })
   }
 
   if (helai.jenis === "slot") return (
     <HelaianSlot {...{ slot, data, bulan, tajuk, sub }}
-      atas={[...new Set([iso && hariDari(iso), formatTarikh(iso), slot.waktu, labelKelas({ ...slot, ganti: "" })].filter(Boolean))].join(", ")}
+      atas={[...new Set([iso && hariDari(iso), tarikhPenuh(iso), slot.waktu, labelKelas({ ...slot, ganti: "" })].filter(Boolean))].join(", ")}
       penceramahList={penceramahList.filter(x => x.nama !== slot.penceramah)} posterSedia={!menjana}
       onStatus={v => ubah(s => { terapStatus(s, v, sudahBerlangsung(s, iso, getMasaSlot(s), sekarangMalaysia())) })}
       onSebab={v => ubah(s => { if (s.ditangguhJadual) s.ganti = v })}

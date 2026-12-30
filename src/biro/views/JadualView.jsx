@@ -19,7 +19,7 @@ import { WAKTU_SORT } from "../konstanta.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { AMARAN_BIASA, gambarSlot, jadiBesar, jadiBiasa } from "../programBesar.js"
 import { butiranSlot, perluBatal } from "../slot.js"
-import { formatTarikh, hariDari, mingguBulan, tambahHari, tarikhKeISO } from "../tarikh.js"
+import { tarikhPenuh, hariDari, mingguBulan, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
 const PENDEK = { Ahad: "Ahd", Isnin: "Isn", Selasa: "Sel", Rabu: "Rab", Khamis: "Kha", Jumaat: "Jum", Sabtu: "Sab" }
@@ -99,7 +99,7 @@ export default function JadualView(p) {
         const ada = dalamBulan(iso), pilih = iso === dipilih, kini = iso === hariIni, hariItu = ada ? pada(iso) : [], bil = hariItu.length
         return (
           <button key={iso} type="button" disabled={!ada} onClick={() => setHariPilih(iso)} aria-pressed={pilih}
-            aria-label={`${hariDari(iso)} ${formatTarikh(iso)}${kini ? ", hari ini" : ""}, ${bil} kuliah`}
+            aria-label={`${hariDari(iso)} ${tarikhPenuh(iso)}${kini ? ", hari ini" : ""}, ${bil} kuliah`}
             style={{ height: 72, padding: 0, borderRadius: 16, border: `2px solid ${kini ? C.gold : pilih ? C.navy : C.border}`, background: pilih ? C.navy : C.card, color: pilih ? "white" : C.txt, opacity: ada ? 1 : 0.35, fontFamily: "inherit", cursor: ada ? "pointer" : "default", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2 }}>
             <span style={{ fontSize: 13, fontWeight: "600", lineHeight: 1.2 }}>{PENDEK[hariDari(iso)]}</span>
             <span style={{ fontSize: 18, fontWeight: "800", lineHeight: 1.2 }}>{+iso.slice(8)}</span>
@@ -151,7 +151,7 @@ export default function JadualView(p) {
 
       {agenda.map(({ iso, item }) => (
         <section key={iso} style={{ marginTop: 20 }}>
-          <TajukHari hariIni={iso === hariIni}>{hariDari(iso)}, {formatTarikh(iso)}</TajukHari>
+          <TajukHari hariIni={iso === hariIni}>{hariDari(iso)}, {tarikhPenuh(iso)}</TajukHari>
           {senarai(item)}
         </section>
       ))}

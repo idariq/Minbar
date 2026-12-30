@@ -1,7 +1,7 @@
 import { UserX } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { PERANAN, diganti, gantiAuto, jenisGanti, pilihanGanti } from "../../biro/pegawai.js"
-import { formatTarikh } from "../../biro/tarikh.js"
+import { tarikhPenuh } from "../../biro/tarikh.js"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import { PilihNama } from "./NamaPegawai.jsx"
@@ -10,7 +10,7 @@ import { PilihNama } from "./NamaPegawai.jsx"
 export default function GantiWaktu({ slot, tim, onGanti, onTutup }) {
   const { C } = useTheme()
   return (
-    <Helaian atas={`${slot.hari}, ${formatTarikh(slot.tarikh)}`} tajuk={slot.waktu} sub="Pengganti dipilih terus dan boleh ditukar." onTutup={onTutup}>
+    <Helaian atas={`${slot.hari}, ${tarikhPenuh(slot.tarikh)}`} tajuk={slot.waktu} sub="Pengganti dipilih terus dan boleh ditukar." onTutup={onTutup}>
       {PERANAN.map(([p, l]) => {
         const asal = slot[`${p}Asal`], ganti = diganti(slot, p), auto = gantiAuto(slot, p, tim)
         return (

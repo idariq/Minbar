@@ -20,7 +20,7 @@ import { janaPosterId } from "../biro/jana/poster.js"
 import { simpanDraf } from "../biro/gambarPoster.js"
 import { ronaPoster } from "../biro/jana/ronaPoster.js"
 import { PROGRAM_MASA_DEFAULT, WAKTU_MASA_DEFAULT } from "../biro/konstanta.js"
-import { formatTarikh, hariDari, tambahHari } from "../biro/tarikh.js"
+import { tarikhPenuh, hariDari, tambahHari } from "../biro/tarikh.js"
 import { LABEL_POSTER, butiranAsal, butiranSlot, ikonSlot, jenisPoster, labelKelas, masaSlot, namaSebenar, pengisianSlot, perluBatal, pilihanPengisianGanti, terapGanti, terapHadirAuto, terapProgramGanti, terapStatus } from "../biro/slot.js"
 import { gambarSlot } from "../biro/programBesar.js"
 import { pilihanProgramGanti } from "../biro/program.js"
@@ -172,7 +172,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
     const malam = ["Maghrib", "Isyak"].includes(x.slot.waktu)
     if (x.iso === hariISO) return `${malam ? "Malam ini" : "Hari ini"}, ${x.slot.waktu}`
     if (x.iso === tambahHari(hariISO, 1)) return `Esok, ${x.slot.waktu}`
-    return [...new Set([`${hariDari(x.iso)} ${formatTarikh(x.iso)}`, x.slot.waktu])].join(", ")
+    return [...new Set([`${hariDari(x.iso)} ${tarikhPenuh(x.iso)}`, x.slot.waktu])].join(", ")
   }
   const buka = x => setPilih({ rekodId: x.rekodId, slotId: x.slot.id, mIdx: x.mIdx, iso: x.iso })
 
@@ -287,7 +287,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
 
       {dipilih && (
         <HelaianSlot slot={dipilih.slot} data={rekodPilih.data} bulan={rekodPilih.bulan} {...butiranAsal(dipilih.slot, aktif)}
-          atas={[...new Set([hariDari(dipilih.iso), formatTarikh(dipilih.iso), dipilih.slot.waktu, labelKelas({ ...dipilih.slot, ganti: "" })].filter(Boolean))].join(", ")}
+          atas={[...new Set([hariDari(dipilih.iso), tarikhPenuh(dipilih.iso), dipilih.slot.waktu, labelKelas({ ...dipilih.slot, ganti: "" })].filter(Boolean))].join(", ")}
           penceramahList={aktif.filter(p => p.nama !== dipilih.slot.penceramah)} posterSedia={!menjana}
           onStatus={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { terapStatus(s, v, sudahBerlangsung(s, dipilih.iso, masaSlot(s, { data: rekodPilih.data, pengisian: pengisianSlot(s, aktif), ...masa }), sekarangMalaysia())) })}
           onSebab={v => ubahSlot(pilih.rekodId, pilih.slotId, s => { if (s.ditangguhJadual) s.ganti = v })}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Download, FileText } from "lucide-react"
 import { useUi } from "../../context/UiContext.jsx"
 import { janaPdfPapan } from "../../biro/jana/papanPegawai.js"
-import { formatTarikh } from "../../biro/tarikh.js"
+import { tarikhPenuh } from "../../biro/tarikh.js"
 import { jam12, sekarangMalaysia } from "../../biro/waktuSolat.js"
 import Butang from "../../components/ui/Butang.jsx"
 
@@ -15,7 +15,7 @@ export default function KongsiPdf({ bulan, hanya }) {
   useEffect(() => {
     let batal = false
     const { iso, minit } = sekarangMalaysia()
-    janaPdfPapan({ bulan: bulan.bulan, data: bulan.data, hanya }, `Dijana pada ${formatTarikh(iso)} ${iso.slice(0, 4)}, ${jam12(minit)}`)
+    janaPdfPapan({ bulan: bulan.bulan, data: bulan.data, hanya }, `Dijana pada ${tarikhPenuh(iso)} ${iso.slice(0, 4)}, ${jam12(minit)}`)
       .then(fail => { if (!batal) setSiap({ bulan, hanya, fail }) }, () => { if (!batal) setSiap({ bulan, hanya, gagal: true }) })
     return () => { batal = true }
   }, [bulan, hanya, cuba])

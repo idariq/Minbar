@@ -3,7 +3,7 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { jenisIkon } from "../../biro/ikonPegawai.js"
 import { gayaLabel, gayaMagnet, pudar } from "../../biro/magnet.js"
 import { PERANAN, WARNA_PAPAN, warnaMagnet } from "../../biro/pegawai.js"
-import { formatTarikh, hariDari } from "../../biro/tarikh.js"
+import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
 import { tugasBelumNampak } from "../../biro/paparanAwal.js"
 import { ikutHari } from "../../biro/tugasSaya.js"
@@ -39,7 +39,7 @@ export default function PapanSaya({ nama, bulan, baris, kini, onTukar }) {
         const ganti = tugas.some(k => k.jenis !== "tugas")
         return (
           <button key={t} type="button" aria-haspopup="dialog" aria-current={kiniHari ? "date" : undefined} onClick={() => setPilih(t)}
-            aria-label={`${hariDari(t)}, ${formatTarikh(t)}: ${peranan.map(([, l, n]) => (n < SEHARI ? `${l} ${n} waktu` : l)).join(" dan ") || (belum ? "tugas belum diketahui" : "tiada tugas")}${ganti ? ", ada penggantian" : ""}`}
+            aria-label={`${hariDari(t)}, ${tarikhPenuh(t)}: ${peranan.map(([, l, n]) => (n < SEHARI ? `${l} ${n} waktu` : l)).join(" dan ") || (belum ? "tugas belum diketahui" : "tiada tugas")}${ganti ? ", ada penggantian" : ""}`}
             style={{ gridColumn: petak % 7 + 1, gridRow: Math.floor(petak / 7) + 2, minWidth: 0, height: 66, padding: 0, border: "none", background: "none", borderRadius: 8, cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", gap: 2, boxShadow: kiniHari ? `0 0 0 2.5px ${C.gold}` : "none" }}>
             <span style={{ ...gayaLabel(kiniHari ? "kini" : "tarikh", 20), width: "100%", fontSize: 15, fontWeight: "800" }}>{i + 1}</span>
             <span style={{ flex: 1, width: "100%", display: "flex", gap: 1 }}>

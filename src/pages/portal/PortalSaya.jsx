@@ -5,7 +5,7 @@ import { RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { janaPapanPegawai } from "../../biro/jana/papanPegawai.js"
 import { PERANAN, gantiBerkira, prestasi } from "../../biro/pegawai.js"
-import { formatTarikh, hariDari } from "../../biro/tarikh.js"
+import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { labelDariBulan } from "../../biro/kosong.js"
 import { BULAN_MULA_RANCANGAN, timData } from "../../biro/timPegawai.js"
 import { ayatBelum, belumNampak, tugasBelumNampak } from "../../biro/paparanAwal.js"
@@ -53,7 +53,7 @@ function HariIni({ nama, saya, isi, kini, onTanda }) {
   // Noja tiada giliran sendiri, jadi jadual yang dikunci awal tidak mempunyai tugas untuk dipaparkan sehingga bulannya bermula
   const siap = depan.sort((a, b) => a.bulan.localeCompare(b.bulan))[0]
   if (!bulanIni && !seterusnya && siap && belum(siap).length) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej={`Jadual ${labelDariBulan(siap.bulan).split(" ")[0]} belum lengkap`} petunjuk={`${ayatBelum(siap.data, belum(siap))} Tugas anda akan dipaparkan di sini sebaik bahagian itu siap.`} /></>
-  if (!bulanIni && !seterusnya && siap) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej={`Jadual ${labelDariBulan(siap.bulan).split(" ")[0]} sudah siap`} petunjuk={`Mulai ${formatTarikh(`${siap.bulan}-01`)}, butang "Saya ganti" akan muncul di sini${siap.data.dikunci ? "" : " selepas jadual dikunci"}. Jadual penuh ada dalam tab Jadual.`} /></>
+  if (!bulanIni && !seterusnya && siap) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej={`Jadual ${labelDariBulan(siap.bulan).split(" ")[0]} sudah siap`} petunjuk={`Mulai ${tarikhPenuh(`${siap.bulan}-01`)}, butang "Saya ganti" akan muncul di sini${siap.data.dikunci ? "" : " selepas jadual dikunci"}. Jadual penuh ada dalam tab Jadual.`} /></>
   if (!bulanIni && !seterusnya) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej="Jadual belum tersedia" petunjuk={`Jadual ${labelDariBulan(kini.iso.slice(0, 7) < BULAN_MULA_RANCANGAN ? BULAN_MULA_RANCANGAN : kini.iso.slice(0, 7))} akan dipaparkan di sini selepas dimuktamadkan.`} /></>
   return <>
     <SayaGanti nama={nama} isi={isi} onTanda={onTanda} />
@@ -66,7 +66,7 @@ function HariIni({ nama, saya, isi, kini, onTanda }) {
     {seterusnya && (ini.length > 0 ? <BarisSeterusnya h={seterusnya} nama={nama} data={bulanSeterusnya.data} style={{ marginTop: 20 }} /> : <section aria-label="Tugas seterusnya" style={{ marginTop: bulanIni ? 26 : 0 }}>
       <p style={{ margin: "0 0 2px", fontSize: 16, lineHeight: 1.4, color: C.txtMuted }}>Tugas anda seterusnya</p>
       <h2 style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px", margin: "0 0 10px", fontSize: 21, fontWeight: "800", lineHeight: 1.3, color: C.txt }}>
-        {seterusnya.hari}, {formatTarikh(seterusnya.tarikh)}
+        {seterusnya.hari}, {tarikhPenuh(seterusnya.tarikh)}
         <span style={{ fontSize: 16, fontWeight: "700", lineHeight: "22px", padding: "3px 12px", borderRadius: 14, background: C.rona.biru[0], color: C.rona.biru[1] }}>{hariLagi === 1 ? "Esok" : `${hariLagi} hari lagi`}</span>
       </h2>
       {bulanSeterusnya !== bulanIni && <NotaAwal data={bulanSeterusnya.data} />}
@@ -155,7 +155,7 @@ function RekodSaya({ nama, bulan, kini }) {
           <LencanaWaktu besar waktu={x.waktu} />
           <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.4, overflowWrap: "anywhere" }}>
             <span style={{ display: "block", fontWeight: "700" }}>{x.asal === nama ? `${x.peranan} ${x.pengganti} ganti anda` : `Anda ganti ${x.peranan} ${x.asal}`}</span>
-            <span style={kecil}>{x.hari}, {formatTarikh(x.tarikh)}</span>
+            <span style={kecil}>{x.hari}, {tarikhPenuh(x.tarikh)}</span>
             {nota(x) && <span style={kecil}>{nota(x)}</span>}
           </span>
         </div>
@@ -178,7 +178,7 @@ export default function PortalSaya({ token, pin, nama }) {
   const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!sebelah(arah), pindah: arah => tukar(sebelah(arah).kunci) })
   const terkini = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan))[0]
   const jawatan = jawatanOrang(timData((bulan || terkini)?.data), nama)
-  const sub = tab === "hari" ? `${nama} · ${hariDari(kini.iso)}, ${formatTarikh(kini.iso)}` : [nama, ...jawatan].join(" · ")
+  const sub = tab === "hari" ? `${nama} · ${hariDari(kini.iso)}, ${tarikhPenuh(kini.iso)}` : [nama, ...jawatan].join(" · ")
   const sedia = senarai && !ralat
   if (mengisi) return <IsiJadual bulan={mengisi} onSimpan={isian.simpan} onTutup={tutupIsi} />
   return (
