@@ -49,6 +49,7 @@ function HariIni({ nama, saya, isi, kini, onTanda }) {
   // Paparan awal: bahagian orang ini mungkin belum siap, jadi jangan katakan dia tidak bertugas
   const belum = b => (b ? tugasBelumNampak(b.data, nama) : []), belumIni = belum(bulanIni)
   const depan = Object.values(isi).filter(b => b.bulan > kini.iso.slice(0, 7)), bulanSeterusnya = seterusnya && Object.values(isi).find(b => b.bulan === seterusnya.tarikh.slice(0, 7))
+  const hariLagi = seterusnya && Math.round((Date.parse(seterusnya.tarikh) - Date.parse(kini.iso)) / 86_400_000)
   // Noja tiada giliran sendiri, jadi jadual yang dikunci awal tidak mempunyai tugas untuk dipaparkan sehingga bulannya bermula
   const siap = depan.sort((a, b) => a.bulan.localeCompare(b.bulan))[0]
   if (!bulanIni && !seterusnya && siap && belum(siap).length) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej={`Jadual ${labelDariBulan(siap.bulan).split(" ")[0]} belum lengkap`} petunjuk={`${ayatBelum(siap.data, belum(siap))} Tugas anda akan dipaparkan di sini sebaik bahagian itu siap.`} /></>
@@ -59,11 +60,15 @@ function HariIni({ nama, saya, isi, kini, onTanda }) {
     {bulanIni && <section aria-label="Tugas hari ini">
       <TajukHari>{bertugas ? "Tugas anda hari ini" : belumIni.length ? "Tugas anda hari ini belum diketahui" : "Anda tidak bertugas hari ini"}</TajukHari>
       <NotaAwal data={bulanIni.data} />
-      {ini.length > 0 && <Kumpulan tonjol={bertugas} style={{ padding: "12px 14px" }}><PapanHari tarikh={kini.iso} nama={nama} data={bulanIni.data} /></Kumpulan>}
+      {ini.length > 0 && <Kumpulan tonjol={bertugas} style={{ padding: "12px 14px" }}><PapanHari hariIni tarikh={kini.iso} nama={nama} data={bulanIni.data} /></Kumpulan>}
     </section>}
     {/* Papan dipaparkan sekali sahaja: hari ini jika ada tugas, jika tidak hari tugas seterusnya */}
     {seterusnya && (ini.length > 0 ? <BarisSeterusnya h={seterusnya} nama={nama} data={bulanSeterusnya.data} style={{ marginTop: 20 }} /> : <section aria-label="Tugas seterusnya" style={{ marginTop: bulanIni ? 26 : 0 }}>
-      <TajukHari>Seterusnya: {seterusnya.hari}, {formatTarikh(seterusnya.tarikh)}</TajukHari>
+      <p style={{ margin: "0 0 2px", fontSize: 16, lineHeight: 1.4, color: C.txtMuted }}>Tugas anda seterusnya</p>
+      <h2 style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px", margin: "0 0 10px", fontSize: 21, fontWeight: "800", lineHeight: 1.3, color: C.txt }}>
+        {seterusnya.hari}, {formatTarikh(seterusnya.tarikh)}
+        <span style={{ fontSize: 16, fontWeight: "700", lineHeight: "22px", padding: "3px 12px", borderRadius: 14, background: C.rona.biru[0], color: C.rona.biru[1] }}>{hariLagi === 1 ? "Esok" : `${hariLagi} hari lagi`}</span>
+      </h2>
       {bulanSeterusnya !== bulanIni && <NotaAwal data={bulanSeterusnya.data} />}
       <Kumpulan style={{ padding: "12px 14px" }}><PapanHari tarikh={seterusnya.tarikh} nama={nama} data={bulanSeterusnya.data} /></Kumpulan>
     </section>)}

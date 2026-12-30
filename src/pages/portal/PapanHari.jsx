@@ -18,12 +18,14 @@ import TukarTugas from "../pegawai/TukarTugas.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 
 /** Papan sehari: lima waktu dengan imam dan bilalnya dalam warna magnet. Nama orang lain dipudarkan supaya tugas sendiri terus nampak.
- *  Bahagian yang belum siap tidak diberi lajur; notanya sudah menyebutnya (NotaAwal). Satu lajur kekal selebar biasa, di tengah. */
-export default function PapanHari({ tarikh, nama, data }) {
+ *  Bahagian yang belum siap tidak diberi lajur; notanya sudah menyebutnya (NotaAwal). Satu lajur kekal selebar biasa, di tengah.
+ *  Tarikhnya di penjuru papan (biru gelap = hari ini, seperti papan sebulan) supaya papan hari lain tidak disangka hari ini. */
+export default function PapanHari({ tarikh, nama, data, hariIni }) {
   const tim = timData(data), belum = belumNampak(data), slot = semuaSlot(data).filter(s => s.tarikh === tarikh)
   const lajur = belum.length < PERANAN.length ? PERANAN.filter(([p]) => !belum.includes(p)) : PERANAN
   return (
     <div style={{ margin: "0 -8px", display: "grid", justifyContent: "center", gridTemplateColumns: lajur.length === 1 ? "82px minmax(0, 170px)" : "82px repeat(2, minmax(0, 1fr))", gap: 6, color: WARNA_PAPAN.tinta }}>
+      <span style={{ ...gayaLabel(hariIni ? "kini" : "tarikh", 30), gridColumn: 1, fontSize: 16, fontWeight: "800" }}>{formatTarikh(tarikh)}</span>
       {lajur.map(([p, l], i) => <span key={p} aria-hidden="true" style={{ ...gayaLabel("hari", 30), gridColumn: i + 2, fontSize: 16 }}>{l}</span>)}
       {slot.map(s => <Fragment key={s.id}>
         <span style={{ ...gayaLabel("waktu", 34), gridColumn: 1, alignSelf: "center", fontSize: 16 }}>{s.waktu}</span>
@@ -59,7 +61,7 @@ export function HelaianHari({ tarikh, nama, data, hariIni, nota, onTukar, onTutu
   return (
     <Helaian tajuk={`${hariDari(tarikh)}, ${formatTarikh(tarikh)}`} sub={[hariIni && "Hari ini", !bertugas && "Anda tidak bertugas pada hari ini"].filter(Boolean).join(". ") || undefined} onTutup={onTutup}>
       {nota && <NotaAwal data={data} />}
-      <PapanHari tarikh={tarikh} nama={nama} data={data} />
+      <PapanHari tarikh={tarikh} nama={nama} data={data} hariIni={hariIni} />
       {onTukar && <SenaraiTukar data={data} nama={nama} tarikh={tarikh} kini={kini} sibuk={sibuk} onBatal={batal} />}
       {boleh && <Butang varian="sekunder" ikon={ArrowLeftRight} onClick={() => setTukar(true)}>Tukar tugas</Butang>}
       {tukar && <TukarTugas data={data} nama={nama} tarikh={tarikh} kini={kini} onSimpan={onTukar} onTutup={() => setTukar(false)} />}
