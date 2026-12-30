@@ -177,7 +177,7 @@ export default function JadualView(p) {
             {janaJadualAsar && barisKongsi("asar", MoonStar, "Kuliah Asar Ramadan", "Satu gambar untuk sebulan Ramadan", () => jana("asar", janaJadualAsar))}
             {barisKongsi("a2", CalendarDays, "Jadual A2", "Untuk papan kenyataan", () => jana("a2", janaJadualCetak))}
             {barisKongsi("kad", Users, "Kad penceramah", "Takwim setiap penceramah", () => { setHelai(null); setShowSenaraiKad(true) })}
-            {barisKongsi("pdf", FileText, "Laporan bendahari", "PDF kewangan bulan ini", () => jana("pdf", janaLaporanPDF))}
+            {barisKongsi("pdf", FileText, "Laporan kewangan", "PDF bulan ini untuk bendahari", () => jana("pdf", janaLaporanPDF))}
           </div>
           <p style={{ margin: 0, display: "flex", gap: 10, fontSize: 14, lineHeight: 1.45, color: C.txtMuted }}><Image size={20} aria-hidden="true" style={{ flexShrink: 0 }} /> Untuk poster, tekan kuliah itu dalam jadual.</p>
         </Helaian>

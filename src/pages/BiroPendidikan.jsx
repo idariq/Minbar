@@ -19,7 +19,7 @@ import { janaJadualWA as janaJadualWAImpl } from "../biro/jana/jadualWa.js"
 import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_OPTS, QIAM } from "../biro/konstanta.js"
 import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
-import { formatTarikh, tarikhKeISO, mingguBulan } from "../biro/tarikh.js"
+import { tarikhKeISO, mingguBulan } from "../biro/tarikh.js"
 import { cariPenceramahDalam, ditangguh, masaSlot, namaSebenar, pengisianSlot, terapHadirAuto } from "../biro/slot.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import SenaraiView from "../biro/views/SenaraiView.jsx"
@@ -430,86 +430,6 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", nampak) }
   }, [view, bulanAktif?.id])
 
-  function autoAnjakan() {
-    kemas(d => {
-      const _pbA = pecahBaki(d.bakiLalu)
-      const bakiLaluTotal = _pbA.selainTotal // hanya Selain Subuh extend bajet agihan berurutan
-      const agihanArr = d.agihan || []
-      if (!agihanArr.length) return
-
-      // Kumpul semua slot eligible, sort by tarikh
-      // programRasmi dimasukkan walaupun kadar=0 supaya ia menjadi sasaran anjakan
-      const flatAll = []
-      d.minggu.forEach(m => {
-        m.slots.forEach(s => {
-          if ((!s.kadar && !s.programRasmi) || s.muslimat || s.ditangguhJadual) return
-          flatAll.push({ s, iso: tarikhKeISO(s.tarikh, bulanAktif?.bulan) || "z" })
-        })
-      })
-      flatAll.sort((a, b) => a.iso.localeCompare(b.iso))
-      // Kecualikan slot Subuh earmark supaya agihan tidak bayar berganda (programRasmi dikecualikan dari earmark)
-      const _earmarkSubuhAutoA = new Set(
-        flatAll.filter(e => e.s.waktu === "Subuh" && !e.s.programRasmi).slice(0, _pbA.subuhSlot).map(e => e.s.id)
-      )
-      const flat = flatAll.filter(e => !_earmarkSubuhAutoA.has(e.s.id))
-
-      // Bersih anjakan lama
-      d.minggu.forEach(m => m.slots.forEach(s => { s.anjakanKe = ""; s.anjakanDari = "" }))
-
-      let cursor = 0 // mula indeks dalam flat untuk setiap period
-      for (let p = 0; p < agihanArr.length; p++) {
-        const budget = (agihanArr[p].jumlah || 0) + (p === 0 ? bakiLaluTotal : 0)
-        if (!budget || cursor >= flat.length) continue
-
-        // Cari natural end period ini (kumulatif ≤ budget, berhenti sebelum slot programRasmi)
-        let kum = 0, idxAkhir = cursor - 1
-        for (let i = cursor; i < flat.length; i++) {
-          if (flat[i].s.programRasmi) break // programRasmi tidak dikira dalam bajet — jadi sempadan semula jadi
-          const kos = (flat[i].s.kadar || 0) + (flat[i].s.sarapan || 0)
-          if (kum + kos <= budget) { kum += kos; idxAkhir = i } else break
-        }
-        if (idxAkhir < cursor) continue // budget tak cukup satu slot pun
-
-        // Pisah tangguh (Tiada Pengganti) dalam period: Subuh vs bukan-Subuh
-        const tangguhSubuh = [], tangguhLain = []
-        for (let i = cursor; i <= idxAkhir; i++) {
-          const s = flat[i].s
-          if (s.status !== "Tangguh" || s.ganti !== "Tiada Pengganti") continue
-          if (s.waktu === "Subuh") tangguhSubuh.push(s)
-          else tangguhLain.push(s)
-        }
-
-        // Bukan-Subuh: anjak ke slot kronologi seterusnya selepas natural end
-        let extCursor = idxAkhir + 1
-        for (const ts of tangguhLain) {
-          if (extCursor >= flat.length) break
-          const cs = flat[extCursor].s
-          ts.anjakanKe = `${formatTarikh(cs.tarikh)} ${cs.hari} ${cs.waktu}`
-          cs.anjakanDari = `${formatTarikh(ts.tarikh)} ${ts.hari} ${ts.waktu}`
-          extCursor++
-        }
-
-        // Subuh: anjak ke slot SUBUH seterusnya selepas natural end
-        let subuhCari = idxAkhir + 1
-        for (const ts of tangguhSubuh) {
-          for (let j = subuhCari; j < flat.length; j++) {
-            if (flat[j].s.waktu === "Subuh") {
-              const cs = flat[j].s
-              ts.anjakanKe = `${formatTarikh(cs.tarikh)} ${cs.hari} ${cs.waktu}`
-              cs.anjakanDari = `${formatTarikh(ts.tarikh)} ${ts.hari} ${ts.waktu}`
-              subuhCari = j + 1
-              break
-            }
-          }
-        }
-
-        // Cursor period seterusnya: selepas semua extension, langkau slot programRasmi di hadapan
-        cursor = extCursor
-        while (cursor < flat.length && flat[cursor].s.programRasmi) cursor++
-      }
-    })
-  }
-
   // Agihan & kadar baki lalu bulan lepas diwarisi bulan baharu (tak perlu ditaip semula setiap bulan)
   async function muatWarisanKewangan(yyyymm, senarai) {
     const lepas = (senarai || []).filter(x => x.bulan < yyyymm).sort((a, b) => b.bulan.localeCompare(a.bulan))[0]
@@ -845,7 +765,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
 
   // PDF
   async function janaLaporanPDF() {
-    return janaLaporanPDFImpl({ autoAnjakan, baki, bakiLaluTotal, bulanAktif, data, laporanLoading, notis, semuaSlot, setLaporanLoading, setPraLaporanState, totalAgihan, totalDibayar, totalGanjak })
+    return janaLaporanPDFImpl({ bulanAktif, data, laporanLoading, notis, setLaporanLoading, setPraLaporanState, slotPermulaan })
   }
 
 
