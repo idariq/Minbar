@@ -1,3 +1,4 @@
+import { QIAM } from "./konstanta.js"
 import { programSlot } from "./program.js"
 import { TAKWIM } from "./takwim.js"
 import { tambahHari } from "./tarikh.js"
@@ -82,6 +83,7 @@ export function ambangHadirAuto(slot, iso, teksMasa) {
     if (slot.waktu === "Duha") return MULA_DUHA_LALAI + MAS_AMBANG_JAM * 60
   }
   const w = waktuSolatMuar(iso)
+  if (slot.waktu === QIAM) return w.Subuh // selesai sebelum Subuh
   const asas = { Subuh: w.Subuh, Asar: w.Asar, Maghrib: w.Maghrib, Isyak: w.Isyak, Jumaat: w.Zohor, Duha: w.Syuruk + 28 }[slot.waktu]
   return (asas ?? w.Zohor) + MAS_AMBANG_JAM * 60
 }

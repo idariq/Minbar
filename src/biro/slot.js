@@ -1,5 +1,5 @@
 // Logik satu slot kuliah yang dikongsi antara halaman Hari Ini dan skrin bulan (Jadual/Laporan).
-import { PROGRAM_OPTS } from "./konstanta.js"
+import { PROGRAM_OPTS, QIAM } from "./konstanta.js"
 import { getNamaProgram, kitabTeks, programPengganti, programSlot, programTopikDariPengisian } from "./program.js"
 import { tarikhKeISO } from "./tarikh.js"
 import { majlisYasin, patutHadirAuto, sudahBerlangsung } from "./waktuSolat.js"
@@ -22,12 +22,12 @@ export const pengisianRekod = s => pengisianPengganti(s) || programPengganti(s) 
 export function pengisianSlot(slot, penceramahAktif) {
   if (pengisianPengganti(slot) || programPengganti(slot)) return pengisianPengganti(slot)
   const senarai = pengisianPenceramah(penceramahAktif, slot.penceramah)
-  if (senarai.length === 1 && !slot.programRasmi) return senarai[0]
+  if (senarai.length === 1 && !slot.programRasmi && slot.waktu !== QIAM) return senarai[0]
   return slot.pengisian || ""
 }
 
 /** Masa khas pengisian dipadankan ikut nama sahaja, jadi masa pagi tidak boleh terpakai pada kuliah malam (dan sebaliknya). */
-const masaSesuai = (waktu, teks) => !(["Maghrib", "Isyak"].includes(waktu) ? /\bpagi\b/i : ["Subuh", "Duha"].includes(waktu) ? /\bmalam\b/i : /\b(pagi|malam)\b/i).test(teks)
+const masaSesuai = (waktu, teks) => !(["Maghrib", "Isyak"].includes(waktu) ? /\bpagi\b/i : ["Subuh", "Duha", QIAM].includes(waktu) ? /\bmalam\b/i : /\b(pagi|malam)\b/i).test(teks)
 
 /** Teks masa slot: masa khas slot → (bulan drpd templat: kosong) → masa khas pengisian yang sesuai → masa waktu. */
 export function masaSlot(slot, { data, pengisian, masaWaktu, masaProgram }) {
@@ -136,12 +136,15 @@ export function labelKelas(slot) {
   return program === "Kelas Pegawai" && namaSebenar(slot) && !pegawaiBertugas(namaSebenar(slot)) ? "Kelas Pegawai" : ""
 }
 
+/** Teks apabila nama belum diisi. Qiamullail diketuai imam, bukan penceramah. */
+export const belumAda = slot => (slot.waktu === QIAM ? "Belum ada imam" : "Belum ada penceramah")
+
 /** Teks paparan satu slot: majlis/program rasmi (dan Kelas Pegawai tanpa pengajar) diketuai nama program, kuliah lain diketuai nama penceramah. */
 export function butiranSlot(slot, penceramahAktif) {
   const pengisian = pengisianSlot(slot, penceramahAktif)
   const nama = namaSebenar(slot)
   const majlis = majlisYasin(slot) || slot.programRasmi || (programSlot(slot) === "Kelas Pegawai" && !labelKelas(slot))
-  return { tajuk: majlis ? getNamaProgram(slot) : nama || "Belum ada penceramah", sub: majlis ? nama || (slot.programRasmi ? pengisian : nama) : pengisian || getNamaProgram(slot) }
+  return { tajuk: majlis ? getNamaProgram(slot) : nama || belumAda(slot), sub: majlis ? nama || (slot.programRasmi ? pengisian : nama) : pengisian || getNamaProgram(slot) }
 }
 
 /** Seperti butiranSlot tetapi kekal dengan penceramah asal, untuk helaian tempat pengganti dipilih. */
@@ -156,7 +159,7 @@ export const ditangguh = s => s.ditangguhJadual || s.status === "Tangguh"
 /** Poster yang boleh dijana: tiada bagi kuliah yang dibatalkan; "makluman" bagi yang ditangguhkan (hari ini dan akan datang sahaja),
  *  "poster" bagi kuliah yang berlangsung dan penceramahnya bergambar (program besar: sentiasa, dengan poster siap atau poster yang dijana); "" jika tiada. */
 export function jenisPoster(slot, iso, hariIni, semPenceramah) {
-  if (slot.ditangguhJadual) return ""
+  if (slot.ditangguhJadual || slot.waktu === QIAM) return "" // poster Qiamullail bukan poster kuliah
   if (ditangguh(slot)) return iso >= hariIni && namaSebenar(slot) ? "makluman" : ""
   return posterSiap(slot) || adaPosterSlot(slot, semPenceramah) ? "poster" : ""
 }

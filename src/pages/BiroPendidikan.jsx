@@ -23,7 +23,7 @@ import { cariPenceramahDalam, masaSlot, namaSebenar, pengisianSlot, terapHadirAu
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import SenaraiView from "../biro/views/SenaraiView.jsx"
 import MusimView from "../biro/views/MusimView.jsx"
-import { bulanDalamMusim, musimLalai, ramadanBulan, segarkanMusim, susunSemula, tarikhLalai } from "../biro/musim.js"
+import { bulanDalamMusim, musimLalai, qiamLalai, ramadanBulan, segarkanMusim, susunSemula, tarikhLalai } from "../biro/musim.js"
 import RujukanView from "../biro/views/RujukanView.jsx"
 import TemplatView from "../biro/views/TemplatView.jsx"
 import BulanView from "../biro/views/BulanView.jsx"
@@ -914,7 +914,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   const hariIniISO = sekarangMalaysia().iso
   const musimKini = segarkanMusim(musim, semPenceramah)
   // Tetapan tahun lepas: kekalkan penceramah dan pilihan, cadangkan tarikh tahun baharu
-  const musimSkrin = musimDraf || (musimKini && musimKini.sambung > hariIniISO ? musimKini : { ...musimLalai(hariIniISO, penceramahList), ...musimKini, ...tarikhLalai(hariIniISO) })
+  const musimSkrin = musimDraf || (musimKini && musimKini.sambung > hariIniISO ? (musimKini.qiam ? musimKini : { ...musimKini, qiam: qiamLalai() }) : { ...musimLalai(hariIniISO, penceramahList), ...musimKini, ...tarikhLalai(hariIniISO) })
   const musimBelumSimpan = !!musimDraf || musimSkrin !== musimKini
 
   async function simpanMusim() {

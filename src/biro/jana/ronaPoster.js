@@ -27,6 +27,7 @@ const RONA_PROGRAM = {
   "Kelas Muslimat": { gelap: "#6d1546", utama: "#c02a78", cerah: "#ffc9e2", pudar: "#ffe8f3" },
   "Majlis Zikir": { gelap: "#0b3f3c", utama: "#0f766e", cerah: "#b5f2e8", pudar: "#e0faf5" },
   "Majlis Yasin dan Tahlil": { gelap: "#3b2417", utama: "#7a4a2b", cerah: "#f3d3b0", pudar: "#fbeee0" },
+  "Qiamullail": { gelap: "#0b3b22", utama: "#1a6b3c", cerah: "#cdf2d8", pudar: "#eafaf0" },
   "Kelas Pegawai": { gelap: "#1e293b", utama: "#475569", cerah: "#dbe4ef", pudar: "#eef2f7" },
 }
 
@@ -38,6 +39,7 @@ const LANGIT_WAKTU = {
   Maghrib: { langit: r => [[0, campur(r.gelap, "#000000", 0.3)], [0.45, campur(r.gelap, r.utama, 0.6)], [0.8, campur(r.utama, "#f08a3c", 0.4)], [1, "#f0a050"]] },
   Isyak: { langit: r => [[0, campur(r.gelap, "#000000", 0.4)], [0.5, r.gelap], [1, r.utama]] },
 }
+LANGIT_WAKTU.Qiamullail = LANGIT_WAKTU.Isyak
 function ikutWaktu(rona, waktu) {
   const w = LANGIT_WAKTU[waktu]
   return w ? { ...rona, langit: w.langit({ terang: rona.cerah, ...rona }), awan: w.awan } : rona

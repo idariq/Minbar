@@ -4,9 +4,10 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import { Baris, PilihSatu, Tanda } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
-import { WAKTU_OPTS, majlisBesar } from "../konstanta.js"
+import { QIAM, WAKTU_OPTS, majlisBesar } from "../konstanta.js"
 import { kitabTeks, nilaiProgram, pilihanProgram } from "../program.js"
 import { JENIS_KULIAH } from "../programBesar.js"
+import { belumAda } from "../slot.js"
 import { hariDari, tarikhKeISO } from "../tarikh.js"
 import { bolehSarapan, bolehTasbih, ubahanProgram } from "../templat.js"
 
@@ -19,12 +20,14 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
   const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
   const dua = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }
   const profil = cariPenceramah(slot.penceramah)
-  const pilihanPengisian = (profil?.pengisian_list || []).filter(teksPengisian)
+  const qiam = slot.waktu === QIAM
+  const pengisianBagi = p => (qiam ? [] : (p?.pengisian_list || []).filter(teksPengisian)) // imam Qiamullail tidak membawa kitab kuliahnya
+  const pilihanPengisian = pengisianBagi(profil)
 
   function pilihPenceramah(nama) {
     if (nama === "__baru__") return onTambahPenceramah()
     const p = cariPenceramah(nama)
-    const senarai = (p?.pengisian_list || []).filter(teksPengisian)
+    const senarai = pengisianBagi(p)
     onUbah({ penceramah: nama, idPenceramah: p?.id || "", ...(senarai.length === 1 ? { pengisian: teksPengisian(senarai[0]) } : senarai.length > 1 ? { pengisian: "" } : {}) })
   }
   const nombor = (label, kunci) => (
@@ -41,16 +44,16 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
           <input aria-label="Tarikh kuliah" type="date" value={tarikhKeISO(slot.tarikh, bulan)} min={`${bulan}-01`} max={`${bulan}-${new Date(+bulan.slice(0, 4), +bulan.slice(5), 0).getDate()}`}
             onChange={e => { const v = e.target.value; onUbah({ tarikh: v, ...(v ? { hari: hariDari(v) } : {}) }) }} style={medan} />
         </Baris>
-        <Baris label="Waktu"><Lungsur label="Waktu" nilai={slot.waktu} onUbah={v => onUbah({ waktu: v, jenisProgram: "" })} pilihan={WAKTU_OPTS} style={medan} /></Baris>
+        <Baris label="Waktu"><Lungsur label="Waktu" nilai={slot.waktu} onUbah={v => onUbah({ waktu: v, jenisProgram: "" })} pilihan={[QIAM, ...WAKTU_OPTS]} style={medan} /></Baris>
       </div>
       <Baris label="Program">
         <Lungsur label="Program" nilai={nilaiProgram(slot.waktu, slot.jenisProgram)} onUbah={v => onUbah({ jenisProgram: v, ...ubahanProgram(v) })} style={medan}
           pilihan={pilihanProgram(slot.waktu, slot.jenisProgram, senaraiProgram).filter(x => typeof x !== "string" || x === slot.jenisProgram || !majlisBesar(x))} />
       </Baris>
-      <Baris label="Penceramah">
-        <Lungsur cari label="Penceramah" tajuk="Pilih penceramah" kosong="Belum ada penceramah" nilai={profil?.nama ?? slot.penceramah} onUbah={pilihPenceramah} style={medan}
+      <Baris label={qiam ? "Imam" : "Penceramah"}>
+        <Lungsur cari label={qiam ? "Imam" : "Penceramah"} tajuk={qiam ? "Pilih imam" : "Pilih penceramah"} kosong={belumAda(slot)} nilai={profil?.nama ?? slot.penceramah} onUbah={pilihPenceramah} style={medan}
           pilihan={[
-            { nilai: "", label: "Belum ada penceramah" },
+            { nilai: "", label: belumAda(slot) },
             ...(slot.penceramah && !profil ? [{ nilai: slot.penceramah, label: `${slot.penceramah} (tiada dalam senarai)` }] : []),
             ...penceramahList.map(p => ({ nilai: p.nama, label: p.nama })),
             { nilai: "__baru__", label: "+ Tambah penceramah baharu" },

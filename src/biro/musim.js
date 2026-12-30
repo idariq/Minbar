@@ -1,6 +1,8 @@
 // Ramadan dan raya: mengubah templat biasa antara dua tarikh Masihi yang ditetapkan pengguna setiap tahun.
 //   mula … (raya − 1)    : Ramadan. Hanya program dalam `terus` ikut templat, tanpa sarapan; Kuliah Asar setiap hari.
 //   raya … (sambung − 1) : cuti, tiada kuliah.
+//   Malam ganjil 21 … 29  : Qiamullail, awal pagi tarikh Ramadan yang sama (malam 23 = sebelum Subuh 23 Ramadan).
+import { QIAM } from "./konstanta.js"
 import { getNamaProgram } from "./program.js"
 import { cariPenceramahDalam } from "./slot.js"
 import { hariDari, tambahHari, tarikhKeISO } from "./tarikh.js"
@@ -8,7 +10,7 @@ import { hariDari, tambahHari, tarikhKeISO } from "./tarikh.js"
 export const HARI_MINGGU = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"]
 const TERUS_LALAI = ["Kuliah Subuh", "Kuliah Duha", "Tazkirah Jumaat", "Majlis Zikir", "Kelas Muslimat"]
 const ASAR_LALAI = ["Ustaz Hasmadi bin Omar", "Ustaz Dr. Mohd Shafiq bin Sahimi", "Ustaz Hj. Mohamad bin Abdullah", "Ustaz Hafizul Izani bin Lutfi Amir", "Ustaz Faiz bin Abd Rashid", "Ustaz Hj. Omar bin Abu Bakar", "Ustaz Hj. Ishak bin Nor"]
-const KADAR_ASAR = 100, HARI_RAMADAN = 30, HARI_CUTI = 9
+const KADAR_ASAR = 100, KADAR_QIAM = 100, MALAM_QIAM = [21, 23, 25, 27, 29], HARI_RAMADAN = 30, HARI_CUTI = 9
 
 const selisih = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5)
 const kata = nama => (nama || "").toLowerCase().replace(/[.']/g, "").split(/\s+/).filter(k => k && !["ustaz", "ustazah", "hj", "haji", "hajah", "dr", "bin", "binti"].includes(k))
@@ -46,10 +48,18 @@ export function tarikhLalai(hariIni) {
   return mula ? { mula, raya: tambahHari(mula, HARI_RAMADAN), sambung: tambahHari(mula, HARI_RAMADAN + HARI_CUTI) } : { mula: "", raya: "", sambung: "" }
 }
 
+export const qiamLalai = () => ({
+  masa: "4.00 – 5.30 pagi",
+  tentatif: "4.00 pagi: Kehadiran jemaah\n4.15 pagi: Solat sunat tahajjud, taubat, hajat dan tasbih\n5.15 pagi: Selesai dan jamuan sahur",
+  malam: MALAM_QIAM.map(malam => ({ malam, penceramah: "", idPenceramah: "", kadar: KADAR_QIAM })),
+})
+/** Tarikh (awal pagi) bagi satu malam Ramadan; "" jika 1 Ramadan belum diisi. */
+export const tarikhQiam = (mula, malam) => (mula ? tambahHari(mula, malam - 1) : "")
+
 /** Tetapan permulaan untuk skrin; belum berkuat kuasa sehingga disimpan. */
 export function musimLalai(hariIni, penceramahAktif) {
   return {
-    ...tarikhLalai(hariIni), terus: TERUS_LALAI, masaAsar: "",
+    ...tarikhLalai(hariIni), terus: TERUS_LALAI, masaAsar: "", qiam: qiamLalai(),
     asar: HARI_MINGGU.map((hari, i) => {
       const p = padanLonggar(penceramahAktif, ASAR_LALAI[i])
       return { hari, penceramah: p?.nama || "", idPenceramah: p?.id || "", kadar: KADAR_ASAR }
@@ -57,9 +67,10 @@ export function musimLalai(hariIni, penceramahAktif) {
   }
 }
 
-/** Nama penceramah Asar mengikut Rujukan semasa (nama mungkin sudah ditukar selepas tetapan disimpan). */
-export const segarkanMusim = (musim, senarai) => musim && {
-  ...musim, asar: (musim.asar || []).map(a => ({ ...a, penceramah: senarai.find(p => p.id === a.idPenceramah)?.nama || a.penceramah })),
+/** Nama penceramah Asar dan imam Qiamullail mengikut Rujukan semasa (nama mungkin sudah ditukar selepas tetapan disimpan). */
+export function segarkanMusim(musim, senarai) {
+  const segar = x => ({ ...x, penceramah: senarai.find(p => p.id === x.idPenceramah)?.nama || x.penceramah })
+  return musim && { ...musim, asar: (musim.asar || []).map(segar), ...(musim.qiam ? { qiam: { ...musim.qiam, malam: musim.qiam.malam.map(segar) } } : {}) }
 }
 
 /** Masalah pada tarikh (tidak boleh disimpan); "" jika betul. */
@@ -92,6 +103,14 @@ export function kuliahAsar(iso, musim) {
   return a ? { waktu: "Asar", hari: a.hari, penceramah: a.penceramah, idPenceramah: a.idPenceramah, kadar: Number(a.kadar) || 0, masaKustom: musim.masaAsar || "", musim: "ramadan" } : null
 }
 
+/** Qiamullail pada awal pagi satu tarikh; null jika bukan malam ganjil 10 malam terakhir. */
+export function qiamullail(iso, musim) {
+  const q = fasa(iso, musim) === "ramadan" && musim.qiam?.malam.find(x => tarikhQiam(musim.mula, x.malam) === iso)
+  return q ? { waktu: QIAM, hari: hariDari(iso), penceramah: q.penceramah, idPenceramah: q.idPenceramah, pengisian: `Malam ${q.malam} Ramadan`, kadar: Number(q.kadar) || 0, masaKustom: musim.qiam.masa || "", musim: "ramadan" } : null
+}
+/** Semua yang ditambah oleh musim pada satu tarikh. */
+export const tambahanMusim = (iso, musim) => [qiamullail(iso, musim), kuliahAsar(iso, musim)].filter(Boolean)
+
 export const bulanDalamMusim = (yyyymm, musim) => !!musim && !ralatMusim(musim) && yyyymm >= musim.mula.slice(0, 7) && yyyymm <= musim.sambung.slice(0, 7)
 
 /** Adakah sebahagian Ramadan jatuh dalam bulan ini (yyyy-mm)? */
@@ -111,18 +130,18 @@ export function susunSemula(data, { bulan, hariIni, lama, musim, biasa, baru }) 
   const iso = s => tarikhKeISO(s.tarikh, bulan)
   const semua = d => d.minggu.flatMap(m => m.slots)
   const asal = s => semua(biasa).find(x => iso(x) === iso(s) && x.waktu === s.waktu && x.penceramah === s.penceramah && (x.pengisian || "") === (s.pengisian || "") && getNamaProgram(x) === getNamaProgram(s))
-  const barisLama = s => kuliahAsar(iso(s), lama)
+  const barisMusim = (s, m) => tambahanMusim(iso(s), m).find(x => x.waktu === s.waktu)
 
   for (const m of data.minggu) m.slots = m.slots.filter(s => {
     const t = iso(s)
     if (!t || t < hariIni) return true
     if (s.musim) {
-      const a = kuliahAsar(t, musim), l = barisLama(s)
+      const a = barisMusim(s, musim), l = barisMusim(s, lama)
       if (direkod(s)) { if (!a) kira.kekal++; return true }
       if (!a) { kira.buang++; return false }
       let berubah = false
       const samakan = (...medan) => { if (l && s[medan[0]] === l[medan[0]] && s[medan[0]] !== a[medan[0]]) { medan.forEach(k => { s[k] = a[k] }); berubah = true } }
-      samakan("penceramah", "idPenceramah"); samakan("kadar"); samakan("masaKustom")
+      samakan("penceramah", "idPenceramah"); samakan("kadar"); samakan("masaKustom"); samakan("pengisian")
       if (berubah) kira.ubah++
       return true
     }
