@@ -16,8 +16,8 @@ export function PilNama({ nama, peranan, tim, nota, kosong = "Belum diisi", styl
   )
 }
 
-/** Butang nama untuk dipilih, diikuti "Nama lain". */
-export function PilihNama({ label, peranan, tim, senarai, nilai, onPilih }) {
+/** Butang nama untuk dipilih, diikuti "Nama lain" (kecuali `tanpaLain`). */
+export function PilihNama({ label, peranan, tim, senarai, nilai, onPilih, tanpaLain }) {
   const { C } = useTheme()
   const lain = nilai && !senarai.includes(nilai) ? nilai : ""
   return (
@@ -33,7 +33,7 @@ export function PilihNama({ label, peranan, tim, senarai, nilai, onPilih }) {
           )
         })}
       </div>
-      <Lungsur bebas label={`${label}, nama lain`} tajuk={label} nilai={lain} onUbah={onPilih} kosong="Nama lain" pilihan={semuaPegawai(tim).filter(n => !senarai.includes(n))} style={{ marginTop: 8 }} />
+      {!tanpaLain && <Lungsur bebas label={`${label}, nama lain`} tajuk={label} nilai={lain} onUbah={onPilih} kosong="Nama lain" pilihan={semuaPegawai(tim).filter(n => !senarai.includes(n))} style={{ marginTop: 8 }} />}
     </div>
   )
 }

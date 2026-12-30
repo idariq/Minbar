@@ -18,7 +18,7 @@ const HARI = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
 
 /** Papan sebulan untuk seorang pegawai: susunan, warna dan bentuk papan masjid (Ahad–Sabtu, lima baris; hujung bulan yang berlebihan masuk ke baris pertama),
  *  tetapi hanya tugasnya sendiri. Hari ditekan → papan sehari dalam tetingkap. `baris` = hasil tugasSebulan. */
-export default function PapanSaya({ nama, bulan, baris, kini }) {
+export default function PapanSaya({ nama, bulan, baris, kini, onTukar }) {
   const { C } = useTheme()
   const tim = timData(bulan.data), hari = new Map(ikutHari(baris).map(h => [h.tarikh, h]))
   const [thn, bln] = bulan.bulan.split("-").map(Number), mula = new Date(thn, bln - 1, 1).getDay()
@@ -62,6 +62,6 @@ export default function PapanSaya({ nama, bulan, baris, kini }) {
       {separa && <span><strong style={{ color: C.txt }}>{separa}/{SEHARI}</strong> = {separa} waktu sahaja</span>}
       {adaGanti && <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><span aria-hidden="true" style={{ ...gayaMagnet("white", true), width: 26, height: 20, borderRadius: 6 }} />Penggantian</span>}
     </p>}
-    {pilih && <HelaianHari tarikh={pilih} nama={nama} data={bulan.data} hariIni={pilih === kini.iso} onTutup={() => setPilih(null)} />}
+    {pilih && <HelaianHari tarikh={pilih} nama={nama} data={bulan.data} hariIni={pilih === kini.iso} onTukar={onTukar} onTutup={() => setPilih(null)} />}
   </>
 }
