@@ -7,7 +7,7 @@ import { RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { janaPapanPegawai } from "../../biro/jana/papanPegawai.js"
 import { PERANAN, gantiBerkira, prestasi } from "../../biro/pegawai.js"
-import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
+import { tarikhPenuh } from "../../biro/tarikh.js"
 import { labelDariBulan } from "../../biro/kosong.js"
 import { BULAN_MULA_RANCANGAN, timData } from "../../biro/timPegawai.js"
 import { ayatBelum, belumNampak, tugasBelumNampak } from "../../biro/paparanAwal.js"
@@ -17,6 +17,7 @@ import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BottomNav from "../../components/layout/BottomNav.jsx"
 import PratontonTab from "../../components/layout/PratontonTab.jsx"
 import PasangMinbar from "../../components/PasangMinbar.jsx"
+import KepalaHariIni from "../../components/ui/KepalaHariIni.jsx"
 import BarisSolat from "../../components/ui/BarisSolat.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
@@ -180,15 +181,15 @@ export default function PortalSaya({ token, pin, nama }) {
   const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!sebelah(arah), pindah: arah => tukar(sebelah(arah).kunci) })
   const terkini = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan))[0]
   const jawatan = jawatanOrang(timData((bulan || terkini)?.data), nama)
-  const sub = tab === "hari" ? `${nama} · ${hariDari(kini.iso)}, ${tarikhPenuh(kini.iso)}` : [nama, ...jawatan].join(" · ")
+  const sub = [nama, ...jawatan].join(" · ")
   const sedia = senarai && !ralat
   if (mengisi) return <IsiJadual bulan={mengisi} onSimpan={isian.simpan} onTutup={tutupIsi} />
   return (
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: RUANG_NAV, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
       <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
-          <BarTajuk besar tajuk={TAJUK[tab]} sub={sub} />
-          <div style={{ padding: "8px 20px 32px" }}>
+          {tab === "hari" ? <KepalaHariIni iso={kini.iso} sub={sub} /> : <BarTajuk besar tajuk={TAJUK[tab]} sub={sub} />}
+          <div style={{ position: "relative", marginTop: tab === "hari" ? -14 : 0, padding: tab === "hari" ? "0 20px 32px" : "8px 20px 32px" }}>
             {tab === "hari" && <BarisSolat style={{ marginBottom: 20 }} />}
             {tab === "hari" && isian.senarai.map(b => <KadIsi key={b.id} bulan={b} onBuka={() => (lihatSahaja ? notis(PESAN_LIHAT, "info") : setMengisi(b))} />)}
             {ralat && <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45 }}>{ralat}<div style={{ marginTop: 10 }}><Butang varian="bahayaHalus" onClick={cuba}>Cuba lagi</Butang></div></div>}
@@ -203,7 +204,7 @@ export default function PortalSaya({ token, pin, nama }) {
             </>)}
           </div>
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
-          {jiran && <PratontonTab gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub={nama} />}
+          {jiran && <PratontonTab utama={sebelah(jiran.arah).kunci === "hari"} nama={sub} gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub={nama} />}
         </div>
       </div>
       <BottomNav besar aktif={tab} onTukar={tukar} senarai={TAB} label="Paparan pegawai" />

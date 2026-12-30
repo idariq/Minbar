@@ -6,13 +6,11 @@ import { Kumpulan, LencanaWaktu, PetakIkon } from "../components/ui/Kumpulan.jsx
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useUi } from "../context/UiContext.jsx"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
-import { useKini } from "../hooks/useKini.js"
-import { tarikhHijri } from "../biro/hijri.js"
 import { Ske } from "../components/ui/Ske.jsx"
 import BarisSolat from "../components/ui/BarisSolat.jsx"
 import Butang from "../components/ui/Butang.jsx"
 import FotoBulat from "../components/ui/FotoBulat.jsx"
-import Pemandangan from "../components/ui/Pemandangan.jsx"
+import KepalaHariIni from "../components/ui/KepalaHariIni.jsx"
 import KepingKuliah from "../biro/views/KepingKuliah.jsx"
 import HelaianSlot from "../biro/views/HelaianSlot.jsx"
 import PosterProgram from "../biro/views/PosterProgram.jsx"
@@ -26,7 +24,7 @@ import { gambarSlot } from "../biro/programBesar.js"
 import { pilihanProgramGanti } from "../biro/program.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { sekarangMalaysia, sudahBerlangsung } from "../biro/waktuSolat.js"
-import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni, tarikhPanjang } from "../biro/ringkasan.js"
+import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni } from "../biro/ringkasan.js"
 
 /** Masa waktu/program: tetapan dikongsi (DB) → salinan peranti → lalai. */
 async function muatMasa() {
@@ -36,12 +34,6 @@ async function muatMasa() {
     masaWaktu: { ...WAKTU_MASA_DEFAULT, ...(data?.masa_waktu || lokal("alc_biro_masa_waktu")) },
     masaProgram: { ...PROGRAM_MASA_DEFAULT, ...(data?.masa_program || lokal("alc_biro_masa_program")) },
   }
-}
-
-/** Hari dan bulan Hijri di bawah tarikh hari ini (tahunnya dalam tetingkap waktu solat); bertukar sebaik masuk waktu Maghrib. */
-function TarikhHijri() {
-  const hijri = tarikhHijri(useKini()).replace(/ \d+H$/, "")
-  return hijri && <div key={hijri} className="ayat-masuk" style={{ fontSize: 16, fontWeight: "700", lineHeight: 1.3, marginTop: 5 }}>{hijri}</div>
 }
 
 /** Halaman Hari Ini: kuliah seterusnya, rekod kehadiran semalam/hari ini, esok, pegawai bertugas dan wang. */
@@ -192,19 +184,11 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
 
   return (
     <div>
-      <Pemandangan>
-        <div style={{ position: "absolute", left: 20, top: 18 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, lineHeight: 1.25, fontWeight: "600", maxWidth: "calc(100vw - 166px)" }}>
-            <img src="/logo-masjid.jpg" alt="" style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} onError={e => { e.target.style.display = "none" }} />
-            Masjid Parit Setongkat
-          </div>
-          <h1 style={{ fontSize: "min(28px, 7.2vw)", fontWeight: "800", lineHeight: 1.15, letterSpacing: "-0.02em", marginTop: 10 }}>{hariDari(hariISO)},<br />{tarikhPanjang(hariISO).split(" ").slice(0, 2).join(" ")}</h1>
-          <TarikhHijri />
-        </div>
+      <KepalaHariIni iso={hariISO}>
         <button type="button" onClick={onKeTetapan} style={{ position: "absolute", right: 14, top: 12, minHeight: 48, padding: "0 15px 0 12px", borderRadius: 24, border: "none", background: C.card, color: C.navyTxt, fontFamily: "inherit", fontSize: 14, fontWeight: "700", cursor: "pointer", display: "flex", alignItems: "center", gap: 7, boxShadow: "0 3px 8px rgba(0,0,0,0.28)" }}>
           <Settings size={20} aria-hidden="true" /> Tetapan
         </button>
-      </Pemandangan>
+      </KepalaHariIni>
       <div style={{ padding: "0 20px 28px", marginTop: -14, position: "relative", display: "flex", flexDirection: "column", gap: 24 }}>
       <BarisSolat style={{ marginBottom: -8 }} />
       {ralat && <div role="alert" style={{ padding: 14, borderRadius: 14, background: C.dangerLt, color: C.danger, fontSize: 14 }}>Gagal memuat sebahagian data: {ralat}</div>}
