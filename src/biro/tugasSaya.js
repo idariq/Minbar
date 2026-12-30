@@ -69,14 +69,26 @@ export const notisPautan = ({ sapaan, isi, url, cara, pin }) => [
   "_Mesej ini dijana oleh sistem Minbar. Pautan ini untuk penerima sahaja dan tidak boleh dikongsi._",
 ].filter(Boolean).join("\n\n")
 
-/** Notis pautan peribadi mengikut jawatan penerima (cth. ["Imam 3", "Bilal 3"], ["Noja"] atau ["Bendahari"]). */
-export function mesejPautan({ nama, jawatan, url, pin }) {
-  if (jawatan.includes("Bendahari")) return notisPautan({ sapaan: nama, isi: "Laporan kewangan Biro Pendidikan dan Dakwah boleh dilihat melalui pautan ini:", url, pin })
+/** Sapaan jika nama sebenar belum diisi: jawatan diikuti nama magnet, cth. "Imam Firdaus". */
+export function sapaanAsal(nama, jawatan) {
+  if (jawatan.includes("Bendahari")) return nama
+  if (jawatan.includes("Pengerusi")) return `Tuan ${nama}`
+  const giliran = PERANAN.find(([, l]) => jawatan.some(j => j.startsWith(l)))
+  return `${giliran ? giliran[1] : "Noja"} ${nama}`
+}
+
+/** Nama dan jawatan untuk satu baris dalam kepala pautan; jawatan digugurkan jika namanya panjang. */
+export const barisNama = (nama, jawatan) => { const penuh = [nama, ...jawatan].join(" · "); return penuh.length <= 30 ? penuh : nama }
+
+/** Notis pautan peribadi mengikut jawatan penerima (cth. ["Imam 3", "Bilal 3"], ["Noja"] atau ["Bendahari"]). `nama` = nama magnet; `sebenar` = nama sebenar dengan sapaan, jika ada. */
+export function mesejPautan({ nama, sebenar, jawatan, url, pin }) {
+  const sapaan = sebenar || sapaanAsal(nama, jawatan)
+  if (jawatan.includes("Bendahari")) return notisPautan({ sapaan, isi: "Laporan kewangan Biro Pendidikan dan Dakwah boleh dilihat melalui pautan ini:", url, pin })
   const tugas = PERANAN.filter(([, l]) => jawatan.some(j => j.startsWith(l))), sebagai = tugas.map(([p]) => p)
-  const [sapaan, isi, ganti] = jawatan.includes("Pengerusi")
-    ? [`Tuan ${nama}`, "Jadual kuliah, jadual imam dan bilal serta laporan kewangan boleh dilihat melalui pautan ini:", "imam atau bilal"]
+  const [isi, ganti] = jawatan.includes("Pengerusi")
+    ? ["Jadual kuliah, jadual imam dan bilal serta laporan kewangan boleh dilihat melalui pautan ini:", "imam atau bilal"]
     : tugas.length
-      ? [`${tugas[0][1]} ${nama}`, `Jadual tugas anda sebagai ${sebagai.join(" dan ")} boleh dilihat melalui pautan ini:`, `${sebagai.join(" atau ")} lain`]
-      : [`Noja ${nama}`, "Jadual imam dan bilal boleh dilihat melalui pautan ini:", "bilal"]
+      ? [`Jadual tugas anda sebagai ${sebagai.join(" dan ")} boleh dilihat melalui pautan ini:`, `${sebagai.join(" atau ")} lain`]
+      : ["Jadual imam dan bilal boleh dilihat melalui pautan ini:", "bilal"]
   return notisPautan({ sapaan, isi, url, pin, cara: `Apabila menggantikan ${ganti}, buka pautan ini dan tekan "Saya ganti" dalam tab ${jawatan.includes("Pengerusi") ? "Pegawai" : "Jadual"}.${jawatan.some(j => j === "Imam 1" || j === "Bilal 1") ? ` Jadual ${sebagai.join(" dan ")} bulan baharu juga diisi melalui pautan ini.` : ""}` })
 }

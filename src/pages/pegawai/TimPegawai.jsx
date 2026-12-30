@@ -99,14 +99,14 @@ export default function TimPegawai({ onPulang }) {
 
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "26px 0 8px" }
   const nota = { margin: "0 0 14px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }
-  const susun = [...(senarai || [])].sort((a, b) => b.mula.localeCompare(a.mula))
+  const susun = (senarai || []).filter(x => !x.ejaan).sort((a, b) => b.mula.localeCompare(a.mula))
   const lain = borang && kembar(borang), pemegang = borang && timBulan(senarai, borang.mula || kini)[borang.jawatan]
   return (
     <div>
       <BarTajuk tajuk="Pegawai bertugas" sub={labelDariBulan(kini)} onKembali={onPulang} />
       {ralat ? <div style={{ padding: "8px 20px" }}><p role="alert" style={nota}>{ralat}</p><Butang onClick={muat}>Cuba lagi</Butang></div> : !senarai ? <SkeSenarai bilangan={6} /> : (
         <div style={{ padding: "4px 20px 32px" }}>
-          <p style={nota}>Tekan jawatan apabila pemegangnya bertukar. Jadual bulan lama kekal dengan nama lama.</p>
+          <p style={nota}>Tekan jawatan apabila pemegangnya bertukar. Jadual bulan lama kekal dengan nama lama. Untuk menukar ejaan nama orang yang sama, buka Pautan pegawai dan AJK.</p>
           <Kumpulan>
             {JAWATAN.map(([k, l]) => (
               <BarisPilih key={k} onClick={() => buka(k)} aria-label={`Tukar ${l}, sekarang ${tim[k]}`} tajuk={l}

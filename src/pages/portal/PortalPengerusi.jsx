@@ -8,7 +8,7 @@ import { diganti, semuaSlot } from "../../biro/pegawai.js"
 import { belumNampak, labelBelum } from "../../biro/paparanAwal.js"
 import { tarikhKeISO } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
-import { ikutHari, tugasSebulan } from "../../biro/tugasSaya.js"
+import { barisNama, ikutHari, tugasSebulan } from "../../biro/tugasSaya.js"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BottomNav from "../../components/layout/BottomNav.jsx"
 import PratontonTab from "../../components/layout/PratontonTab.jsx"
@@ -114,7 +114,7 @@ function Pegawai({ nama, jadual }) {
 }
 
 /** Pautan pengerusi: semua jadual, kehadiran imam dan bilal serta laporan kewangan. Lihat sahaja kecuali "Saya ganti"; tiada pengesahan. */
-export default function PortalPengerusi({ token, pin, nama, onKeLogMasuk }) {
+export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeLogMasuk }) {
   const { C } = useTheme()
   const jadual = useJadualSaya(token, pin)
   const [tab, setTab] = useState("hari")
@@ -127,13 +127,13 @@ export default function PortalPengerusi({ token, pin, nama, onKeLogMasuk }) {
       <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
           {tab === "kuliah" ? <PortalJadual token={token} pin={pin} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal onAdminLogin={onKeLogMasuk} /> : <>
-            {tab === "hari" ? <KepalaHariIni iso={iso} sub={`${nama} · Pengerusi`} /> : <BarTajuk tajuk={TAJUK[tab]} sub="Masjid Parit Setongkat" />}
+            {tab === "hari" ? <KepalaHariIni iso={iso} sub={barisNama(sapaan, ["Pengerusi"])} /> : <BarTajuk tajuk={TAJUK[tab]} sub="Masjid Parit Setongkat" />}
             <div style={{ position: "relative", marginTop: tab === "hari" ? -14 : 0, padding: tab === "hari" ? "0 20px 32px" : "8px 20px 32px" }}>
               {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} /> : <Pegawai nama={nama} jadual={jadual} />}
             </div>
           </>}
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
-          {jiran && <PratontonTab utama={sebelah(jiran.arah).kunci === "hari"} nama={`${nama} · Pengerusi`} gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub="Masjid Parit Setongkat" />}
+          {jiran && <PratontonTab utama={sebelah(jiran.arah).kunci === "hari"} nama={barisNama(sapaan, ["Pengerusi"])} gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub="Masjid Parit Setongkat" />}
         </div>
       </div>
       <BottomNav aktif={tab} onTukar={tukar} senarai={TAB} label="Paparan pengerusi" />

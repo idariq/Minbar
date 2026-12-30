@@ -34,6 +34,8 @@ Migrasi: `supabase/migrations/00000011_akses_portal.sql` (jalankan manual di Sup
 tugas sendiri, papan penuh dan rekod sendiri (`src/pages/portal/PortalSaya.jsx`). Pautan portal biasa hanya memaparkan jadual yang sudah dikunci;
 pautan peribadi juga memaparkan bahagian yang sudah ditanda siap (lihat "Paparan awal").
 Pautan pengerusi (ketiga-tiga skop) melihat semuanya: `src/pages/portal/PortalPengerusi.jsx`.
+`akses_portal.nama` = nama sebenar dengan sapaan (WhatsApp dan kepala pautan), diubah pada pautan itu sendiri; `akses_portal.pegawai` = nama magnet yang dipadankan dengan jadual.
+Nama magnet ditukar di tempat yang sama melalui `tukar_nama_magnet` (migrasi `00000024_tukar_nama_magnet.sql`, jalankan manual), yang mengubah semua jadual mulai Januari 2027 serentak.
 Pautan bendahari (skop `bendahari` sahaja, `pegawai` kosong) disenaraikan bersama pengerusi di bawah "Ahli Jawatankuasa".
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
