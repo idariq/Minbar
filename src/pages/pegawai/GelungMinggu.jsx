@@ -5,12 +5,15 @@ const MIN = 268, MAKS = 440 // tinggi satu minggu: lima waktu dengan sasaran sen
 
 /** Minggu disusun menegak seperti papan; satu leret = satu minggu dan skrin melekat pada minggu itu.
  *  `kepala` (tab, butang) dan `kaki` (status) kekal di tempatnya. Pada telefon yang terlalu pendek, seluruh kawasan
- *  ditatal bersama supaya satu minggu masih muat penuh. `ke`/`onKe` = minggu semasa, selaras dengan tab. */
+ *  ditatal bersama supaya satu minggu masih muat penuh. `ke`/`onKe` = minggu semasa, selaras dengan tab;
+ *  semasa dileret, ia hanya bertukar selepas papan berhenti pada minggu baharu. */
 export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children }) {
   const luar = useRef(null), dalam = useRef(null), refKepala = useRef(null), refKaki = useRef(null)
-  const sasaran = useRef(null) // minggu yang dituju oleh tab: kedudukan di antaranya diabaikan
+  const sasaran = useRef(null) // minggu yang sedang dituju oleh tab atau leret
   const semasa = useRef(ke)
-  const sentuh = useRef(null) // { i, atas } semasa jari mula menyentuh
+  const sentuh = useRef(null) // { i, bergerak, y, atas } semasa jari mula menyentuh
+  const tuju = useRef(null) // sasaran leret sebelumnya jika jari menyentuh lagi sebelum papan berhenti
+  const jeda = useRef(0)
   const [ukur, setUkur] = useState(null)
   const ringkas = !!ukur?.ringkas
   const penatal = () => (ringkas ? luar.current : dalam.current)
@@ -21,6 +24,8 @@ export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children 
     const p = penatal()
     return dalam.current.children[i].getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop
   }
+
+  useEffect(() => () => clearTimeout(jeda.current), [])
 
   useLayoutEffect(() => {
     const kira = () => {
@@ -53,34 +58,47 @@ export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children 
   }
 
   // Pelayar hanya bertukar selepas separuh minggu; di sini leret pendek dan perlahan pun memadai
-  function lepas() {
+  function lepas(e) {
     const s = sentuh.current
     sentuh.current = null
     if (!s || ringkas) return
-    const d = dalam.current.scrollTop - s.atas, i = s.i + Math.sign(d)
+    // Papan yang masih bergerak semasa disentuh tidak boleh dijadikan ukuran, jadi ikut jarak jari
+    const d = s.bergerak ? s.y - (e.changedTouches[0]?.clientY ?? s.y) : dalam.current.scrollTop - s.atas, i = s.i + Math.sign(d)
     if (Math.abs(d) < CUKUP || i < 0 || i >= jumlah) return
     keMinggu(i)
-    if (i !== semasa.current) { semasa.current = i; onKe(i) }
   }
 
-  function tatal(e) {
+  const kedudukan = i => Math.min(atas(i), penatal().scrollHeight - penatal().clientHeight)
+  const terdekat = () => {
     const p = penatal()
-    if (e.target !== p) return
-    if (sasaran.current !== null) {
-      if (Math.abs(p.scrollTop - Math.min(atas(sasaran.current), p.scrollHeight - p.clientHeight)) < 2) sasaran.current = null
-      return
-    }
     let i = 0
     while (i + 1 < jumlah && atas(i + 1) - p.scrollTop <= p.clientHeight / 2) i++
-    if (i !== semasa.current) { semasa.current = i; onKe(i) }
+    return i
   }
+
+  // Tab bertukar apabila papan sudah berhenti dan jari diangkat; di antara dua minggu, tunggu pelayar melekatkannya dahulu
+  function tungguHenti(masa = 80) {
+    clearTimeout(jeda.current)
+    jeda.current = setTimeout(() => {
+      if (sentuh.current || !dalam.current) return
+      const i = terdekat()
+      if (masa === 80 && Math.abs(penatal().scrollTop - kedudukan(i)) >= 2) return tungguHenti(200)
+      sasaran.current = null
+      if (i !== semasa.current) { semasa.current = i; onKe(i) }
+    }, masa)
+  }
+
+  const tatal = e => { if (e.target === penatal()) tungguHenti() }
+  const mula = e => { sentuh.current = { i: tuju.current ?? terdekat(), bergerak: tuju.current !== null, y: e.touches[0].clientY, atas: dalam.current.scrollTop } }
+  const angkat = e => { lepas(e); tungguHenti() }
 
   const lekat = { overflowY: "auto", overflowX: "clip", scrollSnapType: "y mandatory", overscrollBehaviorY: "contain" }
   return (
-    <div ref={luar} onScroll={tatal} onPointerDown={() => { sasaran.current = null }}
+    <div ref={luar} onScroll={tatal} onPointerDown={() => { tuju.current = sasaran.current; sasaran.current = null }}
+      onTouchStart={mula} onTouchEnd={angkat} onTouchCancel={angkat}
       style={{ flex: 1, minHeight: 0, ...(ringkas ? lekat : { overflow: "clip" }) }}>
       <div ref={refKepala} style={{ scrollSnapAlign: "start" }}>{kepala}</div>
-      <div ref={dalam} onScroll={tatal} onTouchStart={() => { sentuh.current = { i: semasa.current, atas: dalam.current.scrollTop } }} onTouchEnd={lepas} className="gelung-minggu" style={{ "--tinggi-minggu": `${ukur?.tinggi ?? MIN}px`, ...(!ringkas && { ...lekat, height: ukur?.tinggi ?? MIN, scrollbarWidth: "none" }) }}>{children}</div>
+      <div ref={dalam} onScroll={tatal} className="gelung-minggu" style={{ "--tinggi-minggu": `${ukur?.tinggi ?? MIN}px`, ...(!ringkas && { ...lekat, height: ukur?.tinggi ?? MIN, scrollbarWidth: "none" }) }}>{children}</div>
       <div ref={refKaki} style={{ scrollSnapAlign: "end" }}>{kaki}</div>
     </div>
   )
