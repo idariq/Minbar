@@ -2,6 +2,7 @@
 // kemudian Jadual Asal dan jadual sebenar berbentuk papan (A4 melintang).
 import { PERANAN, gantiBerkira, prestasi, semuaSlot } from "../pegawai.js"
 import { formatTarikh } from "../tarikh.js"
+import { senaraiTukar } from "../tukarTugas.js"
 import { KANAN, KELABU, TEPI, TINGGI, TINTA, bukaPdf } from "./kertasPdf.js"
 import { lukisPapan } from "./papanPegawai.js"
 
@@ -61,6 +62,13 @@ export async function janaPdfPegawai({ data, bulan, label, hariIni, masjid = "Ma
   if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],
     ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, x.pengganti, KIRAAN[x.kira]]))
   else { tulis("Rekod penggantian", TEPI, y + 4.5, 800, 14); y += 9; perenggan("Tiada penggantian direkodkan.") }
+
+  const tukar = senaraiTukar(data)
+  if (tukar.length) {
+    jadual(`Rekod tukar tugas (${tukar.length})`, [["Tarikh", TEPI + 4, "left", 700], ["Tugas", 58, "left"], ["Waktu", 76, "left"], ["Pegawai asal", 140, "left"], ["Ditukar kepada", KANAN - 4, "right", 700]],
+      tukar.flatMap(t => t.bahagian.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, t.peranan === "imam" ? "Imam" : "Bilal", x.waktu.length === 5 ? "Sehari" : x.waktu.join(", "), x.asal, x.kini])))
+    perenggan("Tukar tugas dibuat atas persetujuan dua pegawai dan bukan penggantian, jadi kehadiran dikira mengikut pegawai selepas ditukar.")
+  }
 
   // ── Pengesahan ──
   const T = 44

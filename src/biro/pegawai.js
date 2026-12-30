@@ -60,11 +60,19 @@ export function kunciRancangan(data, bila) {
   for (const s of semuaSlot(data)) { s.imamAsal = s.imam; s.bilalAsal = s.bilal }
 }
 
-/** Kembali kepada rancangan: semua penggantian dibuang. */
+/** Jadual Asal: nama semasa dikunci, sebelum sebarang penggantian atau tukaran tugas (tukarTugas.js). */
+export function jadualAsal(data) {
+  const slots = semuaSlot(data).map(s => ({ ...s, imam: s.imamAsal, bilal: s.bilalAsal })), cari = new Map(slots.map(s => [s.id, s]))
+  for (const t of [...(data.tukaran || [])].reverse()) for (const [ids, nama] of [[t.slotA, t.a], [t.slotB, t.b]]) for (const id of ids) if (cari.has(id)) cari.get(id)[t.peranan] = nama
+  return { tim: data.tim, minggu: [{ slots }] }
+}
+
+/** Kembali kepada rancangan: semua penggantian dan tukaran dibuang. */
 export function bukaRancangan(data) {
-  delete data.dikunci
+  const asal = new Map(semuaSlot(jadualAsal(data)).map(s => [s.id, s]))
+  delete data.dikunci; delete data.tukaran
   for (const s of semuaSlot(data)) {
-    s.imam = s.imamAsal; s.bilal = s.bilalAsal
+    s.imam = asal.get(s.id).imam; s.bilal = asal.get(s.id).bilal
     delete s.imamAsal; delete s.bilalAsal; delete s.imamTanda; delete s.bilalTanda
   }
 }

@@ -1,6 +1,6 @@
 // Papan imam dan bilal: satu gambar melintang (nisbah A4) yang meniru papan magnet di masjid.
 // Setiap nama ada ikon jawatannya, seperti magnet. Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
-import { NAMA_WAKTU, PERANAN, WARNA_PAPAN, diganti, kuota, semuaSlot, warnaMagnet } from "../pegawai.js"
+import { NAMA_WAKTU, PERANAN, WARNA_PAPAN, diganti, jadualAsal, kuota, semuaSlot, warnaMagnet } from "../pegawai.js"
 import { timData } from "../timPegawai.js"
 import { belumNampak } from "../paparanAwal.js"
 import { jenisIkon, lukisIkon } from "../ikonPegawai.js"
@@ -37,7 +37,7 @@ const tajukPapan = hanya => `Jadual ${PERANAN.filter(([p]) => !hanya || p === ha
 
 /** Lukis papan sebulan. `hanya` = "imam" atau "bilal" untuk satu bahagian sahaja (nama mendapat seluruh lebar hari). `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
 export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, hariIni, hanya, tajuk = tajukPapan(hanya) }) {
-  const data = asal ? { tim: semasa.tim, minggu: [{ slots: semuaSlot(semasa).map(s => ({ ...s, imam: s.imamAsal, bilal: s.bilalAsal })) }] } : semasa
+  const data = asal ? jadualAsal(semasa) : semasa
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), tulis = penulis(ctx)
   canvas.width = L; canvas.height = T

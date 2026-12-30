@@ -1,14 +1,20 @@
 import { Fragment, useState } from "react"
-import { CalendarDays, ChevronRight } from "lucide-react"
+import { ArrowLeftRight, CalendarDays, ChevronRight } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { gayaLabel, gayaMagnet, pudar } from "../../biro/magnet.js"
 import { belumNampak, labelBelum, tugasBelumNampak } from "../../biro/paparanAwal.js"
 import { PERANAN, WARNA_PAPAN, diganti, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
 import { formatTarikh, hariDari } from "../../biro/tarikh.js"
-import { timData } from "../../biro/timPegawai.js"
+import { giliran, timData } from "../../biro/timPegawai.js"
 import { ringkasTugas, tugasSebulan } from "../../biro/tugasSaya.js"
+import { hariBoleh } from "../../biro/tukarTugas.js"
+import { useUi } from "../../context/UiContext.jsx"
+import { useKini } from "../../hooks/useKini.js"
+import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import IkonPegawai from "../pegawai/IkonPegawai.jsx"
+import SenaraiTukar from "../pegawai/SenaraiTukar.jsx"
+import TukarTugas from "../pegawai/TukarTugas.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 
 /** Papan sehari: lima waktu dengan imam dan bilalnya dalam warna magnet. Nama orang lain dipudarkan supaya tugas sendiri terus nampak.
@@ -35,13 +41,28 @@ export default function PapanHari({ tarikh, nama, data }) {
   )
 }
 
-/** Papan sehari dalam tetingkap. `nota` = sertakan nota "belum dikunci" (jika skrin di belakangnya tidak memaparkannya). */
-export function HelaianHari({ tarikh, nama, data, hariIni, nota, onTutup }) {
+/** Papan sehari dalam tetingkap. `nota` = sertakan nota "belum dikunci" (jika skrin di belakangnya tidak memaparkannya).
+ *  `onTukar(tukaran)` = papar butang Tukar tugas bagi waktu sendiri yang belum tiba; tukaran sendiri pada hari itu disenaraikan dan boleh dibatalkan. */
+export function HelaianHari({ tarikh, nama, data, hariIni, nota, onTukar, onTutup }) {
+  const kini = useKini(), { sahkan, notis } = useUi()
+  const [tukar, setTukar] = useState(false), [sibuk, setSibuk] = useState("")
+  const boleh = onTukar && PERANAN.some(([p]) => giliran(timData(data), p).includes(nama) && hariBoleh(data, p, nama, kini).some(h => h.tarikh === tarikh))
+  async function batal(t) {
+    const rakan = t.a === nama ? t.b : t.a
+    if (!(await sahkan({ tajuk: "Batalkan tukaran?", mesej: `Tugas anda dan ${rakan} akan kembali seperti sebelum ditukar. Pastikan ${rakan} tahu.`, labelYa: "Ya, batalkan", labelBatal: "Kekalkan" }))) return
+    setSibuk(t.id)
+    const status = await onTukar({ batal: t.id })
+    setSibuk("")
+    if (status !== "ok") notis(status === "gagal" ? "Belum dibatalkan. Semak sambungan internet, kemudian cuba lagi." : "Tukaran ini tidak boleh dibatalkan lagi. Beritahu Biro Pendidikan.")
+  }
   const bertugas = tugasSebulan(data, nama).some(t => t.tarikh === tarikh && t.jenis !== "diganti") || tugasBelumNampak(data, nama).length > 0
   return (
     <Helaian tajuk={`${hariDari(tarikh)}, ${formatTarikh(tarikh)}`} sub={[hariIni && "Hari ini", !bertugas && "Anda tidak bertugas pada hari ini"].filter(Boolean).join(". ") || undefined} onTutup={onTutup}>
       {nota && <NotaAwal data={data} />}
       <PapanHari tarikh={tarikh} nama={nama} data={data} />
+      {onTukar && <SenaraiTukar data={data} nama={nama} tarikh={tarikh} kini={kini} sibuk={sibuk} onBatal={batal} />}
+      {boleh && <Butang varian="sekunder" ikon={ArrowLeftRight} onClick={() => setTukar(true)}>Tukar tugas</Butang>}
+      {tukar && <TukarTugas data={data} nama={nama} tarikh={tarikh} kini={kini} onSimpan={onTukar} onTutup={() => setTukar(false)} />}
     </Helaian>
   )
 }

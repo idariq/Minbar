@@ -6,9 +6,10 @@ import { formatTarikh } from "../../biro/tarikh.js"
 import Butang from "../../components/ui/Butang.jsx"
 import { Kumpulan, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import { PilNama } from "./NamaPegawai.jsx"
+import SenaraiTukar from "./SenaraiTukar.jsx"
 
 /** Peratus hadir setiap pegawai dan senarai penggantian sebulan. Tanpa `onLaporan` = lihat sahaja (portal pengerusi). */
-export default function RekodPegawai({ data, hariIni, menjana, onLaporan, onBukaRancangan }) {
+export default function RekodPegawai({ data, hariIni, menjana, onLaporan, onBukaRancangan, onBatalTukar, sibuk }) {
   const { C } = useTheme()
   const tukar = senaraiGanti(data)
   const tajuk = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "20px 0 8px" }
@@ -44,6 +45,11 @@ export default function RekodPegawai({ data, hariIni, menjana, onLaporan, onBuka
         </div>
       ))}</Kumpulan>
     )}
+    {data.tukaran?.length > 0 && <>
+      <h2 style={{ ...tajuk, marginBottom: 0 }}>Tukar tugas</h2>
+      <SenaraiTukar data={data} sibuk={sibuk} onBatal={onBatalTukar} />
+      <p style={{ ...kecil, margin: "12px 2px 0" }}>Tukar tugas tidak menjejaskan kehadiran.</p>
+    </>}
     {onLaporan && <Butang ikon={FileText} disabled={menjana} onClick={onLaporan} style={{ marginTop: 26 }}>{menjana ? "Sedang disediakan…" : "Laporan PDF"}</Butang>}
     {onBukaRancangan && <Butang varian="sekunder" onClick={onBukaRancangan} style={{ marginTop: 10 }}>Buka semula rancangan</Butang>}
   </>
