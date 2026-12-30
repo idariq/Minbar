@@ -28,7 +28,7 @@ function masaLalu(iso) {
 
 const LAJUR = "id,nama,token,skop,perlu_pin,aktif,cuba_gagal,dicipta_pada,terakhir_guna"
 
-/** Urus pautan portal baca-sahaja: cipta, salin/hantar, batal/aktif, tetapkan PIN, padam. */
+/** Pegawai dan AJK (PautanPegawai), kemudian pautan baca sahaja yang lain: cipta, salin/hantar, batal/aktif, tetapkan PIN, padam. */
 export default function AksesPortal() {
   const { C } = useTheme()
   const { notis, sahkan } = useUi()
@@ -48,6 +48,7 @@ export default function AksesPortal() {
   const muat = useCallback(async () => {
     const baca = lajur => supabase.from("akses_portal").select(lajur).order("dicipta_pada", { ascending: false })
     const [t, penuh] = await Promise.all([supabase.from("tetapan").select("pertukaran_pegawai").maybeSingle(), baca(`${LAJUR},pegawai`)])
+    if (t.error && !/column|schema cache/i.test(t.error.message)) { setRalatMuat("Senarai pegawai tidak dapat dimuat. Semak sambungan internet, kemudian cuba lagi."); setSenarai([]); return }
     setPertukaran(t.data?.pertukaran_pegawai || [])
     // Lajur `pegawai` belum wujud (SQL 00000017 belum dijalankan): pautan biasa kekal boleh diurus
     const { data, error } = penuh.error && /column|schema cache/i.test(penuh.error.message) ? await baca(LAJUR) : penuh
@@ -113,6 +114,7 @@ export default function AksesPortal() {
   return (
     <>
       {ralatMuat && <div role="alert" style={{ padding: 12, borderRadius: 12, background: C.dangerLt, color: C.danger, fontSize: 14, marginBottom: 10 }}>{ralatMuat}</div>}
+      {ralatMuat && <Butang onClick={muat} style={{ marginBottom: 14 }}>Cuba lagi</Butang>}
 
       {senarai && !ralatMuat && <>
         <PautanPegawai tajuk={h2} pautan={senarai.filter(a => a.pegawai)} bendahari={senarai.filter(pautanBendahari)} pertukaran={pertukaran} masaLalu={masaLalu} onUbah={muat} />

@@ -410,7 +410,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <BarTajuk tajuk="Semua bulan" sub="Jadual imam dan bilal" onKembali={data ? keBulan : undefined} />
       <div style={{ flex: 1, overflowY: "auto", padding: "8px 20px 32px" }}>
-        <DuaButang style={{ marginBottom: 16 }} senarai={[{ label: "Bulan baharu", ikon: Plus, klik: () => { setFormBulan({ bulan: bulanDepan(hariIni) }); setModalBulanBaru(true) } }, { label: "Tukar pegawai", ikon: Users2, klik: () => onPintas("tim", { senarai: true }) }]} />
+        <DuaButang style={{ marginBottom: 16 }} senarai={[{ label: "Bulan baharu", ikon: Plus, klik: () => { setFormBulan({ bulan: bulanDepan(hariIni) }); setModalBulanBaru(true) } }, { label: "Tukar pegawai", ikon: Users2, klik: () => onPintas("pautan", { senarai: true }) }]} />
         {bulanList.length === 0
           ? <KeadaanKosong ikon={Calendar} mesej="Belum ada jadual" petunjuk={"Tekan \"Bulan baharu\" untuk mula."} />
           : <SenaraiBulan bulanList={bulanList} onBuka={b => bukaBulan(b)} onPadam={padamBulan} amaranPadam="Jika dipadam, jadual imam dan bilal bulan ini hilang dan tidak boleh dikembalikan." />}

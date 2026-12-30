@@ -9,7 +9,6 @@ import BiroPendidikan from "./pages/BiroPendidikan.jsx"
 import JadualPegawai from "./pages/JadualPegawai.jsx"
 import Portal, { PautanHilang, PautanLama } from "./pages/Portal.jsx"
 import { useLeretGelongsor } from "./hooks/useLeret.js"
-import TimPegawai from "./pages/pegawai/TimPegawai.jsx"
 import PratontonTab from "./components/layout/PratontonTab.jsx"
 import { useKembaliSistem } from "./hooks/useKembaliSistem.js"
 import VersiBaharu from "./components/layout/VersiBaharu.jsx"
@@ -113,7 +112,6 @@ function AppDalaman() {
       )}
       {(dalamBulan || ["templat", "musim", "rujukan"].includes(tab)) && <BiroPendidikan key={dalamBulan ? "bulan" : tab} mod={tab} onPulang={pulang} onPintas={pintas} daftarPenjaga={daftarPenjaga} buka={buka} onBukaDiguna={() => setBuka(null)} />}
       {tab === "pegawai" && <JadualPegawai daftarPenjaga={daftarPenjaga} onSorokNav={setSorokNav} onPintas={pintas} buka={buka} onBukaDiguna={() => setBuka(null)} />}
-      {tab === "tim" && <TimPegawai onPulang={pulang} />}
       {tab === "pautan" && <PautanSkrin onPulang={pulang} />}
       {tab === "tetapan" && <Tetapan onPulang={() => setTab("utama")} onBuka={setTab} onLogKeluar={() => supabase.auth.signOut()} />}
       </div>

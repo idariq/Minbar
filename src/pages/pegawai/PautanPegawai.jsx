@@ -1,35 +1,37 @@
 import { useState } from "react"
-import { Copy, ExternalLink, Link2Off, Send } from "lucide-react"
+import { Copy, ExternalLink, Link2Off, Send, Users2 } from "lucide-react"
 import { supabase } from "../../supabase.js"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { sekarangMalaysia } from "../../biro/waktuSolat.js"
-import { BULAN_MULA_RANCANGAN, JAWATAN, timBulan } from "../../biro/timPegawai.js"
-import { jawatanOrang, mesejPautan, sapaanAsal, skopPegawai } from "../../biro/tugasSaya.js"
+import { labelDariBulan } from "../../biro/kosong.js"
+import { BULAN_MULA_RANCANGAN, labelJawatan, senaraiPegawai } from "../../biro/timPegawai.js"
+import { mesejPautan, sapaanAsal, skopPegawai } from "../../biro/tugasSaya.js"
 import { BarisPilih } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
 import Medan from "../../components/ui/Medan.jsx"
+import { PilNama } from "./NamaPegawai.jsx"
+import { SejarahPertukaran, TukarOrang } from "./TukarOrang.jsx"
 
 const pautanDari = token => `${window.location.origin}/?portal=${token}`
 
 /** Nama sebenar dengan sapaan (`akses_portal.nama`); "" jika belum diisi. Nama magnet pegawai ialah `akses_portal.pegawai`. */
 const namaSebenar = a => (a && a.nama !== a.pegawai ? a.nama : "")
 
-/** Pautan peribadi pegawai (imam, bilal, noja) dan ahli jawatankuasa (pengerusi, bendahari). `pautan` = baris akses_portal yang ada `pegawai`; `bendahari` = pautan laporan kewangan sahaja; `tajuk` = gaya tajuk bahagian; `pertukaran` = daripada Tetapan → Pegawai bertugas. */
+/** Pegawai (imam, bilal, noja) dan ahli jawatankuasa (pengerusi, bendahari): nama, pautan peribadi dan pertukaran orang. `pautan` = baris akses_portal yang ada `pegawai`; `bendahari` = pautan laporan kewangan sahaja; `tajuk` = gaya tajuk bahagian; `pertukaran` = `tetapan.pertukaran_pegawai`. */
 export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, masaLalu, onUbah }) {
   const { C } = useTheme()
   const { notis, sahkan } = useUi()
   const [pilih, setPilih] = useState(null) // { nama, id? }; id = pautan lama yang patut dibatalkan; { nama, bendahari: true, id? } = bendahari (tanpa id: belum dicipta)
   const [pin, setPin] = useState(""), [namaBaru, setNamaBaru] = useState(""), [magnet, setMagnet] = useState(""), [ralatMagnet, setRalatMagnet] = useState("")
-  const [sibuk, setSibuk] = useState(false)
+  const [sibuk, setSibuk] = useState(false), [tukar, setTukar] = useState(false) // borang pertukaran orang di atas helaian
 
   // Pegawai semasa dan yang akan mula bertugas; pautan orang lain ditanda untuk dibatalkan
   const kini = [sekarangMalaysia().iso.slice(0, 7), BULAN_MULA_RANCANGAN].sort()[1]
-  const semuaTim = [kini, ...(pertukaran || []).map(x => x.mula).filter(m => m > kini).sort()].map(b => timBulan(pertukaran, b))
-  const jawatan = new Map()
-  for (const t of semuaTim) for (const [k] of JAWATAN) if (!jawatan.has(t[k])) jawatan.set(t[k], jawatanOrang(t, t[k]))
+  const semua = senaraiPegawai(pertukaran, kini)
+  const jawatan = new Map(semua.map(o => [o.nama, o.kunci.map(labelJawatan)]))
   const skop = nama => skopPegawai(jawatan.get(nama) || [])
   // Paparan pautan mesti sepadan dengan jawatan sekarang (cth. bekas pengerusi tidak lagi melihat kewangan)
   const sepadan = a => jawatan.has(a.pegawai) && a.skop.length === skop(a.pegawai).length
@@ -37,27 +39,30 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
   const lama = pautan.filter(a => a.aktif && !sepadan(a))
   const a = pilih && (pilih.bendahari ? bendahari.find(x => x.id === pilih.id) : pilih.id ? pautan.find(x => x.id === pilih.id) : aktif(pilih.nama))
   const nama = pilih?.nama, pautanLama = !!pilih?.id && !pilih.bendahari
+  const orang = pilih && !pilih.bendahari && !pautanLama ? semua.find(o => o.nama === nama) : null
   const jawatanPilih = pilih?.bendahari ? ["Bendahari"] : jawatan.get(nama) || []
   const pengerusi = !pautanLama && jawatanPilih.includes("Pengerusi"), berPin = pengerusi || !!pilih?.bendahari // pautan yang memaparkan kewangan
-  const buka = p => { setPin(""); setMagnet(p.nama); setRalatMagnet(""); setNamaBaru(namaSebenar(p.bendahari ? bendahari.find(x => x.id === p.id) : aktif(p.nama))); setPilih(p) }
+  // Pautan yang dicipta semula mengekalkan nama sebenar yang pernah diisi
+  const namaLalu = n => namaSebenar(pautan.find(x => x.pegawai === n && namaSebenar(x)))
+  const buka = p => { setPin(""); setMagnet(p.nama); setRalatMagnet(""); setNamaBaru(p.bendahari ? namaSebenar(bendahari.find(x => x.id === p.id)) : namaSebenar(aktif(p.nama)) || namaLalu(p.nama)); setPilih(p) }
 
-  async function cipta() {
-    // Pautan yang dicipta semula mengekalkan nama sebenar yang pernah diisi
-    const lalu = namaSebenar(pautan.find(x => x.pegawai === nama && namaSebenar(x)))
+  async function cipta(e) {
+    e.preventDefault()
+    if (tukarMagnet) return simpanNama(e)
     setSibuk(true)
-    const { error } = await supabase.from("akses_portal").insert({ nama: lalu || nama, pegawai: nama, skop: skop(nama) })
+    const { error } = await supabase.from("akses_portal").insert({ nama: namaKemas || nama, pegawai: nama, skop: skop(nama) })
     if (error) notis(/column|schema cache/i.test(error.message) ? "Belum boleh dicipta. Jalankan SQL 00000017_pautan_pegawai.sql dahulu." : "Pautan tidak dapat dicipta. Semak sambungan internet, kemudian cuba lagi.")
-    else { setNamaBaru(lalu); await onUbah() }
+    else await onUbah()
     setSibuk(false)
   }
   const namaKemas = namaBaru.trim().replace(/\s+/g, " ")
   const magnetKemas = magnet.trim().replace(/\s+/g, " ")
-  const tukarMagnet = !!a && !!a.pegawai && magnetKemas !== nama, tukarNama = !!a && namaKemas !== namaSebenar(a)
+  const tukarMagnet = !!orang && magnetKemas !== nama, tukarNama = !!a && namaKemas !== namaSebenar(a)
   async function simpanNama(e) {
     e.preventDefault()
     if (tukarMagnet) {
       if (!magnetKemas) return setRalatMagnet("Masukkan nama magnet.")
-      if (!(await sahkan({ tajuk: `Tukar ${nama} kepada ${magnetKemas}?`, mesej: `Nama ini ditukar pada semua jadual mulai Januari 2027, termasuk yang sudah dikunci. Jika orangnya yang bertukar, guna Tetapan → Pegawai bertugas.`, labelYa: "Tukar nama" }))) return
+      if (!(await sahkan({ tajuk: `Tukar ${nama} kepada ${magnetKemas}?`, mesej: `Nama ini ditukar pada semua jadual mulai Januari 2027, termasuk yang sudah dikunci. Jika orangnya yang bertukar, tekan Batal dan guna "Orangnya bertukar".`, labelYa: "Tukar nama" }))) return
     }
     setSibuk(true)
     try {
@@ -70,6 +75,7 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
         const { error } = await supabase.from("akses_portal").update({ nama: namaKemas || (tukarMagnet ? magnetKemas : nama) }).eq("id", a.id)
         if (error) { notis("Nama sebenar tidak dapat disimpan. Cuba lagi."); if (tukarMagnet) { setPilih(null); onUbah() } return }
       }
+      if (tukarMagnet && !a) { await onUbah(); setPilih({ nama: magnetKemas }); setMagnet(magnetKemas); return notis("Nama disimpan", "ok") }
       if (tukarMagnet) setPilih(null)
       else if (pilih.bendahari) setPilih({ ...pilih, nama: namaKemas })
       setNamaBaru(namaKemas); notis("Nama disimpan", "ok"); onUbah()
@@ -105,38 +111,64 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
     if (error) return notis("PIN tidak dapat disimpan. Cuba lagi.")
     setPin(""); notis(nilai ? "PIN ditetapkan" : "PIN dibuang", "ok"); onUbah()
   }
-  const barisPautan = (x, tajuk, sub, p) => <BarisPilih key={x?.id || tajuk} tajuk={tajuk} sub={sub} onClick={() => buka(p)} kanan={<span style={{ flexShrink: 0, maxWidth: "46%", fontSize: 14, lineHeight: 1.4, textAlign: "right", fontWeight: x ? "500" : "700", color: x ? C.txtMuted : C.navyTxt }}>{!x ? "Cipta pautan" : x.cuba_gagal >= 5 ? "PIN dikunci" : masaLalu(x.terakhir_guna)}</span>} />
-  const baris = ([nama, j]) => { const x = aktif(nama), penuh = namaSebenar(x); return barisPautan(x, penuh || nama, penuh ? `${j.join(" dan ")} · ${nama}` : j.join(" dan "), { nama }) }
-  const ajk = j => j.includes("Pengerusi")
+  /** Selepas pertukaran: terus ke orang baharu supaya pautannya dicipta. */
+  async function selepasTukar(baharu) {
+    const lamaBerpautan = !!a
+    setTukar(false); setPilih(null)
+    await onUbah()
+    if (!pautan.some(x => x.pegawai === baharu && x.aktif)) buka({ nama: baharu, ganti: lamaBerpautan ? nama : "" })
+  }
+  const tempoh = o => o.mula ? ` mulai ${labelDariBulan(o.mula)}` : o.hingga ? ` hingga ${labelDariBulan(o.hingga)}` : ""
+  const status = x => <span style={{ display: "block", fontWeight: x && x.cuba_gagal < 5 ? "500" : "700", color: x && x.cuba_gagal < 5 ? C.txtMuted : C.navyTxt }}>{!x ? "Belum ada pautan" : x.cuba_gagal >= 5 ? "PIN dikunci" : masaLalu(x.terakhir_guna)}</span>
+  const baris = o => { const x = aktif(o.nama); return <BarisPilih key={o.nama} tajuk={namaSebenar(x) || o.nama} sub={<>{jawatan.get(o.nama).join(" dan ")}{tempoh(o)}{status(x)}</>} onClick={() => buka({ nama: o.nama })}
+    kanan={<PilNama nama={o.nama} peranan={o.kunci[0].replace(/\d$/, "")} tim={o.tim} style={{ flex: "0 0 120px", textAlign: "center" }} />} /> }
+  const barisBendahari = x => <BarisPilih key={x?.id || "tiada"} tajuk={x?.nama || "Bendahari"} sub={<>{x && x.nama !== "Bendahari" && "Bendahari"}{status(x)}</>} onClick={() => buka({ nama: x?.nama || "Bendahari", bendahari: true, id: x?.id })} />
+  // Pautan orang lama, jika ada: masih digunakan sehingga penggantinya mula, atau terus dibatalkan
+  const digantikan = pilih?.ganti && semua.find(o => o.nama === pilih.ganti)
+  const notaGanti = !pilih?.ganti ? "" : !digantikan ? `Batalkan juga pautan ${pilih.ganti}, di bawah senarai.` : digantikan.hingga ? `${pilih.ganti} masih bertugas hingga ${labelDariBulan(digantikan.hingga)}. Batalkan pautannya selepas itu.` : ""
+  // Yang sudah ada pengganti tidak perlu butang ini; batalkan pertukarannya dahulu jika tersilap
+  const butangTukar = orang && !orang.hingga && <Butang varian="sekunder" ikon={Users2} disabled={sibuk} onClick={() => setTukar(true)}>Orangnya bertukar</Butang>
+  const medanMagnet = <Medan label="Nama magnet" value={magnet} jarak={0} maxLength={12} autoComplete="off" ralat={ralatMagnet} petunjuk="Nama pendek pada papan dan jadual." onChange={e => { setMagnet(e.target.value); setRalatMagnet("") }} />
+  const ajk = o => o.kunci.includes("pengerusi")
   return <>
     <h2 style={{ ...tajuk, marginTop: 0 }}>Pegawai</h2>
-    <Kumpulan>{[...jawatan].filter(([, j]) => !ajk(j)).map(baris)}</Kumpulan>
+    <Kumpulan>{semua.filter(o => !ajk(o)).map(baris)}</Kumpulan>
     <h2 style={tajuk}>Ahli Jawatankuasa</h2>
     <Kumpulan>
-      {[...jawatan].filter(([, j]) => ajk(j)).map(baris)}
-      {bendahari.length ? bendahari.map(x => barisPautan(x, x.nama, x.nama === "Bendahari" ? undefined : "Bendahari", { nama: x.nama, bendahari: true, id: x.id })) : barisPautan(null, "Bendahari", undefined, { nama: "Bendahari", bendahari: true })}
+      {semua.filter(ajk).map(baris)}
+      {bendahari.length ? bendahari.map(barisBendahari) : barisBendahari(null)}
     </Kumpulan>
     {lama.length > 0 && <>
       <p style={{ margin: "14px 0 8px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Pautan lama yang masih aktif selepas pertukaran:</p>
       <Kumpulan>{lama.map(x => <BarisPilih key={x.id} tajuk={x.pegawai} sub={x.skop.length > 1 ? "Boleh melihat semua, termasuk kewangan" : "Jadual imam dan bilal"} onClick={() => buka({ nama: x.pegawai, id: x.id })} kanan={<span style={{ flexShrink: 0, fontSize: 14, fontWeight: "700", color: C.danger }}>Batalkan</span>} />)}</Kumpulan>
     </>}
+    <SejarahPertukaran tajuk={tajuk} pertukaran={pertukaran || []} onUbah={onUbah} />
     {pilih && (
-      <Helaian atas={pautanLama ? "Pautan lama" : pilih.bendahari && !a ? "Ahli Jawatankuasa" : jawatanPilih.join(" dan ")} tajuk={`Pautan ${nama}`} sub={a ? masaLalu(a.terakhir_guna) : pilih.bendahari ? "Lihat laporan kewangan sahaja: wang diterima, bayaran penceramah dan baki. Tidak boleh mengubah apa-apa." : pengerusi ? "Lihat kuliah, imam dan bilal, kehadiran semua pegawai dan laporan kewangan, dan tanda waktu yang dia ganti." : `Lihat tugas sendiri, papan penuh dan rekod sendiri, dan tanda waktu yang dia ganti.${jawatanPilih.some(j => j === "Imam 1" || j === "Bilal 1") ? " Juga mengisi jadual bulan baharu." : ""}`} onTutup={() => !sibuk && setPilih(null)}>
+      <Helaian atas={pautanLama ? "Pautan lama" : pilih.bendahari && !a ? "Ahli Jawatankuasa" : `${jawatanPilih.join(" dan ")}${orang ? tempoh(orang) : ""}`} tajuk={(!pautanLama && namaSebenar(a)) || nama} sub={a ? masaLalu(a.terakhir_guna) : pilih.bendahari ? "Pautannya: lihat laporan kewangan sahaja: wang diterima, bayaran penceramah dan baki. Tidak boleh mengubah apa-apa." : pengerusi ? "Pautannya: lihat kuliah, imam dan bilal, kehadiran semua pegawai dan laporan kewangan, dan tanda waktu yang dia ganti." : `Pautannya: lihat tugas sendiri, papan penuh dan rekod sendiri, dan tanda waktu yang dia ganti.${jawatanPilih.some(j => j === "Imam 1" || j === "Bilal 1") ? " Juga mengisi jadual bulan baharu." : ""}`} onTutup={() => !sibuk && setPilih(null)}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {!a && pilih.bendahari ? <form onSubmit={ciptaBendahari}>
             <Medan label="Nama sebenar dan sapaan" value={namaBaru} placeholder="cth. Tuan Haji Rahman" maxLength={60} autoComplete="off" petunjuk="Digunakan dalam WhatsApp dan pautannya." onChange={e => setNamaBaru(e.target.value)} />
             <Butang type="submit" disabled={sibuk || !namaKemas}>{sibuk ? "Mencipta…" : "Cipta pautan"}</Butang>
-          </form> : !a ? <Butang disabled={sibuk} onClick={cipta}>{sibuk ? "Mencipta…" : "Cipta pautan"}</Butang> : <>
+          </form> : !a ? <>
+            {notaGanti && <p style={{ margin: "0 0 4px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>{notaGanti}</p>}
+            <form onSubmit={cipta}>
+              <Medan label="Nama sebenar dan sapaan" value={namaBaru} placeholder="cth. Ustaz Ahmad" maxLength={60} autoComplete="off" petunjuk="Digunakan dalam WhatsApp dan pautannya." onChange={e => setNamaBaru(e.target.value)} />
+              {medanMagnet}
+              <Butang type="submit" disabled={sibuk} style={{ marginTop: 14 }}>{tukarMagnet ? "Simpan nama magnet" : sibuk ? "Mencipta…" : "Cipta pautan"}</Butang>
+            </form>
+            {butangTukar}
+          </> : <>
             {!pautanLama && <>
               <form onSubmit={simpanNama} style={{ marginBottom: 6 }}>
                 <Medan label="Nama sebenar dan sapaan" value={namaBaru} jarak={0} maxLength={60} autoComplete="off" placeholder="cth. Ustaz Ahmad" onChange={e => setNamaBaru(e.target.value)} />
                 <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.45, color: C.txtMuted, overflowWrap: "anywhere" }}>WhatsApp: "Assalamualaikum {namaSebenar(a) || sapaanAsal(nama, jawatanPilih)}."</p>
-                {!pilih.bendahari && <div style={{ marginTop: 14 }}><Medan label="Nama magnet" value={magnet} jarak={0} maxLength={12} autoComplete="off" ralat={ralatMagnet} petunjuk="Nama pendek pada papan dan jadual." onChange={e => { setMagnet(e.target.value); setRalatMagnet("") }} /></div>}
+                {orang && <div style={{ marginTop: 14 }}>{medanMagnet}</div>}
                 {(tukarNama || tukarMagnet) && <Butang type="submit" disabled={sibuk || (pilih.bendahari && !namaKemas)} style={{ marginTop: 8 }}>Simpan nama</Butang>}
               </form>
               <Butang ikon={Send} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(mesej)}`, "_blank", "noopener")}>Hantar melalui WhatsApp</Butang>
               <Butang varian="sekunder" ikon={Copy} onClick={salin}>Salin pautan</Butang>
               <Butang varian="sekunder" ikon={ExternalLink} onClick={() => window.open(`${pautanDari(a.token)}&lihat=1`, "_blank", "noopener")}>Lihat seperti {nama}</Butang>
+              {butangTukar}
               {berPin && <form onSubmit={e => { e.preventDefault(); simpanPin(pin) }} style={{ display: "flex", gap: 8, alignItems: "flex-end", margin: "4px 0" }}>
                 <div style={{ flex: 1 }}><Medan label={a.cuba_gagal >= 5 ? "PIN baharu (buka kunci)" : a.perlu_pin ? "Tukar PIN" : "PIN (pilihan)"} type="password" inputMode="numeric" autoComplete="off" value={pin} jarak={0} placeholder="4–8 digit" onChange={e => setPin(e.target.value.replace(/\D/g, ""))} /></div>
                 <Butang type="submit" penuh={false} disabled={!pin || sibuk}>Simpan</Butang>
@@ -148,5 +180,6 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
         </div>
       </Helaian>
     )}
+    {tukar && orang && <TukarOrang orang={orang} pertukaran={pertukaran} onTutup={() => setTukar(false)} onTersimpan={selepasTukar} />}
   </>
 }
