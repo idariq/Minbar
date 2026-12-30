@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
-import { BookOpen, Users2, Wallet, Lock } from "lucide-react"
+import { CalendarDays, Users2, Wallet, Lock } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { ingatPautan, lihatSahaja } from "../pasang.js"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -18,11 +18,12 @@ import PortalPegawai from "./portal/PortalPegawai.jsx"
 import LaporanBendahari from "./LaporanBendahari.jsx"
 
 // Tajuk kepala setiap paparan, untuk pratonton semasa dileret
-const TAJUK_PORTAL = { jadual: "Jadual kuliah", pegawai: "Imam dan bilal", bendahari: "Laporan kewangan" }
+const TAJUK_PORTAL = { jadual: "Kuliah", pegawai: "Pegawai", bendahari: "Bendahari" }
+const SUB_PORTAL = { jadual: "Jadual kuliah", pegawai: "Jadual imam dan bilal", bendahari: "Laporan kewangan" }
 const PAPARAN = [
-  { kunci: "jadual", label: "Kuliah", ikon: BookOpen },
+  { kunci: "jadual", label: "Kuliah", ikon: CalendarDays },
   { kunci: "pegawai", label: "Pegawai", ikon: Users2 },
-  { kunci: "bendahari", label: "Kewangan", ikon: Wallet },
+  { kunci: "bendahari", label: "Bendahari", ikon: Wallet },
 ]
 const kunciPin = token => `minbar_portal_pin:${token}`
 
@@ -133,9 +134,9 @@ export default function Portal({ token, onKeLogMasuk }) {
       <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
       {tab === "jadual" && <PortalJadual token={token} pin={pinSah} />}
       {tab === "pegawai" && <PortalPegawai token={token} pin={pinSah} />}
-      {tab === "bendahari" && <LaporanBendahari token={token} pin={pinSah} portal onAdminLogin={onKeLogMasuk} />}
+      {tab === "bendahari" && <LaporanBendahari token={token} pin={pinSah} portal tajuk={banyak ? TAJUK_PORTAL.bendahari : undefined} onAdminLogin={onKeLogMasuk} />}
       <PasangMinbar style={{ marginBottom: 16 }} />
-      {jiran && <PratontonTab gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK_PORTAL[tabSebelah(jiran.arah).kunci]} sub="Masjid Parit Setongkat" />}
+      {jiran && <PratontonTab gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK_PORTAL[tabSebelah(jiran.arah).kunci]} sub={SUB_PORTAL[tabSebelah(jiran.arah).kunci]} />}
       </div>
       </div>
       {banyak && <BottomNav aktif={tab} onTukar={tukar} senarai={paparan} label="Paparan portal" />}

@@ -34,7 +34,7 @@ export default function PortalPegawai({ token, pin }) {
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-      <BarTajuk tajuk="Imam dan bilal" sub="Masjid Parit Setongkat" />
+      <BarTajuk tajuk="Pegawai" sub="Jadual imam dan bilal" />
       <div style={{ padding: "8px 20px 32px" }}>
         {ralat && (
           <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45, marginBottom: 14 }}>

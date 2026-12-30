@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { BookOpen, CalendarDays, ClipboardCheck, Sun, Users2, Wallet } from "lucide-react"
+import { CalendarDays, ClipboardCheck, Sun, Users2, Wallet } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
@@ -36,11 +36,12 @@ import { useJadualSaya } from "./useJadualSaya.js"
 
 const TAB = [
   { kunci: "hari", label: "Hari ini", ikon: Sun },
-  { kunci: "kuliah", label: "Kuliah", ikon: BookOpen },
+  { kunci: "kuliah", label: "Kuliah", ikon: CalendarDays },
   { kunci: "pegawai", label: "Pegawai", ikon: Users2 },
   { kunci: "wang", label: "Bendahari", ikon: Wallet },
 ]
-const TAJUK = { hari: "Hari ini", kuliah: "Jadual kuliah", pegawai: "Imam dan bilal", wang: "Laporan kewangan" }
+const TAJUK = { hari: "Hari ini", kuliah: "Kuliah", pegawai: "Pegawai", wang: "Bendahari" }
+const SUB = { kuliah: "Jadual kuliah", pegawai: "Jadual imam dan bilal", wang: "Laporan kewangan" }
 
 function Ralat({ mesej, onCuba }) {
   const { C } = useTheme()
@@ -56,7 +57,7 @@ function KuliahHariIni({ token, pin, iso }) {
   const kuliah = (bulan?.data.minggu || []).flatMap(m => m.slots || []).filter(s => !s.ditangguhJadual && tarikhKeISO(s.tarikh, bulan.bulan) === iso)
     .sort((a, b) => (WAKTU_SORT[a.waktu] ?? 9) - (WAKTU_SORT[b.waktu] ?? 9))
   if (!kuliah.length) return <p style={nota}>Tiada kuliah hari ini.</p>
-  return <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{kuliah.map((s, i) => <KuliahPortal key={s.id || i} s={s} />)}</div>
+  return <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{kuliah.map((s, i) => <KuliahPortal key={s.id || i} s={s} penceramah={bulan.data.penceramah} />)}</div>
 }
 
 function HariIni({ nama, token, pin, jadual }) {
@@ -126,14 +127,14 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: RUANG_NAV, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
       <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
-          {tab === "kuliah" ? <PortalJadual token={token} pin={pin} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal onAdminLogin={onKeLogMasuk} /> : <>
-            {tab === "hari" ? <KepalaHariIni iso={iso} sub={barisNama(sapaan, ["Pengerusi"])} /> : <BarTajuk tajuk={TAJUK[tab]} sub="Masjid Parit Setongkat" />}
+          {tab === "kuliah" ? <PortalJadual token={token} pin={pin} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal tajuk={TAJUK.wang} onAdminLogin={onKeLogMasuk} /> : <>
+            {tab === "hari" ? <KepalaHariIni iso={iso} sub={barisNama(sapaan, ["Pengerusi"])} /> : <BarTajuk tajuk={TAJUK[tab]} sub={SUB[tab]} />}
             <div style={{ position: "relative", marginTop: tab === "hari" ? -14 : 0, padding: tab === "hari" ? "0 20px 32px" : "8px 20px 32px" }}>
               {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} /> : <Pegawai nama={nama} jadual={jadual} />}
             </div>
           </>}
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
-          {jiran && <PratontonTab utama={sebelah(jiran.arah).kunci === "hari"} nama={barisNama(sapaan, ["Pengerusi"])} gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub="Masjid Parit Setongkat" />}
+          {jiran && <PratontonTab utama={sebelah(jiran.arah).kunci === "hari"} nama={barisNama(sapaan, ["Pengerusi"])} gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub={SUB[sebelah(jiran.arah).kunci]} />}
         </div>
       </div>
       <BottomNav aktif={tab} onTukar={tukar} senarai={TAB} label="Paparan pengerusi" />
