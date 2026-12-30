@@ -53,6 +53,10 @@ rancangan turut bertukar, jadi kehadiran tidak terjejas. Jadual Asal dalam lapor
 Perubahan pada papan fizikal disalin oleh biro di tab Ubah seperti penggantian biasa; tidak perlu tahu siapa bertukar dengan siapa, kerana
 waktu yang dibalas dalam bulan yang sama dikira hadir. SQL: `supabase/migrations/00000022_tukar_tugas.sql` (jalankan manual).
 
+**"Lihat seperti …":** biro membuka pautan pegawai dengan `&lihat=1` (`src/pasang.js`): paparan sama, tetapi tiada tanda, tukaran atau isian
+disimpan dan pautannya tidak diingati oleh telefon. Bukaan oleh biro yang log masuk tidak dikira dalam "kali terakhir dibuka":
+`supabase/migrations/00000023_lihat_sahaja.sql` (jalankan manual).
+
 **Paparan awal:** sebaik bahagian imam atau bilal ditanda siap, ia kelihatan di pautan peribadi pegawai lain dengan nota "belum dikunci",
 tanpa menunggu bahagian yang satu lagi. Bahagian yang belum siap dikosongkan di pelayan; keadaannya dalam `data.awal` (`src/biro/paparanAwal.js`).
 "Saya ganti", rekod dan kehadiran kekal menunggu jadual dikunci. SQL: `supabase/migrations/00000021_paparan_awal.sql` (jalankan manual).

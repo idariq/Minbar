@@ -8,6 +8,7 @@ import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { ringkasTugas, tugasSebulan } from "../../biro/tugasSaya.js"
 import { hariBoleh } from "../../biro/tukarTugas.js"
+import { PESAN_LIHAT } from "../../pasang.js"
 import { useUi } from "../../context/UiContext.jsx"
 import { useKini } from "../../hooks/useKini.js"
 import Butang from "../../components/ui/Butang.jsx"
@@ -55,7 +56,8 @@ export function HelaianHari({ tarikh, nama, data, hariIni, nota, onTukar, onTutu
     setSibuk(t.id)
     const status = await onTukar({ batal: t.id })
     setSibuk("")
-    if (status !== "ok") notis(status === "gagal" ? "Belum dibatalkan. Semak sambungan internet, kemudian cuba lagi." : "Tukaran ini tidak boleh dibatalkan lagi. Beritahu Biro Pendidikan.")
+    if (status === "lihat") notis(PESAN_LIHAT, "info")
+    else if (status !== "ok") notis(status === "gagal" ? "Belum dibatalkan. Semak sambungan internet, kemudian cuba lagi." : "Tukaran ini tidak boleh dibatalkan lagi. Beritahu Biro Pendidikan.")
   }
   const bertugas = tugasSebulan(data, nama).some(t => t.tarikh === tarikh && t.jenis !== "diganti") || tugasBelumNampak(data, nama).length > 0
   return (

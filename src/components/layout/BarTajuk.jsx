@@ -9,7 +9,7 @@ export default function BarTajuk({ tajuk, sub, amaran = false, besar, onKembali,
   const { C, langit } = useTheme()
   const berbutang = !!(onKembali || kanan)
   return (
-    <header data-langit={langit} style={{ background: `${LANGIT[langit].bar} 0 0 / 100% calc(100% - 8px) no-repeat`, color: "white", padding: "14px 20px 34px", display: "flex", alignItems: "center", gap: 14, flexShrink: 0, position: "sticky", top: 0, zIndex: 40, overflow: "hidden" }}>
+    <header data-langit={langit} style={{ background: `${LANGIT[langit].bar} 0 0 / 100% calc(100% - 8px) no-repeat`, color: "white", padding: "14px 20px 34px", display: "flex", alignItems: "center", gap: 14, flexShrink: 0, position: "sticky", top: "var(--jalur-atas, 0px)", zIndex: 40, overflow: "hidden" }}>
       <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 8px", overflow: "hidden" }}><LangitBertukar>{l => { const { bar, awan, malam } = LANGIT[l]; return <div style={{ position: "absolute", inset: 0, background: bar }}>
         <svg width="190" height="60" viewBox="0 0 190 60" style={{ position: "absolute", right: 0, bottom: -8 }}>
           {berbutang ? <><Suria waktu={l} x={152} y={38} z={0.54} /><Awan x={172} y={44} z={0.42} warna={awan[1]} /><Awan x={118} y={46} z={0.3} warna={awan[0]} /></>

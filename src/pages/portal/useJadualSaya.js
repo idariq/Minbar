@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { supabase } from "../../supabase.js"
+import { lihatSahaja } from "../../pasang.js"
 import { BULAN_MULA_RANCANGAN } from "../../biro/timPegawai.js"
 import { tambahHari } from "../../biro/tarikh.js"
 import { sekarangMalaysia } from "../../biro/waktuSolat.js"
@@ -50,6 +51,7 @@ export function useJadualSaya(token, pin) {
 
   /** Tanda atau batalkan "Saya ganti"; pulangkan "ok" atau sebabnya. Jadual terkini dari pelayan terus dipaparkan. */
   const tanda = useCallback(async ({ bulan, slot, peranan, batal = false }) => {
+    if (lihatSahaja) return "lihat"
     try {
       const { data, error } = await supabase.rpc("portal_ganti", { p_token: token, p_pin: pin || null, p_bulan_id: bulan, p_slot_id: slot, p_peranan: peranan, p_batal: batal })
       if (error?.code === "PGRST202") return "belum_sedia"
@@ -62,6 +64,7 @@ export function useJadualSaya(token, pin) {
 
   /** Tukar tugas ({ peranan, a, b, slotA, slotB }) atau batalkannya ({ batal: id }); pulangkan "ok" atau sebabnya. */
   const tukarTugas = useCallback(async (bulan, { batal, peranan, b, slotA, slotB }) => {
+    if (lihatSahaja) return "lihat"
     try {
       const { data, error } = await supabase.rpc("portal_tukar", { p_token: token, p_pin: pin || null, p_bulan_id: bulan, ...(batal ? { p_batal: batal } : { p_peranan: peranan, p_dengan: b, p_beri: slotA, p_ambil: slotB }) })
       if (error?.code === "PGRST202") return "belum_sedia"
