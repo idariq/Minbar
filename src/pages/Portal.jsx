@@ -56,7 +56,7 @@ function PaparanPegawai({ nama, children }) {
   const { C } = useTheme()
   if (!lihatSahaja) return children
   return <div style={{ "--jalur-atas": "42px" }}>
-    <p role="status" style={{ position: "sticky", top: 0, zIndex: 500, height: 42, boxSizing: "border-box", padding: "0 16px", background: C.warningLt, color: C.warningTxt, fontSize: 16, fontWeight: "700", lineHeight: "42px", textAlign: "center" }}>Paparan {nama}. Lihat sahaja.</p>
+    <p role="status" style={{ position: "sticky", top: 0, zIndex: 500, height: 42, boxSizing: "border-box", padding: "0 16px", background: C.warningLt, color: C.warningTxt, fontSize: 16, fontWeight: "700", lineHeight: "42px", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Paparan {nama}. Lihat sahaja.</p>
     {children}
   </div>
 }
@@ -123,8 +123,8 @@ export default function Portal({ token, onKeLogMasuk }) {
 
   const paparan = info.paparan
   if (!paparan.length) return <Skrin ikon={Lock} tajuk="Tiada paparan" mesej="Pautan ini belum diberi sebarang akses. Sila hubungi pentadbir." />
-  if (info.pegawai && paparan.length === PAPARAN.length) return <PaparanPegawai nama={info.pegawai}><PortalPengerusi token={token} pin={pinSah} nama={info.pegawai} onKeLogMasuk={onKeLogMasuk} /></PaparanPegawai>
-  if (info.pegawai) return <PaparanPegawai nama={info.pegawai}><PortalSaya token={token} pin={pinSah} nama={info.pegawai} /></PaparanPegawai>
+  if (info.pegawai && paparan.length === PAPARAN.length) return <PaparanPegawai nama={info.pegawai}><PortalPengerusi token={token} pin={pinSah} nama={info.pegawai} sapaan={info.nama} onKeLogMasuk={onKeLogMasuk} /></PaparanPegawai>
+  if (info.pegawai) return <PaparanPegawai nama={info.pegawai}><PortalSaya token={token} pin={pinSah} nama={info.pegawai} sapaan={info.nama} /></PaparanPegawai>
   const banyak = paparan.length > 1
   return (
     <PaparanPegawai nama={info.nama}>

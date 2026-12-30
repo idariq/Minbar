@@ -1,6 +1,7 @@
 // Siapa memegang setiap jawatan. Nama asal di sini; pertukaran disimpan dalam `tetapan.pertukaran_pegawai`
 // sebagai [{ jawatan, nama, mula: "YYYY-MM" }]. Setiap bulan membawa salinannya sendiri (`data.tim`), jadi bulan yang
-// sudah dikunci kekal dengan nama, warna dan kiraan pada masa itu.
+// sudah dikunci kekal dengan nama, warna dan kiraan pada masa itu. Baris `ejaan: true` (mula 2026-12) = nama magnet orang yang sama
+// ditukar melalui pautannya (SQL tukar_nama_magnet), bukan pertukaran orang.
 
 export const JAWATAN = [["imam1", "Imam 1"], ["imam2", "Imam 2"], ["imam3", "Imam 3"], ["bilal1", "Bilal 1"], ["bilal2", "Bilal 2"], ["bilal3", "Bilal 3"], ["noja", "Noja"], ["pengerusi", "Pengerusi"]]
 const LABEL = Object.fromEntries(JAWATAN)

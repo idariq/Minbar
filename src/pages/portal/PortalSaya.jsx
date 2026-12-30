@@ -11,7 +11,7 @@ import { tarikhPenuh } from "../../biro/tarikh.js"
 import { labelDariBulan } from "../../biro/kosong.js"
 import { BULAN_MULA_RANCANGAN, timData } from "../../biro/timPegawai.js"
 import { ayatBelum, belumNampak, tugasBelumNampak } from "../../biro/paparanAwal.js"
-import { ikutHari, jawatanOrang, perananOrang, tugasSebulan } from "../../biro/tugasSaya.js"
+import { barisNama, ikutHari, jawatanOrang, perananOrang, tugasSebulan } from "../../biro/tugasSaya.js"
 import PratontonPoster from "../../biro/views/PratontonPoster.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BottomNav from "../../components/layout/BottomNav.jsx"
@@ -167,8 +167,9 @@ function RekodSaya({ nama, bulan, kini }) {
   </>
 }
 
-/** Pautan peribadi seorang imam, bilal atau noja: tugas sendiri, papan penuh dan rekod sendiri. Jadual yang sudah dikunci hanya boleh diubah melalui "Saya ganti"; Imam 1 dan Bilal 1 juga mengisi rancangan yang belum dikunci. */
-export default function PortalSaya({ token, pin, nama }) {
+/** Pautan peribadi seorang imam, bilal atau noja: tugas sendiri, papan penuh dan rekod sendiri. Jadual yang sudah dikunci hanya boleh diubah melalui "Saya ganti"; Imam 1 dan Bilal 1 juga mengisi rancangan yang belum dikunci.
+ *  `nama` = nama magnet (kunci dalam jadual); `sapaan` = nama sebenar untuk dipaparkan di kepala. */
+export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
   const { C } = useTheme()
   const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda, tukarTugas } = useJadualSaya(token, pin)
   const { notis } = useUi()
@@ -181,7 +182,7 @@ export default function PortalSaya({ token, pin, nama }) {
   const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!sebelah(arah), pindah: arah => tukar(sebelah(arah).kunci) })
   const terkini = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan))[0]
   const jawatan = jawatanOrang(timData((bulan || terkini)?.data), nama)
-  const sub = [nama, ...jawatan].join(" · ")
+  const sub = barisNama(sapaan, jawatan)
   const sedia = senarai && !ralat
   if (mengisi) return <IsiJadual bulan={mengisi} onSimpan={isian.simpan} onTutup={tutupIsi} />
   return (
@@ -204,7 +205,7 @@ export default function PortalSaya({ token, pin, nama }) {
             </>)}
           </div>
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
-          {jiran && <PratontonTab utama={sebelah(jiran.arah).kunci === "hari"} nama={sub} gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub={nama} />}
+          {jiran && <PratontonTab utama={sebelah(jiran.arah).kunci === "hari"} nama={sub} gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub={sub} />}
         </div>
       </div>
       <BottomNav besar aktif={tab} onTukar={tukar} senarai={TAB} label="Paparan pegawai" />
