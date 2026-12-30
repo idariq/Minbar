@@ -1,4 +1,4 @@
-// Jemputan WhatsApp kepada imam Qiamullail. Semua malam yang dipegangnya disebut dalam satu mesej.
+// Teks WhatsApp yang mengiringi kad jemputan imam Qiamullail. Semua malam yang dipegangnya disebut dalam satu mesej.
 import { tahunHijri, tarikhQiam } from "./musim.js"
 import { hariDari, tambahHari, tarikhPenuh } from "./tarikh.js"
 

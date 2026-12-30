@@ -1,5 +1,6 @@
 // Kad penceramah: senarai semua kuliah seorang penceramah dalam sebulan, gaya sama dengan poster.
 // Tinggi kad ikut bilangan kuliah; setiap baris berwarna ikut programnya.
+import { QIAM } from "../konstanta.js"
 import { mesejKad } from "../mesejKad.js"
 import { getNamaProgram } from "../program.js"
 import { isoHariIni } from "../ringkasan.js"
@@ -20,7 +21,7 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
   const iso = s => tarikhKeISO(s.tarikh, bulanAktif?.bulan)
   const senarai = (data?.minggu || [])
     .flatMap(mg => mg.slots || [])
-    .filter(s => s.penceramah === namaPenceramah)
+    .filter(s => s.penceramah === namaPenceramah && s.waktu !== QIAM) // imam Qiamullail mendapat kad jemputan sendiri (posterQiam.js)
     .map(s => ({ ...s, ganti: "", sebab: s.ditangguhJadual ? sebabBatal(s, data, bulanAktif?.bulan) : "" })) // takwim penceramah asal: pengisiannya sendiri, bukan pengisian pengganti
     .sort((a, b) => iso(a).localeCompare(iso(b)))
   if (!senarai.length) return

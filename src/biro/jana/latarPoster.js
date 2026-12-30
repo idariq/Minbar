@@ -12,7 +12,7 @@ const PAPAN = { tepi: 36, naik: 26, baris: 56, jarak: 30, saiz: 50 }   // papan 
 export const MALAM = ["Qiamullail", "Subuh", "Maghrib", "Isyak"]
 
 /** Susun ayat Arab dan terjemahan di bahagian paling atas. */
-function susunAyat(ctx, { ayat, terjemah, src }) {
+export function susunAyat(ctx, { ayat, terjemah, src }) {
   const lebar = W - 110
   const { baris, saiz } = muatkanBaris(ctx, `${terjemah} (${src})`, z => `600 ${z}px ${FON}`, lebar, 25, 24)
   let a = 50
@@ -22,7 +22,7 @@ function susunAyat(ctx, { ayat, terjemah, src }) {
   return { ayat, a, y, baris, saiz, bawah: Math.round(y + a * 0.5 + baris.length * (saiz + 7)) }
 }
 
-function lukisAyat(ctx, { ayat, a, y, baris, saiz }) {
+export function lukisAyat(ctx, { ayat, a, y, baris, saiz }) {
   ctx.save()
   ctx.textAlign = "center"; ctx.fillStyle = "#fff"
   ctx.save(); ctx.font = `${a}px Amiri`; ctx.direction = "rtl"; ctx.fillText(ayat, CX, y); ctx.restore()

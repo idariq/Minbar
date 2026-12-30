@@ -15,7 +15,8 @@ const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.pn
  *  `poster.pdf` = { url, namaFail }: muat turun memberi PDF, bukan gambar.
  *  `atas` / `bawah` = kawalan tambahan di atas dan di bawah gambar; `onLeret(±1)` = gambar dileret ke kiri atau kanan; `sibuk` = gambar sedang disediakan.
  *  Gambar melintang (`poster.lebar`) dibuka setinggi skrin dan dileret ke sisi; tekan gambar untuk melihat semuanya.
- *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp. */
+ *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp.
+ *  `poster.tanpaNombor` = jika nombornya tiada, WhatsApp meminta pengguna memilih kenalan (imam jemputan biasanya tiada dalam Rujukan). */
 export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret, sibuk }) {
   const { C } = useTheme()
   const { notis } = useUi()
@@ -38,7 +39,7 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret,
   function hantarKad() {
     const { noTel, mesej, dataUrl, filename } = poster
     const no = (noTel || "").replace(/[^0-9]/g, "").replace(/^0/, "60")
-    if (!no) { notis("Sila tambah nombor telefon penceramah ini dalam Tetapan."); return }
+    if (!no && !poster.tanpaNombor) { notis("Sila tambah nombor telefon penceramah ini dalam Tetapan."); return }
     window.open(`https://wa.me/${no}?text=${encodeURIComponent(mesej)}`, "_blank")
     // Gambar dimuat turun sekali supaya boleh dilampirkan dalam perbualan
     const a = document.createElement("a"); a.href = dataUrl; a.download = filename
