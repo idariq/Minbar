@@ -1,5 +1,5 @@
 // Waktu kuliah → rona (serona dengan poster, lihat biro/jana/ronaPoster.js)
-const WAKTU_RONA = { Subuh: "nila", Duha: "kuning", Zohor: "teal", Asar: "jingga", Jumaat: "langit", Maghrib: "merah", Isyak: "ungu" }
+const WAKTU_RONA = { Subuh: "nila", Duha: "kuning", Zohor: "teal", Asar: "jingga", Jumaat: "langit", Maghrib: "merah", Isyak: "ungu", Qiamullail: "hijau" }
 
 const lightTheme = {
   // Titik kecil bagi setiap rona (petunjuk kuliah pada jalur hari)

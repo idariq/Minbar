@@ -9,7 +9,7 @@ const KAD_Y = 850, MAKS_ANGKAT = 220   // tepi atas kad, dan had ia boleh naik a
 const BINGKAI = { x: W - 500, lebar: 440, tepi: 20 }
 const MASJID = { atas: 54, tinggi: 572, menara: 64 }   // ruang kosong atas, tinggi kandungan dan tepi kiri menara dalam foto
 const PAPAN = { tepi: 36, naik: 26, baris: 56, jarak: 30, saiz: 50 }   // papan nama: `naik` = tindihan ke atas kad, `jarak` = ruang di bawahnya
-export const MALAM = ["Subuh", "Maghrib", "Isyak"]
+export const MALAM = ["Qiamullail", "Subuh", "Maghrib", "Isyak"]
 
 /** Susun ayat Arab dan terjemahan di bahagian paling atas. */
 function susunAyat(ctx, { ayat, terjemah, src }) {

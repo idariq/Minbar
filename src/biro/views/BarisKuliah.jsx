@@ -14,7 +14,7 @@ export default function BarisKuliah({ slot, iso, atas, tajuk, sub, onClick }) {
       <LencanaWaktu waktu={slot.waktu} />
       <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
         {atas && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted }}>{atas}</span>}
-        <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3, color: tajuk === "Belum ada penceramah" ? C.warningTxt : C.txt }}>{tajuk}</span>
+        <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3, color: /^Belum ada (penceramah|imam)$/.test(tajuk) ? C.warningTxt : C.txt }}>{tajuk}</span>
         {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
         {slot.muslimat && <span style={{ display: "block", fontSize: 14, fontWeight: "600", color: C.rona.ungu[1], marginTop: 2 }}>Kuliah Muslimat</span>}
       </span>

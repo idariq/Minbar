@@ -5,7 +5,7 @@ import { teksSah } from "../serahan.js"
 import { KADAR_HELWA, helwaBerlangsung, ringkasHelwa } from "../helwa.js"
 import { kiraLejar } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
-import { namaSebenar, pengisianRekod } from "../slot.js"
+import { belumAda, namaSebenar, pengisianRekod } from "../slot.js"
 import { formatTarikh, tarikhKeISO } from "../tarikh.js"
 import { GARIS, KANAN, KELABU, TEPI, TINGGI, TINTA, bukaPdf } from "./kertasPdf.js"
 import { ronaPoster } from "./ronaPoster.js"
@@ -188,7 +188,7 @@ export async function janaPdfLejar({ data, bulan, label }) {
     y += belum.length ? 2 : 6
     kotak("Kuliah Muslimat", [
       ...helwa.senarai.map(({ slot: s }) => ({
-        kiri: namaSebenar(s) || "Belum ada penceramah", sub: [formatTarikh(s.tarikh), s.waktu, pengisianRekod(s)].filter(Boolean).join(", "),
+        kiri: namaSebenar(s) || belumAda(s), sub: [formatTarikh(s.tarikh), s.waktu, pengisianRekod(s)].filter(Boolean).join(", "),
         kanan: helwaBerlangsung(s) ? rm(KADAR_HELWA) : s.status || "Belum dilaporkan",
       })),
       ...(helwa.senarai.length > 1 ? [{ kiri: "Jumlah daripada HELWA", kanan: rm(helwa.total), tebal: true }] : []),

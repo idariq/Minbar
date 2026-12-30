@@ -46,6 +46,8 @@ export const KITAB_SEDIA_ADA = [
 
 export const STATUS_OPTS = ["", "Hadir", "Ganti", "Tangguh"]
 
+/** Qiamullail diadakan awal pagi, sebelum Subuh hari yang sama. Hanya untuk Ramadan (musim.js), jadi tiada dalam pilihan templat. */
+export const QIAM = "Qiamullail"
 export const WAKTU_OPTS = ["Subuh", "Duha", "Asar", "Jumaat", "Maghrib", "Isyak"]
 
 export const WAKTU_MASA_DEFAULT = { Subuh: "Selepas Solat Subuh", Duha: "9.00 pagi – 10.30 pagi", Asar: "Selepas Solat Asar", Maghrib: "Selepas Solat Maghrib", Isyak: "Selepas Solat Isyak", Jumaat: "12.30 tengah hari hingga masuk waktu Jumaat" }
@@ -67,7 +69,7 @@ export const PROGRAM_OPTS = [
   "Program Semarak Subuh","Sambutan Malam Nisfu Syaaban"
 ]
 
-export const DEFAULT_PROGRAM = { Subuh:"Kuliah Subuh",Duha:"Kuliah Duha",Asar:"Kuliah Asar",Maghrib:"Kuliah Maghrib",Isyak:"Kuliah Isyak",Jumaat:"Tazkirah Jumaat" }
+export const DEFAULT_PROGRAM = { Subuh:"Kuliah Subuh",Duha:"Kuliah Duha",Asar:"Kuliah Asar",Maghrib:"Kuliah Maghrib",Isyak:"Kuliah Isyak",Jumaat:"Tazkirah Jumaat",[QIAM]:QIAM }
 
 /** Program yang BUKAN kuliah muslimat (tiada saguhati diuruskan HELWA). */
 export const PROGRAM_BUKAN_HELWA = ["Kelas Pegawai", "Majlis Yasin dan Tahlil"]
@@ -96,10 +98,10 @@ export const NAMA_BULAN_SINGKAT = ["", "Jan", "Feb", "Mac", "Apr", "Mei", "Jun",
 
 export const BULAN_SINGKAT_MAP = { Jan:1, Feb:2, Mac:3, Apr:4, Mei:5, Jun:6, Jul:7, Ogos:8, Sep:9, Okt:10, Nov:11, Dis:12 }
 
-export const WAKTU_SORT = { Subuh: 0, Duha: 1, Jumaat: 2, Asar: 2.5, Maghrib: 3, Isyak: 4 }
+export const WAKTU_SORT = { [QIAM]: -1, Subuh: 0, Duha: 1, Jumaat: 2, Asar: 2.5, Maghrib: 3, Isyak: 4 }
 
 // Jam anggaran slot tamat (untuk tentukan "dah lepas" secara auto)
-export const WAKTU_CUTOFF_HOUR = { Subuh: 8, Duha: 11, Asar: 17, Jumaat: 15, Maghrib: 20, Isyak: 22 }
+export const WAKTU_CUTOFF_HOUR = { [QIAM]: 6, Subuh: 8, Duha: 11, Asar: 17, Jumaat: 15, Maghrib: 20, Isyak: 22 }
 
 export const TEMPLATE_JADUAL = [
   // AHAD Subuh

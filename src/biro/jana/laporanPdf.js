@@ -344,8 +344,8 @@ export async function janaLaporanPDF(ctx) {
       },
       didParseCell: (d) => {
         if (d.column.index === 3 && d.section === "body") {
-          const waktuBg = { "Subuh": [238,242,255], "Duha": [255,251,235], "Asar": [255,247,237], "Jumaat": [240,253,244], "Maghrib": [255,241,242], "Isyak": [250,245,255] }
-          const waktuTxt = { "Subuh": [55,48,163], "Duha": [146,64,14], "Asar": [154,52,18], "Jumaat": [20,83,45], "Maghrib": [159,18,57], "Isyak": [91,33,182] }
+          const waktuBg = { "Subuh": [238,242,255], "Duha": [255,251,235], "Asar": [255,247,237], "Jumaat": [240,253,244], "Maghrib": [255,241,242], "Isyak": [250,245,255], "Qiamullail": [240,253,244] }
+          const waktuTxt = { "Subuh": [55,48,163], "Duha": [146,64,14], "Asar": [154,52,18], "Jumaat": [20,83,45], "Maghrib": [159,18,57], "Isyak": [91,33,182], "Qiamullail": [20,83,45] }
           const bg = waktuBg[d.cell.raw]; const txt = waktuTxt[d.cell.raw]
           if (bg) { d.cell.styles.fillColor = bg; d.cell.styles.textColor = txt; d.cell.styles.fontStyle = "bold" }
         }

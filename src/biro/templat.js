@@ -2,7 +2,7 @@ import { tarikhKeISO } from "./tarikh.js"
 import { DEFAULT_PROGRAM, DOW_HARI, HARI_DOW_MAP, NAMA_BULAN_SINGKAT, WAKTU_SORT, TEMPLATE_JADUAL, PROGRAM_BUKAN_HELWA, PROGRAM_TIADA_SAGUHATI } from "./konstanta.js"
 import { pegawaiBertugas } from "./slot.js"
 import { mingguKosong } from "./kosong.js"
-import { bulanDalamMusim, kuliahAsar, slotMusim } from "./musim.js"
+import { bulanDalamMusim, slotMusim, tambahanMusim } from "./musim.js"
 
 /** Susun slot tetap ikut hari (Ahad→Sabtu) kemudian waktu (Subuh→Isyak); slot tak dikenali ke hujung. */
 /** Solat Tasbih khas untuk Kuliah Duha sahaja (bukan program lain yang kebetulan pada waktu Duha). */
@@ -73,7 +73,7 @@ export function janaJadualDariTemplate(yyyymm, sumberTemplat, musim) {
 /**
  * Salin susunan bulan lepas ke bulan baharu: setiap slot dipadankan ke hari yang sama dalam minggu
  * ke-n bulan baharu (cth. Rabu minggu ke-2 → Rabu ke-2). Hanya slot kuliah biasa disalin; program
- * rasmi, Kuliah Asar Ramadan, status/tangguh/ganti dan kewangan (agihan/baki) TIDAK disalin.
+ * rasmi, Kuliah Asar Ramadan dan Qiamullail, status/tangguh/ganti dan kewangan (agihan/baki) TIDAK disalin.
  */
 export function janaJadualDariBulanLepas(yyyymm, dataLepas, bulanLepas, musim) {
   const kumpulan = []
@@ -127,8 +127,7 @@ function binaDariTemplat(yyyymm, tmplSource, musim) {
   }
 
   for (let h = 1; h <= new Date(tahun, bulan, 0).getDate(); h++) {
-    const a = kuliahAsar(iso(h), musim)
-    letak(h, a && { ...a, pengisian: "", jenisProgram: "", sarapan: 0, muslimat: false, solatTasbih: false })
+    for (const a of tambahanMusim(iso(h), musim)) letak(h, { pengisian: "", ...a, jenisProgram: "", sarapan: 0, muslimat: false, solatTasbih: false })
   }
 
   for (const k of kumpulan) {
