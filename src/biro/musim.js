@@ -49,8 +49,8 @@ export function tarikhLalai(hariIni) {
 }
 
 export const qiamLalai = () => ({
-  masa: "4.00 – 5.30 pagi",
-  tentatif: "4.00 pagi: Kehadiran jemaah\n4.15 pagi: Solat sunat tahajjud, taubat, hajat dan tasbih\n5.15 pagi: Selesai dan jamuan sahur",
+  masa: "4.10 – 5.30 pagi",
+  tentatif: "4.00 pagi: Kehadiran jemaah\n4.10 pagi: Solat sunat tahajjud, taubat, hajat dan tasbih\n5.15 pagi: Selesai dan jamuan sahur",
   malam: MALAM_QIAM.map(malam => ({ malam, penceramah: "", idPenceramah: "", kadar: KADAR_QIAM })),
 })
 /** Tarikh (awal pagi) bagi satu malam Ramadan; "" jika 1 Ramadan belum diisi. */

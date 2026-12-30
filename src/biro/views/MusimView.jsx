@@ -82,7 +82,7 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
           {qiam.malam.map((x, i) => { const iso = tarikhQiam(musim.mula, x.malam); return <BarisPilih key={x.malam} kiri={<Muka nama={x.penceramah} url={cariPenceramahDalam(penceramahList, x.penceramah)?.gambar_url} saiz={44} />} tajuk={x.penceramah || "Belum ada imam"} sub={<>Malam {x.malam}, RM {x.kadar || 0}{iso && <span style={{ display: "block" }}>{hariDari(iso)}, {tarikhPenuh(iso)}</span>}</>} onClick={() => setMalam(i)} /> })}
         </Kumpulan>
         <div style={{ marginTop: 16 }}>
-          <Medan label="Masa Qiamullail" value={qiam.masa} placeholder="cth: 4.00 – 5.30 pagi" onChange={e => ubahQiam({ masa: e.target.value })} style={{ background: C.card }} />
+          <Medan label="Masa Qiamullail" value={qiam.masa} placeholder="cth: 4.10 – 5.30 pagi" onChange={e => ubahQiam({ masa: e.target.value })} style={{ background: C.card }} />
           <Medan label="Tentatif" textarea rows={4} jarak={0} value={qiam.tentatif} petunjuk="Dipaparkan dalam kad imam dan poster." onChange={e => ubahQiam({ tentatif: e.target.value })} style={{ background: C.card }} />
           {!ralat && <div style={{ marginTop: 14 }}><Butang ikon={Image} disabled={menjana} onClick={() => gambarQiam("semua")}>Poster semua malam</Butang></div>}
         </div>

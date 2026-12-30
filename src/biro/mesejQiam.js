@@ -1,9 +1,9 @@
 // Teks WhatsApp yang mengiringi kad imam Qiamullail, dihantar selepas imam bersetuju. Semua malam yang dipegangnya disebut dalam satu mesej.
 import { tahunHijri, tarikhQiam } from "./musim.js"
-import { hariDari, tambahHari, tarikhPenuh } from "./tarikh.js"
+import { hariDari, tarikhPenuh } from "./tarikh.js"
 
-/** "Awal pagi Selasa, 2 Mac 2027 (malam Isnin)": malamnya disebut supaya tidak tersilap hari. */
-export const bilaQiam = iso => (iso ? `Awal pagi ${hariDari(iso)}, ${tarikhPenuh(iso)} ${iso.slice(0, 4)} (malam ${hariDari(tambahHari(iso, -1))})` : "")
+/** "Awal pagi Selasa, 2 Mac 2027" */
+export const bilaQiam = iso => (iso ? `Awal pagi ${hariDari(iso)}, ${tarikhPenuh(iso)} ${iso.slice(0, 4)}` : "")
 
 export function mesejImam(musim, nama) {
   const { masa, tentatif, malam } = musim.qiam, tahun = tahunHijri(musim.mula)
