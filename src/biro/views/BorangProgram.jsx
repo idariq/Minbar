@@ -17,7 +17,7 @@ import { hariDari, tarikhKeISO } from "../tarikh.js"
  *  `baharu` dan `onSiap` sama dengan BorangSlot; `onUbah` menerima patch, atau fungsi (slot terkini → patch). */
 export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, penceramahList, onUbah, onSiap, onTutup, onPadam, onBiasa, onPoster, posterSedia }) {
   const { C } = useTheme()
-  const { notis } = useUi()
+  const { notis, sahkan } = useUi()
   const [kadarBiro, setKadarBiro] = useState(0) // jumlah sebelum bertukar kepada Pengerusi, jika tersalah tekan
   const [memuat, setMemuat] = useState("") // "poster" atau id penceramah yang gambarnya sedang dimuat naik
   const [adaSarapan] = useState(slot.sarapan > 0) // hanya kuliah yang dijadikan program besar
@@ -32,6 +32,13 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
 
   const ubahTetamu = fn => onUbah(s => denganTetamu(fn(tetamuSlot(s)))) // daripada slot terkini: muat naik gambar mungkin siap selepas perubahan lain
   const orang = nama => ({ nama: nama.trim(), idPenceramah: cariPenceramahDalam(penceramahList, nama)?.id || "" })
+
+  async function buangTetamu(t) {
+    if (await sahkan({ tajuk: "Buang penceramah ini?", mesej: `${t.nama} akan dibuang daripada program ini${t.gambar ? ", bersama gambar yang dimuat naik" : ""}.`, labelYa: "Buang", bahaya: true })) ubahTetamu(s => s.filter(x => x.id !== t.id))
+  }
+  async function buangPoster() {
+    if (await sahkan({ tajuk: "Buang poster ini?", mesej: "Poster yang dimuat naik akan dibuang dan poster daripada Minbar digunakan semula.", labelYa: "Buang", bahaya: true })) onUbah({ posterUrl: "" })
+  }
 
   async function muatNaik(ev, kunci, laluan, pilihan, siap) {
     const fail = ev.target.files[0]
@@ -95,10 +102,10 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
               <Muka nama={t.nama} url={url} saiz={52} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <Lungsur bebas penuh label="Nama penceramah" tajuk="Pilih atau taip nama" nilai={t.nama} pilihan={namaList} style={medan}
-                  onUbah={v => ubahTetamu(s => (v.trim() ? s.map(x => (x.id === t.id ? { ...x, ...orang(v) } : x)) : s.filter(x => x.id !== t.id)))} />
+                  onUbah={v => (v.trim() ? ubahTetamu(s => s.map(x => (x.id === t.id ? { ...x, ...orang(v) } : x))) : buangTetamu(t))} />
                 {pilihFail(`Gambar ${t.nama}`, url ? "Tukar gambar" : "Muat naik gambar", t.id, e => muatNaik(e, t.id, t.id, { maks: 1000, lutsinar: true }, gambar => ubahTetamu(s => s.map(x => (x.id === t.id ? { ...x, gambar } : x)))))}
               </div>
-              <button type="button" aria-label={`Buang ${t.nama}`} onClick={() => ubahTetamu(s => s.filter(x => x.id !== t.id))} style={{ width: 44, height: 50, marginRight: -10, border: "none", background: "none", color: C.danger, cursor: "pointer", display: "grid", placeItems: "center" }}><X size={22} aria-hidden="true" /></button>
+              <button type="button" aria-label={`Buang ${t.nama}`} onClick={() => buangTetamu(t)} style={{ width: 44, height: 50, marginRight: -10, border: "none", background: "none", color: C.danger, cursor: "pointer", display: "grid", placeItems: "center" }}><X size={22} aria-hidden="true" /></button>
             </div>
           )
         })}
@@ -130,7 +137,7 @@ export default function BorangProgram({ slot, bulan, baharu, data, masaLalai, pe
         {slot.posterUrl && <img src={slot.posterUrl} alt="Poster program" style={{ display: "block", maxWidth: "100%", maxHeight: 280, margin: "14px auto 0", borderRadius: 12, border: `1px solid ${C.border}` }} />}
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0 16px", marginTop: 8 }}>
           {pilihFail("Poster siap", slot.posterUrl ? "Tukar poster" : "Muat naik poster siap", "poster", e => muatNaik(e, "poster", "poster", { maks: 2400 }, posterUrl => onUbah({ posterUrl })))}
-          {slot.posterUrl && <button type="button" onClick={() => onUbah({ posterUrl: "" })} style={{ ...pautan, border: "none", background: "none", padding: 0, fontFamily: "inherit", color: C.danger }}><Trash2 size={18} aria-hidden="true" /> Buang poster</button>}
+          {slot.posterUrl && <button type="button" onClick={buangPoster} style={{ ...pautan, border: "none", background: "none", padding: 0, fontFamily: "inherit", color: C.danger }}><Trash2 size={18} aria-hidden="true" /> Buang poster</button>}
         </div>
       </section>
 

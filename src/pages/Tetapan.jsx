@@ -1,14 +1,12 @@
 import { useState } from "react"
-import { ChevronRight, Users2, LogOut, Eye, EyeOff } from "lucide-react"
-import { supabase } from "../supabase.js"
+import { ChevronRight, Users2, LogOut } from "lucide-react"
 import { TETAPAN_KULIAH } from "../constants/tetapanKuliah.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import Helaian from "../components/ui/Helaian.jsx"
-import Butang from "../components/ui/Butang.jsx"
-import Medan from "../components/ui/Medan.jsx"
+import BorangKataLaluan from "../components/BorangKataLaluan.jsx"
 import AksesPortal from "../components/AksesPortal.jsx"
 
 // Setiap skrin bermula di atas (bekas tatal dikongsi dalam App)
@@ -33,25 +31,6 @@ export function PautanSkrin({ onPulang }) {
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const { C } = useTheme()
   const [dialog, setDialog] = useState(false)
-  const [password, setPassword] = useState("")
-  const [tunjuk, setTunjuk] = useState(false)
-  const [ralat, setRalat] = useState("")
-  const [muat, setMuat] = useState(false)
-
-  async function sahkanLogKeluar(e) {
-    e.preventDefault()
-    if (!password) return setRalat("Sila masuk kata laluan.")
-    setMuat(true); setRalat("")
-    // Emel diambil daripada sesi semasa (bukan pemalar dalam kod)
-    const { data: { session } } = await supabase.auth.getSession()
-    const { error } = await supabase.auth.signInWithPassword({ email: session?.user?.email || "", password })
-    setMuat(false)
-    if (error) setRalat("Kata laluan salah.")
-    else onLogKeluar()
-  }
-
-  const tutupDialog = () => { setDialog(false); setPassword(""); setRalat(""); setTunjuk(false) }
-
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "26px 0 8px" }
   const baris = (Ikon, nama, huraian, klik, rona) => (
     <button key={nama} type="button" onClick={klik} style={{ width: "100%", minHeight: 68, display: "flex", alignItems: "center", gap: 14, padding: "10px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
@@ -60,7 +39,6 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
     </button>
   )
-  const besar = { minHeight: 52, borderRadius: 16, fontSize: 16 }
 
   return (
     <div key="utama" ref={keAtas}>
@@ -82,18 +60,8 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       </Kumpulan>
 
       {dialog && (
-        <Helaian tajuk="Log keluar?" sub="Masukkan kata laluan untuk sahkan." onTutup={tutupDialog}>
-          <form onSubmit={sahkanLogKeluar}>
-            <div style={{ position: "relative" }}>
-              <Medan label="Kata laluan" type={tunjuk ? "text" : "password"} autoComplete="current-password" value={password} ralat={ralat} jarak={16}
-                onChange={e => { setPassword(e.target.value); setRalat("") }} style={{ paddingRight: 54, minHeight: 52, fontSize: 16, borderRadius: 14 }} />
-              <button type="button" onClick={() => setTunjuk(v => !v)} aria-label={tunjuk ? "Sembunyikan kata laluan" : "Tunjukkan kata laluan"}
-                style={{ position: "absolute", right: 4, top: 25, width: 48, height: 52, background: "none", border: "none", cursor: "pointer", color: C.txtMuted, display: "grid", placeItems: "center" }}>
-                {tunjuk ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
-              </button>
-            </div>
-            <Butang type="submit" disabled={muat} style={besar}>{muat ? "Menyemak…" : "Log keluar"}</Butang>
-          </form>
+        <Helaian tajuk="Log keluar?" sub="Masukkan kata laluan untuk sahkan." onTutup={() => setDialog(false)}>
+          <BorangKataLaluan label="Log keluar" onSah={onLogKeluar} />
         </Helaian>
       )}
       </div>

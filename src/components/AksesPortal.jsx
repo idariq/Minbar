@@ -101,6 +101,9 @@ export default function AksesPortal() {
     if (error) return notis("Gagal memadam akses.")
     muat()
   }
+  async function buangPin(a) {
+    if (await sahkan({ tajuk: "Buang PIN?", mesej: `Sesiapa yang mendapat pautan "${a.nama}" boleh membukanya tanpa PIN.`, labelYa: "Buang PIN", bahaya: true })) tetapPin(a, null)
+  }
   async function tetapPin(a, nilai) {
     if (nilai && !/^\d{4,8}$/.test(nilai)) return notis("PIN mesti 4 hingga 8 digit.")
     const { error } = await supabase.rpc("portal_tetap_pin", { p_id: a.id, p_pin: nilai || null })
@@ -149,7 +152,7 @@ export default function AksesPortal() {
                   </div>
                   <Butang penuh={false} saiz="md" onClick={() => tetapPin(a, pinBaru)} disabled={!pinBaru}>Simpan</Butang>
                 </div>
-                {a.perlu_pin && <Butang varian="hantu" onClick={() => tetapPin(a, null)}>Buang PIN</Butang>}
+                {a.perlu_pin && <Butang varian="hantu" onClick={() => buangPin(a)}>Buang PIN</Butang>}
                 <div style={{ display: "flex", gap: 8 }}>
                   <Butang varian={a.aktif ? "bahayaHalus" : "sekunder"} ikon={a.aktif ? Link2Off : undefined} onClick={() => togolAktif(a)}>{a.aktif ? "Batalkan akses" : "Aktifkan semula"}</Butang>
                   {!a.aktif && <Butang varian="bahayaHalus" onClick={() => padam(a)}>Padam</Butang>}

@@ -6,6 +6,7 @@ import { batalTukar } from "../biro/tukarTugas.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { useLintang } from "../hooks/useLintang.js"
 import { useSkrinLebar } from "../hooks/useSkrinLebar.js"
+import { isiBulanPegawai } from "../ringkasBulan.js"
 import { useUi } from "../context/UiContext.jsx"
 import { Kumpulan, LencanaWaktu, TajukHari } from "../components/ui/Kumpulan.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -413,7 +414,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
         <DuaButang style={{ marginBottom: 16 }} senarai={[{ label: "Bulan baharu", ikon: Plus, klik: () => { setFormBulan({ bulan: bulanDepan(hariIni) }); setModalBulanBaru(true) } }, { label: "Tukar pegawai", ikon: Users2, klik: () => onPintas("pautan", { senarai: true }) }]} />
         {bulanList.length === 0
           ? <KeadaanKosong ikon={Calendar} mesej="Belum ada jadual" petunjuk={"Tekan \"Bulan baharu\" untuk mula."} />
-          : <SenaraiBulan bulanList={bulanList} onBuka={b => bukaBulan(b)} onPadam={padamBulan} amaranPadam="Jika dipadam, jadual imam dan bilal bulan ini hilang dan tidak boleh dikembalikan." />}
+          : <SenaraiBulan bulanList={bulanList} onBuka={b => bukaBulan(b)} onPadam={padamBulan} jadual="pegawai_bulan" isi={isiBulanPegawai} amaranPadam="Jika dipadam, jadual imam dan bilal bulan ini hilang dan tidak boleh dikembalikan." />}
       </div>
       {modalBulanBaru && (
         <Helaian tajuk="Bulan baharu" sub={adaRancangan(formBulan.bulan) ? "Isi papan ikut papan magnet, kemudian kunci rancangan." : "Jadual bermula kosong. Isi imam dan bilal bagi setiap waktu."} onTutup={() => setModalBulanBaru(false)}>
