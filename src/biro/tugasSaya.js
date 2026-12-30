@@ -74,5 +74,5 @@ export function mesejPautan({ nama, jawatan, url, pin }) {
     : tugas.length
       ? [`${tugas[0][1]} ${nama}`, `Jadual tugas anda sebagai ${sebagai.join(" dan ")} boleh dilihat melalui pautan ini:`, `${sebagai.join(" atau ")} lain`]
       : [`Noja ${nama}`, "Jadual imam dan bilal boleh dilihat melalui pautan ini:", "bilal"]
-  return notisPautan({ sapaan, isi, url, pin, cara: `Apabila menggantikan ${ganti}, buka pautan ini dan tekan "Saya ganti".${jawatan.some(j => j === "Imam 1" || j === "Bilal 1") ? ` Jadual ${sebagai.join(" dan ")} bulan baharu juga diisi melalui pautan ini.` : ""}` })
+  return notisPautan({ sapaan, isi, url, pin, cara: `Apabila menggantikan ${ganti}, buka pautan ini dan tekan "Saya ganti" dalam tab ${jawatan.includes("Pengerusi") ? "Pegawai" : "Jadual"}.${jawatan.some(j => j === "Imam 1" || j === "Bilal 1") ? ` Jadual ${sebagai.join(" dan ")} bulan baharu juga diisi melalui pautan ini.` : ""}` })
 }

@@ -36,9 +36,8 @@ pautan peribadi juga memaparkan bahagian yang sudah ditanda siap (lihat "Paparan
 Pautan pengerusi (ketiga-tiga skop) melihat semuanya: `src/pages/portal/PortalPengerusi.jsx`.
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
-**"Saya ganti":** kad di atas pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
+**"Saya ganti":** kad dalam tab Jadual (pengerusi: tab Pegawai) pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
 tekan, bahawa dia menggantikan imam atau bilal waktu itu (`src/pages/portal/SayaGanti.jsx`, peraturan dalam `src/biro/gantiSendiri.js`).
-Kad di atas sejak 15 minit sebelum azan hingga sejam selepasnya, kemudian turun ke bawah papan tugas dengan butang lebih kecil.
 Noja: bilal sahaja; pengerusi: imam dan bilal; pegawai lain: peranan gilirannya. Hanya hari ini dan semalam, tidak menimpa tanda orang lain.
 Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql` (jalankan manual).
 

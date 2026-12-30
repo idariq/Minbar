@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Check, ChevronRight, History, UserCheck } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { keadaanWaktu, slotLalu, sudahBerlalu } from "../../biro/gantiSendiri.js"
+import { keadaanWaktu, slotLalu } from "../../biro/gantiSendiri.js"
 import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { useKini } from "../../hooks/useKini.js"
 import Butang from "../../components/ui/Butang.jsx"
@@ -16,9 +16,8 @@ const RALAT = {
   gagal: "Belum disimpan. Semak sambungan internet, kemudian cuba lagi.",
 }
 
-/** Kad waktu semasa dengan satu tekan "Saya ganti". Dipasang di dua tempat: "atas" sekitar waktu solat,
- *  "bawah" (selepas papan tugas, butang lebih kecil) selepas solat selesai. Tanpa `tempat`, sentiasa dipaparkan. */
-export default function SayaGanti({ nama, isi, onTanda, tempat, style }) {
+/** Kad di bawah jadual: waktu semasa dan satu tekan "Saya ganti". Mengganti jarang berlaku, jadi ia tidak diletakkan dalam Hari ini. */
+export default function SayaGanti({ nama, isi, onTanda }) {
   const { C } = useTheme()
   const kini = useKini()
   const [pilih, setPilih] = useState(null) // { id, semasa } dari "Terlupa tanda?"; tamat apabila waktu semasa bertukar
@@ -35,8 +34,8 @@ export default function SayaGanti({ nama, isi, onTanda, tempat, style }) {
   const semua = slotLalu(Object.values(isi), kini)
   const idSemasa = semua[0]?.slot.id
   const x = (pilih?.semasa === idSemasa && semua.find(y => y.slot.id === pilih.id)) || semua[0]
-  if (!x || (tempat && (tempat === "bawah") !== sudahBerlalu(semua[0]))) return null
-  const keadaan = keadaanWaktu(x, nama).sort((a, b) => (b.jenis === "tugas") - (a.jenis === "tugas")), semasa = x === semua[0], berlalu = sudahBerlalu(x)
+  if (!x) return null
+  const keadaan = keadaanWaktu(x, nama).sort((a, b) => (b.jenis === "tugas") - (a.jenis === "tugas")), semasa = x === semua[0]
   const boleh = keadaan.filter(k => k.jenis === "boleh")
   // Waktu lepas yang boleh ditanda atau dibatalkan oleh orang ini sahaja
   const terlupa = semua.slice(1).map(y => ({ ...y, tanda: keadaanWaktu(y, nama).filter(k => k.jenis === "boleh" || k.batal) })).filter(y => y.tanda.length)
@@ -52,9 +51,10 @@ export default function SayaGanti({ nama, isi, onTanda, tempat, style }) {
   const tukar = id => { setPilih(id ? { id, semasa: idSemasa } : null); setRalat(""); setBuka(false) }
 
   return (
-    <section aria-label="Saya ganti" style={{ marginBottom: 26, ...style }}>
-      <TajukHari>{x.waktu} {x.bila}</TajukHari>
-      <Kumpulan tonjol={semasa && !berlalu} style={{ padding: "14px 14px 8px", color: C.txt }}>
+    <section aria-label="Saya ganti" style={{ marginTop: 28 }}>
+      <TajukHari>Ganti pegawai lain</TajukHari>
+      <Kumpulan style={{ padding: "14px 14px 8px", color: C.txt }}>
+        <div style={{ fontSize: 18, lineHeight: 1.4, fontWeight: "700" }}>{x.waktu} {x.bila}</div>
         <div style={{ fontSize: 16, lineHeight: 1.4, color: C.txtMuted }}>{hariDari(x.tarikh)}, {tarikhPenuh(x.tarikh)}</div>
         {!keadaan.length && <div style={ayat}>Imam {x.slot.imam}, Bilal {x.slot.bilal}</div>}
         {keadaan.filter(k => k.jenis !== "boleh").map(k => k.jenis === "saya" ? (
@@ -66,7 +66,7 @@ export default function SayaGanti({ nama, isi, onTanda, tempat, style }) {
         ) : <div key={k.peranan} style={ayat}>{k.jenis === "tugas" ? `Anda bertugas sebagai ${k.peranan}` : `${k.kini} ganti ${k.label} ${k.asal}`}</div>)}
         {boleh.length > 0 && <p style={{ margin: "8px 0 0", fontSize: 17, lineHeight: 1.4, overflowWrap: "anywhere" }}>Tekan hanya jika anda menggantikan {boleh.map(k => `${k.label} ${k.asal}`).join(" atau ")}.</p>}
         {boleh.map(k => (
-          <Butang key={k.peranan} varian={berlalu ? "sekunder" : "utama"} ikon={UserCheck} disabled={!!sibuk} onClick={() => tanda(k.peranan, false)} style={{ marginTop: 10, minHeight: berlalu ? 48 : 58, fontSize: berlalu ? 16 : 18 }}>{sibuk === k.peranan ? "Menyimpan…" : `Saya ganti ${k.label} ${k.asal}`}</Butang>
+          <Butang key={k.peranan} ikon={UserCheck} disabled={!!sibuk} onClick={() => tanda(k.peranan, false)} style={{ marginTop: 10, minHeight: 54, fontSize: 17 }}>{sibuk === k.peranan ? "Menyimpan…" : `Saya ganti ${k.label} ${k.asal}`}</Butang>
         ))}
         {ralat && <p role="alert" style={{ margin: "12px 0 0", padding: "10px 12px", borderRadius: 14, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.4 }}>{ralat}</p>}
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", marginTop: 6 }}>
