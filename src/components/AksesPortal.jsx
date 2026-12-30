@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
-import { notisPautan } from "../biro/tugasSaya.js"
+import { notisPautan, pautanBendahari } from "../biro/tugasSaya.js"
 import { Copy, Plus, Send, Lock, Link2Off } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -107,7 +107,7 @@ export default function AksesPortal() {
     notis(nilai ? "PIN ditetapkan" : "PIN dibuang", "ok"); setPinBaru(""); muat()
   }
 
-  const biasa = senarai?.filter(a => !a.pegawai)
+  const biasa = senarai?.filter(a => !a.pegawai && !pautanBendahari(a))
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "26px 0 8px" }
 
   return (
@@ -115,8 +115,7 @@ export default function AksesPortal() {
       {ralatMuat && <div role="alert" style={{ padding: 12, borderRadius: 12, background: C.dangerLt, color: C.danger, fontSize: 14, marginBottom: 10 }}>{ralatMuat}</div>}
 
       {senarai && !ralatMuat && <>
-        <h2 style={{ ...h2, marginTop: 0 }}>Pegawai</h2>
-        <PautanPegawai pautan={senarai.filter(a => a.pegawai)} pertukaran={pertukaran} masaLalu={masaLalu} onUbah={muat} />
+        <PautanPegawai tajuk={h2} pautan={senarai.filter(a => a.pegawai)} bendahari={senarai.filter(pautanBendahari)} pertukaran={pertukaran} masaLalu={masaLalu} onUbah={muat} />
         <h2 style={h2}>Pautan lain</h2>
       </>}
       {biasa?.map(a => {

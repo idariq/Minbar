@@ -51,7 +51,7 @@ export function PautanHilang() {
   return <Skrin ikon={Lock} tajuk="Buka semula pautan anda" mesej="Tekan pautan Minbar dalam mesej WhatsApp anda sekali lagi. Selepas itu ikon ini boleh digunakan semula." />
 }
 
-/** Jalur di atas pautan pegawai yang dibuka oleh biro. */
+/** Jalur di atas pautan yang dibuka oleh biro melalui "Lihat seperti". */
 function PaparanPegawai({ nama, children }) {
   const { C } = useTheme()
   if (!lihatSahaja) return children
@@ -127,6 +127,7 @@ export default function Portal({ token, onKeLogMasuk }) {
   if (info.pegawai) return <PaparanPegawai nama={info.pegawai}><PortalSaya token={token} pin={pinSah} nama={info.pegawai} /></PaparanPegawai>
   const banyak = paparan.length > 1
   return (
+    <PaparanPegawai nama={info.nama}>
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: banyak ? RUANG_NAV : 0, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
       <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
       <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
@@ -139,5 +140,6 @@ export default function Portal({ token, onKeLogMasuk }) {
       </div>
       {banyak && <BottomNav aktif={tab} onTukar={tukar} senarai={paparan} label="Paparan portal" />}
     </div>
+    </PaparanPegawai>
   )
 }

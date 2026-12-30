@@ -24,7 +24,7 @@ kini hanya digunakan oleh pratonton pentadbir yang log masuk.
 
 ## Akses Portal (baca sahaja, pautan berasingan)
 
-Pentadbir mencipta pautan setiap penerima di **Tetapan → Pautan bendahari dan portal**: `https://<domain>/?portal=<token>`.
+Pentadbir mencipta pautan setiap penerima di **Tetapan → Pautan pegawai dan AJK**: `https://<domain>/?portal=<token>`.
 Setiap pautan ada skop paparan (`jadual` / `pegawai` / `bendahari`), PIN pilihan (di-hash bcrypt, dikunci
 selepas 5 percubaan salah), boleh dibatalkan, dan merekod "terakhir dibuka". Data hanya keluar melalui
 fungsi baca-sahaja `portal_*` (security definer) yang menapis kewangan daripada skop `jadual`.
@@ -34,6 +34,7 @@ Migrasi: `supabase/migrations/00000011_akses_portal.sql` (jalankan manual di Sup
 tugas sendiri, papan penuh dan rekod sendiri (`src/pages/portal/PortalSaya.jsx`). Pautan portal biasa hanya memaparkan jadual yang sudah dikunci;
 pautan peribadi juga memaparkan bahagian yang sudah ditanda siap (lihat "Paparan awal").
 Pautan pengerusi (ketiga-tiga skop) melihat semuanya: `src/pages/portal/PortalPengerusi.jsx`.
+Pautan bendahari (skop `bendahari` sahaja, `pegawai` kosong) disenaraikan bersama pengerusi di bawah "Ahli Jawatankuasa".
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
 **"Saya ganti":** kad dalam tab Jadual (pengerusi: tab Pegawai) pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu

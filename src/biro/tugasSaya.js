@@ -47,6 +47,9 @@ export function ikutHari(baris) {
 /** Paparan yang dibenarkan bagi pautan peribadi: pengerusi melihat semuanya, pegawai lain jadual imam dan bilal sahaja. */
 export const skopPegawai = jawatan => (jawatan.includes("Pengerusi") ? ["jadual", "pegawai", "bendahari"] : ["pegawai"])
 
+/** Pautan bendahari yang aktif: laporan kewangan sahaja, tidak terikat pada giliran imam dan bilal. */
+export const pautanBendahari = a => a.aktif && !a.pegawai && a.skop.length === 1 && a.skop[0] === "bendahari"
+
 /** Jawatan seseorang, cth. ["Imam 3", "Bilal 3"]. */
 export const jawatanOrang = (tim, nama) => JAWATAN.filter(([k]) => tim[k] === nama).map(([k]) => labelJawatan(k))
 
@@ -66,8 +69,9 @@ export const notisPautan = ({ sapaan, isi, url, cara, pin }) => [
   "_Mesej ini dijana oleh sistem Minbar. Pautan ini untuk penerima sahaja dan tidak boleh dikongsi._",
 ].filter(Boolean).join("\n\n")
 
-/** Notis pautan peribadi mengikut jawatan penerima (cth. ["Imam 3", "Bilal 3"] atau ["Noja"]). */
+/** Notis pautan peribadi mengikut jawatan penerima (cth. ["Imam 3", "Bilal 3"], ["Noja"] atau ["Bendahari"]). */
 export function mesejPautan({ nama, jawatan, url, pin }) {
+  if (jawatan.includes("Bendahari")) return notisPautan({ sapaan: nama, isi: "Laporan kewangan Biro Pendidikan dan Dakwah boleh dilihat melalui pautan ini:", url, pin })
   const tugas = PERANAN.filter(([, l]) => jawatan.some(j => j.startsWith(l))), sebagai = tugas.map(([p]) => p)
   const [sapaan, isi, ganti] = jawatan.includes("Pengerusi")
     ? [`Tuan ${nama}`, "Jadual kuliah, jadual imam dan bilal serta laporan kewangan boleh dilihat melalui pautan ini:", "imam atau bilal"]
