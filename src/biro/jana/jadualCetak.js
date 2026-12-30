@@ -132,7 +132,7 @@ function lukisPetak(ctx, hari, senarai, { x, y, lebar, tinggi, jumaat, saizTarik
   for (const s of senarai) {
     const t = s.tinggi + lebih, tengah = sy + t / 2
     const warna = ditangguh(s.slot) ? "#8a94a3" : s.rona.utama
-    ctx.fillStyle = campur("#ffffff", warna, 0.11); ctx.fillRect(x, sy, lebar, t)
+    ctx.fillStyle = (!ditangguh(s.slot) && s.rona.petak) || campur("#ffffff", warna, 0.11); ctx.fillRect(x, sy, lebar, t)
     ctx.fillStyle = warna; ctx.fillRect(x, sy, 9, t)
     if (s.nama) lukisBulatSlot(ctx, s.slot, foto[s.slot.id], x + 22 * s.f + s.foto / 2, tengah, s.foto / 2, s.rona)
     let ty = tengah - s.tinggiTeks / 2

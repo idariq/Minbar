@@ -100,17 +100,16 @@ export async function janaPosterSemuaMalam({ musim, masjid = MASJID, semPenceram
   canvas.width = W; canvas.height = Math.round(mulaY + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + tt.tinggi + 24 + KAKI)
 
   const langit = ctx.createLinearGradient(0, 0, 0, PANEL_Y)
-  langit.addColorStop(0, campur(RONA.gelap, "#000000", 0.35)); langit.addColorStop(1, RONA.utama)
+  for (const [p, w] of RONA.langit) langit.addColorStop(p, w)
   ctx.fillStyle = langit; ctx.fillRect(0, 0, W, canvas.height)
   const tajukY = at.bawah + 112
-  for (const [x, y, p] of [[20, tajukY + 60, 0.35], [470, tajukY + 190, 0.5], [1050, tajukY + 130, 0.35]]) lukisAwan(ctx, x, y, 0.7, campur(RONA.utama, RONA.cerah, p))
+  for (const [x, y, p] of [[20, tajukY + 60, 0.35], [470, tajukY + 190, 0.5], [1050, tajukY + 130, 0.35]]) lukisAwan(ctx, x, y, 0.7, campur(RONA.utama, RONA.awan, p + 0.3))
   lukisBulan(ctx, 978, tajukY - 34); lukisBintang(ctx, 104, tajukY - 60, 12); lukisBintang(ctx, 168, tajukY - 8, 8)
   if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, tajukY + 58, W, W * masjidImg.height / masjidImg.width), 18, 0.42)
   lukisAyat(ctx, at)
   tulis(QIAM, CX, tajukY, 800, 112, "#fff", "center")
   tulis(`Malam ganjil akhir ${hijri(musim)}`, CX, tajukY + 62, 700, 42, RONA.cerah, "center")
-  const kad = campur(RONA.pudar, RONA.cerah, 0.3)
-  lukisPanel(ctx, PANEL_Y, RONA.cerah, kad)
+  lukisPanel(ctx, PANEL_Y, RONA.cerah, RONA.kad)
   if (masa?.trim()) {
     ctx.font = `800 42px ${FON}`; const l = ctx.measureText(masa.trim()).width + 90
     berbayang(ctx, () => { ctx.fillStyle = RONA.gelap; ctx.beginPath(); ctx.roundRect(CX - l / 2, PANEL_Y - 42, l, 84, 42); ctx.fill() }, 16, 0.35)

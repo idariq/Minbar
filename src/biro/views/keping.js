@@ -10,7 +10,7 @@ export function useKeping(slot) {
     rona,
     kad: {
       position: "relative", overflow: "hidden", borderRadius: 18, color: C.txt,
-      background: campur("#ffffff", rona.utama, 0.1), boxShadow: "0 2px 6px rgba(15,35,64,0.16)",
+      background: rona.petak || campur("#ffffff", rona.utama, 0.1), boxShadow: "0 2px 6px rgba(15,35,64,0.16)",
     },
     jalur: { position: "absolute", left: 0, top: 0, bottom: 0, width: 7, background: rona.utama },
     label: { display: "block", fontSize: 14, fontWeight: "700", lineHeight: 1.4, color: campur(rona.utama, rona.gelap, 0.4) },

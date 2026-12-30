@@ -3,6 +3,7 @@
 // langit (pilihan) = gradien menegak khas; awan (pilihan) = warna awan jika bukan daripada `cerah`.
 // kad (pilihan) = warna kad poster malam jika campuran pudar dan cerah tidak serona.
 // busur (pilihan) = warna busur di belakang masjid jika `utama` terlalu terang untuk langitnya.
+// petak (pilihan) = latar baris dalam jadual jika campuran `utama` nampak kelabu seperti kuliah yang ditangguhkan.
 // terang (pilihan) = warna langit siang jika `cerah` tidak serona dengan `utama`.
 import { majlisBesar } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
@@ -27,7 +28,9 @@ const RONA_PROGRAM = {
   "Kelas Muslimat": { gelap: "#6d1546", utama: "#c02a78", cerah: "#ffc9e2", pudar: "#ffe8f3" },
   "Majlis Zikir": { gelap: "#0b3f3c", utama: "#0f766e", cerah: "#b5f2e8", pudar: "#e0faf5" },
   "Majlis Yasin dan Tahlil": { gelap: "#3b2417", utama: "#7a4a2b", cerah: "#f3d3b0", pudar: "#fbeee0" },
-  "Qiamullail": { gelap: "#0b3b22", utama: "#1a6b3c", cerah: "#cdf2d8", pudar: "#eafaf0" },
+  // Malam emas: kertas krim dan ufuk keemasan, sengaja lain daripada semua kuliah
+  "Qiamullail": { gelap: "#0a0e1f", utama: "#1c2546", cerah: "#f2d48a", pudar: "#fff6de", kad: "#fbf0d6", petak: "#fbeecb", awan: "#8f7a4e", busur: "#141a36",
+    langit: [[0, "#05070f"], [0.4, "#121831"], [0.62, "#4a3a2c"], [0.8, "#b98a3a"], [1, "#e8c069"]] },
   "Kelas Pegawai": { gelap: "#1e293b", utama: "#475569", cerah: "#dbe4ef", pudar: "#eef2f7" },
 }
 
@@ -39,7 +42,6 @@ const LANGIT_WAKTU = {
   Maghrib: { langit: r => [[0, campur(r.gelap, "#000000", 0.3)], [0.45, campur(r.gelap, r.utama, 0.6)], [0.8, campur(r.utama, "#f08a3c", 0.4)], [1, "#f0a050"]] },
   Isyak: { langit: r => [[0, campur(r.gelap, "#000000", 0.4)], [0.5, r.gelap], [1, r.utama]] },
 }
-LANGIT_WAKTU.Qiamullail = LANGIT_WAKTU.Isyak
 function ikutWaktu(rona, waktu) {
   const w = LANGIT_WAKTU[waktu]
   return w ? { ...rona, langit: w.langit({ terang: rona.cerah, ...rona }), awan: w.awan } : rona
