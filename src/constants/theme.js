@@ -1,13 +1,13 @@
 // Waktu kuliah → rona (serona dengan poster, lihat biro/jana/ronaPoster.js)
-const WAKTU_RONA = { Subuh: "nila", Duha: "kuning", Zohor: "teal", Asar: "jingga", Jumaat: "langit", Maghrib: "merah", Isyak: "ungu", Qiamullail: "hijau" }
+const WAKTU_RONA = { Subuh: "nila", Duha: "kuning", Zohor: "teal", Asar: "jingga", Jumaat: "langit", Maghrib: "merah", Isyak: "ungu", Qiamullail: "malam" }
 
 const lightTheme = {
   // Titik kecil bagi setiap rona (petunjuk kuliah pada jalur hari)
-  titik: { nila: "#4338ca", kuning: "#d97706", teal: "#0d9488", jingga: "#ea580c", hijau: "#16a34a", merah: "#be123c", ungu: "#9333ea", langit: "#0284c7" },
+  titik: { nila: "#4338ca", kuning: "#d97706", teal: "#0d9488", jingga: "#ea580c", hijau: "#16a34a", merah: "#be123c", ungu: "#9333ea", langit: "#0284c7", malam: "#1c2546" },
   // Rona [latar, teks] untuk lencana waktu, status dan petak ikon
   rona: {
     biru: ["#dbeafe", "#1e40af"], nila: ["#e0e7ff", "#3730a3"], kuning: ["#fef0b8", "#854d0e"], teal: ["#ccfbf1", "#115e59"],
-    jingga: ["#ffe0c2", "#9a3412"], hijau: ["#d3f8df", "#166534"], merah: ["#ffe0e3", "#9f1239"], ungu: ["#efe4ff", "#6b21a8"], langit: ["#cdeefe", "#075985"],
+    jingga: ["#ffe0c2", "#9a3412"], hijau: ["#d3f8df", "#166534"], merah: ["#ffe0e3", "#9f1239"], ungu: ["#efe4ff", "#6b21a8"], langit: ["#cdeefe", "#075985"], malam: ["#fbe8b8", "#1c2546"],
   },
   primary: "#2563eb",
   primaryDk: "#1d4ed8",

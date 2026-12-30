@@ -208,7 +208,7 @@ export function susunBaris(ctx, { slot, rona, atas, topik, kitab, masa, lebar, p
 export function lukisBaris(ctx, { slot, rona, teks, tinggiTeks, tinggi }, y, lebarTarikh, teksX, putih) {
   const tulis = penulis(ctx)
   const kecil = tinggi < 130, tengah = y + tinggi / 2, tx = TEPI + lebarTarikh / 2
-  ctx.fillStyle = putih ? KERTAS : campur("#ffffff", rona.utama, 0.1); ctx.beginPath(); ctx.roundRect(TEPI, y, W - TEPI * 2, tinggi, 32); ctx.fill()
+  ctx.fillStyle = putih ? KERTAS : rona.petak || campur("#ffffff", rona.utama, 0.1); ctx.beginPath(); ctx.roundRect(TEPI, y, W - TEPI * 2, tinggi, 32); ctx.fill()
   berbayang(ctx, () => { ctx.fillStyle = rona.utama; ctx.beginPath(); ctx.roundRect(TEPI, y, lebarTarikh, tinggi, 32); ctx.fill() }, 10, 0.22)
   tulis(slot.hari || "", tx, tengah - (kecil ? 22 : 28), 700, kecil ? 26 : 29, "#fff", "center")
   tulis(formatTarikh(slot.tarikh).replace(/\s.*$/, "") || "–", tx, tengah + (kecil ? 42 : 46), 800, kecil ? 68 : 78, "#fff", "center")

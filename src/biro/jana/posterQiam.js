@@ -1,10 +1,10 @@
 // Qiamullail Ramadan: kad imam (semua malamnya dalam satu kad), poster satu malam dan poster semua malam.
-// Setiap tarikh menyebut "awal pagi" dan malamnya, kerana Qiamullail malam 23 berlangsung sebelum Subuh keesokan harinya.
+// Setiap tarikh menyebut "awal pagi", kerana Qiamullail malam 23 berlangsung sebelum Subuh keesokan harinya.
 import { QIAM } from "../konstanta.js"
 import { mesejImam } from "../mesejQiam.js"
 import { tahunHijri, tarikhQiam } from "../musim.js"
 import { cariPenceramahDalam } from "../slot.js"
-import { hariDari, tambahHari, tarikhPenuh } from "../tarikh.js"
+import { hariDari, tarikhPenuh } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import {
   CX, FON, KAKI, KELABU, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisBintang, lukisBulan, lukisFotoBulat, lukisIkonQuran, lukisKaki, lukisPanel, muatTeks, pastikanFon, penulis, susunBaris,
@@ -19,7 +19,6 @@ const HADIS = {
   terjemah: "Carilah Lailatulqadar pada malam ganjil daripada sepuluh malam terakhir Ramadan.", src: "HR Bukhari",
 }
 const LEBAR_TARIKH = 172, TEKS_X = TEPI + LEBAR_TARIKH + 28
-const malamSebelum = iso => `malam ${hariDari(tambahHari(iso, -1))}`
 const hijri = musim => { const t = tahunHijri(musim.mula); return `Ramadan${t ? ` ${t}H` : ""}` }
 const gambar = (senarai, nama) => cariPenceramahDalam(senarai, nama)?.gambar_url
 
@@ -52,7 +51,7 @@ export async function janaKadImam({ musim, nama, masjid = MASJID, semPenceramah,
   const baris = malam.filter(m => m.penceramah === nama).map(m => {
     const iso = tarikhQiam(musim.mula, m.malam)
     return susunBaris(ctx, { slot: { hari: hariDari(iso), tarikh: iso }, rona: RONA, lebar: W - TEKS_X - 76, minTinggi: 136,
-      atas: [[`Malam ${m.malam} Ramadan`, 800, 40, 34, RONA.utama], [`Awal pagi ${hariDari(iso)}, ${tarikhPenuh(iso)}`, 700, 33, 29, TINTA], [`(${malamSebelum(iso)})`, 600, 31, 29, KELABU]] })
+      atas: [[`Malam ${m.malam} Ramadan`, 800, 40, 34, RONA.utama], [`Awal pagi ${hariDari(iso)}, ${tarikhPenuh(iso)}`, 700, 33, 29, TINTA]] })
   })
   const tt = susunTentatif(ctx, tentatif, W - TEPI * 2), tinggiMasa = masa?.trim() ? 66 : 0
   canvas.width = W; canvas.height = Math.round(mulaMaklumat(ctx, nama, KAD_Y) + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + tinggiMasa + tt.tinggi + 30 + KAKI)
@@ -69,7 +68,7 @@ export async function janaPosterMalam({ tajukMalam, iso, imam, masa, tentatif, m
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const [canvas, ctx] = kanvas(), tulis = penulis(ctx), H = 1440, KAKI_Y = H - KAKI, X = 366, PETAK = 212
   canvas.width = W; canvas.height = H
-  const blok = [[tajukMalam, 800, 54, 40, RONA.utama, 0], [`Awal pagi ${hariDari(iso)} (${malamSebelum(iso)})`, 700, 38, 32, TINTA, 8], [masa?.trim(), 800, 46, 38, TINTA, 12], [masjid, 600, 34, 30, TINTA, 10]]
+  const blok = [[tajukMalam, 800, 54, 40, RONA.utama, 0], [`Awal pagi ${hariDari(iso)}`, 700, 38, 32, TINTA, 8], [masa?.trim(), 800, 46, 38, TINTA, 12], [masjid, 600, 34, 30, TINTA, 10]]
     .filter(([t]) => t).map(([t, berat, mula, min, warna, sela]) => ({ ...muatTeks(ctx, t, berat, W - 56 - X, mula, min), berat, warna, sela }))
   const tinggiBlok = blok.reduce((n, b) => n + b.sela + b.baris.length * b.saiz * 1.16, 0)
   const tt = susunTentatif(ctx, tentatif, PELEKAT.kiri - 60), PH = Math.max(PETAK, tinggiBlok), isi = PH + (tt.tinggi ? tt.tinggi + 22 : 0)
@@ -95,23 +94,22 @@ export async function janaPosterSemuaMalam({ musim, masjid = MASJID, semPenceram
   const baris = malam.map(m => {
     const iso = tarikhQiam(musim.mula, m.malam)
     return susunBaris(ctx, { slot: { hari: hariDari(iso), tarikh: iso }, rona: RONA, lebar: fotoX - FOTO / 2 - 20 - TEKS_X, minTinggi: 142,
-      atas: [[`Malam ${m.malam} Ramadan`, 800, 34, 30, RONA.utama], [m.penceramah || "Imam akan dimaklumkan", 800, 36, 31, m.penceramah ? TINTA : KELABU], [`${tarikhPenuh(iso)}, awal pagi (${malamSebelum(iso)})`, 600, 29, 27, TINTA]] })
+      atas: [[`Malam ${m.malam} Ramadan`, 800, 34, 30, RONA.utama], [m.penceramah || "Imam akan dimaklumkan", 800, 36, 31, m.penceramah ? TINTA : KELABU], [`${tarikhPenuh(iso)}, awal pagi`, 600, 29, 27, TINTA]] })
   })
   const tt = susunTentatif(ctx, tentatif, W - TEPI * 2), mulaY = PANEL_Y + (masa?.trim() ? 66 : 34)
   canvas.width = W; canvas.height = Math.round(mulaY + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + tt.tinggi + 24 + KAKI)
 
   const langit = ctx.createLinearGradient(0, 0, 0, PANEL_Y)
-  langit.addColorStop(0, campur(RONA.gelap, "#000000", 0.35)); langit.addColorStop(1, RONA.utama)
+  for (const [p, w] of RONA.langit) langit.addColorStop(p, w)
   ctx.fillStyle = langit; ctx.fillRect(0, 0, W, canvas.height)
   const tajukY = at.bawah + 112
-  for (const [x, y, p] of [[20, tajukY + 60, 0.35], [470, tajukY + 190, 0.5], [1050, tajukY + 130, 0.35]]) lukisAwan(ctx, x, y, 0.7, campur(RONA.utama, RONA.cerah, p))
+  for (const [x, y, p] of [[20, tajukY + 60, 0.35], [470, tajukY + 190, 0.5], [1050, tajukY + 130, 0.35]]) lukisAwan(ctx, x, y, 0.7, campur(RONA.utama, RONA.awan, p + 0.3))
   lukisBulan(ctx, 978, tajukY - 34); lukisBintang(ctx, 104, tajukY - 60, 12); lukisBintang(ctx, 168, tajukY - 8, 8)
   if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, tajukY + 58, W, W * masjidImg.height / masjidImg.width), 18, 0.42)
   lukisAyat(ctx, at)
   tulis(QIAM, CX, tajukY, 800, 112, "#fff", "center")
   tulis(`Malam ganjil akhir ${hijri(musim)}`, CX, tajukY + 62, 700, 42, RONA.cerah, "center")
-  const kad = campur(RONA.pudar, RONA.cerah, 0.3)
-  lukisPanel(ctx, PANEL_Y, RONA.cerah, kad)
+  lukisPanel(ctx, PANEL_Y, RONA.cerah, RONA.kad)
   if (masa?.trim()) {
     ctx.font = `800 42px ${FON}`; const l = ctx.measureText(masa.trim()).width + 90
     berbayang(ctx, () => { ctx.fillStyle = RONA.gelap; ctx.beginPath(); ctx.roundRect(CX - l / 2, PANEL_Y - 42, l, 84, 42); ctx.fill() }, 16, 0.35)
