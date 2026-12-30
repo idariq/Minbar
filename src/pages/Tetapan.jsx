@@ -14,7 +14,7 @@ import AksesPortal from "../components/AksesPortal.jsx"
 // Setiap skrin bermula di atas (bekas tatal dikongsi dalam App)
 const keAtas = el => el?.scrollIntoView({ block: "start" })
 
-/** Pautan baca sahaja untuk pegawai, pengerusi dan bendahari. */
+/** Pautan tanpa log masuk untuk pegawai, ahli jawatankuasa dan penerima lain. */
 export function PautanSkrin({ onPulang }) {
   const { C } = useTheme()
   useKembaliSistem(true, onPulang)
@@ -22,7 +22,7 @@ export function PautanSkrin({ onPulang }) {
     <div ref={keAtas}>
       <BarTajuk tajuk="Pautan" onKembali={onPulang} />
       <div style={{ padding: "4px 20px 32px" }}>
-        <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Tanpa log masuk. Penerima boleh melihat sahaja; imam, bilal, noja dan pengerusi juga boleh menanda waktu yang mereka ganti.</p>
+        <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>Dibuka tanpa log masuk, jadi hantar setiap pautan kepada orangnya sahaja.</p>
         <AksesPortal />
       </div>
     </div>
@@ -78,7 +78,7 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
 
       <h2 style={h2}>Akses</h2>
       <Kumpulan>
-      {baris(Link2, "Pautan bendahari dan portal", "Lihat sahaja, tanpa log masuk", () => onBuka("pautan"), "teal")}
+      {baris(Link2, "Pautan pegawai dan AJK", "Dibuka tanpa log masuk", () => onBuka("pautan"), "teal")}
       {baris(LogOut, "Log keluar", "Perlu kata laluan", () => setDialog(true), "merah")}
       </Kumpulan>
 
