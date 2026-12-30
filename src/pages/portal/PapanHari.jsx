@@ -12,12 +12,12 @@ import IkonPegawai from "../pegawai/IkonPegawai.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 
 /** Papan sehari: lima waktu dengan imam dan bilalnya dalam warna magnet. Nama orang lain dipudarkan supaya tugas sendiri terus nampak.
- *  Bahagian yang belum siap tidak diberi lajur; notanya sudah menyebutnya (NotaAwal). */
+ *  Bahagian yang belum siap tidak diberi lajur; notanya sudah menyebutnya (NotaAwal). Satu lajur kekal selebar biasa, di tengah. */
 export default function PapanHari({ tarikh, nama, data }) {
   const tim = timData(data), belum = belumNampak(data), slot = semuaSlot(data).filter(s => s.tarikh === tarikh)
   const lajur = belum.length < PERANAN.length ? PERANAN.filter(([p]) => !belum.includes(p)) : PERANAN
   return (
-    <div style={{ margin: "0 -8px", display: "grid", gridTemplateColumns: `82px repeat(${lajur.length}, minmax(0, 1fr))`, gap: 6, color: WARNA_PAPAN.tinta }}>
+    <div style={{ margin: "0 -8px", display: "grid", justifyContent: "center", gridTemplateColumns: lajur.length === 1 ? "82px minmax(0, 170px)" : "82px repeat(2, minmax(0, 1fr))", gap: 6, color: WARNA_PAPAN.tinta }}>
       {lajur.map(([p, l], i) => <span key={p} aria-hidden="true" style={{ ...gayaLabel("hari", 30), gridColumn: i + 2, fontSize: 16 }}>{l}</span>)}
       {slot.map(s => <Fragment key={s.id}>
         <span style={{ ...gayaLabel("waktu", 34), gridColumn: 1, alignSelf: "center", fontSize: 16 }}>{s.waktu}</span>
