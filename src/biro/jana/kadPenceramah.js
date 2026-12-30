@@ -1,6 +1,8 @@
 // Kad penceramah: senarai semua kuliah seorang penceramah dalam sebulan, gaya sama dengan poster.
 // Tinggi kad ikut bilangan kuliah; setiap baris berwarna ikut programnya.
+import { mesejKad } from "../mesejKad.js"
 import { getNamaProgram } from "../program.js"
+import { isoHariIni } from "../ringkasan.js"
 import { sebabBatal } from "../programBesar.js"
 import { ditangguh } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
@@ -51,5 +53,6 @@ export async function janaKadPenceramah(ruj, namaPenceramah) {
 
   const bulanSlug = bulanLabel.toLowerCase().replace(/\s+/g, "-")
   const filename = `kad-penceramah-${namaPenceramah.toLowerCase().replace(/\s+/g, "-")}${bulanSlug ? `-${bulanSlug}` : ""}.png`
-  setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename, isKad: true, namaPenceramah, noTel: pObj?.no_tel || "", bulanLabel, takwimLabel })
+  setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename, isKad: true, noTel: pObj?.no_tel || "",
+    mesej: mesejKad({ nama: namaPenceramah, senarai, bulan: bulanAktif?.bulan, bulanLabel, takwim: takwimLabel, hariIni: isoHariIni() }) })
 }
