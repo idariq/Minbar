@@ -27,6 +27,7 @@ import PilihBulan from "./PilihBulan.jsx"
 import PortalJadual from "./PortalJadual.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 import BarisTugas from "./BarisTugas.jsx"
+import { BarisSeterusnya } from "./PapanHari.jsx"
 import { Papan } from "./PortalSaya.jsx"
 import SayaGanti from "./SayaGanti.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
@@ -92,10 +93,7 @@ function HariIni({ nama, token, pin, jadual }) {
       <TajukHari>Kuliah</TajukHari>
       <KuliahHariIni key={`${kini.iso} ${kini.minit}`} token={token} pin={pin} iso={kini.iso} />
     </section>
-    {depan && <section aria-label="Tugas anda seterusnya" style={jarak}>
-      <TajukHari>Tugas anda: {depan.hari}, {formatTarikh(depan.tarikh)}</TajukHari>
-      <Kumpulan>{depan.kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} />)}</Kumpulan>
-    </section>}
+    {depan && <BarisSeterusnya tajuk="Tugas anda" h={depan} nama={nama} data={bulan.find(b => b.bulan === depan.tarikh.slice(0, 7)).data} style={jarak} />}
   </>
 }
 

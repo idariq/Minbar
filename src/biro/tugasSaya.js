@@ -22,7 +22,17 @@ export const tugasSebulan = (data, nama) => semuaSlot(data).flatMap(s => tugasWa
 export const ayatTugas = t => t.jenis === "diganti" ? `Diganti ${LABEL[t.peranan]} ${t.lain}` : t.jenis === "ganti" ? `Ganti ${LABEL[t.peranan]} ${t.lain}` : LABEL[t.peranan]
 export const ayatRakan = t => t.jenis === "diganti" ? `Anda tidak bertugas sebagai ${t.peranan}` : t.rakan ? `Bersama ${LABEL[LAWAN[t.peranan]]} ${t.rakan}` : ""
 
-/** Kumpul mengikut hari; dalam sehari, waktu yang tugas dan rakannya sama digabungkan ("Semua waktu"). */
+/** ["Subuh", "Zohor"] → "Subuh dan Zohor (2 waktu)"; sehari penuh → "Subuh hingga Isyak (5 waktu)"; satu waktu → "Maghrib". */
+export const ayatWaktu = waktu => waktu.length === 1 ? waktu[0] : `${waktu.length === 5 ? "Subuh hingga Isyak" : `${waktu.slice(0, -1).join(", ")} dan ${waktu[waktu.length - 1]}`} (${waktu.length} waktu)`
+
+/** Tugas sehari dalam ayat pendek, cth. ["Imam, 4 waktu", "Ganti Bilal Yusof, 1 waktu"]; tanpa waktu yang diganti orang lain. */
+export function ringkasTugas(kumpulan) {
+  const kira = new Map()
+  for (const k of kumpulan) if (k.jenis !== "diganti") kira.set(ayatTugas(k), (kira.get(ayatTugas(k)) || 0) + k.waktu.length)
+  return [...kira].map(([ayat, n]) => `${ayat}, ${n} waktu`)
+}
+
+/** Kumpul mengikut hari; dalam sehari, waktu yang tugas dan rakannya sama digabungkan. */
 export function ikutHari(baris) {
   const hari = new Map()
   for (const t of baris) {

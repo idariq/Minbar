@@ -1,41 +1,20 @@
-import { Fragment, useState } from "react"
+import { useState } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { jenisIkon } from "../../biro/ikonPegawai.js"
 import { gayaLabel, gayaMagnet, pudar } from "../../biro/magnet.js"
-import { PERANAN, WARNA_PAPAN, diganti, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
+import { PERANAN, WARNA_PAPAN, warnaMagnet } from "../../biro/pegawai.js"
 import { formatTarikh, hariDari } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
-import { labelBelum, tugasBelumNampak } from "../../biro/paparanAwal.js"
+import { tugasBelumNampak } from "../../biro/paparanAwal.js"
 import { ikutHari } from "../../biro/tugasSaya.js"
-import Helaian from "../../components/ui/Helaian.jsx"
 import IkonPegawai from "../pegawai/IkonPegawai.jsx"
+import { HelaianHari } from "./PapanHari.jsx"
 
 const SEHARI = 5 // waktu solat
 /** Bilangan waktu bertugas (bukan yang diganti orang lain) bagi satu peranan dalam sehari. */
 const bilang = (kumpulan, peranan) => kumpulan.reduce((n, k) => n + (k.peranan === peranan && k.jenis !== "diganti" ? k.waktu.length : 0), 0)
 
 const HARI = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
-
-/** Papan sehari: lima waktu dengan imam dan bilalnya dalam warna magnet. Nama orang lain dipudarkan supaya tugas sendiri terus nampak. */
-function PapanHari({ slot, nama, tim, data }) {
-  return (
-    <div style={{ margin: "0 -8px", display: "grid", gridTemplateColumns: "82px minmax(0, 1fr) minmax(0, 1fr)", gap: 6, color: WARNA_PAPAN.tinta }}>
-      {PERANAN.map(([p, l], i) => <span key={p} aria-hidden="true" style={{ ...gayaLabel("hari", 30), gridColumn: i + 2, fontSize: 16 }}>{l}</span>)}
-      {slot.map(s => <Fragment key={s.id}>
-        <span style={{ ...gayaLabel("waktu", 34), gridColumn: 1, alignSelf: "center", fontSize: 16 }}>{s.waktu}</span>
-        {PERANAN.map(([p, l]) => {
-          const n = s[p], asal = s[`${p}Asal`], ganti = !!n && diganti(s, p), saya = n === nama, warna = warnaMagnet(n, p, tim)
-          return (
-            <span key={p} style={{ ...gayaMagnet(saya ? warna : pudar(warna), ganti), minHeight: 52, padding: "4px 7px", display: "flex", flexDirection: "column", justifyContent: "center", fontSize: 17, lineHeight: 1.25, fontWeight: saya ? "800" : "500" }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 6 }}><IkonPegawai nama={n} peranan={p} tim={tim} saiz={24} /><span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span className="sr-only">{l} </span>{n || (data.awal ? labelBelum(data, p) : "Belum diisi")}</span></span>
-              {ganti && <span style={{ fontSize: 15, fontWeight: "500", overflowWrap: "anywhere" }}>ganti {asal === nama ? "anda" : asal}</span>}
-            </span>
-          )
-        })}
-      </Fragment>)}
-    </div>
-  )
-}
 
 /** Papan sebulan untuk seorang pegawai: susunan, warna dan bentuk papan masjid (Ahad–Sabtu, lima baris; hujung bulan yang berlebihan masuk ke baris pertama),
  *  tetapi hanya tugasnya sendiri. Hari ditekan → papan sehari dalam tetingkap. `baris` = hasil tugasSebulan. */
@@ -49,7 +28,7 @@ export default function PapanSaya({ nama, bulan, baris, kini }) {
   // Hari pertama yang bertugas sebahagian waktu sahaja, untuk contoh dalam penerangan
   const separa = [...hari.values()].map(h => PERANAN.map(([p]) => bilang(h.kumpulan, p)).filter(Boolean)).find(n => n.length === 1 && n[0] < SEHARI)?.[0]
   const nota = { display: "flex", alignItems: "center", gap: 8, margin: "10px 2px 0", fontSize: 16, lineHeight: 1.4, color: C.txtMuted }
-  const bertugas = hari.get(pilih)?.kumpulan.some(k => k.jenis !== "diganti"), adaGanti = baris.some(t => t.jenis !== "tugas")
+  const adaGanti = baris.some(t => t.jenis !== "tugas")
 
   return <>
     <div role="group" aria-label={`Tugas ${bulan.label}`} style={{ margin: "0 -12px", padding: "8px 6px 7px", borderRadius: 16, background: C.card, border: `1px solid ${C.border}`, boxShadow: C.shadow, display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: "6px 4px" }}>
@@ -83,10 +62,6 @@ export default function PapanSaya({ nama, bulan, baris, kini }) {
       {separa && <span><strong style={{ color: C.txt }}>{separa}/{SEHARI}</strong> = {separa} waktu sahaja</span>}
       {adaGanti && <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><span aria-hidden="true" style={{ ...gayaMagnet("white", true), width: 26, height: 20, borderRadius: 6 }} />Penggantian</span>}
     </p>}
-    {pilih && (
-      <Helaian tajuk={`${hariDari(pilih)}, ${formatTarikh(pilih)}`} sub={[pilih === kini.iso && "Hari ini", !bertugas && !belum && "Anda tidak bertugas pada hari ini"].filter(Boolean).join(". ") || undefined} onTutup={() => setPilih(null)}>
-        <PapanHari slot={semuaSlot(bulan.data).filter(s => s.tarikh === pilih)} nama={nama} tim={tim} data={bulan.data} />
-      </Helaian>
-    )}
+    {pilih && <HelaianHari tarikh={pilih} nama={nama} data={bulan.data} hariIni={pilih === kini.iso} onTutup={() => setPilih(null)} />}
   </>
 }

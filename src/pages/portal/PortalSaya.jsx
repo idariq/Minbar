@@ -23,7 +23,7 @@ import TabBaris from "../../components/ui/TabBaris.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import KongsiPdf from "./KongsiPdf.jsx"
 import NotaAwal from "./NotaAwal.jsx"
-import BarisTugas from "./BarisTugas.jsx"
+import PapanHari, { BarisSeterusnya } from "./PapanHari.jsx"
 import PapanSaya from "./PapanSaya.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import SayaGanti from "./SayaGanti.jsx"
@@ -41,13 +41,13 @@ const TAJUK = { hari: "Hari ini", jadual: "Jadual", rekod: "Rekod saya" }
 function HariIni({ nama, saya, isi, kini, onTanda }) {
   const { C } = useTheme()
   const bulanIni = Object.values(isi).find(b => b.bulan === kini.iso.slice(0, 7))
-  const semua = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan)).flatMap(b => tugasSebulan(b.data, nama).map(t => ({ ...t, tim: timData(b.data) })))
+  const semua = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan)).flatMap(b => tugasSebulan(b.data, nama))
   const ini = semua.filter(t => t.tarikh === kini.iso)
   const seterusnya = ikutHari(semua.filter(t => t.tarikh > kini.iso && t.jenis !== "diganti"))[0]
   const bertugas = ini.some(t => t.jenis !== "diganti")
   // Paparan awal: bahagian orang ini mungkin belum siap, jadi jangan katakan dia tidak bertugas
   const belum = b => (b ? tugasBelumNampak(b.data, nama) : []), belumIni = belum(bulanIni)
-  const depan = Object.values(isi).filter(b => b.bulan > kini.iso.slice(0, 7)), nota = seterusnya && Object.values(isi).find(b => b.bulan === seterusnya.tarikh.slice(0, 7))
+  const depan = Object.values(isi).filter(b => b.bulan > kini.iso.slice(0, 7)), bulanSeterusnya = seterusnya && Object.values(isi).find(b => b.bulan === seterusnya.tarikh.slice(0, 7))
   // Noja tiada giliran sendiri, jadi jadual yang dikunci awal tidak mempunyai tugas untuk dipaparkan sehingga bulannya bermula
   const siap = depan.sort((a, b) => a.bulan.localeCompare(b.bulan))[0]
   if (!bulanIni && !seterusnya && siap && belum(siap).length) return <><SayaGanti nama={nama} isi={isi} onTanda={onTanda} /><KeadaanKosong ikon={CalendarDays} mesej={`Jadual ${labelDariBulan(siap.bulan).split(" ")[0]} belum lengkap`} petunjuk={`${ayatBelum(siap.data, belum(siap))} Tugas anda akan dipaparkan di sini sebaik bahagian itu siap.`} /></>
@@ -58,13 +58,14 @@ function HariIni({ nama, saya, isi, kini, onTanda }) {
     {bulanIni && <section aria-label="Tugas hari ini">
       <TajukHari>{bertugas ? "Tugas anda hari ini" : belumIni.length ? "Tugas anda hari ini belum diketahui" : "Anda tidak bertugas hari ini"}</TajukHari>
       <NotaAwal data={bulanIni.data} />
-      {ini.length > 0 && <Kumpulan tonjol={bertugas}>{ikutHari(ini)[0].kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} />)}</Kumpulan>}
+      {ini.length > 0 && <Kumpulan tonjol={bertugas} style={{ padding: "12px 14px" }}><PapanHari tarikh={kini.iso} nama={nama} data={bulanIni.data} /></Kumpulan>}
     </section>}
-    {seterusnya && <section aria-label="Tugas seterusnya" style={{ marginTop: bulanIni ? 26 : 0 }}>
+    {/* Papan dipaparkan sekali sahaja: hari ini jika ada tugas, jika tidak hari tugas seterusnya */}
+    {seterusnya && (ini.length > 0 ? <BarisSeterusnya h={seterusnya} nama={nama} data={bulanSeterusnya.data} style={{ marginTop: 20 }} /> : <section aria-label="Tugas seterusnya" style={{ marginTop: bulanIni ? 26 : 0 }}>
       <TajukHari>Seterusnya: {seterusnya.hari}, {formatTarikh(seterusnya.tarikh)}</TajukHari>
-      {nota !== bulanIni && <NotaAwal data={nota?.data} />}
-      <Kumpulan>{seterusnya.kumpulan.map(k => <BarisTugas key={k.id} t={k} nama={nama} tim={k.tim} />)}</Kumpulan>
-    </section>}
+      {bulanSeterusnya !== bulanIni && <NotaAwal data={bulanSeterusnya.data} />}
+      <Kumpulan style={{ padding: "12px 14px" }}><PapanHari tarikh={seterusnya.tarikh} nama={nama} data={bulanSeterusnya.data} /></Kumpulan>
+    </section>)}
     {!seterusnya && ![bulanIni, ...depan].some(b => belum(b).length) && <p style={{ margin: "14px 2px 0", fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}>{saya === "Noja" ? "Tiada waktu ganti selepas ini setakat jadual yang ada." : "Tiada tugas selepas ini dalam jadual yang ada."}</p>}
   </>
 }
