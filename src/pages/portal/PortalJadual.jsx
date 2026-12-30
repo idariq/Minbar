@@ -1,40 +1,42 @@
+import { useState } from "react"
+import { CalendarDays } from "lucide-react"
 import { TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
+import PilihHari from "../../components/PilihHari.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import { useBulanPortal } from "./useBulanPortal.js"
 import KuliahPortal from "./KuliahPortal.jsx"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
-import { tarikhPenuh, tarikhKeISO } from "../../biro/tarikh.js"
+import { hariDari, mingguBulan, tambahHari, tarikhKeISO, tarikhPenuh } from "../../biro/tarikh.js"
 import { isoHariIni } from "../../biro/ringkasan.js"
-import { BookOpen } from "lucide-react"
 
-// Buka terus pada hari ini (kepala skrin melekat di atas)
-const keHariIni = el => { if (el) { el.style.scrollMarginTop = "100px"; el.scrollIntoView({ block: "start" }) } }
-
-/** Jadual kuliah — baca sahaja (tanpa kadar/agihan; data ditapis di pelayan). */
+/** Jadual kuliah: baca sahaja (tanpa kadar/agihan; data ditapis di pelayan), satu minggu pada satu masa seperti aplikasi. */
 export default function PortalJadual({ token, pin }) {
   const { C } = useTheme()
-  const { senarai, id, setId, bulan, ralat, cuba } = useBulanPortal("portal_jadual", token, pin)
-  const hari = isoHariIni()
-  // Dikumpul ikut hari, mengikut turutan tarikh (kuliah tanpa tarikh di hujung)
-  const hariKuliah = []
-  if (bulan) {
-    const semua = (bulan.data.minggu || []).flatMap(m => m.slots || []).filter(s => !s.ditangguhJadual).map(s => ({ s, iso: tarikhKeISO(s.tarikh, bulan.bulan) }))
-    semua.sort((a, b) => (a.iso || "9").localeCompare(b.iso || "9") || (WAKTU_SORT[a.s.waktu] ?? 9) - (WAKTU_SORT[b.s.waktu] ?? 9))
-    for (const { s, iso } of semua) {
-      const kunci = iso || `${s.hari}-${s.tarikh}`
-      if (hariKuliah[hariKuliah.length - 1]?.kunci !== kunci) hariKuliah.push({ kunci, iso, tarikh: s.tarikh, hari: s.hari, slots: [] })
-      hariKuliah[hariKuliah.length - 1].slots.push(s)
-    }
-  }
+  const { senarai, id, setId, bulan: rekod, ralat, cuba } = useBulanPortal("portal_jadual", token, pin)
+  const [pilih, setPilih] = useState({}) // { id, hari }: hari yang dipilih, sah untuk bulan itu sahaja
+  const hariIni = isoHariIni()
+
+  const bulan = rekod?.bulan
+  const akhir = b => `${b}-${new Date(+b.slice(0, 4), +b.slice(5), 0).getDate()}`
+  const hari = !bulan ? "" : pilih.id === id ? pilih.hari : hariIni.startsWith(bulan) ? hariIni : `${bulan}-01`
+  const bukaBulan = (b, { posisi } = {}) => { setPilih(posisi === "akhir" ? { id: b.id, hari: mingguBulan(akhir(b.bulan)).dari } : {}); setId(b.id) }
+  const sebelah = arah => { const urut = [...senarai].sort((a, b) => a.bulan.localeCompare(b.bulan)), i = urut.findIndex(b => b.id === id); return i < 0 ? undefined : urut[i + arah] }
+
+  const semua = (rekod?.data.minggu || []).flatMap(m => m.slots || []).filter(s => !s.ditangguhJadual).map(slot => ({ slot, iso: tarikhKeISO(slot.tarikh, bulan) || "" }))
+    .sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9))
+  const pada = iso => semua.filter(x => x.iso === iso)
+  const agenda = !hari ? [] : [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(mingguBulan(hari).dari, n)).filter(h => h.startsWith(bulan) && h >= hari).map(iso => ({ iso, item: pada(iso) })).filter(g => g.item.length)
+  const lain = semua.filter(x => !x.iso.startsWith(bulan)) // tiada tarikh, atau tarikh di luar bulan ini
+  const keping = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map((x, i) => <KuliahPortal key={x.slot.id || i} s={x.slot} penceramah={rekod.data.penceramah} />)}</div>
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-      <BarTajuk tajuk="Jadual kuliah" sub="Masjid Parit Setongkat" />
+      <BarTajuk tajuk="Kuliah" sub="Jadual kuliah" />
       <div style={{ padding: "8px 20px 32px" }}>
         {ralat && (
           <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45, marginBottom: 14 }}>
@@ -42,19 +44,20 @@ export default function PortalJadual({ token, pin }) {
           </div>
         )}
         {!senarai && !ralat && <SkeSenarai />}
-        {senarai && !senarai.length && <KeadaanKosong ikon={BookOpen} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini apabila disediakan." />}
-        {senarai?.length > 0 && <div style={{ marginBottom: 14 }}><PilihBulan senarai={senarai} nilai={id} onUbah={setId} /></div>}
-        {senarai?.length > 0 && !bulan && !ralat && <SkeSenarai />}
-        {hariKuliah.map(h => (
-          <section key={h.kunci} ref={h.iso === hari ? keHariIni : undefined} style={{ marginTop: 20 }}>
-            <TajukHari hariIni={h.iso === hari}>{[h.hari, tarikhPenuh(h.tarikh)].filter(Boolean).join(", ")}</TajukHari>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>
-              {h.slots.map((s, i) => (
-                <KuliahPortal key={s.id || i} s={s} />
-              ))}
-            </div>
-          </section>
-        ))}
+        {senarai && !senarai.length && <KeadaanKosong ikon={CalendarDays} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini apabila disediakan." />}
+        {senarai?.length > 0 && <div style={{ marginBottom: 12 }}><PilihBulan senarai={senarai} nilai={id} onUbah={b => bukaBulan({ id: b })} /></div>}
+        {senarai?.length > 0 && !rekod && !ralat && <SkeSenarai />}
+        {rekod && <>
+          <PilihHari {...{ bulan, hari, hariIni, pada, sebelah }} onHari={h => setPilih({ id, hari: h })} onBulan={bukaBulan} rekodIni={senarai.find(b => b.bulan === hariIni.slice(0, 7))} />
+          {agenda.map(({ iso, item }) => (
+            <section key={iso} style={{ marginTop: 20 }}>
+              <TajukHari hariIni={iso === hariIni}>{hariDari(iso)}, {tarikhPenuh(iso)}</TajukHari>
+              {keping(item)}
+            </section>
+          ))}
+          {!agenda.length && <p style={{ margin: "26px 0", textAlign: "center", fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}>Tiada kuliah dari {hariDari(hari)} hingga akhir minggu ini.</p>}
+          {lain.length > 0 && <section style={{ marginTop: 20 }}><TajukHari>Tarikh belum ditetapkan</TajukHari>{keping(lain)}</section>}
+        </>}
       </div>
     </div>
   )

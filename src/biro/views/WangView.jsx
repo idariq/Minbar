@@ -1,11 +1,12 @@
 import { useState } from "react"
-import { ArrowDownLeft, ArrowUpRight, CheckCheck, ChevronDown, ChevronUp, Eye, FileText, Link2, Plus, Wallet } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, CheckCheck, Eye, FileText, Link2, Plus, Wallet } from "lucide-react"
 import { Kumpulan, PetakIkon } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import DuaButang from "../../components/ui/DuaButang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import BarisBulan from "../../components/BarisBulan.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import KadRingkasan from "../../components/kewangan/KadRingkasan.jsx"
 import BarisKuliah from "./BarisKuliah.jsx"
 import HelaianAgihan from "./HelaianAgihan.jsx"
 import HelaianKuliah from "./HelaianKuliah.jsx"
@@ -13,7 +14,7 @@ import { HelaianBukaan, HelaianTerima } from "./HelaianTerima.jsx"
 import { KADAR_HELWA, ringkasHelwa } from "../helwa.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { ramalLejar } from "../lejar.js"
-import { belumLepas, ringkasWang, rm } from "../ringkasan.js"
+import { belumLepas, ringkasWang } from "../ringkasan.js"
 import { butiranSlot, labelKelas, perluBatal } from "../slot.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
@@ -36,7 +37,6 @@ export default function WangView(p) {
   const { C } = useTheme()
   const { baki, bakiLaluTotal, bendahariToken, bukaSenarai, bulanAktif, bulanSebelah, data, helai, janaLaporanPDF, kemas, laporanLoading, lejar, onPautan, penceramahList, sahkan, setHelai, setPratontonBendahari, slotPermulaan, statusSimpan, teksSimpan, totalAgihan, totalDibayar, totalGanjak, tukarBulan } = p
   const [semuaRekod, setSemuaRekod] = useState(false)
-  const [kiraBuka, setKiraBuka] = useState(false)
   const [helwaBuka, setHelwaBuka] = useState(false)
 
   const bulan = bulanAktif.bulan
@@ -99,17 +99,7 @@ export default function WangView(p) {
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 20px 28px" }}>
       <BarisBulan label={bulanAktif.label} sebelah={bulanSebelah} onTukar={b => tukarBulan(b)} onSenarai={bukaSenarai} style={{ margin: "2px auto 14px" }} />
 
-      <section aria-label={utama.label} style={{ background: kurang ? C.warningLt : C.rona.hijau[0], margin: "0 -6px", border: "4px solid white", borderRadius: 26, padding: "18px 20px 8px", boxShadow: "0 6px 16px rgba(15,35,64,0.22)" }}>
-        <div style={{ fontSize: 16, fontWeight: "700", color: C.txt }}>{utama.label}</div>
-        <div style={{ fontSize: 44, fontWeight: "800", letterSpacing: "-0.03em", lineHeight: 1.15, fontVariantNumeric: "tabular-nums", color: kurang ? C.warningTxt : C.rona.hijau[1] }}>{rm(utama.jumlah)}</div>
-        {ramalan && <p style={{ margin: "8px 0 0", fontSize: 16, lineHeight: 1.45, fontWeight: "600", color: ramalan.amaran && kurang ? C.warningTxt : C.txt }}>{ramalan.teks}</p>}
-        <button type="button" onClick={() => setKiraBuka(v => !v)} aria-expanded={kiraBuka} style={{ ...pautan, marginTop: 4, color: C.txt }}>Cara dikira {kiraBuka ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</button>
-        {kiraBuka && (
-          <dl style={{ margin: "0 0 12px", display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 12px", fontSize: 15, lineHeight: 1.4, color: C.txt }}>
-            {kira.map(([l, n, tebal]) => [<dt key={l} style={{ fontWeight: tebal ? "800" : "500" }}>{l}</dt>, <dd key={`${l}-n`} style={{ margin: 0, textAlign: "right", fontWeight: tebal ? "800" : "600", fontVariantNumeric: "tabular-nums" }}>{rm(n)}</dd>])}
-          </dl>
-        )}
-      </section>
+      <KadRingkasan label={utama.label} nilai={utama.jumlah} {...{ kurang, kira }} nota={ramalan?.teks} notaAmaran={ramalan?.amaran && kurang} />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, margin: "14px 0 0" }}>
         {lejar ? <Butang ikon={Plus} onClick={() => setHelai({ jenis: "serahan" })} style={butang}>Terima wang</Butang>

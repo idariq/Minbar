@@ -32,7 +32,7 @@ function ambilLaporan(token, pin, portal, bulanId) {
   return supabase.rpc("get_laporan_bendahari", bulanId ? { p_token: token, p_bulan_id: bulanId } : { p_token: token })
 }
 
-export default function LaporanBendahari({ token, onAdminLogin, pratonton = false, portal = false, pin = null }) {
+export default function LaporanBendahari({ token, onAdminLogin, pratonton = false, portal = false, pin = null, tajuk }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const [status, setStatus] = useState("loading") // loading | valid | invalid
@@ -119,7 +119,7 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
   // Rangka: dalam pratonton admin dan portal, kepala skrin datang daripada luar atau BarTajuk di sini
   const rangka = isi => (
     <div style={{ background: C.bg, minHeight: pratonton ? 0 : "100svh" }}>
-      {!pratonton && <BarTajuk tajuk="Laporan kewangan" sub={data?.masjid || "Biro Pendidikan dan Dakwah"} />}
+      {!pratonton && <BarTajuk tajuk={tajuk || "Laporan kewangan"} sub={tajuk ? "Laporan kewangan" : data?.masjid || "Biro Pendidikan dan Dakwah"} />}
       <div style={{ padding: "8px 20px 40px" }}>{isi}</div>
     </div>
   )

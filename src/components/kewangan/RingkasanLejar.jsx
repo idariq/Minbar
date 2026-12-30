@@ -4,7 +4,7 @@ import KadRingkasan from "./KadRingkasan.jsx"
 export default function RingkasanLejar({ lejar, dilapor, jumlah, pdf }) {
   const berhutang = lejar.tuntutanAkhir > 0
   return (
-    <KadRingkasan {...{ dilapor, jumlah, pdf }}
+    <KadRingkasan {...{ dilapor, jumlah, pdf }} kurang={berhutang || lejar.bakiAkhir < 0}
       label={berhutang ? "Tuntutan kepada bendahari" : "Duit di tangan"} nilai={berhutang ? lejar.tuntutanAkhir : lejar.bakiAkhir}
       nota={berhutang ? `Saguhati didahulukan dengan wang sendiri. Duit di tangan RM ${lejar.bakiAkhir}.` : null}
       kira={[
