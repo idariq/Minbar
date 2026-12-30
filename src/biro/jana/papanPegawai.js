@@ -4,6 +4,7 @@ import { NAMA_WAKTU, PERANAN, WARNA_PAPAN, diganti, kuota, semuaSlot, warnaMagne
 import { timData } from "../timPegawai.js"
 import { belumNampak } from "../paparanAwal.js"
 import { jenisIkon, lukisIkon } from "../ikonPegawai.js"
+import { importSelamat } from "../../importSelamat.js"
 import { muatImej } from "./foto.js"
 import { BLN, FON, KELABU, MERAH, lukisLogo, pastikanFon, penulis } from "./kertas.js"
 
@@ -31,19 +32,23 @@ export function letakHari(bulan, iso) {
   return { x: UKURAN.kiri + (c + 0.5) * (L - TEPI - UKURAN.kiri) / 7, y: UKURAN.atas + (r + 0.5) * (UKURAN.bawah - UKURAN.atas) / minggu.length }
 }
 
-/** Lukis papan sebulan. `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
-export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, hariIni, tajuk = "Jadual Imam dan Bilal" }) {
+/** "Jadual Imam", "Jadual Bilal" atau "Jadual Imam dan Bilal". */
+const tajukPapan = hanya => `Jadual ${PERANAN.filter(([p]) => !hanya || p === hanya).map(([, l]) => l).join(" dan ")}`
+
+/** Lukis papan sebulan. `hanya` = "imam" atau "bilal" untuk satu bahagian sahaja (nama mendapat seluruh lebar hari). `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
+export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, hariIni, hanya, tajuk = tajukPapan(hanya) }) {
   const data = asal ? { tim: semasa.tim, minggu: [{ slots: semuaSlot(semasa).map(s => ({ ...s, imam: s.imamAsal, bilal: s.bilalAsal })) }] } : semasa
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), tulis = penulis(ctx)
   canvas.width = L; canvas.height = T
   const label = labelBulan(bulan), tim = timData(data)
+  const peranan = PERANAN.filter(([p]) => !hanya || p === hanya), satu = peranan.length === 1, saizNama = satu ? 36 : 31, ikon = satu ? 37 : 34
   const magnet = (nama, peranan) => warnaMagnet(nama, peranan, tim)
   const cari = new Map(semuaSlot(data).map(s => [`${s.tarikh} ${s.waktu}`, s]))
   const kotak = (x, y, l, t, warna, garis, tebal = 2, j = 8) => { ctx.beginPath(); ctx.roundRect(x, y, l, t, j); ctx.fillStyle = warna; ctx.fill(); if (garis) { ctx.strokeStyle = garis; ctx.lineWidth = tebal; ctx.stroke() } }
   // Nama dikecilkan hingga muat sebaris; nama yang masih panjang dipotong dengan "…"
   const nama = (teks, cx, cy, had) => {
-    let s = 31, t = teks
+    let s = saizNama, t = teks
     const lebar = () => { ctx.font = `800 ${s}px ${FON}`; return ctx.measureText(t).width }
     while (s > 22 && lebar() > had) s--
     while (t.length > 2 && lebar() > had) t = `${t.replace(/…$/, "").slice(0, -1)}…`
@@ -56,13 +61,13 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   tulis(masjid, TEPI + 112, 106, 600, 30, KELABU)
   if (draf || data.awal) { kotak(L - TEPI - 300, 28, 300, 72, "#fff3cd", "#8a5a00", 3, 36); tulis(data.awal ? "Belum dikunci" : "Belum muktamad", L - TEPI - 150, 75, 800, 32, "#6b4500", "center") }
 
-  const gx = TEPI + LAJUR_WAKTU, lajur = (L - TEPI - gx) / 7, gy = KEPALA + BAR_HARI
+  const gx = TEPI + LAJUR_WAKTU, lajur = (L - TEPI - gx) / 7, gy = KEPALA + (satu ? 52 : BAR_HARI) // satu bahagian: tiada baris "Imam / Bilal"
   const minggu = barisPapan(bulan), baris = (T - gy - KAKI) / minggu.length, tarikhT = 46, petak = (baris - tarikhT - 10) / 5
   HARI.forEach((h, i) => {
     const x = gx + i * lajur
     kotak(x + 6, KEPALA, lajur - 12, 40, WARNA_PAPAN.hari, TINTA)
     tulis(h, x + lajur / 2, KEPALA + 31, 800, 30, TINTA, "center")
-    PERANAN.forEach(([, l], k) => tulis(l, x + lajur * (k ? 0.75 : 0.25), KEPALA + 68, 700, 24, KELABU, "center"))
+    if (!satu) peranan.forEach(([, l], k) => tulis(l, x + lajur * (k ? 0.75 : 0.25), KEPALA + 68, 700, 24, KELABU, "center"))
   })
 
   const tindih = []
@@ -78,14 +83,14 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
       kotak(x + 6, y + 6, lajur - 12, tarikhT - 10, kini ? WARNA_PAPAN.kini : WARNA_PAPAN.tarikh, TINTA)
       tulis(kini ? `${h}  Hari ini` : String(h), x + lajur / 2, y + 34, 800, 30, kini ? "#ffffff" : TINTA, "center")
       NAMA_WAKTU.forEach((w, i) => {
-        const s = cari.get(`${bulan}-${String(h).padStart(2, "0")} ${w}`), py = y + tarikhT + i * petak + 3, pl = lajur / 2 - 9
-        PERANAN.forEach(([p], k) => {
+        const s = cari.get(`${bulan}-${String(h).padStart(2, "0")} ${w}`), py = y + tarikhT + i * petak + 3, pl = satu ? lajur - 12 : lajur / 2 - 9
+        peranan.forEach(([p], k) => {
           const px = x + 6 + k * (lajur / 2 - 3), n = s?.[p], sama = n && draf && s.imam === s.bilal, ganti = n && diganti(s, p)
           if (!n) { ctx.setLineDash([6, 6]); kotak(px, py, pl, petak - 6, "#ffffff", "#b6bcc6"); ctx.setLineDash([]); return }
           if (sama) tindih.push([px, py, pl])
           kotak(px, py, pl, petak - 6, magnet(n, p), TINTA, ganti ? 6 : 2)
           const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0
-          if (jenis) lukisIkon(ctx, jenis, px + 3, py + (petak - 6 - 34) / 2, 34, TINTA)
+          if (jenis) lukisIkon(ctx, jenis, px + (satu ? 14 : 3), py + (petak - 6 - ikon) / 2, ikon, TINTA)
           nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12)
         })
       })
@@ -99,7 +104,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
 
   // Kaki: bilangan waktu setiap orang (dibanding dengan papan) dan petunjuk bingkai
   let x = TEPI; const ky = T - KAKI + 28
-  for (const [p, l] of PERANAN) {
+  for (const [p, l] of peranan) {
     tulis(l, x, ky + 36, 800, 30, TINTA); x += ctx.measureText(l).width + 14
     if (belumNampak(data).includes(p)) { tulis("belum siap", x, ky + 35, 600, 28, KELABU); x += ctx.measureText("belum siap").width + 36; continue }
     for (const k of kuota(data, p)) {
@@ -109,7 +114,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
     }
     x += 26
   }
-  const nota = tindih.length ? ["Nama imam dan bilal sama", MERAH] : semuaSlot(data).some(s => PERANAN.some(([p]) => diganti(s, p))) ? ["Pengganti", TINTA] : null
+  const nota = tindih.length ? ["Nama imam dan bilal sama", MERAH] : semuaSlot(data).some(s => peranan.some(([p]) => diganti(s, p))) ? ["Pengganti", TINTA] : null
   if (nota) { tulis(nota[0], L - TEPI, ky + 35, 700, 28, nota[1], "right"); const lb = ctx.measureText(nota[0]).width; kotak(L - TEPI - lb - 66, ky + 6, 50, 38, "#fff", nota[1], 6) }
 
   return canvas
@@ -117,6 +122,16 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
 
 /** Gambar papan untuk pratonton, muat turun dan kongsi. */
 export async function janaPapanPegawai(butiran) {
-  const canvas = await lukisPapan(butiran), label = labelBulan(butiran.bulan)
-  return { dataUrl: canvas.toDataURL("image/png"), filename: `Jadual Imam dan Bilal ${label}.png`, tajuk: `Jadual imam dan bilal ${label}`, lebar: true }
+  const canvas = await lukisPapan(butiran), label = labelBulan(butiran.bulan), nama = tajukPapan(butiran.hanya)
+  return { dataUrl: canvas.toDataURL("image/png"), filename: `${nama} ${label}.png`, tajuk: `${nama[0]}${nama.slice(1).toLowerCase()} ${label}`, lebar: true }
+}
+
+/** Papan yang sama sebagai PDF A4 melintang satu helai. `dijana` = ayat tarikh dan masa di bawah papan, supaya salinan lama mudah dikenali. */
+export async function janaPdfPapan(butiran, dijana) {
+  const [canvas, { jsPDF }] = await Promise.all([lukisPapan(butiran), importSelamat(() => import("jspdf"))])
+  const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" }), lebar = 279, x = (297 - lebar) / 2
+  pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", x, 5, lebar, lebar * T / L)
+  pdf.setFontSize(10); pdf.setTextColor(74, 85, 104)
+  pdf.text(dijana, 297 - x - lebar * TEPI / L, 206, { align: "right" })
+  return new File([pdf.output("blob")], `${tajukPapan(butiran.hanya)} ${labelBulan(butiran.bulan)}${butiran.data.awal ? " (belum dikunci)" : ""}.pdf`, { type: "application/pdf" })
 }

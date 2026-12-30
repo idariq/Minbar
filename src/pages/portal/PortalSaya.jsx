@@ -8,7 +8,7 @@ import { PERANAN, gantiBerkira, prestasi } from "../../biro/pegawai.js"
 import { formatTarikh, hariDari } from "../../biro/tarikh.js"
 import { labelDariBulan } from "../../biro/kosong.js"
 import { BULAN_MULA_RANCANGAN, timData } from "../../biro/timPegawai.js"
-import { ayatBelum, tugasBelumNampak } from "../../biro/paparanAwal.js"
+import { ayatBelum, belumNampak, tugasBelumNampak } from "../../biro/paparanAwal.js"
 import { ikutHari, jawatanOrang, perananOrang, tugasSebulan } from "../../biro/tugasSaya.js"
 import PratontonPoster from "../../biro/views/PratontonPoster.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
@@ -21,6 +21,7 @@ import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
+import KongsiPdf from "./KongsiPdf.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 import BarisTugas from "./BarisTugas.jsx"
 import PapanSaya from "./PapanSaya.jsx"
@@ -82,24 +83,32 @@ function JadualSaya({ nama, bulan, kini }) {
   </>
 }
 
-/** Gambar papan sebulan, tekan untuk membesarkan. */
+/** Gambar papan sebulan, tekan untuk membesarkan. Boleh dipilih imam atau bilal sahaja; jika satu bahagian sahaja yang siap, ia terus dipaparkan sendiri. */
 export function Papan({ bulan }) {
   const { C } = useTheme()
-  const [papan, setPapan] = useState(null) // { bulan, poster } atau { bulan, gagal }
+  const [papan, setPapan] = useState(null) // { bulan, hanya, poster } atau { bulan, hanya, gagal }
+  const [pilih, setPilih] = useState("semua")
+  const belum = belumNampak(bulan.data), tiada = belum.length === PERANAN.length
+  const hanya = belum.length ? PERANAN.map(([p]) => p).find(p => !belum.includes(p)) : pilih === "semua" ? undefined : pilih
   const [buka, setBuka] = useState(false)
   useEffect(() => {
+    if (tiada) return undefined
     let batal = false
-    janaPapanPegawai({ bulan: bulan.bulan, data: bulan.data }).then(poster => { if (!batal) setPapan({ bulan, poster }) }, () => { if (!batal) setPapan({ bulan, gagal: true }) })
+    janaPapanPegawai({ bulan: bulan.bulan, data: bulan.data, hanya }).then(poster => { if (!batal) setPapan({ bulan, hanya, poster }) }, () => { if (!batal) setPapan({ bulan, hanya, gagal: true }) })
     return () => { batal = true }
-  }, [bulan])
-  const siap = papan?.bulan === bulan ? papan : null
-  if (!siap) return <p role="status" style={{ fontSize: 16, color: C.txtMuted }}>Papan sedang disediakan…</p>
-  if (siap.gagal) return <p role="alert" style={{ fontSize: 16, lineHeight: 1.45, color: C.danger }}>Papan tidak dapat dipaparkan. Semak sambungan internet, kemudian buka semula.</p>
+  }, [bulan, hanya, tiada])
+  if (tiada) return <KeadaanKosong ikon={CalendarDays} mesej="Papan belum boleh dilihat" petunjuk="Papan akan dipaparkan di sini sebaik bahagian imam atau bilal siap." />
+  const siap = papan?.bulan === bulan && papan.hanya === hanya ? papan : null
+  const pilihan = !belum.length && <TabBaris besar label="Bahagian papan" aktif={pilih} onTukar={setPilih} tab={[{ kunci: "semua", label: "Semua" }, ...PERANAN.map(([kunci, label]) => ({ kunci, label }))]} style={{ margin: "0 0 14px" }} />
+  if (!siap) return <>{pilihan}<p role="status" style={{ fontSize: 16, color: C.txtMuted }}>Papan sedang disediakan…</p></>
+  if (siap.gagal) return <>{pilihan}<p role="alert" style={{ fontSize: 16, lineHeight: 1.45, color: C.danger }}>Papan tidak dapat dipaparkan. Semak sambungan internet, kemudian buka semula.</p></>
   return <>
+    {pilihan}
     <button type="button" onClick={() => setBuka(true)} aria-label="Besarkan papan" style={{ display: "block", width: "100%", padding: 0, border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", background: "white", cursor: "pointer" }}>
       <img src={siap.poster.dataUrl} alt={siap.poster.tajuk} style={{ display: "block", width: "100%" }} />
     </button>
     <Butang ikon={Maximize2} onClick={() => setBuka(true)} style={{ marginTop: 14 }}>Besarkan papan</Butang>
+    <KongsiPdf bulan={bulan} hanya={hanya} />
     {buka && <PratontonPoster poster={siap.poster} onTutup={() => setBuka(false)} />}
   </>
 }
