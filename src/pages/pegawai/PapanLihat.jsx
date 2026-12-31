@@ -27,8 +27,8 @@ function PetunjukWarna({ data }) {
   )
 }
 
-/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. `onPenuh` = lihat dan muat turun. */
-export default function PapanLihat({ data, bulan, hariIni, onPenuh }) {
+/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Muat turun melalui butang "Kongsi", bukan dengan menekan papan. */
+export default function PapanLihat({ data, bulan, hariIni }) {
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
   const bekas = useRef(null), url = hasil?.url
@@ -60,9 +60,9 @@ export default function PapanLihat({ data, bulan, hariIni, onPenuh }) {
         <div aria-hidden="true" style={{ position: "sticky", left: 0, width: 0, height: 0, zIndex: 1, pointerEvents: "none" }}>
           <div style={keping(0, atas, kiri, bawah - atas)}><img src={url} alt="" style={gambar(0, atas)} /></div>
         </div>
-        <button type="button" onClick={onPenuh} aria-label="Besarkan papan" style={{ ...keping(0, kepala, L, tamat - kepala), padding: 0, border: "none", cursor: "zoom-in" }}>
+        <div style={keping(0, kepala, L, tamat - kepala)}>
           <img src={url} alt="Papan imam dan bilal sebulan" style={gambar(0, kepala)} />
-        </button>
+        </div>
       </div>
     </div>
     <PetunjukWarna data={data} />
