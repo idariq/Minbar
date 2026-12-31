@@ -49,6 +49,12 @@ masing-masing (`src/pages/portal/IsiJadual.jsx`). Isian disimpan sendiri, dan ha
 menggabungkan kerja serentak, termasuk dengan pentadbir. "Tandakan siap" disimpan dalam `data.siap`; hanya pentadbir boleh mengunci.
 SQL: `supabase/migrations/00000020_isi_jadual.sql` (jalankan manual).
 
+**"Tidak dapat bertugas":** pegawai yang bergiliran menanda sendiri, di pautan peribadi (Hari ini), hari atau waktu yang dia tidak dapat bertugas
+bulan ini atau bulan hadapan, walaupun jadualnya belum dibuka. Dia ditanya dahulu sama ada Imam 1 atau Bilal 1 sudah dimaklumkan, dengan mesej
+WhatsApp siap jika belum. Imam 1 dan Bilal 1 tidak boleh meletakkan namanya pada waktu itu atau menandakan bahagian itu siap selagi namanya masih ada di situ;
+pentadbir diberi amaran sahaja. Tandaan ditutup apabila bahagiannya ditanda siap atau jadual dikunci. Kod: `src/biro/tidakDapat.js`,
+`src/pages/portal/TidakDapat.jsx`. SQL: `supabase/migrations/00000027_tidak_dapat_bertugas.sql` (jalankan manual).
+
 **Tukar tugas:** dua pegawai dalam peranan yang sama boleh bertukar waktu yang sama banyak dalam bulan yang sudah dikunci. Pegawai
 merekodnya sendiri di pautan peribadi (Jadual → tekan hari → Tukar tugas; waktu yang belum tiba sahaja) selepas ditanya sama ada sudah
 berbincang; tiada kelulusan pihak kedua. Biro melihat dan boleh membatalkannya di tab Rekod. Bukan penggantian:
