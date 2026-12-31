@@ -2,7 +2,7 @@ import { useState } from "react"
 import { CalendarDays } from "lucide-react"
 import { TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import BarTajuk from "../../components/layout/BarTajuk.jsx"
+import BarTajuk, { ButangTajuk } from "../../components/layout/BarTajuk.jsx"
 import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import PilihHari from "../../components/PilihHari.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
@@ -14,8 +14,9 @@ import { WAKTU_SORT } from "../../biro/konstanta.js"
 import { hariDari, mingguBulan, tambahHari, tarikhKeISO, tarikhPenuh } from "../../biro/tarikh.js"
 import { isoHariIni } from "../../biro/ringkasan.js"
 
-/** Jadual kuliah: baca sahaja (tanpa kadar/agihan; data ditapis di pelayan), satu minggu pada satu masa seperti aplikasi. */
-export default function PortalJadual({ token, pin }) {
+/** Jadual kuliah: baca sahaja (tanpa kadar/agihan; data ditapis di pelayan), satu minggu pada satu masa seperti aplikasi.
+ *  `onPoster({ rekod, slot? })` = buka poster satu kuliah, atau Kongsi (pautan Pengerusi sahaja). */
+export default function PortalJadual({ token, pin, onPoster }) {
   const { C } = useTheme()
   const { senarai, id, setId, bulan: rekod, ralat, cuba } = useBulanPortal("portal_jadual", token, pin)
   const [pilih, setPilih] = useState({}) // { id, hari }: hari yang dipilih, sah untuk bulan itu sahaja
@@ -32,11 +33,11 @@ export default function PortalJadual({ token, pin }) {
   const pada = iso => semua.filter(x => x.iso === iso)
   const agenda = !hari ? [] : [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(mingguBulan(hari).dari, n)).filter(h => h.startsWith(bulan) && h >= hari).map(iso => ({ iso, item: pada(iso) })).filter(g => g.item.length)
   const lain = semua.filter(x => !x.iso.startsWith(bulan)) // tiada tarikh, atau tarikh di luar bulan ini
-  const keping = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map((x, i) => <KuliahPortal key={x.slot.id || i} s={x.slot} penceramah={rekod.data.penceramah} />)}</div>
+  const keping = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map((x, i) => <KuliahPortal key={x.slot.id || i} s={x.slot} penceramah={rekod.data.penceramah} onClick={onPoster && (() => onPoster({ rekod, slot: x.slot }))} />)}</div>
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-      <BarTajuk tajuk="Kuliah" sub="Jadual kuliah" />
+      <BarTajuk tajuk="Kuliah" sub="Jadual kuliah" kanan={onPoster && rekod && <ButangTajuk onClick={() => onPoster({ rekod })}>Kongsi</ButangTajuk>} />
       <div style={{ padding: "8px 20px 32px" }}>
         {ralat && (
           <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45, marginBottom: 14 }}>

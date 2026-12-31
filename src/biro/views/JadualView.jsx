@@ -1,10 +1,8 @@
 import { useState } from "react"
-import { CalendarDays, MoonStar, ChevronRight, FileText, Image, Megaphone, MessageCircle, Plus, Users } from "lucide-react"
-import { PetakIkon, TajukHari } from "../../components/ui/Kumpulan.jsx"
+import { CalendarDays, MoonStar, FileText, Image, Megaphone, MessageCircle, Plus, Users } from "lucide-react"
+import { TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { BarisPilih } from "../../components/ui/Borang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
-import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import BarisBulan from "../../components/BarisBulan.jsx"
 import BarTajuk, { ButangTajuk } from "../../components/layout/BarTajuk.jsx"
 import PilihHari from "../../components/PilihHari.jsx"
@@ -12,7 +10,7 @@ import KepingKuliah from "./KepingKuliah.jsx"
 import BorangProgram from "./BorangProgram.jsx"
 import BorangSlot from "./BorangSlot.jsx"
 import HelaianKuliah from "./HelaianKuliah.jsx"
-import { julatMinggu, mingguJadual } from "../jana/jadualWa.js"
+import { BarisKongsi, PilihMingguWa } from "./Kongsi.jsx"
 import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { AMARAN_BIASA, gambarSlot, jadiBesar, jadiBiasa } from "../programBesar.js"
@@ -61,18 +59,10 @@ export default function JadualView(p) {
     setDraf(null)
   }
 
-  const kiniDalam = m => hariIni >= m.dari && hariIni <= m.hingga
-  // Minggu ini di atas sekali, kemudian minggu lain ikut turutan
-  const mingguWa = helai?.jenis === "wa" ? mingguJadual(data, bulan).sort((a, b) => kiniDalam(b) - kiniDalam(a) || a.ke - b.ke) : []
-
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} tindih={perluBatal(x.slot, data, bulan)} {...butiranSlot(x.slot, penceramahList)} gambarUrl={gambarSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
-  const barisKongsi = (kunci, Ikon, tajuk, huraian, klik) => (
-    <button key={kunci} type="button" onClick={klik} disabled={!!menjana} style={{ width: "100%", minHeight: 68, display: "flex", alignItems: "center", gap: 14, padding: "10px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer", opacity: menjana && menjana !== kunci ? 0.45 : 1 }}>
-      <PetakIkon ikon={Ikon} rona={{ wa: "hijau", a2: "biru", kad: "ungu", asar: "jingga", pdf: "kuning" }[kunci]} />
-      <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, fontWeight: "700" }}>{tajuk}</span><span style={{ display: "block", fontSize: 14, color: C.txtMuted }}>{menjana === kunci ? "Sedang dijana…" : huraian}</span></span>
-      <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
-    </button>
+  const barisKongsi = (kunci, ikon, tajuk, huraian, klik) => (
+    <BarisKongsi key={kunci} {...{ kunci, ikon, tajuk, huraian, menjana }} rona={{ wa: "hijau", a2: "biru", kad: "ungu", asar: "jingga", pdf: "kuning" }[kunci]} onClick={klik} />
   )
 
   return (
@@ -123,17 +113,7 @@ export default function JadualView(p) {
           <p style={{ margin: 0, display: "flex", gap: 10, fontSize: 14, lineHeight: 1.45, color: C.txtMuted }}><Image size={20} aria-hidden="true" style={{ flexShrink: 0 }} /> Untuk poster, tekan kuliah itu dalam jadual.</p>
         </Helaian>
       )}
-      {helai?.jenis === "wa" && (
-        <Helaian tajuk="Jadual untuk WhatsApp" sub="Pilih minggu" onTutup={() => setHelai(null)}>
-          <div>
-            {mingguWa.map(m => (
-              <BarisPilih key={m.ke} disabled={!!menjana} tajuk={`Minggu ${m.ke}, ${julatMinggu(m)}`}
-                sub={menjana === `wa${m.ke}` ? "Sedang dijana…" : `${kiniDalam(m) ? "Minggu ini, " : ""}${m.slots.length} kuliah`} onClick={() => jana(`wa${m.ke}`, () => janaJadualWA(m))} />
-            ))}
-            {!mingguWa.length && <KeadaanKosong ikon={CalendarDays} mesej="Belum ada kuliah bulan ini" petunjuk="Isi penceramah dalam jadual dahulu." />}
-          </div>
-        </Helaian>
-      )}
+      {helai?.jenis === "wa" && <PilihMingguWa {...{ data, bulan, hariIni, menjana }} onPilih={(kunci, m) => jana(kunci, () => janaJadualWA(m))} onTutup={() => setHelai(null)} />}
       </div>
     </div>
   )
