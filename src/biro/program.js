@@ -35,9 +35,14 @@ export function pilihanProgramGanti(slot, tambahan) {
 /** Nilai lungsur program: program lalai yang ditulis penuh dikira sama dengan "". */
 export const nilaiProgram = (waktu, semasa) => (semasa === DEFAULT_PROGRAM[waktu] ? "" : semasa || "")
 
+const kunciNama = n => (n || "").replace(/\s+/g, " ").trim().toLowerCase()
+export const samaNama = (a, b) => kunciNama(a) === kunciNama(b)
+/** Baris Rujukan yang namanya sudah ada di atasnya (yang pertama tidak dikira). */
+export const berulang = senarai => senarai.filter((x, i) => senarai.findIndex(y => samaNama(y.nilai, x.nilai)) < i)
+
 /** Pilihan lungsur daripada senarai Rujukan (Pengisian / Kitab): hanya nilai dalam Rujukan; nilai semasa yang tiada dalam Rujukan kekal kelihatan supaya tidak hilang. */
 export function pilihanRujukan(senarai, semasa) {
-  const nilai = (senarai || []).map(x => x.nilai).filter(Boolean)
+  const nilai = [...new Set((senarai || []).map(x => x.nilai).filter(Boolean))]
   return [
     ...(semasa ? [{ nilai: "", label: "— Kosongkan —" }] : []),
     ...(semasa && !nilai.includes(semasa) ? [{ nilai: semasa, label: `${semasa} (tiada dalam senarai)` }] : []),

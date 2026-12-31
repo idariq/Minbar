@@ -17,6 +17,7 @@ import { janaKadImam, janaPosterMalam, janaPosterSemuaMalam } from "../biro/jana
 import { janaJadualWA as janaJadualWAImpl } from "../biro/jana/jadualWa.js"
 
 import { PENCERAMAH_SEDIA_ADA, PENGISIAN_JENIS, KITAB_SEDIA_ADA, WAKTU_MASA_DEFAULT, PROGRAM_MASA_DEFAULT, TEMPLATE_JADUAL, PROGRAM_OPTS, QIAM } from "../biro/konstanta.js"
+import { berulang, samaNama } from "../biro/program.js"
 import { dataKosong, labelDariBulan } from "../biro/kosong.js"
 import { hitungAgihanInfo, pecahBaki, kiraBakiHadapan } from "../biro/agihan.js"
 import { tarikhKeISO, mingguBulan } from "../biro/tarikh.js"
@@ -88,6 +89,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   const [templatExpandGrup, setTemplatExpandGrup] = useState({})
   const [templFormGrup, setTemplFormGrup] = useState({ hari: "Isnin", waktu: "Maghrib" })
   const autoJanaRan = useRef(false)
+  const menambah = useRef(false)  // satu tambahan rujukan pada satu masa: ketikan berulang semasa talian lambat tidak menyimpan nama yang sama berkali-kali
   const [statusSimpan, setStatusSimpan] = useState(null) // null | { jenis: "ralat" | "konflik", mesej? }
   const { notis, sahkan } = useUi()
   const dataRef = useRef(null)    // data terkini (elak closure lapuk semasa simpan)
@@ -479,9 +481,16 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
     await muatSemua()
   }
 
-  async function tambahPenceramah() {
-    if (!penceramahBaru.trim()) return
-    const { data: p, error } = await supabase.from("biro_penceramah").insert({ nama: penceramahBaru.trim(), aktif: true }).select().single()
+  async function sekali(kerja) {
+    if (menambah.current) return
+    menambah.current = true
+    try { return await kerja() } finally { menambah.current = false }
+  }
+  const tambahPenceramah = () => sekali(async () => {
+    const nama = penceramahBaru.trim()
+    if (!nama) return
+    if (cariPenceramahDalam(semPenceramah, nama)) { notis(`${nama} sudah ada dalam senarai.`); return }
+    const { data: p, error } = await supabase.from("biro_penceramah").insert({ nama, aktif: true }).select().single()
     if (error) { notis("Gagal tambah: " + error.message); return }
     if (p) {
       const semua = [...semPenceramah, p].sort((a, b) => a.nama.localeCompare(b.nama))
@@ -490,7 +499,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
       setPenceramahBaru("")
       return p
     }
-  }
+  })
 
   async function muatPenceramahSediaAda() {
     const namaAda = new Set(semPenceramah.map(p => p.nama))
@@ -692,12 +701,12 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   const rujukan = { pengisian: [senaraiPengisian, setSenaraiPengisian], kitab: [senaraiKitab, setSenaraiKitab], program: [senaraiProgramRow, setSenaraiProgramRow] }
   const programWujud = (nilai, id) => [...PROGRAM_OPTS, ...senaraiProgramRow.filter(x => x.id !== id).map(x => x.nilai)].some(n => n.toLowerCase() === nilai.toLowerCase())
 
-  async function tambahSenarai(jenis) {
+  const tambahSenarai = jenis => sekali(async () => {
     const nilai = inputSenarai[jenis].trim()
     if (!nilai) return
     if (jenis === "program" && programWujud(nilai)) { notis(`${nilai} sudah ada dalam senarai.`); return }
     const [senaraiSemasa, setSenarai] = rujukan[jenis]
-    if (senaraiSemasa.some(x => x.nilai.toLowerCase() === nilai.toLowerCase())) { setInputSenarai(p => ({ ...p, [jenis]: "" })); return }
+    if (senaraiSemasa.some(x => samaNama(x.nilai, nilai))) { notis(`${nilai} sudah ada dalam senarai.`); setInputSenarai(p => ({ ...p, [jenis]: "" })); return }
     const modeLokal = senaraiSemasa.some(x => isLocalId(x.id))
     if (modeLokal) {
       const baru = [...senaraiSemasa, { id: `_L_${Date.now()}`, jenis, nilai }].sort((a, b) => a.nilai.localeCompare(b.nilai))
@@ -710,13 +719,15 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
     const baru = [...senaraiSemasa, row].sort((a, b) => a.nilai.localeCompare(b.nilai))
     setSenarai(baru)
     setInputSenarai(p => ({ ...p, [jenis]: "" }))
-  }
+  })
 
   async function kemasSenarai(id, jenis, nilai) {
     const v = nilai.trim()
     if (!v) return
     if (jenis === "program" && programWujud(v, id)) { notis(`${v} sudah ada dalam senarai.`); return }
     const [senaraiSemasa, setSenarai] = rujukan[jenis]
+    const asal = senaraiSemasa.find(x => x.id === id)?.nilai || ""
+    if (!samaNama(asal, v) && senaraiSemasa.some(x => x.id !== id && samaNama(x.nilai, v))) { notis(`${v} sudah ada dalam senarai.`); return }
     if (!isLocalId(id)) {
       const { error } = await supabase.from("biro_senarai").update({ nilai: v }).eq("id", id)
       if (error) { notis("Gagal kemas kini: " + error.message); return }
@@ -737,6 +748,17 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
     const baru = senaraiSemasa.filter(x => x.id !== id)
     setSenarai(baru)
     return true
+  }
+
+  /** Buang nama yang berulang dan simpan satu sahaja. Selamat: jadual dan penceramah menyimpan nama kitab, bukan id barisnya. */
+  async function buangBerulang(jenis) {
+    const [senaraiSemasa, setSenarai] = rujukan[jenis]
+    const id = berulang(senaraiSemasa).map(x => x.id), jauh = id.filter(x => !isLocalId(x))
+    if (jauh.length) {
+      const { error } = await supabase.from("biro_senarai").delete().in("id", jauh)
+      if (error) { notis("Gagal buang: " + error.message); return }
+    }
+    setSenarai(senaraiSemasa.filter(x => !id.includes(x.id)))
   }
 
   // Financial calcs
@@ -889,7 +911,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   if (view === "senarai") return <SenaraiView {...{ onTetapan: t => onPintas(t, { id: bulanAktif?.id, senarai: true }), onKembali: data ? keAkar : undefined, buatBulanBaru, bukaBulan: tukarBulan, bulanList, formBulan, modalBulanBaru, notisAutoJana, padamBulan, setFormBulan, setModalBulanBaru, setNotisAutoJana, simpanLoading }} />
 
   // ── RUJUKAN ────────────────────────────────────────────────────────────────
-  if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiRujukan: { pengisian: senaraiPengisian, kitab: senaraiKitab, program: senaraiProgramRow }, setEditPenceramah, setInputSenarai, setPenceramahBaru, setTabRujukan, onKembali: keAkar, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />
+  if (view === "rujukan") return <RujukanView {...{ addPgKitab, addPgList, editPenceramah, editPgKitab, editPgList, buangBerulang, gambarUploadLoading, handleGambarUpload, inputSenarai, kemasKiniPenceramah, kemasSenarai, muatPenceramahSediaAda, padamPenceramah, padamSenarai, penceramahBaru, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiRujukan: { pengisian: senaraiPengisian, kitab: senaraiKitab, program: senaraiProgramRow }, setEditPenceramah, setInputSenarai, setPenceramahBaru, setTabRujukan, onKembali: keAkar, tabRujukan, tambahPenceramah, tambahSenarai, togolPenceramah }} />
 
   // ── TEMPLAT JADUAL ─────────────────────────────────────────────────────────
   if (view === "templat") return <TemplatView {...{ samakanSemuaMinggu, gantiPenceramahTemplat, kembaliTemplat: kembaliDalam, cariPenceramah, kemasTemplatSlot, padamTemplatGrup, padamTemplatMinggu, sahkan, semPenceramah, senaraiProgram, setTemplFormGrup, setTemplatExpandGrup, simpanTemplat, tambahTemplatGrup, tambahTemplatMinggu, templFormGrup, templatData, templatExpandGrup, templatUbah }} />
