@@ -10,7 +10,8 @@ import { BLN, FON, KELABU, MERAH, lukisLogo, pastikanFon, penulis } from "./kert
 
 const { tinta: TINTA } = WARNA_PAPAN
 const L = 2400, T = 1697, TEPI = 40, HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
-const KEPALA = 122, BAR_HARI = 78, KAKI = 104, LAJUR_WAKTU = 150
+const KEPALA = 122, BAR_HARI = 78, BAR_SATU = 52, // satu bahagian: tiada baris "Imam / Bilal"
+  KAKI = 104, LAJUR_WAKTU = 150
 
 const labelBulan = bulan => { const [t, b] = bulan.split("-"); return `${BLN[+b - 1]} ${t}` }
 
@@ -22,14 +23,14 @@ export function barisPapan(bulan) {
   return Array.from({ length: 5 }, (_, i) => petak.slice(i * 7, i * 7 + 7)).filter(m => m.some(Boolean))
 }
 
-/** Ukuran gambar papan: `kepala` = mula baris nama hari, `atas`/`bawah` = sempadan petak, `kiri` = tepi kanan lajur waktu. */
-export const UKURAN = { L, T, kiri: TEPI + LAJUR_WAKTU, kepala: KEPALA - 8, atas: KEPALA + BAR_HARI, bawah: T - KAKI }
+/** Ukuran gambar papan (`hanya` = satu bahagian sahaja): `kepala` = mula baris nama hari, `atas`/`bawah` = sempadan petak, `kiri` = tepi kanan lajur waktu. */
+export const ukuran = hanya => ({ L, T, kiri: TEPI + LAJUR_WAKTU, kepala: KEPALA - 8, atas: KEPALA + (hanya ? BAR_SATU : BAR_HARI), bawah: T - KAKI })
 
 /** Titik tengah hari itu dalam gambar, atau null jika di luar bulan. */
-export function letakHari(bulan, iso) {
+export function letakHari(bulan, iso, hanya) {
   if (!iso?.startsWith(bulan)) return null
-  const minggu = barisPapan(bulan), r = minggu.findIndex(m => m.includes(+iso.slice(8))), c = minggu[r].indexOf(+iso.slice(8))
-  return { x: UKURAN.kiri + (c + 0.5) * (L - TEPI - UKURAN.kiri) / 7, y: UKURAN.atas + (r + 0.5) * (UKURAN.bawah - UKURAN.atas) / minggu.length }
+  const u = ukuran(hanya), minggu = barisPapan(bulan), r = minggu.findIndex(m => m.includes(+iso.slice(8))), c = minggu[r].indexOf(+iso.slice(8))
+  return { x: u.kiri + (c + 0.5) * (L - TEPI - u.kiri) / 7, y: u.atas + (r + 0.5) * (u.bawah - u.atas) / minggu.length }
 }
 
 /** "Jadual Imam", "Jadual Bilal" atau "Jadual Imam dan Bilal". */
@@ -61,7 +62,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   tulis(masjid, TEPI + 112, 106, 600, 30, KELABU)
   if (draf || data.awal) { kotak(L - TEPI - 300, 28, 300, 72, "#fff3cd", "#8a5a00", 3, 36); tulis(data.awal ? "Belum dikunci" : "Belum muktamad", L - TEPI - 150, 75, 800, 32, "#6b4500", "center") }
 
-  const gx = TEPI + LAJUR_WAKTU, lajur = (L - TEPI - gx) / 7, gy = KEPALA + (satu ? 52 : BAR_HARI) // satu bahagian: tiada baris "Imam / Bilal"
+  const gx = TEPI + LAJUR_WAKTU, lajur = (L - TEPI - gx) / 7, gy = KEPALA + (satu ? BAR_SATU : BAR_HARI)
   const minggu = barisPapan(bulan), baris = (T - gy - KAKI) / minggu.length, tarikhT = 46, petak = (baris - tarikhT - 10) / 5
   HARI.forEach((h, i) => {
     const x = gx + i * lajur
