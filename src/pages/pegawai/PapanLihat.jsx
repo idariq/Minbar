@@ -29,7 +29,7 @@ function PetunjukWarna({ data, hanya }) {
   )
 }
 
-/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Muat turun melalui butang "Kongsi", bukan dengan menekan papan.
+/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret pada papan hanya menggerakkan papan, tidak menukar tab. Muat turun melalui butang "Kongsi", bukan dengan menekan papan.
  *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). `kad` = sebagai kad dalam halaman yang ditatal (pautan peribadi). */
 export default function PapanLihat({ data, bulan, hariIni, hanya, kad }) {
   const { C } = useTheme()
@@ -58,7 +58,7 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, kad }) {
     <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", padding: "2px 0 0 2px", background: "white", ...(!kad && { borderTop: `1px solid ${C.border}` }) }}>
       {/* Tepi putih nipis menutup baki satu piksel apabila kedudukan tatal bukan nombor bulat */}
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none", borderTop: "4px solid white", borderLeft: "4px solid white" }} />
-      <div ref={bekas} data-leret-hujung className={kad ? undefined : "papan-lihat"} role="region" aria-label="Papan sebulan" tabIndex={0} style={{ flex: 1, minWidth: 0, overflow: "auto", overscrollBehavior: kad ? "auto" : "contain", background: "white" }}>
+      <div ref={bekas} data-tiada-leret className={kad ? undefined : "papan-lihat"} role="region" aria-label="Papan sebulan" tabIndex={0} style={{ flex: 1, minWidth: 0, overflow: "auto", overscrollBehavior: kad ? "contain auto" : "contain", background: "white" }}>
         <div style={{ position: "relative", width: L * SKALA, height: (tamat - kepala) * SKALA, margin: "0 auto" }}>
           {/* Salinan lajur waktu dan baris hari yang melekat pada tepi */}
           <div aria-hidden="true" style={{ position: "sticky", top: 0, height: 0, zIndex: 2, pointerEvents: "none" }}>
