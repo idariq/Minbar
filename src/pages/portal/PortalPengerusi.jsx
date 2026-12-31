@@ -111,7 +111,7 @@ function Pegawai({ nama, jadual }) {
     <TabBaris label="Paparan pegawai" aktif={lihat} onTukar={setLihat} style={{ margin: "12px 0 16px" }}
       tab={[{ kunci: "papan", label: "Papan", ikon: <CalendarDays size={18} aria-hidden="true" /> }, { kunci: "rekod", label: "Kehadiran", ikon: <ClipboardCheck size={18} aria-hidden="true" /> }]} />
     {lihat === "papan" && <NotaAwal data={bulan?.data} />}
-    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} kini={kini} />}
+    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} hariIni={kini.iso} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} kini={kini} />}
     {bulan && lihat === "papan" && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
   </>
 }

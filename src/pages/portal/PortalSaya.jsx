@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useState } from "react"
 import { CalendarDays, ClipboardCheck, ListChecks, Maximize2, Sun, Users2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
@@ -25,6 +25,7 @@ import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { Kumpulan, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
+import PapanLihat from "../pegawai/PapanLihat.jsx"
 import SenaraiTukar from "../pegawai/SenaraiTukar.jsx"
 import UrusGanti, { BakiGanti } from "../pegawai/UrusGanti.jsx"
 import KongsiPdf from "./KongsiPdf.jsx"
@@ -100,33 +101,23 @@ function JadualSaya({ nama, bulan, kini, onTukar }) {
   </>
 }
 
-/** Gambar papan sebulan, tekan untuk membesarkan. Boleh dipilih imam atau bilal sahaja; jika satu bahagian sahaja yang siap, ia terus dipaparkan sendiri. */
-export function Papan({ bulan }) {
-  const { C } = useTheme()
-  const [papan, setPapan] = useState(null) // { bulan, hanya, poster } atau { bulan, hanya, gagal }
-  const [pilih, setPilih] = useState("semua")
-  const belum = belumNampak(bulan.data), tiada = belum.length === PERANAN.length
-  const hanya = belum.length ? PERANAN.map(([p]) => p).find(p => !belum.includes(p)) : pilih === "semua" ? undefined : pilih
-  const [buka, setBuka] = useState(false)
-  useEffect(() => {
-    if (tiada) return undefined
-    let batal = false
-    janaPapanPegawai({ bulan: bulan.bulan, data: bulan.data, hanya }).then(poster => { if (!batal) setPapan({ bulan, hanya, poster }) }, () => { if (!batal) setPapan({ bulan, hanya, gagal: true }) })
-    return () => { batal = true }
-  }, [bulan, hanya, tiada])
-  if (tiada) return <KeadaanKosong ikon={CalendarDays} mesej="Papan belum boleh dilihat" petunjuk="Papan akan dipaparkan di sini sebaik bahagian imam atau bilal siap." />
-  const siap = papan?.bulan === bulan && papan.hanya === hanya ? papan : null
-  const pilihan = !belum.length && <TabBaris besar label="Bahagian papan" aktif={pilih} onTukar={setPilih} tab={[{ kunci: "semua", label: "Semua" }, ...PERANAN.map(([kunci, label]) => ({ kunci, label }))]} style={{ margin: "0 0 14px" }} />
-  if (!siap) return <>{pilihan}<p role="status" style={{ fontSize: 16, color: C.txtMuted }}>Papan sedang disediakan…</p></>
-  if (siap.gagal) return <>{pilihan}<p role="alert" style={{ fontSize: 16, lineHeight: 1.45, color: C.danger }}>Papan tidak dapat dipaparkan. Semak sambungan internet, kemudian buka semula.</p></>
+/** Papan sebulan yang digerakkan dengan jari, seperti dalam app utama. Jika satu bahagian sahaja yang siap (imam atau bilal), hanya bahagian itu dipaparkan. */
+export function Papan({ bulan, hariIni }) {
+  const { notis } = useUi()
+  const [poster, setPoster] = useState(null), [menjana, setMenjana] = useState(false)
+  const belum = belumNampak(bulan.data)
+  const hanya = belum.length ? PERANAN.map(([p]) => p).find(p => !belum.includes(p)) : undefined
+  if (belum.length === PERANAN.length) return <KeadaanKosong ikon={CalendarDays} mesej="Papan belum boleh dilihat" petunjuk="Papan akan dipaparkan di sini sebaik bahagian imam atau bilal siap." />
+  async function besarkan() {
+    setMenjana(true)
+    try { setPoster(await janaPapanPegawai({ bulan: bulan.bulan, data: bulan.data, hanya })) } catch { notis("Gambar tidak dapat disediakan. Cuba lagi.") }
+    setMenjana(false)
+  }
   return <>
-    {pilihan}
-    <button type="button" onClick={() => setBuka(true)} aria-label="Besarkan papan" style={{ display: "block", width: "100%", padding: 0, border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", background: "white", cursor: "pointer" }}>
-      <img src={siap.poster.dataUrl} alt={siap.poster.tajuk} style={{ display: "block", width: "100%" }} />
-    </button>
-    <Butang ikon={Maximize2} onClick={() => setBuka(true)} style={{ marginTop: 14 }}>Besarkan papan</Butang>
+    <PapanLihat key={`${bulan.id}${hanya || ""}`} kad data={bulan.data} bulan={bulan.bulan} hariIni={hariIni} hanya={hanya} />
     <KongsiPdf bulan={bulan} hanya={hanya} />
-    {buka && <PratontonPoster poster={siap.poster} onTutup={() => setBuka(false)} />}
+    <Butang varian="sekunder" ikon={Maximize2} disabled={menjana} onClick={besarkan} style={{ marginTop: 10 }}>{menjana ? "Menyediakan gambar…" : "Lihat sebulan penuh"}</Butang>
+    {poster && <PratontonPoster poster={poster} onTutup={() => setPoster(null)} />}
   </>
 }
 
@@ -214,7 +205,7 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
               <div style={{ marginBottom: 14 }}><PilihBulan senarai={senarai} nilai={id} onUbah={setId} /></div>
               {tab === "jadual" && <TabBaris besar label="Paparan jadual" aktif={lihat} onTukar={setLihat} tab={[{ kunci: "saya", label: "Tugas saya" }, { kunci: "papan", label: "Papan penuh" }]} style={{ margin: "0 0 16px" }} />}
               {bulan && tab === "jadual" && <NotaAwal data={bulan.data} />}
-              {!bulan ? <SkeSenarai /> : tab === "rekod" && bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada rekod" petunjuk="Kehadiran dan penggantian direkod selepas Biro Pendidikan mengunci jadual ini." /> : tab === "rekod" ? <RekodSaya nama={nama} bulan={bulan} kini={kini} onUrus={urus} /> : lihat === "saya" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} onTukar={t => tukarTugas(bulan.id, t)} /> : <Papan bulan={bulan} />}
+              {!bulan ? <SkeSenarai /> : tab === "rekod" && bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada rekod" petunjuk="Kehadiran dan penggantian direkod selepas Biro Pendidikan mengunci jadual ini." /> : tab === "rekod" ? <RekodSaya nama={nama} bulan={bulan} kini={kini} onUrus={urus} /> : lihat === "saya" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} onTukar={t => tukarTugas(bulan.id, t)} /> : <Papan bulan={bulan} hariIni={kini.iso} />}
               {bulan && tab === "jadual" && lihat === "saya" && <SayaGanti nama={nama} isi={isi} onTanda={tanda} onUrus={urus} />}
             </>)}
           </div>
