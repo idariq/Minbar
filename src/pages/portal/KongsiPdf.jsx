@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Download, FileText } from "lucide-react"
+import { muatTurun } from "../../muatTurun.js"
 import { useUi } from "../../context/UiContext.jsx"
 import { janaPdfPapan } from "../../biro/jana/papanPegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
@@ -22,18 +23,17 @@ export default function KongsiPdf({ bulan, hanya }) {
   const kini = siap?.bulan === bulan && siap.hanya === hanya ? siap : null, fail = kini?.fail
   const boleh = !!fail && !!navigator.canShare?.({ files: [fail] })
 
-  function muatTurun() {
-    const a = document.createElement("a"), url = URL.createObjectURL(fail)
-    a.href = url; a.download = fail.name
-    document.body.appendChild(a); a.click(); a.remove()
+  function simpan() {
+    const url = URL.createObjectURL(fail)
+    muatTurun(url, fail.name)
     setTimeout(() => URL.revokeObjectURL(url), 60000)
   }
   async function tekan() {
     if (kini.gagal) { setSiap(null); setCuba(n => n + 1); return }
-    if (!boleh) { muatTurun(); return }
+    if (!boleh) { simpan(); return }
     try { await navigator.share({ files: [fail] }) } catch (e) {
       if (e?.name === "AbortError") return // menu ditutup oleh pengguna
-      muatTurun(); notis("Menu kongsi tidak dapat dibuka. PDF dimuat turun, dan boleh dilampirkan dalam WhatsApp.")
+      simpan(); notis("Menu kongsi tidak dapat dibuka. PDF dimuat turun, dan boleh dilampirkan dalam WhatsApp.")
     }
   }
   const teks = !kini ? "Menyediakan PDF…" : kini.gagal ? "PDF gagal. Cuba lagi" : boleh ? "Kongsi PDF" : "Muat turun PDF"

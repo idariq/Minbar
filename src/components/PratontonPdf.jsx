@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Download, X } from "lucide-react"
 import { LatarLangit } from "./ui/Langit.jsx"
+import { namaUnik } from "../muatTurun.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 
 /** Pratonton PDF skrin penuh dengan zum dan muat turun. `dok` = { url, namaFail, pages, ralatPratonton? }. */
@@ -33,7 +34,7 @@ export default function PratontonPdf({ dok, tajuk = "Pratonton", onTutup }) {
         )}
       </div>
       <div style={{ position: "relative", padding: "12px 20px calc(12px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
-        <a href={dok.url} download={dok.namaFail} style={{ minHeight: 52, borderRadius: 16, background: "white", color: C.navy, fontSize: 16, fontWeight: "700", textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }}><Download size={20} aria-hidden="true" /> Muat turun</a>
+        <a href={dok.url} download={dok.namaFail} onClick={e => { e.currentTarget.download = namaUnik(dok.namaFail) }} style={{ minHeight: 52, borderRadius: 16, background: "white", color: C.navy, fontSize: 16, fontWeight: "700", textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }}><Download size={20} aria-hidden="true" /> Muat turun</a>
       </div>
     </div>
   )
