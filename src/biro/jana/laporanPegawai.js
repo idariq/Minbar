@@ -8,7 +8,7 @@ import { KANAN, KELABU, TEPI, TINGGI, TINTA, bukaPdf } from "./kertasPdf.js"
 import { lukisPapan } from "./papanPegawai.js"
 
 const ATAS = 14, BAWAH = TINGGI - 17, KEPALA_JADUAL = "#e7eef8"
-const KIRAAN = { hadir: "Sudah ganti balik", tidak: "Dikira tidak hadir", belum: "Belum dikira" }
+const KIRAAN = { hadir: "Sudah ganti balik", tidak: "Dikira tidak hadir", bayar: "Tidak hadir (bayar)", belum: "Belum dikira" }
 
 /** `kini` = { iso, minit }; waktu yang azannya belum masuk tidak dikira. */
 export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masjid Parit Setongkat" }) {
@@ -61,7 +61,7 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
 
   const ganti = gantiBerkira(data, kini)
   if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],
-    ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, x.pengganti, KIRAAN[x.kira]]))
+    ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, x.pengganti, KIRAAN[x.urusan === "bayar" && x.kira === "tidak" ? "bayar" : x.kira]]))
   else { tulis("Rekod penggantian", TEPI, y + 4.5, 800, 14); y += 9; perenggan("Tiada penggantian direkodkan.") }
 
   const tukar = senaraiTukar(data)

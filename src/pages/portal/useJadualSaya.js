@@ -62,6 +62,19 @@ export function useJadualSaya(token, pin) {
     } catch { return "gagal" }
   }, [token, pin, muat])
 
+  /** Jawapan "Dimaklumkan awal?" bagi waktu yang diganti sendiri; pulangkan "ok" atau sebabnya. */
+  const urus = useCallback(async ({ bulan, slot, peranan, cara }) => {
+    if (lihatSahaja) return "lihat"
+    try {
+      const { data, error } = await supabase.rpc("portal_urus_ganti", { p_token: token, p_pin: pin || null, p_bulan_id: bulan, p_slot_id: slot, p_peranan: peranan, p_cara: cara })
+      if (error?.code === "PGRST202") return "belum_sedia"
+      if (error) return "gagal"
+      if (!data) { muat(); return "tidak_boleh" }
+      setIsi(x => ({ ...x, [data.bulan.id]: data.bulan }))
+      return data.status
+    } catch { return "gagal" }
+  }, [token, pin, muat])
+
   /** Tukar tugas ({ peranan, a, b, slotA, slotB }) atau batalkannya ({ batal: id }); pulangkan "ok" atau sebabnya. */
   const tukarTugas = useCallback(async (bulan, { batal, peranan, b, slotA, slotB }) => {
     if (lihatSahaja) return "lihat"
@@ -75,5 +88,5 @@ export function useJadualSaya(token, pin) {
     } catch { return "gagal" }
   }, [token, pin, muat])
 
-  return { senarai, isi, id, setId, bulan: isi[id] || null, ralat, cuba: muat, kini, tanda, tukarTugas }
+  return { senarai, isi, id, setId, bulan: isi[id] || null, ralat, cuba: muat, kini, tanda, urus, tukarTugas }
 }

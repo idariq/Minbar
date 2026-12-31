@@ -44,6 +44,11 @@ tekan, bahawa dia menggantikan imam atau bilal waktu itu (`src/pages/portal/Saya
 Noja: bilal sahaja; pengerusi: imam dan bilal; pegawai lain: peranan gilirannya. Hanya hari ini dan semalam, tidak menimpa tanda orang lain.
 Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql` (jalankan manual).
 
+**"Dimaklumkan awal?":** selepas menanda "Saya ganti", pengganti yang bergiliran ditanya sama ada dia dimaklumkan awal. Tidak (atau belum dijawab) = wajib
+ganti balik. Ya = pengganti memilih ganti balik atau bayar di tab Rekod, sehingga 7 hari selepas bulan tamat; biro boleh membetulkannya. Penggantian yang memang
+ganti balik, atau oleh noja dan pengerusi (saguhati), tidak ditanya. Waktu yang dibayar kekal dikira tidak hadir. Disimpan dalam `imamUrus` / `bilalUrus` pada slot:
+`src/biro/urusGanti.js`, `src/pages/pegawai/UrusGanti.jsx`. SQL: `supabase/migrations/00000028_urus_ganti.sql` (jalankan manual).
+
 **"Isi jadual":** Imam 1 mengisi giliran imam dan Bilal 1 mengisi giliran bilal bagi bulan yang belum dikunci, melalui pautan peribadi
 masing-masing (`src/pages/portal/IsiJadual.jsx`). Isian disimpan sendiri, dan hanya kotak yang berubah dihantar; `src/biro/isiJadual.js`
 menggabungkan kerja serentak, termasuk dengan pentadbir. "Tandakan siap" disimpan dalam `data.siap`; hanya pentadbir boleh mengunci.
