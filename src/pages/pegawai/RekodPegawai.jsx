@@ -1,17 +1,20 @@
+import { useState } from "react"
 import { FileText } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { PERANAN, prestasi, senaraiGanti } from "../../biro/pegawai.js"
+import { ayatUrusan, bolehUrus } from "../../biro/urusGanti.js"
+import { PERANAN, gantiBerkira, prestasi } from "../../biro/pegawai.js"
 import { masaSah } from "../../biro/serahan.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import Butang from "../../components/ui/Butang.jsx"
 import { Kumpulan, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import { PilNama } from "./NamaPegawai.jsx"
 import SenaraiTukar from "./SenaraiTukar.jsx"
+import UrusGanti, { BakiGanti } from "./UrusGanti.jsx"
 
-/** Peratus hadir setiap pegawai dan senarai penggantian sebulan. `kini` = { iso, minit }. Tanpa `onLaporan` = lihat sahaja (portal pengerusi). */
-export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRancangan, onBatalTukar, sibuk }) {
+/** Peratus hadir setiap pegawai dan senarai penggantian sebulan. `kini` = { iso, minit }. `onUrus(x, cara)` membetulkan "dimaklumkan awal". Tanpa `onLaporan` = lihat sahaja (portal pengerusi). */
+export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRancangan, onBatalTukar, onUrus, sibuk }) {
   const { C } = useTheme()
-  const tukar = senaraiGanti(data)
+  const tukar = gantiBerkira(data, kini), [ubah, setUbah] = useState(null)
   const tajuk = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "20px 0 8px" }
   const kecil = { fontSize: 15, lineHeight: 1.45, color: C.txtMuted }
   return <>
@@ -31,7 +34,8 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
         ))}</Kumpulan>
       </section>
     ))}
-    <p style={{ ...kecil, margin: "12px 2px 0" }}>Dikira setakat waktu solat yang sudah masuk. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir.</p>
+    <p style={{ ...kecil, margin: "12px 2px 0" }}>Dikira setakat waktu solat yang sudah masuk. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir.</p>
+    <BakiGanti senarai={tukar} />
     <h2 style={tajuk}>Rekod penggantian</h2>
     {tukar.length === 0 ? <p style={{ ...kecil, margin: "0 2px" }}>Belum ada penggantian.</p> : (
       <Kumpulan>{tukar.map(x => (
@@ -40,9 +44,11 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
           <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.4, overflowWrap: "anywhere" }}>
             <span style={{ display: "block", fontWeight: "700" }}>{x.pengganti} ganti {x.peranan} {x.asal}</span>
             <span style={{ display: "block", ...kecil }}>{x.hari}, {tarikhPenuh(x.tarikh)}</span>
-            <span style={{ display: "block", ...kecil }}>{x.jenis === "ganti" ? "Ganti waktu" : "Saguhati digalakkan"}</span>
+            <span style={{ display: "block", ...kecil }}>{x.kira === "belum" ? "Akan datang" : ayatUrusan(x)}</span>
+            {x.kira !== "belum" && bolehUrus(x) && !x.cara && <span style={{ display: "block", ...kecil }}>Belum dijawab: dimaklumkan awal?</span>}
             {x.tanda && <span style={{ display: "block", ...kecil }}>Ditanda sendiri {masaSah(x.tanda.pada, tarikhPenuh)}</span>}
           </span>
+          {onUrus && bolehUrus(x) && <Butang varian="sekunder" saiz="sm" penuh={false} disabled={sibuk} aria-label={`Ubah: ${x.waktu}, ${tarikhPenuh(x.tarikh)}`} onClick={() => setUbah(x)} style={{ flexShrink: 0, fontSize: 15 }}>Ubah</Butang>}
         </div>
       ))}</Kumpulan>
     )}
@@ -51,6 +57,7 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
       <SenaraiTukar data={data} sibuk={sibuk} onBatal={onBatalTukar} />
       <p style={{ ...kecil, margin: "12px 2px 0" }}>Tukar tugas tidak menjejaskan kehadiran.</p>
     </>}
+    {ubah && <UrusGanti x={ubah} onSimpan={cara => onUrus(ubah, cara)} onTutup={() => setUbah(null)} />}
     {onLaporan && <Butang ikon={FileText} disabled={menjana} onClick={onLaporan} style={{ marginTop: 26 }}>{menjana ? "Sedang disediakan…" : "Laporan PDF"}</Butang>}
     {onBukaRancangan && <Butang varian="sekunder" onClick={onBukaRancangan} style={{ marginTop: 10 }}>Buka semula rancangan</Butang>}
   </>

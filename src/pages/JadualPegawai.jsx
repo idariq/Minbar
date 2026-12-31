@@ -29,6 +29,7 @@ import { sekarangMalaysia } from "../biro/waktuSolat.js"
 import { NAMA_WAKTU, adaRancangan, ayatSasaran, belumDiisi, bukaRancangan, kunciRancangan, mingguPaparan, semuaSlot, senaraiBertindih, senaraiGanti } from "../biro/pegawai.js"
 import { sesuaikanTim, timBulan, timData } from "../biro/timPegawai.js"
 import { ayatSiap, gabung, hariLengkap, ubahan } from "../biro/isiJadual.js"
+import { tulisUrus } from "../biro/urusGanti.js"
 import { tindihTidakDapat } from "../biro/tidakDapat.js"
 import PapanIsi from "./pegawai/PapanIsi.jsx"
 import PapanLihat from "./pegawai/PapanLihat.jsx"
@@ -326,6 +327,17 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     setLalu([])
   }
 
+  /** Betulkan jawapan "dimaklumkan awal"; terus disimpan. */
+  async function urusGanti(x, cara) {
+    const baru = structuredClone(data)
+    tulisUrus(semuaSlot(baru).find(s => s.id === x.slot), x.p, cara, "Biro")
+    if (!(await simpan(null, baru))) return "gagal"
+    setData(baru)
+    setAdaUbah(false)
+    setLalu([])
+    return "ok"
+  }
+
   /** Rancangan terkini dari pelayan; null jika tiada atau sudah dikunci. */
   async function rancanganTerkini(rekod) {
     const { data: t } = await supabase.from("pegawai_bulan").select("data,dikemas_pada").eq("id", rekod.id).maybeSingle()
@@ -470,7 +482,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
       {!dalamPapan && atasan}
-      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onPenuh={lihatPapan} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} sibuk={simpanLoading} /></div> : <>
+      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onPenuh={lihatPapan} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} onUrus={urusGanti} sibuk={simpanLoading} /></div> : <>
       {papanIsi ? (
         <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} tidakDapat={tidakDapat} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={dalamPapan ? <>{atasan}{tabMinggu}</> : tabMinggu}
           lintang={lintang}>

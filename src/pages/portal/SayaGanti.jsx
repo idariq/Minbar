@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react"
 import { Check, ChevronRight, History, UserCheck } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { senaraiGanti } from "../../biro/pegawai.js"
+import { bolehUrus, tambahUrusan } from "../../biro/urusGanti.js"
+import { RALAT_URUS } from "../pegawai/ralatUrus.js"
 import { keadaanWaktu, slotLalu } from "../../biro/gantiSendiri.js"
 import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { PESAN_LIHAT } from "../../pasang.js"
@@ -19,7 +22,7 @@ const RALAT = {
 }
 
 /** Kad di bawah jadual: waktu semasa dan satu tekan "Saya ganti". Mengganti jarang berlaku, jadi ia tidak diletakkan dalam Hari ini. */
-export default function SayaGanti({ nama, isi, onTanda }) {
+export default function SayaGanti({ nama, isi, onTanda, onUrus }) {
   const { C } = useTheme()
   const kini = useKini()
   const [pilih, setPilih] = useState(null) // { id, semasa } dari "Terlupa tanda?"; tamat apabila waktu semasa bertukar
@@ -41,6 +44,8 @@ export default function SayaGanti({ nama, isi, onTanda }) {
   const boleh = keadaan.filter(k => k.jenis === "boleh")
   // Waktu lepas yang boleh ditanda atau dibatalkan oleh orang ini sahaja
   const terlupa = semua.slice(1).map(y => ({ ...y, tanda: keadaanWaktu(y, nama).filter(k => k.jenis === "boleh" || k.batal) })).filter(y => y.tanda.length)
+  // Penggantian yang menyelesaikan hutang ganti balik, atau yang diberi saguhati, tidak perlu ditanya
+  const tanya = onUrus ? tambahUrusan(senaraiGanti(x.bulan.data)).filter(g => g.slot === x.slot.id && g.pengganti === nama && bolehUrus(g)) : []
   const ayat = { marginTop: 8, fontSize: 18, lineHeight: 1.4, fontWeight: "700", overflowWrap: "anywhere" }
 
   async function tanda(peranan, batal) {
@@ -49,6 +54,12 @@ export default function SayaGanti({ nama, isi, onTanda }) {
     setSibuk("")
     if (status === "ok") setPilih({ id: x.slot.id, semasa: idSemasa }) // kekal pada waktu ini supaya Batal mudah dicari
     else setRalat(RALAT[status] || RALAT.gagal)
+  }
+  async function jawab(peranan, cara) {
+    setSibuk(peranan); setRalat("")
+    const status = await onUrus({ bulan: x.bulan.id, slot: x.slot.id, peranan, cara })
+    setSibuk("")
+    if (status !== "ok") setRalat(RALAT_URUS[status] || RALAT_URUS.gagal)
   }
   const tukar = id => { setPilih(id ? { id, semasa: idSemasa } : null); setRalat(""); setBuka(false) }
 
@@ -66,6 +77,17 @@ export default function SayaGanti({ nama, isi, onTanda }) {
             {k.batal && <Butang varian="sekunder" saiz="sm" penuh={false} disabled={!!sibuk} onClick={() => tanda(k.peranan, true)} aria-label={`Batal ganti ${k.label} ${k.asal}`} style={{ fontSize: 16, color: "inherit", borderColor: "currentColor" }}>Batal</Butang>}
           </div>
         ) : <div key={k.peranan} style={ayat}>{k.jenis === "tugas" ? `Anda bertugas sebagai ${k.peranan}` : `${k.kini} ganti ${k.label} ${k.asal}`}</div>)}
+        {tanya.map(g => g.cara ? (
+          <p key={g.id} role="status" style={{ margin: "8px 0 0", fontSize: 16, lineHeight: 1.45, overflowWrap: "anywhere" }}>{g.cara === "tiba" ? `Tidak dimaklumkan awal. ${g.asal} wajib ganti balik.` : "Dimaklumkan awal."} Boleh diubah dalam tab Rekod.</p>
+        ) : (
+          <div key={g.id} role="group" aria-label="Dimaklumkan awal?" style={{ marginTop: 12 }}>
+            <p style={{ margin: "0 0 8px", fontSize: 17, lineHeight: 1.4, fontWeight: "700", overflowWrap: "anywhere" }}>Adakah {g.asal} maklumkan kepada anda lebih awal?</p>
+            <div style={{ display: "flex", gap: 10 }}>
+              <Butang varian="sekunder" disabled={!!sibuk} onClick={() => jawab(g.p, "awal")}>Ya, awal</Butang>
+              <Butang varian="sekunder" disabled={!!sibuk} onClick={() => jawab(g.p, "tiba")}>Tidak</Butang>
+            </div>
+          </div>
+        ))}
         {boleh.length > 0 && <p style={{ margin: "8px 0 0", fontSize: 17, lineHeight: 1.4, overflowWrap: "anywhere" }}>Tekan hanya jika anda menggantikan {boleh.map(k => `${k.label} ${k.asal}`).join(" atau ")}.</p>}
         {boleh.map(k => (
           <Butang key={k.peranan} ikon={UserCheck} disabled={!!sibuk} onClick={() => tanda(k.peranan, false)} style={{ marginTop: 10, minHeight: 54, fontSize: 17 }}>{sibuk === k.peranan ? "Menyimpan…" : `Saya ganti ${k.label} ${k.asal}`}</Butang>

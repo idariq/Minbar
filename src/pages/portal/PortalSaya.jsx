@@ -6,6 +6,7 @@ import { PESAN_LIHAT, lihatSahaja } from "../../pasang.js"
 import { RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { janaPapanPegawai } from "../../biro/jana/papanPegawai.js"
+import { ayatUrusan, bolehUrus, dalamTempohUrus } from "../../biro/urusGanti.js"
 import { PERANAN, gantiBerkira, prestasi } from "../../biro/pegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import { labelDariBulan } from "../../biro/kosong.js"
@@ -25,6 +26,7 @@ import { Kumpulan, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import SenaraiTukar from "../pegawai/SenaraiTukar.jsx"
+import UrusGanti, { BakiGanti } from "../pegawai/UrusGanti.jsx"
 import KongsiPdf from "./KongsiPdf.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 import PapanHari, { BarisSeterusnya } from "./PapanHari.jsx"
@@ -128,14 +130,16 @@ export function Papan({ bulan }) {
   </>
 }
 
-function RekodSaya({ nama, bulan, kini }) {
+function RekodSaya({ nama, bulan, kini, onUrus }) {
   const { C } = useTheme()
+  const { notis } = useUi()
+  const [ubah, setUbah] = useState(null)
   const peranan = perananOrang(bulan.data, nama)
   const ganti = gantiBerkira(bulan.data, kini).filter(x => x.asal === nama || x.pengganti === nama)
   const kecil = { display: "block", fontSize: 16, lineHeight: 1.45, color: C.txtMuted }
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "22px 0 8px" }
-  // Hanya pegawai asal yang digalakkan memberi saguhati; penggantinya tidak diberi sebarang tuntutan
-  const nota = x => x.kira === "belum" ? "Akan datang" : x.jenis === "saguhati" ? (x.asal === nama ? "Saguhati digalakkan" : "") : `${x.asal === nama ? "Anda" : x.asal} ${x.kira === "hadir" ? "sudah" : "belum"} ganti balik`
+  const nota = x => (x.kira === "belum" ? "Akan datang" : ayatUrusan(x, nama))
+  const bolehUbah = x => x.pengganti === nama && x.kira !== "belum" && bolehUrus(x) && dalamTempohUrus(bulan.bulan, kini.iso)
   return <>
     {peranan.map(([p, l]) => {
       const x = prestasi(bulan.data, p, kini).find(y => y.nama === nama)
@@ -153,6 +157,7 @@ function RekodSaya({ nama, bulan, kini }) {
         </section>
       )
     })}
+    <BakiGanti senarai={ganti} nama={nama} />
     <h2 style={h2}>Penggantian</h2>
     {!ganti.length ? <p style={{ ...kecil, margin: "0 2px" }}>Tiada penggantian yang melibatkan anda bulan ini.</p> : (
       <Kumpulan>{ganti.map(x => (
@@ -162,11 +167,15 @@ function RekodSaya({ nama, bulan, kini }) {
             <span style={{ display: "block", fontWeight: "700" }}>{x.asal === nama ? `${x.peranan} ${x.pengganti} ganti anda` : `Anda ganti ${x.peranan} ${x.asal}`}</span>
             <span style={kecil}>{x.hari}, {tarikhPenuh(x.tarikh)}</span>
             {nota(x) && <span style={kecil}>{nota(x)}</span>}
+            {x.asal === nama && x.kira !== "belum" && bolehUrus(x) && !x.cara && <span style={kecil}>{x.pengganti} belum menjawab sama ada dimaklumkan awal.</span>}
+            {bolehUbah(x) && !x.cara && <span style={{ ...kecil, color: C.danger }}>Belum dijawab: dimaklumkan awal?</span>}
           </span>
+          {bolehUbah(x) && <Butang varian="sekunder" saiz="sm" penuh={false} aria-label={`${x.cara ? "Ubah" : "Jawab"}: ${x.waktu}, ${tarikhPenuh(x.tarikh)}`} onClick={() => (lihatSahaja ? notis(PESAN_LIHAT, "info") : setUbah(x))} style={{ flexShrink: 0, fontSize: 15 }}>{x.cara ? "Ubah" : "Jawab"}</Butang>}
         </div>
       ))}</Kumpulan>
     )}
-    <p style={{ ...kecil, margin: "14px 2px 0" }}>Dikira setakat waktu solat yang sudah masuk. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir.</p>
+    <p style={{ ...kecil, margin: "14px 2px 0" }}>Dikira setakat waktu solat yang sudah masuk. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir.</p>
+    {ubah && <UrusGanti x={ubah} onSimpan={cara => onUrus({ bulan: bulan.id, slot: ubah.slot, peranan: ubah.p, cara })} onTutup={() => setUbah(null)} />}
   </>
 }
 
@@ -174,7 +183,7 @@ function RekodSaya({ nama, bulan, kini }) {
  *  `nama` = nama magnet (kunci dalam jadual); `sapaan` = nama sebenar untuk dipaparkan di kepala. */
 export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
   const { C } = useTheme()
-  const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda, tukarTugas } = useJadualSaya(token, pin)
+  const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda, urus, tukarTugas } = useJadualSaya(token, pin)
   const { notis } = useUi()
   const isian = useIsiJadual(token, pin), [mengisi, setMengisi] = useState(null) // bulan yang sedang diisi
   const halangan = useTidakDapat(token, pin)
@@ -205,8 +214,8 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
               <div style={{ marginBottom: 14 }}><PilihBulan senarai={senarai} nilai={id} onUbah={setId} /></div>
               {tab === "jadual" && <TabBaris besar label="Paparan jadual" aktif={lihat} onTukar={setLihat} tab={[{ kunci: "saya", label: "Tugas saya" }, { kunci: "papan", label: "Papan penuh" }]} style={{ margin: "0 0 16px" }} />}
               {bulan && tab === "jadual" && <NotaAwal data={bulan.data} />}
-              {!bulan ? <SkeSenarai /> : tab === "rekod" && bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada rekod" petunjuk="Kehadiran dan penggantian direkod selepas Biro Pendidikan mengunci jadual ini." /> : tab === "rekod" ? <RekodSaya nama={nama} bulan={bulan} kini={kini} /> : lihat === "saya" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} onTukar={t => tukarTugas(bulan.id, t)} /> : <Papan bulan={bulan} />}
-              {bulan && tab === "jadual" && lihat === "saya" && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
+              {!bulan ? <SkeSenarai /> : tab === "rekod" && bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada rekod" petunjuk="Kehadiran dan penggantian direkod selepas Biro Pendidikan mengunci jadual ini." /> : tab === "rekod" ? <RekodSaya nama={nama} bulan={bulan} kini={kini} onUrus={urus} /> : lihat === "saya" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} onTukar={t => tukarTugas(bulan.id, t)} /> : <Papan bulan={bulan} />}
+              {bulan && tab === "jadual" && lihat === "saya" && <SayaGanti nama={nama} isi={isi} onTanda={tanda} onUrus={urus} />}
             </>)}
           </div>
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
