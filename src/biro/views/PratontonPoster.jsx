@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Download, MessageCircle, Share2, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { LatarLangit } from "../../components/ui/Langit.jsx"
+import { muatTurun, namaUnik } from "../../muatTurun.js"
 import { useUi } from "../../context/UiContext.jsx"
 
 /** Data URL (base64) → fail, segerak supaya menu kongsi masih dikira hasil ketukan pengguna. */
@@ -26,6 +27,7 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret,
   const urlPdf = poster?.pdf?.url
   useEffect(() => (urlPdf ? () => setTimeout(() => URL.revokeObjectURL(urlPdf), 60000) : undefined), [urlPdf])
   if (!poster) return null
+  const namaMuat = poster.pdf?.namaFail || poster.filename
   const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9, boxShadow: "0 3px 10px rgba(0,0,0,0.3)" }
 
   async function kongsiPoster() {
@@ -42,8 +44,7 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret,
     if (!no && !poster.tanpaNombor) { notis("Sila tambah nombor telefon penceramah ini dalam Tetapan."); return }
     window.open(`https://wa.me/${no}?text=${encodeURIComponent(mesej)}`, "_blank")
     // Gambar dimuat turun sekali supaya boleh dilampirkan dalam perbualan
-    const a = document.createElement("a"); a.href = dataUrl; a.download = filename
-    document.body.appendChild(a); a.click(); document.body.removeChild(a)
+    muatTurun(dataUrl, filename)
   }
 
   return (
@@ -68,7 +69,7 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret,
       {bawah}
       {poster.lebar && <p style={{ position: "relative", margin: "10px 20px 0", padding: "8px 14px", borderRadius: 14, background: C.navyDk, textAlign: "center", fontSize: 15, lineHeight: 1.4 }}>{penuh ? "Tekan gambar untuk besarkan." : "Leret ke sisi untuk hari lain. Tekan gambar untuk lihat semua."}</p>}
       <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
-        <a href={urlPdf || poster.dataUrl} download={poster.pdf?.namaFail || poster.filename} onClick={e => { if (!poster.dataUrl || sibuk) e.preventDefault(); else if (!poster.kekal) onTutup() }} aria-disabled={!poster.dataUrl || sibuk || undefined} style={{ ...butang, background: "white", color: C.navy, opacity: poster.dataUrl ? 1 : 0.6 }}><Download size={20} aria-hidden="true" /> {urlPdf ? "Simpan PDF" : "Muat turun"}</a>
+        <a href={urlPdf || poster.dataUrl} download={namaMuat} onClick={e => { if (!poster.dataUrl || sibuk) return e.preventDefault(); e.currentTarget.download = namaUnik(namaMuat); if (!poster.kekal) onTutup() }} aria-disabled={!poster.dataUrl || sibuk || undefined} style={{ ...butang, background: "white", color: C.navy, opacity: poster.dataUrl ? 1 : 0.6 }}><Download size={20} aria-hidden="true" /> {urlPdf ? "Simpan PDF" : "Muat turun"}</a>
         {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
         {!poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} disabled={!poster.dataUrl || sibuk} style={{ ...butang, opacity: poster.dataUrl ? 1 : 0.6, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
       </div>
