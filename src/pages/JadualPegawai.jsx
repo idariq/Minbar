@@ -270,7 +270,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     if (adaUbah && !((await sahkan({ tajuk: "Simpan dahulu?", mesej: "Ada perubahan yang belum disimpan. Laporan dibuat selepas jadual disimpan.", labelYa: "Simpan" })) && (await simpan()))) return
     setMenjana(true)
     try {
-      const doc = await janaPdfPegawai({ data, bulan: bulanAktif.bulan, label: bulanAktif.label, hariIni })
+      const doc = await janaPdfPegawai({ data, bulan: bulanAktif.bulan, label: bulanAktif.label, kini: sekarangMalaysia() })
       const dok = { url: doc.output("bloburl"), namaFail: `Laporan_Imam_Bilal_${bulanAktif.label.replace(/\s+/g, "_")}.pdf` }
       try { dok.pages = await renderPdfKeImej(doc.output("arraybuffer")) } catch { dok.ralatPratonton = true }
       setLaporan(dok)
@@ -457,7 +457,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
       {!dalamPapan && atasan}
-      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onPenuh={lihatPapan} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} hariIni={hariIni} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} sibuk={simpanLoading} /></div> : <>
+      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onPenuh={lihatPapan} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} sibuk={simpanLoading} /></div> : <>
       {papanIsi ? (
         <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={dalamPapan ? <>{atasan}{tabMinggu}</> : tabMinggu}
           lintang={lintang}>

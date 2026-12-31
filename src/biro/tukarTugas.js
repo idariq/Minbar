@@ -3,13 +3,12 @@
 // Setiap tukaran disimpan dalam `data.tukaran`: { id, peranan, a, b, slotA, slotB, oleh, pada } — slotA milik a kini milik b, dan sebaliknya; `oleh` = pegawai yang merekod.
 // Direkod oleh pegawai sendiri di pautan peribadi; biro hanya menyalin perubahan papan fizikal sebagai penggantian (tab Ubah), tanpa perlu tahu pasangannya.
 // Had yang sama disemak semula di pelayan (portal_tukar dalam 00000022_tukar_tugas.sql).
-import { NAMA_WAKTU, semuaSlot } from "./pegawai.js"
-import { waktuSolatMuar } from "./waktuSolat.js"
+import { NAMA_WAKTU, semuaSlot, sudahTiba } from "./pegawai.js"
 
 const LAWAN = { imam: "bilal", bilal: "imam" }
 
 /** `kini` = { iso, minit }: waktu yang azannya sudah masuk tidak boleh ditukar. Tanpa `kini` (biro membatalkan) semua waktu boleh. */
-const belumTiba = (slot, kini) => !kini || slot.tarikh > kini.iso || (slot.tarikh === kini.iso && waktuSolatMuar(kini.iso)[slot.waktu] > kini.minit)
+const belumTiba = (slot, kini) => !kini || !sudahTiba(slot, kini)
 const milik = (slot, peranan, nama) => slot[peranan] === nama && slot[`${peranan}Asal`] === nama
 
 /** Hari yang tugasnya boleh ditukar oleh seseorang: [{ tarikh, hari, slots }]. Waktu yang sudah diganti orang lain tidak termasuk. */

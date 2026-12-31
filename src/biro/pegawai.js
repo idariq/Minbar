@@ -2,6 +2,7 @@
 // `imamTanda` / `bilalTanda` = { oleh, pada } jika penggantinya menanda sendiri melalui pautan ("Saya ganti").
 // Setiap waktu: { imam, bilal } = yang bertugas; { imamAsal, bilalAsal } = rancangan (diisi semasa dikunci).
 import { tarikhPenuh } from "./tarikh.js"
+import { waktuSolatMuar } from "./waktuSolat.js"
 import { BULAN_MULA_RANCANGAN, TIM_ASAL, giliran, jawatanBagi, timData } from "./timPegawai.js"
 
 export const PERANAN = [["imam", "Imam"], ["bilal", "Bilal"]]
@@ -103,28 +104,32 @@ export const semuaPegawai = tim => [...new Set([...giliran(tim, "imam"), ...gili
 export const senaraiGanti = data => semuaSlot(data).flatMap(s => PERANAN.filter(([p]) => diganti(s, p))
   .map(([p, label]) => ({ id: s.id + p, tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, peranan: label, asal: s[`${p}Asal`], pengganti: s[p], jenis: jenisGanti(s[p], timData(data)), tanda: s[`${p}Tanda`] })))
 
+/** Azan waktu itu sudah masuk? `kini` = { iso, minit }. */
+export const sudahTiba = (slot, kini) => slot.tarikh < kini.iso || (slot.tarikh === kini.iso && waktuSolatMuar(kini.iso)[slot.waktu] <= kini.minit)
+
 /** Prestasi setiap pegawai, ikut kiraan e-Jadual: waktu yang sudah diganti balik kepada penggantinya
- *  dalam bulan sama tidak dikira tidak hadir. Penggantian selepas `hingga` belum dikira. */
-export function prestasi(data, peranan, hingga) {
+ *  dalam bulan sama tidak dikira tidak hadir. Hanya waktu yang azannya sudah masuk pada `kini` dikira:
+ *  `waktu` = rancangan sebulan, `tiba` = yang sudah tiba, `hadir` daripada `tiba`; `peratus` null jika belum ada yang tiba. */
+export function prestasi(data, peranan, kini) {
   const semua = semuaSlot(data), asal = `${peranan}Asal`
-  const rancang = kira(semua, s => s[asal])
-  const tukar = semua.filter(s => diganti(s, peranan) && s.tarikh <= hingga)
+  const lalu = semua.filter(s => sudahTiba(s, kini)), rancang = kira(semua, s => s[asal]), berlalu = kira(lalu, s => s[asal])
+  const tukar = lalu.filter(s => diganti(s, peranan))
   const ambil = (dari, oleh) => tukar.filter(s => s[asal] === dari && s[peranan] === oleh).length
   const nama = [...new Set([...giliran(timData(data), peranan), ...Object.keys(rancang), ...tukar.map(s => s[peranan])])]
   return nama.map(n => {
     const oleh = [...new Set(tukar.filter(s => s[asal] === n).map(s => s[peranan]))]
     const hutang = oleh.reduce((j, o) => j + Math.max(0, ambil(n, o) - ambil(o, n)), 0)
-    const waktu = rancang[n] || 0
-    return { nama: n, waktu, hadir: waktu - hutang, menggantikan: tukar.filter(s => s[peranan] === n).length, peratus: waktu ? Math.round(1000 * (waktu - hutang) / waktu) / 10 : null }
+    const waktu = rancang[n] || 0, tiba = berlalu[n] || 0
+    return { nama: n, waktu, tiba, hadir: tiba - hutang, menggantikan: tukar.filter(s => s[peranan] === n).length, peratus: tiba ? Math.round(1000 * (tiba - hutang) / tiba) / 10 : null }
   })
 }
 
-/** Senarai penggantian dengan kiraannya: `kira` = "hadir" (sudah diganti balik dalam bulan sama), "tidak" atau "belum" (selepas `hingga`).
- *  Jumlah "tidak" setiap pegawai sama dengan waktu − hadir dalam `prestasi`. */
-export function gantiBerkira(data, hingga) {
-  const senarai = senaraiGanti(data), dikira = senarai.filter(x => x.tarikh <= hingga), guna = {}
+/** Senarai penggantian dengan kiraannya: `kira` = "hadir" (sudah diganti balik dalam bulan sama), "tidak" atau "belum" (azannya belum masuk pada `kini`).
+ *  Jumlah "tidak" setiap pegawai sama dengan tiba − hadir dalam `prestasi`. */
+export function gantiBerkira(data, kini) {
+  const senarai = senaraiGanti(data), dikira = senarai.filter(x => sudahTiba(x, kini)), guna = {}
   return senarai.map(x => {
-    if (x.tarikh > hingga) return { ...x, kira: "belum" }
+    if (!sudahTiba(x, kini)) return { ...x, kira: "belum" }
     const kunci = `${x.peranan}|${x.asal}|${x.pengganti}`
     const balas = dikira.filter(y => y.peranan === x.peranan && y.asal === x.pengganti && y.pengganti === x.asal).length
     guna[kunci] = (guna[kunci] || 0) + 1
