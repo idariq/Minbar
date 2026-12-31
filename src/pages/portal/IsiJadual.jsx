@@ -6,6 +6,7 @@ import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 import { useLintang } from "../../hooks/useLintang.js"
 import { useSkrinLebar } from "../../hooks/useSkrinLebar.js"
 import { ayatSasaran, mingguPaparan, semuaSlot, senaraiBertindih } from "../../biro/pegawai.js"
+import { tindihTidakDapat } from "../../biro/tidakDapat.js"
 import { gabung, hariLengkap, ubahan } from "../../biro/isiJadual.js"
 import { sekarangMalaysia } from "../../biro/waktuSolat.js"
 import BannerSimpan from "../../components/BannerSimpan.jsx"
@@ -41,6 +42,7 @@ export default function IsiJadual({ bulan, onSimpan, onTutup }) {
   const { peranan } = bulan, hanya = peranan.length === 1 ? peranan[0] : undefined
   const [data, setData] = useState(bulan.data)
   const [tersimpan, setTersimpan] = useState(bulan.data) // versi pelayan yang terakhir diterima
+  const [tidakDapat, setTidakDapat] = useState(bulan.tidakDapat || [])
   const [lalu, setLalu] = useState([])
   const [mingguKe, setMingguKe] = useState(0)
   const [status, setStatus] = useState("ok") // ok | menyimpan | gagal
@@ -58,9 +60,11 @@ export default function IsiJadual({ bulan, onSimpan, onTutup }) {
       if (r.bulan) {
         asas.current = r.bulan.data
         setTersimpan(r.bulan.data)
+        setTidakDapat(r.bulan.tidakDapat || [])
         tetap(gabung(dihantar, kini.current, r.bulan.data))
       }
       setStatus(r.bulan ? "ok" : "gagal")
+      if (r.status === "tidak_dapat" && !siap) notis("Ada pegawai yang baru menanda tidak dapat bertugas. Namanya tidak diletakkan pada waktu itu.")
       if (r.status === "dikunci" || r.status === "tidak_boleh") {
         notis(r.status === "dikunci" ? "Jadual ini sudah dikunci oleh Biro Pendidikan dan tidak boleh diubah lagi." : "Jadual ini tidak boleh diubah. Hubungi Biro Pendidikan.")
         onTutup()
@@ -105,26 +109,29 @@ export default function IsiJadual({ bulan, onSimpan, onTutup }) {
   }
 
   async function tandaSiap() {
+    if (halangan.length) return notis("Tukar dahulu nama pegawai yang tidak dapat bertugas.")
     const tindih = senaraiBertindih(data), lebih = tindih.length - 5
     if (tindih.length && !(await sahkan({ tajuk: "Nama imam dan bilal sama", mesej: `${tindih.slice(0, 5).join("; ")}${lebih > 0 ? `; dan ${lebih} hari lagi` : ""}. Tandakan siap juga?`, labelYa: "Tandakan siap" }))) return
     const s = await hantar(true)
     if (s === "ok") notis("Ditanda siap. Pegawai lain kini boleh melihatnya.", "ok")
+    else if (s === "tidak_dapat") notis("Ada pegawai yang tidak dapat bertugas pada waktunya. Semak semula, kemudian tandakan siap.")
     else if (s === "belum_lengkap") notis("Masih ada waktu yang belum diisi.")
   }
 
   const minggu = mingguPaparan(data), { siap, jumlah } = hariLengkap(data, peranan), penuh = siap === jumlah, sudah = !belum && peranan.every(p => data.siap?.[p])
-  const tindih = senaraiBertindih(data)
+  const tindih = senaraiBertindih(data), halangan = tindihTidakDapat(data, tidakDapat, peranan)
   return (
     <div data-tiada-leret style={{ height: "100svh", display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg, maxWidth: skrinLebar ? undefined : 600, margin: "0 auto" }}>
       <BarTajuk tajuk={bulan.label} onKembali={tutup} amaran={status === "gagal"} sub={status === "gagal" ? "Belum disimpan" : status === "menyimpan" || belum ? "Menyimpan…" : `Isi ${sebut(peranan)} · Disimpan`}
         kanan={!skrinLebar && <ButangTajuk aria-label="Pusing: isi melintang" onClick={lintang.masuk}>Pusing</ButangTajuk>} />
       <BannerSimpan status={status === "gagal" ? { jenis: "ralat" } : null} onCubaLagi={() => hantar()} />
-      <PapanIsi portal hanya={hanya} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={sekarangMalaysia().iso} onIsi={isi} onUndur={undur} bolehUndur={lalu.length > 0} lintang={lintang}
+      <PapanIsi portal hanya={hanya} data={data} tidakDapat={tidakDapat} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={sekarangMalaysia().iso} onIsi={isi} onUndur={undur} bolehUndur={lalu.length > 0} lintang={lintang}
         tabMinggu={<TabMinggu minggu={minggu} ke={mingguKe} onKe={setMingguKe} />}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <p style={{ flex: 1, margin: 0, fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}><strong style={{ color: C.txt }}>{sudah ? "Sudah ditanda siap" : `${siap} daripada ${jumlah} hari siap`}</strong>{skrinLebar ? <><br />{ayatSasaran(data)}</> : !penuh && ` · ${ayatSasaran(data, true)}`}</p>
           {penuh && !sudah && <Butang saiz="sm" ikon={Check} penuh={false} disabled={status === "menyimpan"} onClick={tandaSiap} style={{ flexShrink: 0, fontSize: 15 }}>Tandakan siap</Butang>}
         </div>
+        {halangan.length > 0 && <p role="status" style={{ margin: "8px 0 0", padding: "8px 12px", borderRadius: 14, background: C.dangerLt, color: C.danger, fontSize: 15, lineHeight: 1.45 }}>Perlu ditukar, tidak dapat bertugas: {halangan.slice(0, 5).join("; ")}{halangan.length > 5 && `; dan ${halangan.length - 5} hari lagi`}.</p>}
         {tindih.length > 0 && <p role="status" style={{ margin: "8px 0 0", padding: "8px 12px", borderRadius: 14, background: C.warningLt, color: C.warningTxt, fontSize: 15, lineHeight: 1.45 }}>Nama imam dan bilal sama: {tindih.slice(0, 5).join("; ")}{tindih.length > 5 && `; dan ${tindih.length - 5} hari lagi`}.</p>}
       </PapanIsi>
     </div>

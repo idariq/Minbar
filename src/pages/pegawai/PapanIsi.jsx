@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, RotateCw, Save, Smartphone, Undo2, UserX, X } from "lucide-react"
+import { Ban, Check, RotateCw, Save, Smartphone, Undo2, UserX, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
@@ -8,6 +8,7 @@ import IkonPegawai from "./IkonPegawai.jsx"
 import GelungMinggu from "./GelungMinggu.jsx"
 import { gayaLabel, gayaMagnet } from "../../biro/magnet.js"
 import { NAMA_WAKTU, PERANAN, diganti, gantiAuto, kuota, mingguPaparan, namaPapan, semuaPegawai, warnaMagnet } from "../../biro/pegawai.js"
+import { ayatOrang, pemeriksa } from "../../biro/tidakDapat.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import Lungsur from "../../components/ui/Lungsur.jsx"
@@ -26,13 +27,15 @@ const labelPeranan = Object.fromEntries(PERANAN)
  *  `onSimpan` hanya diberi apabila ada perubahan yang belum disimpan.
  *  `portal` = diisi oleh Imam 1 / Bilal 1: nama dalam giliran sahaja, disimpan sendiri. `hanya` = satu-satunya peranan yang boleh diubah;
  *  peranan yang satu lagi tetap kelihatan (di telefon: nama kecil di bawah kotak).
+ *  `tidakDapat` = [{ nama, tarikh, waktu }]: waktu yang ditanda pegawai sendiri. Di portal nama itu tidak boleh diletakkan; pentadbir diberi amaran sahaja.
  *  `onButiran(id)`: tekan kotak tanpa memilih nama dalam jadual yang sudah dikunci. */
-export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, lintang: modLintang, portal, hanya, children }) {
+export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, onIsi, onUndur, bolehUndur, onButiran, onSimpan, menyimpan, tabMinggu, lintang: modLintang, portal, hanya, tidakDapat, children }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const { aktif: lintang, perluPusing, keluar } = modLintang
   const skrinLebar = useSkrinLebar(), lebar = skrinLebar || lintang, tim = timData(data), minggu = mingguPaparan(data)
   const [peranan, setPeranan] = useState(hanya || "imam")
+  const halang = pemeriksa(dikunci ? [] : tidakDapat)
   const [kuas, setKuas] = useState(null) // { p, nama } — nama yang sedang "disalin"
   const kolum = lebar ? PERANAN : PERANAN.filter(([p]) => p === peranan)
   const kolumNama = hanya ? PERANAN.filter(([p]) => p === hanya) : kolum, bersama = hanya && !lebar
@@ -70,13 +73,16 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
       return notis("Pilih nama dahulu, kemudian tekan kotak.")
     }
     if (kuas.p !== p) return notis(kuas.nama ? `${kuas.nama} dipilih untuk ${labelPeranan[kuas.p].toLowerCase()}. Tekan kotak dalam lajur ${labelPeranan[kuas.p]}.` : `Tekan kotak dalam lajur ${labelPeranan[kuas.p]}.`)
-    const tidakHadir = !kuas.nama
-    const belum = slots.filter(s => (tidakHadir ? !diganti(s, p) : s[p] !== kuas.nama))
+    const tidakHadir = !kuas.nama, terhalang = slots.filter(s => halang(s, kuas.nama) && s[p] !== kuas.nama)
+    const boleh = portal ? slots.filter(s => !terhalang.includes(s)) : slots
+    if (!boleh.length) return notis(`${kuas.nama} tidak dapat bertugas pada waktu ini.`)
+    const belum = boleh.filter(s => (tidakHadir ? !diganti(s, p) : s[p] !== kuas.nama))
     // Semua sudah bertanda dengan pilihan ini: tekan lagi = batal
     const isi = belum.length ? belum.map(s => ({ id: s.id, nama: tidakHadir ? gantiAuto(s, p, tim) : kuas.nama }))
-      : slots.filter(s => !dikunci || diganti(s, p)).map(s => ({ id: s.id, nama: dikunci ? s[`${p}Asal`] : "" }))
+      : boleh.filter(s => !dikunci || diganti(s, p)).map(s => ({ id: s.id, nama: dikunci ? s[`${p}Asal`] : "" }))
     if (tidakHadir && belum.length && isi.some(x => !x.nama)) return notis("Pilih nama penggantinya di bawah, kemudian tekan kotak.")
     if (isi.length) onIsi(isi, p)
+    if (terhalang.length && belum.length) notis(portal ? `${kuas.nama} tidak dapat bertugas pada ${terhalang.map(s => s.waktu).join(", ")}. Waktu lain sudah diisi.` : `${kuas.nama} menanda tidak dapat bertugas pada ${terhalang.map(s => s.waktu).join(", ")}. Semak dengannya dahulu.`)
   }
 
   const petunjuk = !kuas ? (dikunci ? "Tekan “Tidak hadir” atau nama pengganti, kemudian tekan kotak." : "Pilih nama, kemudian tekan kotak.")
@@ -140,11 +146,11 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
     <>
       {lebar ? (
         <div className="papan-lebar" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "clip" }}>
-          <div style={{ padding: "4px 20px 10px" }}>{children}</div>
+          <div style={{ padding: "4px 20px 10px" }}>{children}{notaTidakDapat(minggu)}</div>
           {minggu.map(papanMinggu)}
         </div>
       ) : (
-        <GelungMinggu ke={mingguKe} onKe={onMinggu} jumlah={minggu.length} kaki={<div style={{ padding: "3px 20px" }}>{children}</div>} kepala={<>
+        <GelungMinggu ke={mingguKe} onKe={onMinggu} jumlah={minggu.length} kaki={<div style={{ padding: "3px 20px" }}>{children}{notaTidakDapat(minggu.slice(mingguKe, mingguKe + 1))}</div>} kepala={<>
           {tabMinggu}
           {hanya && <p style={{ margin: "0 22px 8px", fontSize: 14, lineHeight: 1.35, color: C.txtMuted }}>Nama kecil di bawah ialah {hanya === "imam" ? "bilal" : "imam"} waktu itu.</p>}
         </>}>
@@ -199,6 +205,12 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
     return <button type="button" aria-label={nama} disabled={mati} onClick={klik} style={{ ...alat, flex: "0 0 48px", padding: 0, flexDirection: "column", gap: 1, fontSize: 13, letterSpacing: "-0.03em", ...(utama && { background: C.navy, color: "white", border: "none" }), opacity: mati ? 0.5 : 1 }}><Ikon size={18} aria-hidden="true" />{teks}</button>
   }
 
+  /** Siapa tidak dapat bertugas dalam minggu yang dilihat (skrin lebar: sebulan). */
+  function notaTidakDapat(m) {
+    const baris = dikunci ? [] : ayatOrang(tidakDapat, new Set(m.flatMap(x => x.slots.map(s => s.tarikh))))
+    return baris.length > 0 && <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.4, color: C.txt }}><Ban size={15} color={C.danger} aria-hidden="true" style={{ verticalAlign: "-2.5px", marginRight: 5 }} /><strong>Tidak dapat</strong> · {baris.join("; ")}</p>
+  }
+
   function lain(p, l) {
     return <Lungsur bebas label={`${l}, nama lain`} tajuk={l} nilai="" onUbah={nama => setKuas({ p, nama })} kosong="Lain" pilihan={semuaPegawai(tim).filter(n => !namaPapan(data, p, dikunci).includes(n))}
       style={{ ...alat, flex: lintang ? "0 0 44px" : lebar ? "0 0 86px" : 1, minHeight: ringkas ? 50 : 46, padding: lintang ? "7px 0 3px" : "0 10px", ...(lintang && { width: 44, gap: 0, fontSize: 13, letterSpacing: "-0.03em", flexDirection: "column" }) }} />
@@ -233,13 +245,15 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, dikunci, o
                   const ganti = diganti(s, p), sama = !dikunci && nama && s.imam === s.bilal
                   const rakan = bersama ? s[p === "imam" ? "bilal" : "imam"] || "" : "", kunciRakan = hanya && p !== hanya
                   // Orang yang sedang diisi sudah bertugas dalam peranan yang satu lagi pada waktu ini
+                  // Nama yang dipilih tidak dapat bertugas di sini; atau orang di kotak ini menanda tidak dapat selepas namanya diletakkan
+                  const tutup = kuas?.p === p && !!kuas.nama && nama !== kuas.nama && halang(s, kuas.nama), salah = !!nama && halang(s, nama)
                   const awas = !!kuas?.nama && (rakan || (kunciRakan ? nama : "")) === kuas.nama
                   return (
                     <button key={p} type="button" className="kotak-papan" onClick={() => tekan([s], p)}
-                      aria-label={`${s.hari}, ${tarikhPenuh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama || "belum diisi"}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}${sama ? ", nama imam dan bilal sama" : ""}${rakan ? `, ${p === "imam" ? "bilal" : "imam"} ${rakan}` : ""}`}
+                      aria-label={`${s.hari}, ${tarikhPenuh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama || "belum diisi"}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}${sama ? ", nama imam dan bilal sama" : ""}${salah ? `, ${nama} tidak dapat bertugas` : ""}${tutup ? `, ${kuas.nama} tidak dapat bertugas` : ""}${rakan ? `, ${p === "imam" ? "bilal" : "imam"} ${rakan}` : ""}`}
                       style={{ flex: 1, minWidth: 0, padding: lebar ? 1.5 : "1.5px 0.75px", border: "none", background: "none", cursor: "pointer", ...(bersama && { display: "flex", flexDirection: "column" }) }}>
-                      <span style={{ ...(bersama ? { flex: 1, minHeight: 0, width: "100%", boxSizing: "border-box" } : { height: "100%" }), borderRadius: 8, ...(kunciRakan ? { color: C.txtMuted, border: awas || sama ? `2px solid ${C.danger}` : `1px solid ${C.border}` } : nama ? { ...gayaMagnet(warnaMagnet(nama, p, tim), ganti), ...(sama && { border: `3px solid ${C.danger}` }) } : { color: C.txt, border: `1px dashed ${C.medanTepi}` }),
-                        display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.1, fontSize: nama.length > 7 && !lebar ? 11.5 : lintang ? "clamp(11.5px, 1.65vw, 14px)" : nama.length > 6 ? "clamp(11.5px, 3.05vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: nama.length > 6 && !lebar ? "-0.06em" : "-0.05em", ...(!bersama && { flexDirection: "column", gap: 1 }) }}>{!bersama && <IkonPegawai className="ikon-kotak" nama={nama} peranan={p} tim={tim} saiz={20} />}{nama}</span>
+                      <span style={{ ...(bersama ? { flex: 1, minHeight: 0, width: "100%", boxSizing: "border-box" } : { height: "100%" }), borderRadius: 8, ...(kunciRakan ? { color: C.txtMuted, border: awas || sama ? `2px solid ${C.danger}` : `1px solid ${C.border}` } : nama ? { ...gayaMagnet(warnaMagnet(nama, p, tim), ganti), ...((sama || salah) && { border: `3px solid ${C.danger}` }), ...(tutup && { opacity: 0.45 }) } : tutup ? { color: C.danger, background: C.dangerLt, border: `1px solid ${C.danger}` } : { color: C.txt, border: `1px dashed ${C.medanTepi}` }),
+                        display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.1, fontSize: nama.length > 7 && !lebar ? 11.5 : lintang ? "clamp(11.5px, 1.65vw, 14px)" : nama.length > 6 ? "clamp(11.5px, 3.05vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: nama.length > 6 && !lebar ? "-0.06em" : "-0.05em", ...(!bersama && { flexDirection: "column", gap: 1 }) }}>{!bersama && <IkonPegawai className="ikon-kotak" nama={nama} peranan={p} tim={tim} saiz={20} />}{!nama && tutup ? <Ban size={20} aria-hidden="true" /> : nama}</span>
                       {bersama && <span aria-hidden="true" style={{ width: "100%", height: 15, borderRadius: 5, overflow: "hidden", whiteSpace: "nowrap", textAlign: "center", fontSize: 11.5, lineHeight: "15px", letterSpacing: "-0.04em", fontWeight: awas || sama ? "800" : "500", color: awas || sama ? C.danger : C.txtMuted }}>{rakan}</span>}
                     </button>
                   )

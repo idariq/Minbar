@@ -32,8 +32,10 @@ import PapanSaya from "./PapanSaya.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import SayaGanti from "./SayaGanti.jsx"
 import IsiJadual, { KadIsi } from "./IsiJadual.jsx"
+import KadTidakDapat from "./TidakDapat.jsx"
 import { useIsiJadual } from "./useIsiJadual.js"
 import { useJadualSaya } from "./useJadualSaya.js"
+import { useTidakDapat } from "./useTidakDapat.js"
 
 const TAB = [
   { kunci: "hari", label: "Hari ini", ikon: Sun },
@@ -175,6 +177,7 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
   const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda, tukarTugas } = useJadualSaya(token, pin)
   const { notis } = useUi()
   const isian = useIsiJadual(token, pin), [mengisi, setMengisi] = useState(null) // bulan yang sedang diisi
+  const halangan = useTidakDapat(token, pin)
   const [tab, setTab] = useState("hari"), [lihat, setLihat] = useState("saya") // Jadual: tugas sendiri atau papan penuh
   const { muat: muatIsian } = isian
   const tutupIsi = useCallback(() => { setMengisi(null); muatIsian(); cuba() }, [muatIsian, cuba])
@@ -197,6 +200,7 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
             {ralat && <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45 }}>{ralat}<div style={{ marginTop: 10 }}><Butang varian="bahayaHalus" onClick={cuba}>Cuba lagi</Butang></div></div>}
             {!senarai && !ralat && <SkeSenarai />}
             {sedia && tab === "hari" && <HariIni nama={nama} saya={jawatan[0]} isi={isi} kini={kini} />}
+            {sedia && tab === "hari" && <KadTidakDapat nama={nama} sapaan={sapaan} senarai={halangan.bulan} hariIni={kini.iso} onSimpan={halangan.simpan} />}
             {sedia && tab !== "hari" && (!senarai.length ? <KeadaanKosong ikon={Users2} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini selepas dimuktamadkan." /> : <>
               <div style={{ marginBottom: 14 }}><PilihBulan senarai={senarai} nilai={id} onUbah={setId} /></div>
               {tab === "jadual" && <TabBaris besar label="Paparan jadual" aktif={lihat} onTukar={setLihat} tab={[{ kunci: "saya", label: "Tugas saya" }, { kunci: "papan", label: "Papan penuh" }]} style={{ margin: "0 0 16px" }} />}
