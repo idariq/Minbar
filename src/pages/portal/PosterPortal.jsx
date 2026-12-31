@@ -1,33 +1,34 @@
 import { useState } from "react"
-import { CalendarDays, Image, MessageCircle, MoonStar } from "lucide-react"
+import { CalendarDays, Image, MoonStar } from "lucide-react"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { janaJadualAsar } from "../../biro/jana/jadualAsar.js"
 import { janaJadualCetak } from "../../biro/jana/jadualCetak.js"
-import { janaJadualWA } from "../../biro/jana/jadualWa.js"
 import { janaPosterId } from "../../biro/jana/poster.js"
 import { janaPosterMalam, janaPosterSemuaMalam } from "../../biro/jana/posterQiam.js"
 import { QIAM } from "../../biro/konstanta.js"
-import { qiamLalai, ramadanBulan } from "../../biro/musim.js"
-import { isoHariIni } from "../../biro/ringkasan.js"
+import { qiamLalai, musimKongsi } from "../../biro/musim.js"
+import { duaBulan, isoHariIni } from "../../biro/ringkasan.js"
 import { LABEL_POSTER, butiranSlot, ditangguh, jenisPoster, masaSlot, namaSebenar, pengisianSlot } from "../../biro/slot.js"
 import { hariDari, tarikhKeISO, tarikhPenuh } from "../../biro/tarikh.js"
-import { BarisKongsi, PilihMingguWa } from "../../biro/views/Kongsi.jsx"
+import { BarisKongsi, TanyaBulan } from "../../biro/views/Kongsi.jsx"
 import PosterProgram from "../../biro/views/PosterProgram.jsx"
+import { supabase } from "../../supabase.js"
 
 /** Poster dan jadual untuk dimuat turun dalam pautan Pengerusi. Lihat sahaja: poster sama seperti yang disediakan biro, tanpa kad jemputan dan kewangan.
- *  `pilih` = { rekod, slot } (satu kuliah) atau { rekod } (Kongsi). `alat` = useAlatPoster. */
-export default function PosterPortal({ alat, pilih: { rekod, slot }, onTutup }) {
+ *  `pilih` = { rekod, slot } (satu kuliah) atau { rekod, senarai } (Kongsi; senarai = semua bulan). `alat` = useAlatPoster. */
+export default function PosterPortal({ token, pin, alat, pilih: { rekod, slot, senarai }, onTutup }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const [menjana, setMenjana] = useState(null)
   const [poster, setPoster] = useState(null)
-  const [wa, setWa] = useState(false)
+  const [tanya, setTanya] = useState(false) // Jadual A2: "Untuk bulan mana?"
   const { data, bulan } = rekod, hariIni = isoHariIni()
   const getPengisian = s => pengisianSlot(s, alat.aktif)
-  const getMasaSlot = s => masaSlot(s, { data, pengisian: getPengisian(s), masaWaktu: alat.masaWaktu, masaProgram: alat.masaProgram })
+  const masaDalam = data => s => masaSlot(s, { data, pengisian: getPengisian(s), masaWaktu: alat.masaWaktu, masaProgram: alat.masaProgram })
+  const getMasaSlot = masaDalam(data)
   const asas = { masjid: data.masjid || undefined, semPenceramah: alat.penceramah, setPratontonPoster: setPoster }
   const ruj = { ...asas, bulanAktif: rekod, data, getMasaSlot, getPengisian, notis, setCetakLoading: () => {} }
 
@@ -39,6 +40,15 @@ export default function PosterPortal({ alat, pilih: { rekod, slot }, onTutup }) 
       notis("Gambar tidak dapat dibuka. Semak sambungan internet, kemudian cuba lagi.")
     } finally { setMenjana(null) }
   }
+  const janaA2 = (b, kunci) => jana(kunci, async () => {
+    let r = rekod
+    if (b.id !== rekod.id) {
+      const hasil = await supabase.rpc("portal_jadual", { p_token: token, p_pin: pin || null, p_bulan_id: b.id })
+      if (hasil.error || !hasil.data) throw hasil.error || new Error("kosong")
+      r = hasil.data
+    }
+    await janaJadualCetak({ ...ruj, bulanAktif: r, data: r.data, getMasaSlot: masaDalam(r.data) })
+  })
   function janaKuliah() {
     const pengisian = getPengisian(slot), masa = getMasaSlot(slot)
     if (slot.waktu === QIAM && !ditangguh(slot)) return janaPosterMalam({ ...asas, tajukMalam: pengisian, iso: tarikhKeISO(slot.tarikh, bulan), imam: namaSebenar(slot), masa, tentatif: (alat.musim?.qiam || qiamLalai()).tentatif })
@@ -57,15 +67,14 @@ export default function PosterPortal({ alat, pilih: { rekod, slot }, onTutup }) 
       {gambar}
     </>
   }
-  const ramadan = ramadanBulan(bulan, alat.musim), baris = { menjana }
+  const ramadan = musimKongsi(hariIni, alat.musim), baris = { menjana }, dua = duaBulan(senarai, bulan, hariIni)
   return <>
-    {wa ? <PilihMingguWa {...{ data, bulan, hariIni, menjana }} onPilih={(kunci, m) => jana(kunci, () => janaJadualWA(ruj, m))} onTutup={() => setWa(false)} /> : (
+    {tanya && dua ? <TanyaBulan tajuk="Jadual A2" senarai={dua} menjana={menjana} onPilih={b => janaA2(b, b.id)} onTutup={() => setTanya(false)} /> : (
       <Helaian tajuk="Kongsi" sub={rekod.label} onTutup={onTutup}>
         <div>
-          <BarisKongsi {...baris} kunci="wa" ikon={MessageCircle} rona="hijau" tajuk="Jadual untuk WhatsApp" huraian="Satu gambar untuk satu minggu" onClick={() => setWa(true)} />
           {ramadan && <BarisKongsi {...baris} kunci="asar" ikon={MoonStar} rona="jingga" tajuk="Kuliah Asar Ramadan" huraian="Satu gambar untuk sebulan Ramadan" onClick={() => jana("asar", () => janaJadualAsar({ ...asas, musim: alat.musim }))} />}
           {ramadan && alat.musim.qiam && <BarisKongsi {...baris} kunci="qiam" ikon={MoonStar} rona="ungu" tajuk="Qiamullail" huraian="Satu gambar untuk semua malam" onClick={() => jana("qiam", () => janaPosterSemuaMalam({ ...asas, musim: alat.musim }))} />}
-          <BarisKongsi {...baris} kunci="a2" ikon={CalendarDays} rona="biru" tajuk="Jadual A2" huraian="Untuk papan kenyataan" onClick={() => jana("a2", () => janaJadualCetak(ruj))} />
+          <BarisKongsi {...baris} kunci="a2" ikon={CalendarDays} rona="biru" tajuk="Jadual A2" huraian="Untuk papan kenyataan dan WhatsApp" onClick={() => (dua ? setTanya(true) : janaA2(rekod, "a2"))} />
         </div>
         <p style={{ margin: 0, display: "flex", gap: 10, fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}><Image size={20} aria-hidden="true" style={{ flexShrink: 0 }} /> Untuk poster, tekan kuliah itu dalam jadual.</p>
       </Helaian>

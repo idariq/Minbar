@@ -20,6 +20,12 @@ const AWAL_BULAN = [
   ["2027-12-29", "Syaaban 1449H"],
 ]
 
+/** 1 Rejab sebelum Ramadan yang bermula pada `mula`; di luar takwim rasmi, dianggarkan 59 hari lebih awal. */
+export function awalRejab(mula) {
+  const dekat = AWAL_BULAN.filter(([iso, nama]) => nama.startsWith("Rejab") && iso < mula).pop()?.[0]
+  return dekat && dekat >= tambahHari(mula, -65) ? dekat : tambahHari(mula, -59)
+}
+
 /** Tarikh Hijri pada saat ini, cth. "18 Rejab 1448H". Hari Hijri bermula pada Maghrib. "" jika di luar takwim rasmi. */
 export function tarikhHijri({ iso, minit }) {
   if (!adaTakwim(iso)) return ""

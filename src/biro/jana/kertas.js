@@ -1,4 +1,4 @@
-// Bahagian yang dikongsi poster, kad penceramah dan jadual mingguan — gaya "papercraft" (lapisan kertas):
+// Bahagian yang dikongsi poster, kad penceramah dan jadual — gaya "papercraft" (lapisan kertas):
 // langit satu rona ikut program, matahari/bulan, awan, panel cerah, baris kuliah dan bar kaki.
 import { formatTarikh } from "../tarikh.js"
 import { ikonSlot } from "../slot.js"
@@ -186,7 +186,7 @@ export function lukisKaki(ctx, logo, warna, masjid, { biro = true, nota = [] } =
   nota.forEach((b, i) => tulis(b, W - 60, ky - 5 + i * 30, 600, 25, "#fff", "right"))
 }
 
-// ── Baris kuliah (kad penceramah dan jadual mingguan) ──
+// ── Baris kuliah (kad penceramah) ──
 export const TEPI = 48, SELA = 16
 const JARAK = 1.3   // jarak baris teks berbanding saiz fon
 

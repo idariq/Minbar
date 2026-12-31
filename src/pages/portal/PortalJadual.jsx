@@ -37,7 +37,7 @@ export default function PortalJadual({ token, pin, onPoster }) {
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-      <BarTajuk tajuk="Kuliah" sub="Jadual kuliah" kanan={onPoster && rekod && <ButangTajuk onClick={() => onPoster({ rekod })}>Kongsi</ButangTajuk>} />
+      <BarTajuk tajuk="Kuliah" sub="Jadual kuliah" kanan={onPoster && rekod && <ButangTajuk onClick={() => onPoster({ rekod, senarai })}>Kongsi</ButangTajuk>} />
       <div style={{ padding: "8px 20px 32px" }}>
         {ralat && (
           <div role="alert" style={{ padding: 16, borderRadius: 16, background: C.dangerLt, color: C.danger, fontSize: 16, lineHeight: 1.45, marginBottom: 14 }}>

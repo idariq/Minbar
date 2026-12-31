@@ -1,10 +1,8 @@
-import { CalendarDays, ChevronRight } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { BarisPilih } from "../../components/ui/Borang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
-import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { PetakIkon } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { julatMinggu, mingguJadual } from "../jana/jadualWa.js"
 
 /** Satu pilihan dalam helaian Kongsi. `menjana` = kunci hasil yang sedang dijana (semua pilihan ditutup sementara). */
 export function BarisKongsi({ kunci, ikon, rona, tajuk, huraian, menjana, onClick }) {
@@ -18,18 +16,12 @@ export function BarisKongsi({ kunci, ikon, rona, tajuk, huraian, menjana, onClic
   )
 }
 
-/** Pilih minggu untuk jadual WhatsApp: minggu ini di atas sekali, kemudian minggu lain ikut turutan. `onPilih(kunci, minggu)`. */
-export function PilihMingguWa({ data, bulan, hariIni, menjana, onPilih, onTutup }) {
-  const kiniDalam = m => hariIni >= m.dari && hariIni <= m.hingga
-  const minggu = mingguJadual(data, bulan).sort((a, b) => kiniDalam(b) - kiniDalam(a) || a.ke - b.ke)
+/** "Untuk bulan mana?": `senarai` = duaBulan(…); `menjana` = id bulan yang sedang dibuka atau dijana. */
+export function TanyaBulan({ tajuk, senarai, menjana, onPilih, onTutup }) {
   return (
-    <Helaian tajuk="Jadual untuk WhatsApp" sub="Pilih minggu" onTutup={onTutup}>
+    <Helaian atas={tajuk} tajuk="Untuk bulan mana?" onTutup={onTutup}>
       <div>
-        {minggu.map(m => (
-          <BarisPilih key={m.ke} disabled={!!menjana} tajuk={`Minggu ${m.ke}, ${julatMinggu(m)}`}
-            sub={menjana === `wa${m.ke}` ? "Sedang dijana…" : `${kiniDalam(m) ? "Minggu ini, " : ""}${m.slots.length} kuliah`} onClick={() => onPilih(`wa${m.ke}`, m)} />
-        ))}
-        {!minggu.length && <KeadaanKosong ikon={CalendarDays} mesej="Belum ada kuliah bulan ini" petunjuk="Isi penceramah dalam jadual dahulu." />}
+        {senarai.map((b, i) => <BarisPilih key={b.id} disabled={!!menjana} tajuk={b.label} sub={menjana === b.id ? "Sedang dibuka…" : i ? "Bulan depan" : "Bulan ini"} onClick={() => onPilih(b)} />)}
       </div>
     </Helaian>
   )
