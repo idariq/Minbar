@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { CalendarDays, MoonStar, FileText, Image, Megaphone, MessageCircle, Plus, Users } from "lucide-react"
+import { CalendarDays, MoonStar, FileText, Image, Megaphone, Plus, Users } from "lucide-react"
 import { TajukHari } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
@@ -10,9 +10,10 @@ import KepingKuliah from "./KepingKuliah.jsx"
 import BorangProgram from "./BorangProgram.jsx"
 import BorangSlot from "./BorangSlot.jsx"
 import HelaianKuliah from "./HelaianKuliah.jsx"
-import { BarisKongsi, PilihMingguWa } from "./Kongsi.jsx"
+import { BarisKongsi, TanyaBulan } from "./Kongsi.jsx"
 import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
+import { duaBulan } from "../ringkasan.js"
 import { AMARAN_BIASA, gambarSlot, jadiBesar, jadiBiasa } from "../programBesar.js"
 import { butiranSlot, perluBatal } from "../slot.js"
 import { tarikhPenuh, hariDari, mingguBulan, tambahHari, tarikhKeISO } from "../tarikh.js"
@@ -21,7 +22,7 @@ import { sekarangMalaysia } from "../waktuSolat.js"
 /** Jadual kuliah satu bulan: satu minggu pada satu masa, bermula hari ini. Tekan kuliah = semua tindakannya. */
 export default function JadualView(p) {
   const { C } = useTheme()
-  const { bukaSenarai, bulanAktif, bulanList, bulanSebelah, cariPenceramah, data, getMasaSlot, hariPilih, helai, janaJadualAsar, janaJadualCetak, janaJadualWA, janaLaporanPDF, kemas, penceramahList, setHariPilih, setHelai, setModalPenceramah, setShowSenaraiKad, statusSimpan, teksSimpan, tukarBulan } = p
+  const { bukaSenarai, bulanAktif, bulanList, bulanSebelah, cariPenceramah, data, getMasaSlot, hariPilih, helai, janaJadualAsar, janaJadualCetak, janaQiamSemua, janaLaporanPDF, kemas, muatBulanKongsi, penceramahList, setHariPilih, setHelai, setModalPenceramah, setShowSenaraiKad, statusSimpan, teksSimpan, tukarBulan } = p
   const [draf, setDraf] = useState(null)       // kuliah baharu yang belum ditambah
   const [menjana, setMenjana] = useState(null) // kunci hasil yang sedang dijana
 
@@ -42,8 +43,15 @@ export default function JadualView(p) {
   async function jana(kunci, fn) {
     if (menjana) return
     setMenjana(kunci)
-    try { await fn() } finally { setMenjana(null); setHelai(h => (h?.jenis === "kongsi" ? null : h)) } // pilihan minggu kekal terbuka di belakang gambar
+    try { await fn() } finally { setMenjana(null); setHelai(h => (["kongsi", "bulan"].includes(h?.jenis) ? null : h)) }
   }
+  // Kad penceramah dan Jadual A2: tanya bulan dahulu jika jadual bulan depan sudah ada
+  const duaPilihan = duaBulan(bulanList, bulan, hariIni), HASIL = { a2: "Jadual A2", kad: "Kad penceramah" }
+  const kongsiBulan = (untuk, b, kunci) => jana(kunci, async () => {
+    const rekod = await muatBulanKongsi(b)
+    if (rekod) await (untuk === "a2" ? janaJadualCetak(rekod) : setShowSenaraiKad(rekod))
+  })
+  const mulaKongsi = untuk => (duaPilihan ? setHelai({ jenis: "bulan", untuk }) : kongsiBulan(untuk, bulanAktif, untuk))
   // Draf: jumlah saguhati lalai ikut jenis, tetapi jumlah yang sudah diisi kekal
   async function drafBiasa() {
     if ((draf.posterUrl || draf.aturCara || draf.tetamu?.some(t => t.gambar)) && !(await p.sahkan(AMARAN_BIASA))) return
@@ -62,7 +70,7 @@ export default function JadualView(p) {
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} tindih={perluBatal(x.slot, data, bulan)} {...butiranSlot(x.slot, penceramahList)} gambarUrl={gambarSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
   const barisKongsi = (kunci, ikon, tajuk, huraian, klik) => (
-    <BarisKongsi key={kunci} {...{ kunci, ikon, tajuk, huraian, menjana }} rona={{ wa: "hijau", a2: "biru", kad: "ungu", asar: "jingga", pdf: "kuning" }[kunci]} onClick={klik} />
+    <BarisKongsi key={kunci} {...{ kunci, ikon, tajuk, huraian, menjana }} rona={{ a2: "biru", kad: "hijau", asar: "jingga", qiam: "ungu", pdf: "kuning" }[kunci]} onClick={klik} />
   )
 
   return (
@@ -104,16 +112,16 @@ export default function JadualView(p) {
       {helai?.jenis === "kongsi" && (
         <Helaian tajuk="Kongsi" sub={bulanAktif.label} onTutup={() => setHelai(null)}>
           <div>
-            {barisKongsi("wa", MessageCircle, "Jadual untuk WhatsApp", "Satu gambar untuk satu minggu", () => setHelai({ jenis: "wa" }))}
             {janaJadualAsar && barisKongsi("asar", MoonStar, "Kuliah Asar Ramadan", "Satu gambar untuk sebulan Ramadan", () => jana("asar", janaJadualAsar))}
-            {barisKongsi("a2", CalendarDays, "Jadual A2", "Untuk papan kenyataan", () => jana("a2", janaJadualCetak))}
-            {barisKongsi("kad", Users, "Kad penceramah", "Takwim setiap penceramah", () => { setHelai(null); setShowSenaraiKad(true) })}
+            {janaQiamSemua && barisKongsi("qiam", MoonStar, "Qiamullail", "Satu gambar untuk semua malam", () => jana("qiam", janaQiamSemua))}
+            {barisKongsi("a2", CalendarDays, HASIL.a2, "Untuk papan kenyataan dan WhatsApp", () => mulaKongsi("a2"))}
+            {barisKongsi("kad", Users, HASIL.kad, "Takwim setiap penceramah", () => mulaKongsi("kad"))}
             {barisKongsi("pdf", FileText, "Laporan kewangan", "PDF bulan ini untuk bendahari", () => jana("pdf", janaLaporanPDF))}
           </div>
           <p style={{ margin: 0, display: "flex", gap: 10, fontSize: 14, lineHeight: 1.45, color: C.txtMuted }}><Image size={20} aria-hidden="true" style={{ flexShrink: 0 }} /> Untuk poster, tekan kuliah itu dalam jadual.</p>
         </Helaian>
       )}
-      {helai?.jenis === "wa" && <PilihMingguWa {...{ data, bulan, hariIni, menjana }} onPilih={(kunci, m) => jana(kunci, () => janaJadualWA(m))} onTutup={() => setHelai(null)} />}
+      {helai?.jenis === "bulan" && duaPilihan && <TanyaBulan tajuk={HASIL[helai.untuk]} senarai={duaPilihan} menjana={menjana} onPilih={b => kongsiBulan(helai.untuk, b, b.id)} onTutup={() => setHelai(null)} />}
       </div>
     </div>
   )

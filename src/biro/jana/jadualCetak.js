@@ -6,6 +6,7 @@ import { getNamaProgram } from "../program.js"
 import { gambarSlot } from "../programBesar.js"
 import { ditangguh, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
+import { kelasPegawai } from "../waktuSolat.js"
 import { muatImej } from "./foto.js"
 import {
   FON, KELABU, KERTAS, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisBulatSlot, lukisCop, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
@@ -155,7 +156,7 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
   const ikutHari = {}, jelas = new Set()
   for (const slot of (data.minggu || []).flatMap(m => m.slots || [])) {
     const iso = tarikhKeISO(slot.tarikh, bulan)
-    if (!iso?.startsWith(bulan) || slot.ditangguhJadual) continue // kuliah yang dibatalkan tidak dikeluarkan
+    if (!iso?.startsWith(bulan) || slot.ditangguhJadual || kelasPegawai(slot)) continue // dibatalkan, atau tidak terbuka kepada jemaah
     const program = getNamaProgram(slot), { topik, kitab } = pecahPengisian(getPengisian(slot), program), masa = getMasaSlot(slot) || ""
     const sembunyi = masaJelas(slot, masa)
     if (sembunyi) jelas.add(slot.waktu)
@@ -221,9 +222,9 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
   const waktu = [...jelas].sort((a, b) => WAKTU_SORT[a] - WAKTU_SORT[b])
   if (waktu.length) {
     const nota = `Kuliah ${waktu.length > 1 ? `${waktu.slice(0, -1).join(", ")} dan ${waktu.at(-1)}` : waktu[0]} bermula selepas solat`
-    tulis(nota, W - TEPI, ky - 3, 600, muatTeks(ctx, nota, 600, 720, 24, 20).saiz, "#fff", "right")
+    tulis(nota, W - TEPI, ky + 27, 500, muatTeks(ctx, nota, 500, 720, 22, 20).saiz, LEMBUT, "right")
   }
-  tulis("Jadual tertakluk kepada perubahan", W - TEPI, ky + (waktu.length ? 27 : 8), 500, 22, LEMBUT, "right")
+  tulis("Jadual tertakluk kepada perubahan", W - TEPI, ky + (waktu.length ? -1 : 11), 800, 34, "#fde68a", "right")
   return canvas
 }
 
@@ -238,7 +239,7 @@ export async function janaJadualCetak(ruj) {
     pdf.addImage(imej, "JPEG", 0, 0, 594, 420)
     const nama = `Jadual_Kuliah_${bulanAktif.label.replace(/\s/g, "_")}`
     // Dimuat turun sebagai PDF untuk dicetak; dikongsi sebagai gambar
-    setPratontonPoster({ dataUrl: imej, filename: `${nama}.jpg`, tajuk: "Jadual A2", lebar: true, pdf: { url: URL.createObjectURL(pdf.output("blob")), namaFail: `${nama}.pdf` } })
+    setPratontonPoster({ dataUrl: imej, filename: `${nama}.jpg`, tajuk: "Jadual A2", bulan: bulanAktif.label, lebar: true, pdf: { url: URL.createObjectURL(pdf.output("blob")), namaFail: `${nama}.pdf` } })
   } catch (err) {
     console.error("Ralat jana PDF:", err)
     notis("Ralat semasa menjana PDF. Sila cuba lagi.")

@@ -9,6 +9,13 @@ export function isoHariIni(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
 
+/** Kad penceramah dan Jadual A2 bulan depan selalunya dihantar sebelum bulan itu bermula: [bulan ini, bulan depan] jika pengguna perlu ditanya,
+ *  iaitu apabila bulan semasa sedang dibuka dan jadual bulan depan sudah wujud. Selainnya null: guna bulan yang sedang dibuka. */
+export function duaBulan(senarai, dibuka, hariIni) {
+  const ini = hariIni.slice(0, 7), depan = tambahHari(`${ini}-28`, 4).slice(0, 7), cari = bulan => senarai?.find(b => b.bulan === bulan)
+  return dibuka === ini && cari(ini) && cari(depan) ? [cari(ini), cari(depan)] : null
+}
+
 /** Tarikh ISO → "14 Disember 2026". */
 export function tarikhPanjang(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "")

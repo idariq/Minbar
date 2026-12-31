@@ -3,6 +3,7 @@
 //   raya … (sambung − 1) : cuti, tiada kuliah.
 //   Malam ganjil 21 … 29  : Qiamullail, awal pagi tarikh Ramadan yang sama (malam 23 = sebelum Subuh 23 Ramadan).
 import { PENGAJIAN_AM, QIAM } from "./konstanta.js"
+import { awalRejab } from "./hijri.js"
 import { getNamaProgram } from "./program.js"
 import { cariPenceramahDalam, teksPengisian } from "./slot.js"
 import { hariDari, tambahHari, tarikhKeISO } from "./tarikh.js"
@@ -116,8 +117,8 @@ export const tambahanMusim = (iso, musim) => [qiamullail(iso, musim), kuliahAsar
 
 export const bulanDalamMusim = (yyyymm, musim) => !!musim && !ralatMusim(musim) && yyyymm >= musim.mula.slice(0, 7) && yyyymm <= musim.sambung.slice(0, 7)
 
-/** Adakah sebahagian Ramadan jatuh dalam bulan ini (yyyy-mm)? */
-export const ramadanBulan = (yyyymm, musim) => bulanDalamMusim(yyyymm, musim) && yyyymm <= tambahHari(musim.raya, -1).slice(0, 7)
+/** Gambar Ramadan (Kuliah Asar, Qiamullail) boleh dikongsi dari 1 Rejab hingga sehari sebelum raya, tanpa mengira bulan Masihi yang dibuka. */
+export const musimKongsi = (hariIni, musim) => !!musim && !ralatMusim(musim) && hariIni >= awalRejab(musim.mula) && hariIni < musim.raya
 
 /** Slot yang sudah direkod atau diuruskan oleh pengguna: tidak disentuh semasa jadual disusun semula. */
 const direkod = s => !!(s.status || s.ganti || s.sebenar || s.ditangguhJadual || s.programRasmi || s.notaProgram || s.anjakanKe || s.anjakanDari || s.dariGanjak)
