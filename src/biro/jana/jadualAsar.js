@@ -1,15 +1,20 @@
-// Jadual Kuliah Asar Ramadan: satu gambar kalendar Isnin–Ahad, gaya sama dengan poster.
+// Jadual Kuliah Asar Ramadan: satu gambar kalendar Isnin–Ahad. Bahagian atasnya sama dengan poster Qiamullail (kepalaRamadan.js).
 // Penceramah tetap mengikut hari, jadi nama dan gambarnya dinyatakan sekali di kepala lajur; setiap petak hanya tarikh.
 import { HARI_MINGGU, tahunHijri } from "../musim.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { formatTarikh, hariDari, tambahHari } from "../tarikh.js"
 import { muatImej } from "./foto.js"
 import { bungkus } from "./jadualCetak.js"
-import { BLN, CX, FON, KAKI, TINTA, W, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisFotoBulat, lukisKaki, lukisPanel, pastikanFon, penulis } from "./kertas.js"
+import { PANEL_Y, lukisKepalaRamadan } from "./kepalaRamadan.js"
+import { BLN, KAKI, TINTA, W, berbayang, campur, lukisFotoBulat, lukisKaki, pastikanFon, penulis } from "./kertas.js"
 import { ronaPoster } from "./ronaPoster.js"
 
 const TEPI = 26, SELA = 8, LEBAR = (W - TEPI * 2 - SELA * 6) / 7
-const PANEL_Y = 640, MASJID_Y = 146, KEPALA_Y = PANEL_Y + 80, HARI_T = 54, FOTO = 112, PETAK_T = 124
+const KEPALA_Y = PANEL_Y + 70, HARI_T = 54, FOTO = 112, PETAK_T = 124
+const AYAT = {
+  ayat: "شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ",
+  terjemah: "Bulan Ramadan yang diturunkan padanya Al-Quran, menjadi petunjuk bagi manusia.", src: "Surah Al-Baqarah: 185",
+}
 const RONA_HARI = [ // [utama, cerah] Isnin–Ahad: teks putih boleh dibaca di atas `utama`
   ["#2b4bb5", "#d5dfff"], ["#1b7a43", "#c9f0d8"], ["#946500", "#fff0b8"], ["#5f2bb0", "#dcc8ff"], ["#b8265c", "#ffcfe0"], ["#c2410c", "#ffe2c2"], ["#0f766e", "#b5f2e8"],
 ]
@@ -26,16 +31,6 @@ export function mingguRamadan({ mula, raya }) {
 function julatPenuh(dari, hingga) {
   const t = (iso, tahun) => `${+iso.slice(8)} ${BLN[+iso.slice(5, 7) - 1]}${tahun ? ` ${iso.slice(0, 4)}` : ""}`
   return `${t(dari, dari.slice(0, 4) !== hingga.slice(0, 4))} – ${t(hingga, true)}`
-}
-
-function lukisPelita(ctx, x, y, z) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(z, z)
-  ctx.strokeStyle = "#ffe9a8"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -y / z); ctx.lineTo(0, -62); ctx.stroke()
-  const bentuk = (warna, titik) => { ctx.fillStyle = warna; ctx.beginPath(); titik.forEach(([a, b]) => ctx.lineTo(a, b)); ctx.closePath(); ctx.fill() }
-  berbayang(ctx, () => { bentuk("#702206", [[0, -66], [30, -34], [-30, -34]]); bentuk("#702206", [[-36, -34], [36, -34], [48, 0], [30, 56], [-30, 56], [-48, 0]]) }, 12)
-  bentuk("#ffd76a", [[-27, -25], [-5, -25], [-5, 47], [-23, 47], [-37, 0]]); bentuk("#ffd76a", [[27, -25], [5, -25], [5, 47], [23, 47], [37, 0]])
-  ctx.fillStyle = "#702206"; ctx.beginPath(); ctx.roundRect(-36, 54, 72, 13, 5); ctx.fill()
-  ctx.restore()
 }
 
 export async function janaJadualAsar({ musim, masjid = "Masjid Parit Setongkat", semPenceramah, setPratontonPoster }) {
@@ -58,24 +53,9 @@ export async function janaJadualAsar({ musim, masjid = "Masjid Parit Setongkat",
   const kepalaT = HARI_T + 14 + FOTO + 14 + tinggiNama + 14, gridY = KEPALA_Y + kepalaT + SELA
   canvas.width = W; canvas.height = Math.round(gridY + minggu.length * (PETAK_T + SELA) + 18 + KAKI)
 
-  // ── Langit petang, pelita, masjid, tajuk ──
   const rona = ronaPoster({ waktu: "Asar" }), tahun = tahunHijri(musim.mula)
-  const langit = ctx.createLinearGradient(0, 0, 0, PANEL_Y + 60)
-  for (const [p, w] of rona.langit) langit.addColorStop(p, w)
-  ctx.fillStyle = langit; ctx.fillRect(0, 0, W, canvas.height)
-  for (const [x, y, p] of [[20, 300, 0.72], [470, 340, 0.8], [1050, 380, 0.8]]) lukisAwan(ctx, x, y, 0.7, campur(rona.utama, rona.awan, p))
-  if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, MASJID_Y, W, W * masjidImg.height / masjidImg.width), 18, 0.42)
-  lukisBulan(ctx, 972, 232); lukisBintang(ctx, 890, 196, 11); lukisBintang(ctx, 1040, 170, 9)
-  lukisPelita(ctx, 78, 128, 0.95); lukisPelita(ctx, W - 78, 84, 0.72)
-  tulis("Kuliah Asar", CX, 104, 800, 92, "#fff", "center")
-  tulis(`Ramadan${tahun ? ` ${tahun} H` : ""}`, CX, 188, 800, 68, "#ffe9a8", "center")
-  lukisPanel(ctx, PANEL_Y, rona.cerah)
-
-  const label = julatPenuh(musim.mula, tambahHari(musim.raya, -1)), masa = (musim.masaAsar || "").trim()
-  ctx.font = `800 40px ${FON}`; const lebar = Math.max(ctx.measureText(label).width, masa ? ctx.measureText(masa).width : 0) + 90, tinggi = masa ? 126 : 84
-  berbayang(ctx, () => { ctx.fillStyle = rona.gelap; ctx.beginPath(); ctx.roundRect(CX - lebar / 2, PANEL_Y + 52 - tinggi, lebar, tinggi, 42); ctx.fill() }, 16, 0.35)
-  tulis(label, CX, PANEL_Y + 52 - tinggi + 56, 800, 40, "#fff", "center")
-  if (masa) tulis(masa, CX, PANEL_Y + 32, 700, 34, rona.cerah, "center")
+  lukisKepalaRamadan(ctx, { H: canvas.height, rona, masjidImg, ayat: AYAT, tajuk: "Kuliah Asar", sub: `Sepanjang Ramadan${tahun ? ` ${tahun}H` : ""}`, pelita: rona.gelap,
+    pil: [julatPenuh(musim.mula, tambahHari(musim.raya, -1)), musim.masaAsar] })
 
   // ── Kepala lajur: hari, gambar, nama ──
   lajur.forEach((l, i) => {
@@ -98,6 +78,6 @@ export async function janaJadualAsar({ musim, masjid = "Masjid Parit Setongkat",
     tulis(formatTarikh(d.iso), cx, y + 105, 700, 31, TINTA, "center")
   }))
 
-  lukisKaki(ctx, logo, rona.gelap, masjid, { nota: ["Jadual tertakluk", "kepada perubahan"] })
+  lukisKaki(ctx, logo, rona.gelap, masjid, { nota: ["Muslimin dan Muslimat", "dijemput hadir"] })
   setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename: `Jadual Kuliah Asar Ramadan ${tahun || musim.mula.slice(0, 4)}.png`, tajuk: "Jadual Kuliah Asar Ramadan" })
 }

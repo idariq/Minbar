@@ -6,10 +6,11 @@ import { tahunHijri, tarikhQiam } from "../musim.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari, tarikhPenuh } from "../tarikh.js"
 import { muatImej } from "./foto.js"
+import { PANEL_Y, lukisKepalaRamadan } from "./kepalaRamadan.js"
 import {
-  CX, FON, KAKI, KELABU, SELA, TEPI, TINTA, W, berbayang, campur, lukisAwan, lukisBaris, lukisBintang, lukisBulan, lukisFotoBulat, lukisIkonQuran, lukisKaki, lukisPanel, muatTeks, pastikanFon, penulis, susunBaris,
+  CX, KAKI, KELABU, SELA, TEPI, TINTA, W, berbayang, lukisBaris, lukisFotoBulat, lukisIkonQuran, lukisKaki, muatTeks, pastikanFon, penulis, susunBaris,
 } from "./kertas.js"
-import { lukisAyat, lukisLatarPoster, mulaMaklumat, susunAyat } from "./latarPoster.js"
+import { lukisLatarPoster, mulaMaklumat } from "./latarPoster.js"
 import { PELEKAT, lukisPelekat } from "./poster.js"
 import { ronaPoster } from "./ronaPoster.js"
 
@@ -90,7 +91,7 @@ export async function janaPosterMalam({ tajukMalam, iso, imam, masa, tentatif, m
 export async function janaPosterSemuaMalam({ musim, masjid = MASJID, semPenceramah, setPratontonPoster }) {
   const { malam, masa, tentatif } = musim.qiam, FOTO = 118, fotoX = W - TEPI - 22 - FOTO / 2
   const [logo, masjidImg, , ...foto] = await Promise.all([muatImej("/logo-masjid.jpg"), muatImej("/masjid-malam.webp"), pastikanFon(), ...malam.map(m => { const u = gambar(semPenceramah, m.penceramah); return u ? muatImej(u) : null })])
-  const [canvas, ctx] = kanvas(), tulis = penulis(ctx), at = susunAyat(ctx, HADIS), PANEL_Y = 760
+  const [canvas, ctx] = kanvas()
   const baris = malam.map(m => {
     const iso = tarikhQiam(musim.mula, m.malam)
     return susunBaris(ctx, { slot: { hari: hariDari(iso), tarikh: iso }, rona: RONA, lebar: fotoX - FOTO / 2 - 20 - TEKS_X, minTinggi: 142,
@@ -99,22 +100,7 @@ export async function janaPosterSemuaMalam({ musim, masjid = MASJID, semPenceram
   const tt = susunTentatif(ctx, tentatif, W - TEPI * 2), mulaY = PANEL_Y + (masa?.trim() ? 66 : 34)
   canvas.width = W; canvas.height = Math.round(mulaY + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + tt.tinggi + 24 + KAKI)
 
-  const langit = ctx.createLinearGradient(0, 0, 0, PANEL_Y)
-  for (const [p, w] of RONA.langit) langit.addColorStop(p, w)
-  ctx.fillStyle = langit; ctx.fillRect(0, 0, W, canvas.height)
-  const tajukY = at.bawah + 112
-  for (const [x, y, p] of [[20, tajukY + 60, 0.35], [470, tajukY + 190, 0.5], [1050, tajukY + 130, 0.35]]) lukisAwan(ctx, x, y, 0.7, campur(RONA.utama, RONA.awan, p + 0.3))
-  lukisBulan(ctx, 978, tajukY - 34); lukisBintang(ctx, 104, tajukY - 60, 12); lukisBintang(ctx, 168, tajukY - 8, 8)
-  if (masjidImg) berbayang(ctx, () => ctx.drawImage(masjidImg, 0, tajukY + 58, W, W * masjidImg.height / masjidImg.width), 18, 0.42)
-  lukisAyat(ctx, at)
-  tulis(QIAM, CX, tajukY, 800, 112, "#fff", "center")
-  tulis(`Malam ganjil akhir ${hijri(musim)}`, CX, tajukY + 62, 700, 42, RONA.cerah, "center")
-  lukisPanel(ctx, PANEL_Y, RONA.cerah, RONA.kad)
-  if (masa?.trim()) {
-    ctx.font = `800 42px ${FON}`; const l = ctx.measureText(masa.trim()).width + 90
-    berbayang(ctx, () => { ctx.fillStyle = RONA.gelap; ctx.beginPath(); ctx.roundRect(CX - l / 2, PANEL_Y - 42, l, 84, 42); ctx.fill() }, 16, 0.35)
-    tulis(masa.trim(), CX, PANEL_Y + 15, 800, 42, "#fff", "center")
-  }
+  lukisKepalaRamadan(ctx, { H: canvas.height, rona: RONA, masjidImg, ayat: HADIS, tajuk: QIAM, sub: `Malam ganjil akhir ${hijri(musim)}`, pil: [masa], pelita: "#7a5a1e" })
   let y = mulaY
   baris.forEach((b, i) => {
     lukisBaris(ctx, b, y, LEBAR_TARIKH, TEKS_X, true)
