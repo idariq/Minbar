@@ -1,28 +1,28 @@
 import { useEffect, useRef, useState } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { UKURAN, janaPapanPegawai, letakHari } from "../../biro/jana/papanPegawai.js"
-import { gayaMagnet } from "../../biro/magnet.js"
-import { PERANAN, diganti, kuota, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
+import { PERANAN, WARNA_PAPAN, diganti, kuota, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
 import { timData } from "../../biro/timPegawai.js"
-import IkonPegawai from "./IkonPegawai.jsx"
 
 const TINGGI = 770, SKALA = TINGGI / UKURAN.T // nama dalam papan kekal boleh dibaca; selebihnya ditatal
 
-/** Warna dan bilangan waktu setiap pegawai. Kekal di bawah papan, tidak ikut tatal. */
+/** Warna dan bilangan waktu setiap pegawai, seringkas mungkin supaya papan mendapat ruang. Kekal di bawah papan, tidak ikut tatal. */
 function PetunjukWarna({ data }) {
   const { C } = useTheme()
   const tim = timData(data), ganti = semuaSlot(data).some(s => PERANAN.some(([p]) => diganti(s, p)))
+  const tanda = { flexShrink: 0, boxSizing: "border-box", width: 14, height: 14, borderRadius: "50%", border: `1px solid ${WARNA_PAPAN.garis}` }
+  const butir = { display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }
   return (
-    <div role="group" aria-label="Petunjuk warna" style={{ flexShrink: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "6px 24px", padding: "8px", background: C.card, borderTop: `1px solid ${C.border}`, color: C.txt, fontSize: 14, fontWeight: "700", lineHeight: 1.2 }}>
+    <div role="group" aria-label="Petunjuk warna" style={{ flexShrink: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 28px", padding: "4px 8px", background: C.card, borderTop: `1px solid ${C.border}`, color: C.txt, fontSize: 14, fontWeight: "600", lineHeight: "20px" }}>
       {PERANAN.map(([p, l]) => (
-        <div key={p} style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
-          <span style={{ flex: "0 0 38px", lineHeight: "28px" }}>{l}</span>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, minWidth: 0 }}>
-            {kuota(data, p).map(k => <span key={k.nama} style={{ ...gayaMagnet(warnaMagnet(k.nama, p, tim)), display: "flex", alignItems: "center", gap: 2, minHeight: 28, padding: "0 5px 0 3px", letterSpacing: "-0.03em", whiteSpace: "nowrap" }}><IkonPegawai nama={k.nama} peranan={p} tim={tim} saiz={18} />{k.nama} {k.waktu}</span>)}
+        <div key={p} style={{ display: "flex", gap: 8 }}>
+          <strong style={{ flex: "0 0 38px" }}>{l}</strong>
+          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 12, minWidth: 0 }}>
+            {kuota(data, p).map(k => <span key={k.nama} style={butir}><span aria-hidden="true" style={{ ...tanda, background: warnaMagnet(k.nama, p, tim) }} />{k.nama} {k.waktu}</span>)}
           </div>
         </div>
       ))}
-      {ganti && <span style={{ display: "flex", alignItems: "center", gap: 6, lineHeight: "28px" }}><span aria-hidden="true" style={{ ...gayaMagnet("white", true), width: 28, height: 20 }} />Pengganti</span>}
+      {ganti && <span style={butir}><span aria-hidden="true" style={{ ...tanda, width: 20, borderRadius: 4, borderWidth: 3 }} />Pengganti</span>}
     </div>
   )
 }
