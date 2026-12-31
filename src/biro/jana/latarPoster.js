@@ -31,9 +31,9 @@ export function lukisAyat(ctx, { ayat, a, y, baris, saiz }) {
   ctx.restore()
 }
 
-/** Matahari atau bulan di sisi tajuk; jika tajuk lebar, di antara menara dan bumbung. Subuh: fajar sahaja. */
+/** Matahari atau bulan di sisi tajuk; jika tajuk lebar, di antara menara dan bumbung. Subuh: fajar sahaja. Tanpa waktu (takwim sebulan): tiada. */
 function lukisSuria(ctx, waktu, { separuh, atas, bawah }) {
-  if (waktu === "Subuh") return
+  if (!waktu || waktu === "Subuh") return
   const malam = MALAM.includes(waktu), sisi = separuh < 370
   const [x, y, s] = sisi ? [waktu === "Duha" ? 92 : 986, atas + 41, 0.86] : [322, bawah + 84, 0.66]
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s)

@@ -63,3 +63,25 @@ export function ronaPoster(slot) {
   if (slot.programRasmi || majlisBesar(nama) || nama.startsWith("Program ")) return ikutWaktu(RONA_MAJLIS, slot.waktu)
   return RONA_WAKTU[slot.waktu] || RONA_MAJLIS
 }
+
+// Kad penceramah ialah takwim sebulan, bukan satu waktu: warnanya ikut bulan dan sengaja lain daripada warna kuliah.
+// [gelap, utama, warna ufuk, cerah] Januari hingga Disember; bulan bersebelahan mesti jauh berbeza.
+const RONA_BULAN = [
+  ["#0a3a24", "#1c7547", "#f6dc8c", "#ffeeb5"],
+  ["#3d0f38", "#7c2a6e", "#ffb99b", "#ffdccb"],
+  ["#313c08", "#5d7016", "#e3e88f", "#f7f6b8"],
+  ["#1e1f66", "#4044a6", "#9fe3cf", "#d2f7ea"],
+  ["#54210f", "#9a4a2f", "#a9ddd6", "#d9f3ee"],
+  ["#083b38", "#0c6a60", "#ffb8a0", "#ffdfd2"],
+  ["#5c0f12", "#a92a26", "#ffe0a6", "#fff0cc"],
+  ["#0d2244", "#24477f", "#ffd074", "#ffe9b8"],
+  ["#33254f", "#675093", "#ffc9d6", "#ffe3ea"],
+  ["#26371d", "#4a673b", "#ffbd7a", "#ffe2bf"],
+  ["#470d26", "#86294c", "#a8d3ee", "#d9eefb"],
+  ["#10343f", "#22596a", "#f5b5c4", "#ffdfe6"],
+]
+/** Rona kad penceramah bagi `bulan` ("2027-01"): sama untuk semua penceramah pada bulan itu. */
+export function ronaTakwim(bulan) {
+  const [gelap, utama, ufuk, cerah] = RONA_BULAN[(parseInt((bulan || "").slice(5), 10) || 1) - 1]
+  return { gelap, utama, cerah, pudar: campur(cerah, "#ffffff", 0.5), awan: "#ffffff", langit: [[0, gelap], [0.38, utama], [0.62, campur(utama, ufuk, 0.55)], [0.8, ufuk], [1, cerah]] }
+}
