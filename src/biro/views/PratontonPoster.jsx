@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import { Download, MessageCircle, Share2, X } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { LatarLangit } from "../../components/ui/Langit.jsx"
@@ -16,13 +16,12 @@ const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.pn
  *  `poster.pdf` = { url, namaFail }: muat turun memberi PDF, bukan gambar.
  *  `poster.bulan` = nama bulan, ditulis besar di atas gambar supaya kad bulan lain tidak terhantar.
  *  `atas` / `bawah` = kawalan tambahan di atas dan di bawah gambar; `onLeret(±1)` = gambar dileret ke kiri atau kanan; `sibuk` = gambar sedang disediakan.
- *  Gambar melintang (`poster.lebar`) dibuka setinggi skrin dan dileret ke sisi; tekan gambar untuk melihat semuanya.
+ *  Gambar melintang (`poster.lebar`) memenuhi lebar skrin dan ruang antara butang, dan dileret ke sisi untuk hari lain.
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp.
  *  `poster.tanpaNombor` = jika nombornya tiada, WhatsApp meminta pengguna memilih kenalan (imam jemputan biasanya tiada dalam Rujukan). */
 export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret, sibuk }) {
   const { C } = useTheme()
   const { notis } = useUi()
-  const [penuh, setPenuh] = useState(false)
   const sentuh = useRef(null)
   // PDF dilepaskan daripada ingatan seminit selepas ditutup, supaya muat turun sempat selesai
   const urlPdf = poster?.pdf?.url
@@ -51,25 +50,22 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret,
   return (
     <div role="dialog" aria-modal="true" aria-label={poster.tajuk || (poster.isKad ? "Kad penceramah" : "Poster")} style={{ position: "fixed", inset: 0, zIndex: 10000, background: C.navyDk, color: "white", display: "flex", flexDirection: "column" }}>
       <LatarLangit />
-      <div style={{ position: "relative", display: "flex", justifyContent: atas || poster.bulan ? "space-between" : "flex-end", alignItems: "center", padding: `8px 12px ${atas || poster.bulan ? 10 : 4}px 20px`, flexShrink: 0 }}>
+      <div style={{ position: "relative", display: "flex", justifyContent: atas || poster.bulan ? "space-between" : "flex-end", alignItems: "center", padding: poster.lebar ? "2px 8px 2px 20px" : `8px 12px ${atas || poster.bulan ? 10 : 4}px 20px`, flexShrink: 0 }}>
         {atas || (poster.bulan && <p style={{ margin: 0, padding: "7px 18px", borderRadius: 25, background: "rgba(8,18,32,0.72)", fontSize: 22, lineHeight: 1.3, fontWeight: "800", letterSpacing: "-0.02em" }}>{poster.bulan}</p>)}
         <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: 48, height: 48, border: "none", background: "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
       </div>
-      {poster.lebar && !penuh ? (
-        <div role="region" aria-label="Leret untuk melihat hari lain" tabIndex={0} style={{ position: "relative", flex: 1, minHeight: 0, overflowX: "auto", overflowY: "hidden", padding: "0 16px" }}>
-          <button type="button" aria-label="Lihat keseluruhan gambar" onClick={() => setPenuh(true)} style={{ height: "100%", padding: 0, border: "none", background: "none", cursor: "zoom-out", display: "block" }}>
-            <img src={poster.dataUrl} alt={poster.filename} style={{ height: "100%", maxWidth: "none", boxSizing: "border-box", border: "4px solid white", borderRadius: 16, display: "block" }} />
-          </button>
+      {poster.lebar ? (
+        <div role="region" aria-label={`${poster.tajuk || "Gambar"}. Leret ke sisi untuk hari lain`} tabIndex={0} style={{ position: "relative", flex: 1, minHeight: 0, overflowX: "auto", overflowY: "hidden", overscrollBehaviorX: "contain", display: "flex", background: "white" }}>
+          <img src={poster.dataUrl} alt={poster.filename} style={{ height: "100%", maxWidth: "none", flexShrink: 0, margin: "0 auto", display: "block" }} />
         </div>
-      ) : <div aria-busy={sibuk || undefined} onClick={poster.lebar ? () => setPenuh(false) : undefined}
+      ) : <div aria-busy={sibuk || undefined}
         onTouchStart={onLeret && (e => { sentuh.current = e.touches.length === 1 ? e.touches[0].clientX : null })}
         onTouchEnd={onLeret && (e => { const d = sentuh.current === null ? 0 : e.changedTouches[0].clientX - sentuh.current; sentuh.current = null; if (Math.abs(d) > 50) onLeret(d < 0 ? 1 : -1) })} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
         {!poster.dataUrl ? <p role="status" style={{ fontSize: 17, textAlign: "center", lineHeight: 1.5, maxWidth: 320 }}>{poster.mesej || "Menyediakan poster…"}</p>
           : <img src={poster.dataUrl} alt={poster.filename} style={{ opacity: sibuk ? 0.55 : 1, transition: "opacity .15s", maxWidth: "100%", maxHeight: "100%", objectFit: "contain", boxSizing: "border-box", border: "4px solid white", borderRadius: 16, boxShadow: "0 8px 22px rgba(0,0,0,0.4)", display: "block" }} />}
       </div>}
       {bawah}
-      {poster.lebar && <p style={{ position: "relative", margin: "10px 20px 0", padding: "8px 14px", borderRadius: 14, background: C.navyDk, textAlign: "center", fontSize: 15, lineHeight: 1.4 }}>{penuh ? "Tekan gambar untuk besarkan." : "Leret ke sisi untuk hari lain. Tekan gambar untuk lihat semua."}</p>}
-      <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: "14px 20px calc(16px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
+      <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: `${poster.lebar ? 10 : 14}px 20px calc(${poster.lebar ? 10 : 16}px + env(safe-area-inset-bottom))`, flexShrink: 0 }}>
         <a href={urlPdf || poster.dataUrl} download={namaMuat} onClick={e => { if (!poster.dataUrl || sibuk) return e.preventDefault(); e.currentTarget.download = namaUnik(namaMuat); if (!poster.kekal) onTutup() }} aria-disabled={!poster.dataUrl || sibuk || undefined} style={{ ...butang, background: "white", color: C.navy, opacity: poster.dataUrl ? 1 : 0.6 }}><Download size={20} aria-hidden="true" /> {urlPdf ? "Simpan PDF" : "Muat turun"}</a>
         {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
         {!poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} disabled={!poster.dataUrl || sibuk} style={{ ...butang, opacity: poster.dataUrl ? 1 : 0.6, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
