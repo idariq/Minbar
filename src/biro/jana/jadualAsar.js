@@ -1,6 +1,6 @@
 // Jadual Kuliah Asar Ramadan: satu baris setiap hari dengan nama dan gambar penceramah, dan petak 1 hingga 30 Ramadan. Rupanya dikongsi dengan poster Qiamullail (kepalaRamadan.js).
 // Penceramah tetap mengikut hari, jadi nama dan gambarnya dinyatakan sekali; setiap petak hanya tarikh.
-import { HARI_MINGGU, tahunHijri } from "../musim.js"
+import { HARI_MINGGU, pengisianAsar, tahunHijri } from "../musim.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { formatTarikh, hariDari, tambahHari } from "../tarikh.js"
 import { muatImej } from "./foto.js"
@@ -34,7 +34,8 @@ export async function janaJadualAsar({ musim, masjid = "Masjid Parit Setongkat",
   // Satu baris setiap hari, bermula dengan hari 1 Ramadan supaya petaknya menurun 1 hingga 7, 8 hingga 14 …
   const baris = hari.slice(0, 7).map(({ iso }, i) => {
     const h = hariDari(iso), [utama, cerah] = RONA_HARI[HARI_MINGGU.indexOf(h)]
-    return { hari: h, nama: musim.asar.find(a => a.hari === h)?.penceramah?.trim() || "", kosong: "Akan dimaklumkan", rona: { utama, cerah }, petak: hari.filter((_, k) => k % 7 === i).map(d => [String(d.ke), formatTarikh(d.iso)]) }
+    const a = musim.asar.find(x => x.hari === h) || {}
+    return { hari: h, nama: a.penceramah?.trim() || "", kosong: "Akan dimaklumkan", sub: a.penceramah && (a.kitab && !a.pengisian ? a.kitab : pengisianAsar(a)), rona: { utama, cerah }, petak: hari.filter((_, k) => k % 7 === i).map(d => [String(d.ke), formatTarikh(d.iso)]) }
   })
   const [logo, masjidImg] = await Promise.all([
     muatImej("/logo-masjid.jpg"), muatImej("/masjid-siang.webp"), pastikanFon(),

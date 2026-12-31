@@ -57,10 +57,11 @@ export function lukisSenaraiRamadan(ctx, { rona, kepala, petak, baris, latar }) 
     kotak(TEPI, y, HARI_L, BARIS_T, 26, utama)
     tulis(b.hari, tengah, y + 37, 800, 33, "#fff", "center")
     lukisFotoBulat(ctx, b.foto, tengah, y + 95, 48, b.rona)
-    const nama = muatTeks(ctx, b.nama || b.kosong, 800, petakX - 14 - namaX, 38, 29), jarak = nama.saiz * 1.14, sub = b.sub ? 38 : 0
-    const atas = y + (BARIS_T - nama.baris.length * jarak - sub) / 2
+    const lebar = petakX - 14 - namaX, sub = b.sub ? muatTeks(ctx, b.sub, 600, lebar, 29, 25) : { baris: [], saiz: 0 }, jarakSub = sub.saiz * 1.12
+    const nama = muatTeks(ctx, b.nama || b.kosong, 800, lebar, sub.baris.length > 1 ? 34 : 38, 29), jarak = nama.saiz * 1.14, tinggiSub = b.sub ? sub.baris.length * jarakSub + 5 : 0
+    const atas = y + (BARIS_T - nama.baris.length * jarak - tinggiSub) / 2
     nama.baris.forEach((n, k) => tulis(n, namaX, atas + k * jarak + nama.saiz * 0.92, 800, nama.saiz, b.nama ? TINTA : KELABU))
-    if (sub) tulis(b.sub, namaX, atas + nama.baris.length * jarak + 30, 600, 29, TINTA)
+    sub.baris.forEach((n, k) => tulis(n, namaX, atas + nama.baris.length * jarak + 5 + k * jarakSub + sub.saiz * 0.88, 600, sub.saiz, TINTA))
     b.petak.forEach(([besar, kecil], k) => {
       const x = petakX + k * (petak.lebar + 5), cx = x + petak.lebar / 2
       kotak(x, y + 16, petak.lebar, BARIS_T - 32, 18, KERTAS)
