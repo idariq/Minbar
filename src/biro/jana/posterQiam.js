@@ -6,9 +6,9 @@ import { tahunHijri, tarikhQiam } from "../musim.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari, tarikhPenuh } from "../tarikh.js"
 import { muatImej } from "./foto.js"
-import { PANEL_Y, lukisKepalaRamadan } from "./kepalaRamadan.js"
+import { bawahSenarai, lukisKepalaRamadan, lukisSenaraiRamadan } from "./kepalaRamadan.js"
 import {
-  CX, KAKI, KELABU, SELA, TEPI, TINTA, W, berbayang, lukisBaris, lukisFotoBulat, lukisIkonQuran, lukisKaki, muatTeks, pastikanFon, penulis, susunBaris,
+  CX, KAKI, SELA, TEPI, TINTA, W, berbayang, lukisBaris, lukisIkonQuran, lukisKaki, muatTeks, pastikanFon, penulis, susunBaris,
 } from "./kertas.js"
 import { lukisLatarPoster, mulaMaklumat } from "./latarPoster.js"
 import { PELEKAT, lukisPelekat } from "./poster.js"
@@ -89,25 +89,18 @@ export async function janaPosterMalam({ tajukMalam, iso, imam, masa, tentatif, m
 
 /** Poster semua malam ganjil: sesuai dihantar pada awal Ramadan. Malam yang belum ada imam tetap disenaraikan. */
 export async function janaPosterSemuaMalam({ musim, masjid = MASJID, semPenceramah, setPratontonPoster }) {
-  const { malam, masa, tentatif } = musim.qiam, FOTO = 118, fotoX = W - TEPI - 22 - FOTO / 2
+  const { malam, masa, tentatif } = musim.qiam
   const [logo, masjidImg, , ...foto] = await Promise.all([muatImej("/logo-masjid.jpg"), muatImej("/masjid-malam.webp"), pastikanFon(), ...malam.map(m => { const u = gambar(semPenceramah, m.penceramah); return u ? muatImej(u) : null })])
   const [canvas, ctx] = kanvas()
-  const baris = malam.map(m => {
-    const iso = tarikhQiam(musim.mula, m.malam)
-    return susunBaris(ctx, { slot: { hari: hariDari(iso), tarikh: iso }, rona: RONA, lebar: fotoX - FOTO / 2 - 20 - TEKS_X, minTinggi: 142,
-      atas: [[`Malam ${m.malam} Ramadan`, 800, 34, 30, RONA.utama], [m.penceramah || "Imam akan dimaklumkan", 800, 36, 31, m.penceramah ? TINTA : KELABU], [`${tarikhPenuh(iso)}, awal pagi`, 600, 29, 27, TINTA]] })
+  const baris = malam.map((m, i) => {
+    const iso = tarikhQiam(musim.mula, m.malam), hari = hariDari(iso)
+    return { hari, foto: foto[i], nama: m.penceramah, kosong: "Imam akan dimaklumkan", sub: `Awal pagi ${hari}`, rona: RONA, petak: [[`Malam ${m.malam}`, tarikhPenuh(iso)]] }
   })
-  const tt = susunTentatif(ctx, tentatif, W - TEPI * 2), mulaY = PANEL_Y + (masa?.trim() ? 66 : 34)
-  canvas.width = W; canvas.height = Math.round(mulaY + baris.reduce((n, b) => n + b.tinggi + SELA, 0) + tt.tinggi + 24 + KAKI)
-
+  const tt = susunTentatif(ctx, tentatif, W - 24 * 2), y = bawahSenarai(baris.length)
+  canvas.width = W; canvas.height = Math.round(y + tt.tinggi + 24 + KAKI)
   lukisKepalaRamadan(ctx, { H: canvas.height, rona: RONA, masjidImg, ayat: HADIS, tajuk: QIAM, sub: `Malam ganjil akhir ${hijri(musim)}`, pil: [masa], pelita: "#7a5a1e" })
-  let y = mulaY
-  baris.forEach((b, i) => {
-    lukisBaris(ctx, b, y, LEBAR_TARIKH, TEKS_X, true)
-    if (malam[i].penceramah) lukisFotoBulat(ctx, foto[i], fotoX, y + b.tinggi / 2, FOTO / 2, RONA)
-    y += b.tinggi + SELA
-  })
-  lukisTentatif(ctx, tt, TEPI, y)
+  lukisSenaraiRamadan(ctx, { rona: RONA, kepala: ["Imam", "Malam ganjil"], petak: { bil: 1, lebar: 290, saiz: 50 }, baris, latar: "#fffdf9" })
+  lukisTentatif(ctx, tt, 24, y)
   lukisKaki(ctx, logo, RONA.gelap, masjid, { nota: ["Muslimin dan Muslimat", "dijemput hadir"] })
   setPratontonPoster({ dataUrl: canvas.toDataURL("image/png"), filename: `Qiamullail ${hijri(musim)}.png`, tajuk: "Poster Qiamullail" })
 }
