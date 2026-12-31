@@ -9,6 +9,7 @@ import { useUi } from "../context/UiContext.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { janaPosterId as janaPosterIdImpl } from "../biro/jana/poster.js"
 import { simpanDraf } from "../biro/gambarPoster.js"
+import { ramadanBelumSimpan, slotRehat, tarikhSambung } from "../biro/rehat.js"
 import { janaKadPenceramah as janaKadPenceramahImpl } from "../biro/jana/kadPenceramah.js"
 import { janaLaporanPDF as janaLaporanPDFImpl } from "../biro/jana/laporanPdf.js"
 import { janaJadualCetak as janaJadualCetakImpl } from "../biro/jana/jadualCetak.js"
@@ -623,8 +624,12 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   }
   const rujKongsi = rekod => ({ bulanAktif: rekod, data: rekod.data, getMasaSlot: s => masaSlot(s, { data: rekod.data, pengisian: getPengisian(s), masaWaktu, masaProgram }), getPengisian, semPenceramah, setPratontonPoster })
 
+  /** Kuliah bulan itu yang direhatkan oleh Ramadan atau raya, untuk senarai kad dan kad. */
+  const rehatKad = rekod => slotRehat({ ...rekod, templat: templatData, musim: musimKini, semPenceramah })
+
   async function janaKadPenceramah(namaPenceramah, rekod) {
-    return janaKadPenceramahImpl(rujKongsi(rekod), namaPenceramah)
+    const rehat = rehatKad(rekod).filter(s => s.penceramah === namaPenceramah)
+    return janaKadPenceramahImpl(rujKongsi(rekod), namaPenceramah, { rehat, sambung: tarikhSambung(rehat, { ...rekod, templat: templatData, musim: musimKini }) })
   }
 
   function editPgList(idx, field, value) {
@@ -912,7 +917,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   if (view === "musim") return <MusimView musim={musimSkrin} belumSimpan={musimBelumSimpan} onUbah={patch => setMusimDraf({ ...musimSkrin, ...patch })} onSimpan={simpanMusim} onKembali={kembaliDalam} baharu={!(musimKini?.sambung > hariIniISO)} {...{ janaRamadan, penceramahList, pratontonPoster, senaraiKitab, senaraiPengisian, setPratontonPoster, templatData }} />
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
-  if (view === "bulan" && data) return <BulanView {...{ mod, onPautan: () => onPintas("pautan", { id: bulanAktif.id }), onRamadan: kongsiRamadan ? () => onPintas("musim", { id: bulanAktif.id }) : null, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariToken, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, muatBulanKongsi, janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiProgram, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />
+  if (view === "bulan" && data) return <BulanView {...{ mod, onPautan: () => onPintas("pautan", { id: bulanAktif.id }), onRamadan: kongsiRamadan ? () => onPintas("musim", { id: bulanAktif.id }) : null, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariToken, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, muatBulanKongsi, rehatKad, belumRamadan: rekod => ramadanBelumSimpan(rekod.bulan, musimKini, hariIniISO), janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiProgram, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />
 
 
   return null

@@ -129,20 +129,21 @@ export function Papan({ bulan }) {
 function RekodSaya({ nama, bulan, kini }) {
   const { C } = useTheme()
   const peranan = perananOrang(bulan.data, nama)
-  const ganti = gantiBerkira(bulan.data, kini.iso).filter(x => x.asal === nama || x.pengganti === nama)
+  const ganti = gantiBerkira(bulan.data, kini).filter(x => x.asal === nama || x.pengganti === nama)
   const kecil = { display: "block", fontSize: 16, lineHeight: 1.45, color: C.txtMuted }
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "22px 0 8px" }
   // Hanya pegawai asal yang digalakkan memberi saguhati; penggantinya tidak diberi sebarang tuntutan
   const nota = x => x.kira === "belum" ? "Akan datang" : x.jenis === "saguhati" ? (x.asal === nama ? "Saguhati digalakkan" : "") : `${x.asal === nama ? "Anda" : x.asal} ${x.kira === "hadir" ? "sudah" : "belum"} ganti balik`
   return <>
     {peranan.map(([p, l]) => {
-      const x = prestasi(bulan.data, p, kini.iso).find(y => y.nama === nama)
+      const x = prestasi(bulan.data, p, kini).find(y => y.nama === nama)
       return x && (
         <section key={p} aria-label={l}>
           <h2 style={h2}>{l}</h2>
           <Kumpulan><div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 0", color: C.txt }}>
             <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.5 }}>
-              {x.waktu > 0 && <span style={{ display: "block", fontWeight: "700" }}>{x.hadir} daripada {x.waktu} waktu</span>}
+              {x.waktu > 0 && <span style={{ display: "block", fontWeight: "700" }}>{x.tiba ? `${x.hadir} daripada ${x.tiba} waktu` : "Belum bermula"}</span>}
+              {x.waktu > x.tiba && <span style={kecil}>Sebulan: {x.waktu} waktu</span>}
               <span style={x.waktu > 0 ? kecil : { display: "block", fontWeight: "700" }}>Menggantikan {x.menggantikan} waktu</span>
             </span>
             {x.peratus !== null && <strong style={{ fontSize: 30, lineHeight: 1.1, fontWeight: "800" }}>{x.peratus}%</strong>}
@@ -163,7 +164,7 @@ function RekodSaya({ nama, bulan, kini }) {
         </div>
       ))}</Kumpulan>
     )}
-    <p style={{ ...kecil, margin: "14px 2px 0" }}>Penggantian dikira setakat hari ini. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir.</p>
+    <p style={{ ...kecil, margin: "14px 2px 0" }}>Dikira setakat waktu solat yang sudah masuk. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir.</p>
   </>
 }
 

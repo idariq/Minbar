@@ -69,6 +69,7 @@ tanpa menunggu bahagian yang satu lagi. Bahagian yang belum siap dikosongkan di 
 `src/biro/musim.js` mengubah templat biasa antara dua tarikh Masihi yang ditetapkan di **Tetapan → Ramadan**
 (program yang diteruskan, Kuliah Asar mengikut hari, cuti raya). Disimpan dalam `tetapan.musim_ramadan`; migrasi
 `supabase/migrations/00000015_ramadan_raya.sql` (jalankan manual). Jadual Kuliah Asar dan kad setiap penceramahnya (semua tarikh sepanjang Ramadan): `src/biro/jana/jadualAsar.js` (mesej: `src/biro/mesejAsar.js`).
+Kuliah yang direhatkan oleh Ramadan dan raya dikira daripada templat (`src/biro/rehat.js`) dan disebut dalam kad penceramah bulanan, dengan tarikh ia bersambung.
 Skrin itu ada tiga tab (Kuliah Asar, Qiamullail, Tetapan) dan boleh dibuka terus daripada **Kuliah → Kongsi** dari 1 Rejab hingga sehari sebelum raya.
 Qiamullail (malam 21, 23, 25, 27 dan 29) disimpan dalam `musim_ramadan.qiam` dan masuk ke jadual sebagai waktu "Qiamullail" pada awal pagi, sebelum Subuh.
 Kad imam (dihantar selepas dia bersetuju), poster satu malam dan poster semua malam: `src/biro/jana/posterQiam.js` (mesej imam: `src/biro/mesejQiam.js`). Qiamullail tidak dimasukkan

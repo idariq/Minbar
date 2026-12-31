@@ -1,7 +1,8 @@
 // Laporan imam dan bilal sebulan untuk rekod dan audit: prestasi kehadiran, rekod penggantian dan ruang pengesahan (A4 menegak),
 // kemudian Jadual Asal dan jadual sebenar berbentuk papan (A4 melintang).
-import { PERANAN, gantiBerkira, prestasi, semuaSlot } from "../pegawai.js"
+import { PERANAN, gantiBerkira, prestasi, semuaSlot, sudahTiba } from "../pegawai.js"
 import { formatTarikh } from "../tarikh.js"
+import { jam12 } from "../waktuSolat.js"
 import { senaraiTukar } from "../tukarTugas.js"
 import { KANAN, KELABU, TEPI, TINGGI, TINTA, bukaPdf } from "./kertasPdf.js"
 import { lukisPapan } from "./papanPegawai.js"
@@ -9,14 +10,14 @@ import { lukisPapan } from "./papanPegawai.js"
 const ATAS = 14, BAWAH = TINGGI - 17, KEPALA_JADUAL = "#e7eef8"
 const KIRAAN = { hadir: "Sudah ganti balik", tidak: "Dikira tidak hadir", belum: "Belum dikira" }
 
-/** `hariIni` = tarikh ISO; penggantian selepasnya belum dikira. */
-export async function janaPdfPegawai({ data, bulan, label, hariIni, masjid = "Masjid Parit Setongkat" }) {
+/** `kini` = { iso, minit }; waktu yang azannya belum masuk tidak dikira. */
+export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masjid Parit Setongkat" }) {
   const [{ doc, tulis, pecah, petak, garis, kepala, kaki }, asal, sebenar] = await Promise.all([
     bukaPdf(),
     lukisPapan({ bulan, data, masjid, asal: true, tajuk: "Jadual Asal Imam dan Bilal" }),
     lukisPapan({ bulan, data, masjid, tajuk: "Jadual Sebenar Imam dan Bilal" }),
   ])
-  const akhir = semuaSlot(data).reduce((a, s) => (s.tarikh > a ? s.tarikh : a), ""), belumTamat = hariIni < akhir
+  const belumTamat = semuaSlot(data).some(s => !sudahTiba(s, kini))
   let y = ATAS
 
   /** Jadual bergaris; tajuk lajur diulang pada muka baharu. `lajur` = [[tajuk, x, jajar, berat]]. */
@@ -49,16 +50,16 @@ export async function janaPdfPegawai({ data, bulan, label, hariIni, masjid = "Ma
   y = 58
   if (belumTamat) {
     petak(TEPI, y, KANAN - TEPI, 10, 3, "#fff3cd", "#e6cf8c")
-    tulis(`Bulan ini belum tamat. Penggantian dikira setakat ${formatTarikh(hariIni)}.`, TEPI + 5, y + 6.5, 700, 10.5, "#6b4500")
+    tulis(`Bulan ini belum tamat. Kehadiran dikira setakat ${formatTarikh(kini.iso)}, ${jam12(kini.minit)}.`, TEPI + 5, y + 6.5, 700, 10.5, "#6b4500")
     y += 16
   }
   for (const [p, l] of PERANAN) {
-    jadual(`Kehadiran ${l.toLowerCase()}`, [["Pegawai", TEPI + 4, "left", 700], ["Jadual asal", 92, "right"], ["Hadir", 122, "right"], ["Menggantikan", 160, "right"], ["Peratus hadir", KANAN - 4, "right", 700]],
-      prestasi(data, p, hariIni).map(x => [x.nama, x.waktu || "–", x.waktu ? x.hadir : "–", x.menggantikan || "–", x.peratus === null ? "–" : `${x.peratus}%`]))
+    jadual(`Kehadiran ${l.toLowerCase()}`, [["Pegawai", TEPI + 4, "left", 700], ["Jadual asal", 80, "right"], ["Sudah tiba", 106, "right"], ["Hadir", 126, "right"], ["Menggantikan", 160, "right"], ["Peratus hadir", KANAN - 4, "right", 700]],
+      prestasi(data, p, kini).map(x => [x.nama, x.waktu || "–", x.tiba || "–", x.tiba ? x.hadir : "–", x.menggantikan || "–", x.peratus === null ? "–" : `${x.peratus}%`]))
   }
-  perenggan("Kiraan dibuat mengikut waktu solat. Jika pegawai sudah ganti balik waktu penggantinya dalam bulan yang sama, waktu itu dikira hadir. Lajur Menggantikan ialah bilangan waktu bertugas bagi pihak pegawai lain.")
+  perenggan("Hanya waktu solat yang sudah masuk dikira. Jika pegawai sudah ganti balik waktu penggantinya dalam bulan yang sama, waktu itu dikira hadir. Menggantikan ialah waktu bertugas bagi pihak pegawai lain.")
 
-  const ganti = gantiBerkira(data, hariIni)
+  const ganti = gantiBerkira(data, kini)
   if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],
     ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, x.pengganti, KIRAAN[x.kira]]))
   else { tulis("Rekod penggantian", TEPI, y + 4.5, 800, 14); y += 9; perenggan("Tiada penggantian direkodkan.") }
