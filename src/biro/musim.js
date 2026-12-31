@@ -57,6 +57,13 @@ export const qiamLalai = () => ({
 /** Tarikh (awal pagi) bagi satu malam Ramadan; "" jika 1 Ramadan belum diisi. */
 export const tarikhQiam = (mula, malam) => (mula ? tambahHari(mula, malam - 1) : "")
 
+/** Semua hari Ramadan: [{ ke, iso }, …]. */
+export function hariRamadan({ mula, raya }) {
+  const hari = []
+  for (let iso = mula, ke = 1; iso < raya; iso = tambahHari(iso, 1), ke++) hari.push({ ke, iso })
+  return hari
+}
+
 /** Tetapan permulaan untuk skrin; belum berkuat kuasa sehingga disimpan. */
 export function musimLalai(hariIni, penceramahAktif) {
   return {

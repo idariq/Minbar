@@ -22,7 +22,7 @@ import { sekarangMalaysia } from "../waktuSolat.js"
 /** Jadual kuliah satu bulan: satu minggu pada satu masa, bermula hari ini. Tekan kuliah = semua tindakannya. */
 export default function JadualView(p) {
   const { C } = useTheme()
-  const { bukaSenarai, bulanAktif, bulanList, bulanSebelah, cariPenceramah, data, getMasaSlot, hariPilih, helai, janaJadualAsar, janaJadualCetak, janaQiamSemua, janaLaporanPDF, kemas, muatBulanKongsi, penceramahList, setHariPilih, setHelai, setModalPenceramah, setShowSenaraiKad, statusSimpan, teksSimpan, tukarBulan } = p
+  const { bukaSenarai, bulanAktif, bulanList, bulanSebelah, cariPenceramah, data, getMasaSlot, hariPilih, helai, janaJadualCetak, janaLaporanPDF, kemas, muatBulanKongsi, onRamadan, penceramahList, setHariPilih, setHelai, setModalPenceramah, setShowSenaraiKad, statusSimpan, teksSimpan, tukarBulan } = p
   const [draf, setDraf] = useState(null)       // kuliah baharu yang belum ditambah
   const [menjana, setMenjana] = useState(null) // kunci hasil yang sedang dijana
 
@@ -70,7 +70,7 @@ export default function JadualView(p) {
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} tindih={perluBatal(x.slot, data, bulan)} {...butiranSlot(x.slot, penceramahList)} gambarUrl={gambarSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
   const barisKongsi = (kunci, ikon, tajuk, huraian, klik) => (
-    <BarisKongsi key={kunci} {...{ kunci, ikon, tajuk, huraian, menjana }} rona={{ a2: "biru", kad: "hijau", asar: "jingga", qiam: "ungu", pdf: "kuning" }[kunci]} onClick={klik} />
+    <BarisKongsi key={kunci} {...{ kunci, ikon, tajuk, huraian, menjana }} rona={{ a2: "biru", kad: "hijau", ramadan: "jingga", pdf: "kuning" }[kunci]} onClick={klik} />
   )
 
   return (
@@ -112,8 +112,7 @@ export default function JadualView(p) {
       {helai?.jenis === "kongsi" && (
         <Helaian tajuk="Kongsi" sub={bulanAktif.label} onTutup={() => setHelai(null)}>
           <div>
-            {janaJadualAsar && barisKongsi("asar", MoonStar, "Kuliah Asar Ramadan", "Satu gambar untuk sebulan Ramadan", () => jana("asar", janaJadualAsar))}
-            {janaQiamSemua && barisKongsi("qiam", MoonStar, "Qiamullail", "Satu gambar untuk semua malam", () => jana("qiam", janaQiamSemua))}
+            {onRamadan && barisKongsi("ramadan", MoonStar, "Ramadan", "Kuliah Asar, Qiamullail dan kadnya", onRamadan)}
             {barisKongsi("a2", CalendarDays, HASIL.a2, "Untuk papan kenyataan dan WhatsApp", () => mulaKongsi("a2"))}
             {barisKongsi("kad", Users, HASIL.kad, "Takwim setiap penceramah", () => mulaKongsi("kad"))}
             {barisKongsi("pdf", FileText, "Laporan kewangan", "PDF bulan ini untuk bendahari", () => jana("pdf", janaLaporanPDF))}

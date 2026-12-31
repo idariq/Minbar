@@ -3,7 +3,7 @@
 import { CX, FON, KELABU, KERTAS, TINTA, W, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisFotoBulat, lukisPanel, muatTeks, penulis } from "./kertas.js"
 import { lukisAyat, susunAyat } from "./latarPoster.js"
 
-const PANEL_Y = 850 // tingkat paling atas bumbung masjid mesti nampak dari hujung ke hujung, di atas pil
+export const PANEL_Y = 850 // tingkat paling atas bumbung masjid mesti nampak dari hujung ke hujung, di atas pil
 const TEPI = 24, SELA = 10, KEPALA_Y = PANEL_Y + 62, KEPALA_T = 62, BARIS_Y = KEPALA_Y + KEPALA_T + SELA, BARIS_T = 152, HARI_L = 156
 /** y di bawah senarai yang mempunyai `n` baris. */
 export const bawahSenarai = n => BARIS_Y + n * (BARIS_T + SELA)
