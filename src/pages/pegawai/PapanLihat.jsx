@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { Maximize2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { janaPapanPegawai, letakHari, ukuran } from "../../biro/jana/papanPegawai.js"
 import { PERANAN, WARNA_PAPAN, diganti, kuota, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
@@ -7,31 +8,34 @@ import { timData } from "../../biro/timPegawai.js"
 const LEKAT = -12 // tepi kosong gambar disorok semasa ditatal, supaya lajur waktu rapat ke tepi skrin
 const TINGGI = 770, TINGGI_SATU = 664 // nama dalam papan kekal boleh dibaca; selebihnya ditatal. Satu bahagian: tulisannya lebih besar dalam gambar, jadi lebih banyak hari kelihatan
 
-/** Warna dan bilangan waktu setiap pegawai, seringkas mungkin supaya papan mendapat ruang. Kekal di bawah papan, tidak ikut tatal. */
-function PetunjukWarna({ data, hanya }) {
+/** Warna dan bilangan waktu setiap pegawai, seringkas mungkin supaya papan mendapat ruang. Kekal di bawah papan, tidak ikut tatal. Di sebelahnya, butang untuk membuka papan penuh. */
+function PetunjukWarna({ data, hanya, onBesarkan, sibuk }) {
   const { C } = useTheme()
   const peranan = PERANAN.filter(([p]) => !hanya || p === hanya)
   const tim = timData(data), ganti = semuaSlot(data).some(s => peranan.some(([p]) => diganti(s, p)))
   const tanda = { flexShrink: 0, boxSizing: "border-box", width: 13, height: 13, borderRadius: "50%", border: `1px solid ${WARNA_PAPAN.garis}` }
   const butir = { display: "flex", alignItems: "center", gap: 3, whiteSpace: "nowrap", letterSpacing: "-0.02em" }
   return (
-    <div role="group" aria-label="Petunjuk warna" style={{ flexShrink: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 28px", padding: "4px 6px", background: C.card, borderTop: `1px solid ${C.border}`, color: C.txt, fontSize: 14, fontWeight: "600", lineHeight: "20px" }}>
+    <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 4, padding: "4px 6px", background: C.card, borderTop: `1px solid ${C.border}` }}>
+    <div role="group" aria-label="Petunjuk warna" style={{ containerType: "inline-size", flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 28px", color: C.txt, fontSize: 14, fontWeight: "600", lineHeight: "20px" }}>
       {peranan.map(([p, l], i) => (
         <div key={p} style={{ display: "flex", gap: 5 }}>
           <strong style={{ flex: "0 0 37px" }}>{l}</strong>
-          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 8, minWidth: 0 }}>
-            {kuota(data, p).map(k => <span key={k.nama} style={butir}><span aria-hidden="true" style={{ ...tanda, background: warnaMagnet(k.nama, p, tim) }} />{k.nama} {k.waktu}</span>)}
+          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 7, minWidth: 0 }}>
+            {kuota(data, p).map(k => <span key={k.nama} style={butir}><span aria-hidden="true" style={{ ...tanda, background: warnaMagnet(k.nama, p, tim) }} /><span>{k.nama}<span className="papan-kira"> {k.waktu}</span></span></span>)}
             {ganti && i === peranan.length - 1 && <span style={butir}><span aria-hidden="true" style={{ ...tanda, width: 20, borderRadius: 4, borderWidth: 3 }} />Pengganti</span>}
           </div>
         </div>
       ))}
     </div>
+    <button type="button" aria-label="Besarkan papan untuk dikongsi" aria-busy={sibuk || undefined} disabled={sibuk} onClick={onBesarkan} style={{ flexShrink: 0, width: 44, height: 44, padding: 0, border: "none", borderRadius: 14, background: C.navy, color: "white", display: "grid", placeItems: "center", cursor: "pointer", opacity: sibuk ? 0.6 : 1 }}><Maximize2 size={21} aria-hidden="true" /></button>
+    </div>
   )
 }
 
-/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret pada papan hanya menggerakkan papan, tidak menukar tab. Muat turun melalui butang "Kongsi", bukan dengan menekan papan.
+/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret pada papan hanya menggerakkan papan, tidak menukar tab. `onBesarkan` = buka papan penuh (muat turun dan kongsi) melalui butang di sebelah petunjuk warna, bukan dengan menekan papan.
  *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). `kad` = sebagai kad dalam halaman yang ditatal (pautan peribadi). */
-export default function PapanLihat({ data, bulan, hariIni, hanya, kad }) {
+export default function PapanLihat({ data, bulan, hariIni, hanya, kad, onBesarkan, sibuk }) {
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
   const bekas = useRef(null), url = hasil?.url
@@ -74,9 +78,9 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, kad }) {
         </div>
       </div>
     </div>
-    <PetunjukWarna data={data} hanya={hanya} />
+    <PetunjukWarna data={data} hanya={hanya} onBesarkan={onBesarkan} sibuk={sibuk} />
   </>
   if (!kad) return papan
   // Tinggi disesuaikan supaya butang di bawahnya masih kelihatan pada telefon
-  return <div style={{ display: "flex", flexDirection: "column", height: "clamp(340px, calc(100svh - 354px), 730px)", border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", background: "white" }}>{papan}</div>
+  return <div style={{ display: "flex", flexDirection: "column", margin: "0 -12px", height: "clamp(340px, calc(100svh - 354px), 730px)", border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", background: "white" }}>{papan}</div>
 }
