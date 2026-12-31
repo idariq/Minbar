@@ -1,15 +1,15 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { gayaMagnet } from "../../biro/magnet.js"
-import { semuaPegawai, warnaMagnet } from "../../biro/pegawai.js"
+import { ronaPegawai } from "../../biro/magnet.js"
+import { semuaPegawai } from "../../biro/pegawai.js"
 import IkonPegawai from "./IkonPegawai.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 
-/** Nama sebagai magnet papan masjid. `nota` = penggantian, cth. "ganti Haziq" (garis tebal). */
+/** Nama pegawai dengan ikon dan warna jawatannya. `nota` = penggantian, cth. "ganti Haziq". */
 export function PilNama({ nama, peranan, tim, nota, kosong = "Belum diisi", style }) {
   const { C } = useTheme()
-  const rupa = nama ? gayaMagnet(warnaMagnet(nama, peranan?.toLowerCase(), tim), !!nota) : { borderRadius: 8, border: `1px dashed ${C.medanTepi}`, color: C.txtMuted }
+  const rupa = nama ? ronaPegawai(nama, peranan?.toLowerCase(), tim) : { color: C.txtMuted }
   return (
-    <span style={{ flex: 1, minWidth: 0, padding: "6px 8px", ...rupa, fontSize: 16, lineHeight: 1.3, fontWeight: "700", overflowWrap: "anywhere", textAlign: "left", ...style }}>
+    <span style={{ flex: 1, minWidth: 0, padding: "6px 8px", borderRadius: 12, ...rupa, fontSize: 16, lineHeight: 1.3, fontWeight: "700", overflowWrap: "anywhere", textAlign: "left", ...style }}>
       <span className="sr-only">{peranan} </span><IkonPegawai nama={nama} peranan={peranan?.toLowerCase()} tim={tim} saiz={20} style={{ display: "inline-block", verticalAlign: "-4px", marginRight: 4 }} />{nama || kosong}
       {nota && <span style={{ display: "block", fontSize: 14, fontWeight: "500" }}>{nota}</span>}
     </span>
@@ -27,8 +27,8 @@ export function PilihNama({ label, peranan, tim, senarai, nilai, onPilih, tanpaL
           const pilih = n === nilai
           return (
             <button key={n} type="button" aria-pressed={pilih} onClick={() => onPilih(n)} style={{
-              minHeight: 58, minWidth: 0, padding: "6px 4px", boxShadow: pilih ? `0 0 0 2px ${C.card}, 0 0 0 5px ${C.navyTxt}` : "none",
-              ...gayaMagnet(warnaMagnet(n, peranan, tim)), fontFamily: "inherit", fontSize: 16, lineHeight: 1.25, fontWeight: "700", cursor: "pointer", overflowWrap: "anywhere",
+              minHeight: 58, minWidth: 0, padding: "6px 4px", borderRadius: 16, border: "none", ...ronaPegawai(n, peranan, tim), boxShadow: pilih ? `0 0 0 2px ${C.card}, 0 0 0 5px ${C.navyTxt}` : "none",
+              fontFamily: "inherit", fontSize: 16, lineHeight: 1.25, fontWeight: "700", cursor: "pointer", overflowWrap: "anywhere",
             }}><IkonPegawai nama={n} peranan={peranan} tim={tim} saiz={26} style={{ margin: "0 auto 2px" }} />{n}</button>
           )
         })}

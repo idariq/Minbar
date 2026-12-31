@@ -1,9 +1,9 @@
 import { Fragment, useState } from "react"
 import { ArrowLeftRight, CalendarDays, ChevronRight } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { gayaLabel, gayaMagnet, pudar } from "../../biro/magnet.js"
+import { ronaPegawai } from "../../biro/magnet.js"
 import { belumNampak, labelBelum, tugasBelumNampak } from "../../biro/paparanAwal.js"
-import { PERANAN, WARNA_PAPAN, diganti, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
+import { PERANAN, diganti, semuaSlot } from "../../biro/pegawai.js"
 import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { ringkasTugas, tugasSebulan } from "../../biro/tugasSaya.js"
@@ -13,28 +13,31 @@ import { useUi } from "../../context/UiContext.jsx"
 import { useKini } from "../../hooks/useKini.js"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
+import { LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import IkonPegawai from "../pegawai/IkonPegawai.jsx"
 import SenaraiTukar from "../pegawai/SenaraiTukar.jsx"
 import TukarTugas from "../pegawai/TukarTugas.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 
-/** Papan sehari: lima waktu dengan imam dan bilalnya dalam warna magnet. Nama orang lain dipudarkan supaya tugas sendiri terus nampak.
+/** Jadual sehari: lima waktu dengan imam dan bilalnya. Setiap orang dengan warnanya; tugas sendiri tebal dan bergaris.
  *  Bahagian yang belum siap tidak diberi lajur; notanya sudah menyebutnya (NotaAwal). Satu lajur kekal selebar biasa, di tengah.
- *  `bar` = tarikh merentangi atas papan ("hariIni" biru gelap, "lain" pudar) supaya papan hari lain tidak disangka hari ini; tidak perlu dalam tetingkap yang bertajuk tarikh. */
+ *  `bar` = tarikh merentangi atas papan ("hariIni" biru gelap, "lain" kelabu) supaya papan hari lain tidak disangka hari ini; tidak perlu dalam tetingkap yang bertajuk tarikh. */
 export default function PapanHari({ tarikh, nama, data, bar }) {
+  const { C } = useTheme()
   const tim = timData(data), belum = belumNampak(data), slot = semuaSlot(data).filter(s => s.tarikh === tarikh)
   const lajur = belum.length < PERANAN.length ? PERANAN.filter(([p]) => !belum.includes(p)) : PERANAN
   return (
-    <div style={{ margin: "0 -8px", display: "grid", justifyContent: "center", gridTemplateColumns: lajur.length === 1 ? "76px minmax(0, 170px)" : "76px repeat(2, minmax(0, 1fr))", gap: 6, color: WARNA_PAPAN.tinta }}>
-      {bar && <span style={{ ...gayaLabel(bar === "hariIni" ? "kini" : "tarikh", 38), gridColumn: "1 / -1", fontSize: 18, fontWeight: "800" }}>{hariDari(tarikh)}, {tarikhPenuh(tarikh)}</span>}
-      {lajur.map(([p, l], i) => <span key={p} aria-hidden="true" style={{ ...gayaLabel("hari", 30), gridColumn: i + 2, fontSize: 16 }}>{l}</span>)}
-      {slot.map(s => <Fragment key={s.id}>
-        <span style={{ ...gayaLabel("waktu", 34), gridColumn: 1, alignSelf: "center", fontSize: 16 }}>{s.waktu}</span>
+    <div style={{ margin: "0 -8px", display: "grid", alignItems: "center", justifyContent: "center", gridTemplateColumns: lajur.length === 1 ? "80px minmax(0, 170px)" : "80px repeat(2, minmax(0, 1fr))", gap: 6, color: C.txt }}>
+      {bar && <span style={{ gridColumn: "1 / -1", padding: "7px 12px", borderRadius: 12, background: bar === "hariIni" ? C.navy : C.bg, color: bar === "hariIni" ? "white" : C.txt, textAlign: "center", fontSize: 18, lineHeight: "24px", fontWeight: "800" }}>{hariDari(tarikh)}, {tarikhPenuh(tarikh)}</span>}
+      {lajur.map(([p, l], i) => <span key={p} aria-hidden="true" style={{ gridColumn: i + 2, padding: "2px 7px 0", fontSize: 16, fontWeight: "600", color: C.txtMuted }}>{l}</span>)}
+      {slot.map((s, i) => <Fragment key={s.id}>
+        {i > 0 && <span aria-hidden="true" style={{ gridColumn: "1 / -1", height: 1, background: C.border }} />}
+        <span style={{ gridColumn: 1, display: "flex" }}><LencanaWaktu besar neutral waktu={s.waktu} /></span>
         {lajur.map(([p, l]) => {
-          const n = s[p], asal = s[`${p}Asal`], ganti = !!n && diganti(s, p), saya = n === nama, warna = warnaMagnet(n, p, tim)
+          const n = s[p], asal = s[`${p}Asal`], ganti = !!n && diganti(s, p), saya = n === nama
           return (
-            <span key={p} style={{ ...gayaMagnet(saya ? warna : pudar(warna), ganti), minHeight: 52, padding: "4px 5px", display: "flex", flexDirection: "column", justifyContent: "center", fontSize: 17, lineHeight: 1.25, fontWeight: saya ? "800" : "500" }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 4 }}><IkonPegawai nama={n} peranan={p} tim={tim} saiz={21} /><span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span className="sr-only">{l} </span>{n || (data.awal ? labelBelum(data, p) : "Belum diisi")}</span></span>
+            <span key={p} style={{ minHeight: 46, padding: "4px 6px", borderRadius: 12, display: "flex", flexDirection: "column", justifyContent: "center", fontSize: 17, lineHeight: 1.25, ...(n ? ronaPegawai(n, p, tim) : { color: C.txtMuted }), fontWeight: saya ? "800" : "500", ...(saya && { boxShadow: `inset 0 0 0 2px ${C.navyTxt}` }) }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 5 }}><IkonPegawai nama={n} peranan={p} tim={tim} saiz={21} /><span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span className="sr-only">{l} </span>{n || (data.awal ? labelBelum(data, p) : "Belum diisi")}</span></span>
               {ganti && <span style={{ fontSize: 15, fontWeight: "500", overflowWrap: "anywhere" }}>ganti {asal === nama ? "anda" : asal}</span>}
             </span>
           )

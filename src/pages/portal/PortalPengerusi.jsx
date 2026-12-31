@@ -85,7 +85,7 @@ function HariIni({ nama, token, pin, jadual, onPoster }) {
       {ralat ? <Ralat mesej={ralat} onCuba={cuba} /> : !senarai ? <SkeSenarai bilangan={5} /> : !waktu.length ? <p style={nota}>Jadual imam dan bilal bulan ini belum dimuktamadkan.</p> : belumNampak(bulanIni.data).length < 2 && (
         <Kumpulan>{waktu.map(s => (
           <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
-            <LencanaWaktu papan waktu={s.waktu} />
+            <LencanaWaktu besar neutral waktu={s.waktu} />
             <PilNama nama={s.imam} peranan="Imam" tim={tim} kosong={kosong("imam")} nota={diganti(s, "imam") ? `ganti ${s.imamAsal}` : ""} />
             <PilNama nama={s.bilal} peranan="Bilal" tim={tim} kosong={kosong("bilal")} nota={diganti(s, "bilal") ? `ganti ${s.bilalAsal}` : ""} />
           </div>
