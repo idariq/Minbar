@@ -11,16 +11,16 @@ import { lukisPosterProgram, semakGambar } from "../jana/posterProgram.js"
 import PratontonPoster from "./PratontonPoster.jsx"
 
 /** Pratonton poster. Bagi program besar yang posternya dijana (`poster.program`), poster ialah draf: latar, gambar penceramah dan tulisannya
- *  boleh diubah, dan disimpan dalam program itu. Poster lain dipaparkan seperti biasa. */
-export default function PosterProgram({ poster, onTutup }) {
-  return poster?.program ? <Draf poster={poster} onTutup={onTutup} /> : <PratontonPoster poster={poster} onTutup={onTutup} />
+ *  boleh diubah, dan disimpan dalam program itu. Poster lain dipaparkan seperti biasa. `lihat` = tanpa alat ubah (pautan Pengerusi). */
+export default function PosterProgram({ poster, onTutup, lihat }) {
+  return poster?.program ? <Draf poster={poster} onTutup={onTutup} lihat={lihat} /> : <PratontonPoster poster={poster} onTutup={onTutup} />
 }
 
 const BAHAGIAN = [["latar", "Latar"], ["hiasan", "Hiasan"], ["gambar", "Gambar"], ["tulisan", "Tulisan"]]
 
 const lukisContoh = kanvas => { if (kanvas) contohHiasan(kanvas, kanvas.dataset.id) }
 
-function Draf({ poster: { program, pilihan, latar, ubah: ubahAsal, simpanPoster }, onTutup }) {
+function Draf({ poster: { program, pilihan, latar, ubah: ubahAsal, simpanPoster }, onTutup, lihat }) {
   const { C } = useTheme()
   const [draf, setDraf] = useState({ latar, ubah: ubahAsal })
   const [dahulu, setDahulu] = useState(null) // draf sebelum "Asal" ditekan, supaya boleh dibatalkan
@@ -88,15 +88,15 @@ function Draf({ poster: { program, pilihan, latar, ubah: ubahAsal, simpanPoster 
   )
 
   return (
-    <PratontonPoster onTutup={onTutup} sibuk={!siap} onLeret={d => setPilih(pilihan[(pilihan.indexOf(pilih) + d + pilihan.length) % pilihan.length])}
+    <PratontonPoster onTutup={onTutup} sibuk={!siap} onLeret={lihat ? undefined : d => setPilih(pilihan[(pilihan.indexOf(pilih) + d + pilihan.length) % pilihan.length])}
       poster={{ dataUrl: hasil.dataUrl, mesej: siap ? hasil.mesej : "", kekal: true, filename: `${program.nama}${tv ? " (TV)" : ""}.jpg` }}
       atas={<div style={{ display: "flex", gap: 8 }}>
         <div role="group" aria-label="Bentuk poster" style={kumpulan}>{segmen("Telefon", false)}{segmen("TV", true)}</div>
-        {(diubah || dahulu) && <button type="button" onClick={asal} aria-label={dahulu ? "Batal, guna semula ubahan saya" : "Kembali kepada poster asal"} style={{ ...pil(false), minHeight: 50, padding: "0 12px", borderRadius: 25, background: gelap, fontSize: 15, gap: 5 }}>
+        {!lihat && (diubah || dahulu) && <button type="button" onClick={asal} aria-label={dahulu ? "Batal, guna semula ubahan saya" : "Kembali kepada poster asal"} style={{ ...pil(false), minHeight: 50, padding: "0 12px", borderRadius: 25, background: gelap, fontSize: 15, gap: 5 }}>
               {dahulu ? <Undo2 size={18} aria-hidden="true" /> : <RotateCcw size={18} aria-hidden="true" />} {dahulu ? "Batal" : "Asal"}
             </button>}
       </div>}
-      bawah={
+      bawah={!lihat &&
         <div style={{ position: "relative", flexShrink: 0, paddingTop: 10, width: "100%", maxWidth: 760, margin: "0 auto" }}>
           <div style={{ display: "flex", justifyContent: "center", gap: 8, padding: "0 12px", marginBottom: 8 }}>
             <div role="group" aria-label="Ubah poster" style={kumpulan}>

@@ -26,11 +26,13 @@ import RekodPegawai from "../pegawai/RekodPegawai.jsx"
 import KuliahPortal from "./KuliahPortal.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import PortalJadual from "./PortalJadual.jsx"
+import PosterPortal from "./PosterPortal.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 import BarisTugas from "./BarisTugas.jsx"
 import { BarisSeterusnya } from "./PapanHari.jsx"
 import { Papan } from "./PortalSaya.jsx"
 import SayaGanti from "./SayaGanti.jsx"
+import { useAlatPoster } from "./useAlatPoster.js"
 import { useBulanPortal } from "./useBulanPortal.js"
 import { useJadualSaya } from "./useJadualSaya.js"
 
@@ -49,7 +51,7 @@ function Ralat({ mesej, onCuba }) {
 }
 const useNota = () => { const { C } = useTheme(); return { margin: "0 2px", fontSize: 16, lineHeight: 1.45, color: C.txtMuted } }
 
-function KuliahHariIni({ token, pin, iso }) {
+function KuliahHariIni({ token, pin, iso, onPoster }) {
   const nota = useNota()
   const { senarai, bulan, ralat, cuba } = useBulanPortal("portal_jadual", token, pin)
   if (ralat) return <Ralat mesej={ralat} onCuba={cuba} />
@@ -57,10 +59,10 @@ function KuliahHariIni({ token, pin, iso }) {
   const kuliah = (bulan?.data.minggu || []).flatMap(m => m.slots || []).filter(s => !s.ditangguhJadual && tarikhKeISO(s.tarikh, bulan.bulan) === iso)
     .sort((a, b) => (WAKTU_SORT[a.waktu] ?? 9) - (WAKTU_SORT[b.waktu] ?? 9))
   if (!kuliah.length) return <p style={nota}>Tiada kuliah hari ini.</p>
-  return <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{kuliah.map((s, i) => <KuliahPortal key={s.id || i} s={s} penceramah={bulan.data.penceramah} />)}</div>
+  return <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{kuliah.map((s, i) => <KuliahPortal key={s.id || i} s={s} penceramah={bulan.data.penceramah} onClick={onPoster && (() => onPoster({ rekod: bulan, slot: s }))} />)}</div>
 }
 
-function HariIni({ nama, token, pin, jadual }) {
+function HariIni({ nama, token, pin, jadual, onPoster }) {
   const { C } = useTheme()
   const nota = useNota()
   const { senarai, isi, ralat, cuba, kini } = jadual
@@ -92,7 +94,7 @@ function HariIni({ nama, token, pin, jadual }) {
     </section>
     <section aria-label="Kuliah hari ini" style={jarak}>
       <TajukHari>Kuliah</TajukHari>
-      <KuliahHariIni key={`${kini.iso} ${kini.minit}`} token={token} pin={pin} iso={kini.iso} />
+      <KuliahHariIni key={`${kini.iso} ${kini.minit}`} token={token} pin={pin} iso={kini.iso} onPoster={onPoster} />
     </section>
     {depan && <BarisSeterusnya tajuk="Tugas anda" h={depan} nama={nama} data={bulan.find(b => b.bulan === depan.tarikh.slice(0, 7)).data} style={jarak} />}
   </>
@@ -114,10 +116,12 @@ function Pegawai({ nama, jadual }) {
   </>
 }
 
-/** Pautan pengerusi: semua jadual, kehadiran imam dan bilal serta laporan kewangan. Lihat sahaja kecuali "Saya ganti"; tiada pengesahan. */
+/** Pautan pengerusi: semua jadual, kehadiran imam dan bilal serta laporan kewangan. Poster kuliah boleh dimuat turun. Lihat sahaja kecuali "Saya ganti"; tiada pengesahan. */
 export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeLogMasuk }) {
   const { C } = useTheme()
-  const jadual = useJadualSaya(token, pin)
+  const jadual = useJadualSaya(token, pin), alat = useAlatPoster(token, pin)
+  const [poster, setPoster] = useState(null) // disimpan di sini supaya kekal terbuka apabila jadual dimuat semula
+  const onPoster = alat ? setPoster : undefined
   const [tab, setTab] = useState("hari")
   const tukar = t => { window.scrollTo(0, 0); setTab(t) }
   const sebelah = arah => TAB[TAB.findIndex(t => t.kunci === tab) + arah]
@@ -127,16 +131,17 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: RUANG_NAV, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
       <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
-          {tab === "kuliah" ? <PortalJadual token={token} pin={pin} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal tajuk={TAJUK.wang} onAdminLogin={onKeLogMasuk} /> : <>
+          {tab === "kuliah" ? <PortalJadual token={token} pin={pin} onPoster={onPoster} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal tajuk={TAJUK.wang} onAdminLogin={onKeLogMasuk} /> : <>
             {tab === "hari" ? <KepalaHariIni iso={iso} sub={barisNama(sapaan, ["Pengerusi"])} /> : <BarTajuk tajuk={TAJUK[tab]} sub={SUB[tab]} />}
             <div style={{ position: "relative", marginTop: tab === "hari" ? -14 : 0, padding: tab === "hari" ? "0 20px 32px" : "8px 20px 32px" }}>
-              {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} /> : <Pegawai nama={nama} jadual={jadual} />}
+              {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} onPoster={onPoster} /> : <Pegawai nama={nama} jadual={jadual} />}
             </div>
           </>}
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
           {jiran && <PratontonTab utama={sebelah(jiran.arah).kunci === "hari"} nama={barisNama(sapaan, ["Pengerusi"])} gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub={SUB[sebelah(jiran.arah).kunci]} />}
         </div>
       </div>
+      {poster && <PosterPortal alat={alat} pilih={poster} onTutup={() => setPoster(null)} />}
       <BottomNav aktif={tab} onTukar={tukar} senarai={TAB} label="Paparan pengerusi" />
     </div>
   )
