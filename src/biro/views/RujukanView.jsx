@@ -9,6 +9,7 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import Medan from "../../components/ui/Medan.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 import { PROGRAM_OPTS } from "../konstanta.js"
+import { berulang } from "../program.js"
 import PengurusPenceramah from "./PengurusPenceramah.jsx"
 
 const BAHAGIAN = {
@@ -19,9 +20,13 @@ const BAHAGIAN = {
 /** Penceramah, kitab dan program: senarai rujukan yang dipilih semasa mengisi jadual dan templat. */
 export default function RujukanView(p) {
   const { C } = useTheme()
-  const { inputSenarai, kemasSenarai, onKembali, padamSenarai, sahkan, senaraiRujukan, setInputSenarai, setTabRujukan, tabRujukan, tambahSenarai } = p
+  const { buangBerulang, inputSenarai, kemasSenarai, onKembali, padamSenarai, sahkan, senaraiRujukan, setInputSenarai, setTabRujukan, tabRujukan, tambahSenarai } = p
   const [edit, setEdit] = useState(null) // { id, jenis, asal, nilai }
 
+  async function kemaskan(jenis, lebih) {
+    const nama = [...new Set(lebih.map(x => x.nilai))]
+    if (await sahkan({ tajuk: "Buang yang berulang?", mesej: `${nama.join(", ")} ${nama.length > 1 ? "masing-masing " : ""}akan tinggal satu sahaja. Jadual dan penceramah tidak berubah.`, labelYa: `Buang ${lebih.length}`, bahaya: true })) await buangBerulang(jenis)
+  }
   async function padam() {
     if (await sahkan({ tajuk: "Padam daripada senarai?", mesej: edit.jenis === "program" ? `${edit.asal}. Kuliah dan templat yang sudah menggunakannya tidak berubah.` : edit.asal, labelYa: "Padam", bahaya: true }) && await padamSenarai(edit.id, edit.jenis)) setEdit(null)
   }
@@ -30,13 +35,14 @@ export default function RujukanView(p) {
       <BarTajuk tajuk="Penceramah dan kitab" onKembali={onKembali} />
       <TabBaris label="Rujukan" aktif={tabRujukan} onTukar={setTabRujukan} tab={[{ kunci: "penceramah", ikon: <Users size={18} aria-hidden="true" />, label: "Penceramah" }, { kunci: "pengisian", ikon: <BookOpen size={18} aria-hidden="true" />, label: "Kitab" }, { kunci: "program", ikon: <CalendarDays size={18} aria-hidden="true" />, label: "Program" }]} />
       <div key={tabRujukan} style={{ flex: 1, overflowY: "auto", padding: "10px 20px 32px" }}>
-        {tabRujukan === "penceramah" ? <PengurusPenceramah {...p} /> : BAHAGIAN[tabRujukan].map(([jenis, label, contoh]) => { const senarai = senaraiRujukan[jenis]; return (
+        {tabRujukan === "penceramah" ? <PengurusPenceramah {...p} /> : BAHAGIAN[tabRujukan].map(([jenis, label, contoh]) => { const senarai = senaraiRujukan[jenis], lebih = berulang(senarai); return (
           <section key={jenis} style={{ marginBottom: 28 }}>
             <h2 style={{ fontSize: 19, fontWeight: "800", lineHeight: 1.35, color: C.txt, marginBottom: 8 }}>{label} ({senarai.length})</h2>
             <form onSubmit={e => { e.preventDefault(); tambahSenarai(jenis) }} style={{ display: "flex", gap: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}><Medan aria-label={`${label} baharu`} placeholder={contoh} value={inputSenarai[jenis]} onChange={e => setInputSenarai(x => ({ ...x, [jenis]: e.target.value }))} style={{ background: C.card }} /></div>
               <Butang type="submit" penuh={false} disabled={!inputSenarai[jenis].trim()} style={{ borderRadius: 14, height: 50 }}>Tambah</Butang>
             </form>
+            {lebih.length > 0 && <div style={{ marginTop: 12 }}><Butang varian="sekunder" ikon={Trash2} onClick={() => kemaskan(jenis, lebih)}>Buang {lebih.length} yang berulang</Butang></div>}
             {senarai.length > 0 && <Kumpulan style={{ marginTop: 12 }}>{senarai.map(x => <BarisPilih key={x.id} tajuk={x.nilai} onClick={() => setEdit({ id: x.id, jenis, asal: x.nilai, nilai: x.nilai })} />)}</Kumpulan>}
           </section>
         ) })}
