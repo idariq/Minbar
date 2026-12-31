@@ -2,9 +2,9 @@
 //   mula … (raya − 1)    : Ramadan. Hanya program dalam `terus` ikut templat, tanpa sarapan; Kuliah Asar setiap hari.
 //   raya … (sambung − 1) : cuti, tiada kuliah.
 //   Malam ganjil 21 … 29  : Qiamullail, awal pagi tarikh Ramadan yang sama (malam 23 = sebelum Subuh 23 Ramadan).
-import { QIAM } from "./konstanta.js"
+import { PENGAJIAN_AM, QIAM } from "./konstanta.js"
 import { getNamaProgram } from "./program.js"
-import { cariPenceramahDalam } from "./slot.js"
+import { cariPenceramahDalam, teksPengisian } from "./slot.js"
 import { hariDari, tambahHari, tarikhKeISO } from "./tarikh.js"
 
 export const HARI_MINGGU = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"]
@@ -97,10 +97,13 @@ export function slotMusim(slot, iso, musim) {
   return fasa(iso, musim) === "ramadan" && slot.sarapan ? { ...slot, sarapan: 0 } : slot
 }
 
+/** Pengisian dan kitab khusus Kuliah Asar satu hari ("Tafsir – Kitab …"); "" jika Pengajian Am tanpa kitab. */
+export const pengisianAsar = a => (a.kitab || (a.pengisian && a.pengisian !== PENGAJIAN_AM) ? teksPengisian({ pengisian: a.pengisian || PENGAJIAN_AM, kitab: a.kitab }) : "")
+
 /** Kuliah Asar Ramadan pada satu tarikh; null jika bukan Ramadan. */
 export function kuliahAsar(iso, musim) {
   const a = fasa(iso, musim) === "ramadan" && musim.asar.find(x => x.hari === hariDari(iso))
-  return a ? { waktu: "Asar", hari: a.hari, penceramah: a.penceramah, idPenceramah: a.idPenceramah, kadar: Number(a.kadar) || 0, masaKustom: musim.masaAsar || "", musim: "ramadan" } : null
+  return a ? { waktu: "Asar", hari: a.hari, penceramah: a.penceramah, idPenceramah: a.idPenceramah, pengisian: pengisianAsar(a), kadar: Number(a.kadar) || 0, masaKustom: musim.masaAsar || "", musim: "ramadan" } : null
 }
 
 /** Qiamullail pada awal pagi satu tarikh; null jika bukan malam ganjil 10 malam terakhir. */

@@ -9,16 +9,17 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import Medan from "../../components/ui/Medan.jsx"
-import { asarPerluSemak, kiraHari, ralatMusim, tarikhQiam } from "../musim.js"
+import { PENGAJIAN_AM } from "../konstanta.js"
+import { asarPerluSemak, kiraHari, pengisianAsar, ralatMusim, tarikhQiam } from "../musim.js"
 import { bilaQiam } from "../mesejQiam.js"
-import { getNamaProgram } from "../program.js"
+import { getNamaProgram, pilihanRujukan } from "../program.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari, tarikhPenuh } from "../tarikh.js"
 import Muka from "./Muka.jsx"
 import PratontonPoster from "./PratontonPoster.jsx"
 
 /** Tetapan Ramadan dan raya: tarikh, kuliah yang diteruskan, penceramah Kuliah Asar setiap hari, dan imam Qiamullail. */
-export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKembali, janaJadualAsar, janaQiam, penceramahList, pratontonPoster, setPratontonPoster, templatData }) {
+export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKembali, janaJadualAsar, janaQiam, penceramahList, pratontonPoster, senaraiKitab, senaraiPengisian, setPratontonPoster, templatData }) {
   const { C } = useTheme()
   const [edit, setEdit] = useState(null) // indeks hari Kuliah Asar yang sedang diubah
   const [malam, setMalam] = useState(null) // indeks malam Qiamullail yang sedang diubah
@@ -72,7 +73,7 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
         <h2 style={h2}>Kuliah Asar Ramadan</h2>
         <p style={nota}>{perluSemak ? `${perluSemak} hari perlu pilih penceramah.` : "Penceramah yang sama setiap minggu mengikut hari."}</p>
         <Kumpulan>
-          {musim.asar.map((x, i) => <BarisPilih key={x.hari} kiri={<Muka nama={x.penceramah} url={cariPenceramahDalam(penceramahList, x.penceramah)?.gambar_url} saiz={44} />} tajuk={x.penceramah || "Belum ada penceramah"} sub={`${x.hari}, RM ${x.kadar || 0}`} onClick={() => setEdit(i)} />)}
+          {musim.asar.map((x, i) => <BarisPilih key={x.hari} kiri={<Muka nama={x.penceramah} url={cariPenceramahDalam(penceramahList, x.penceramah)?.gambar_url} saiz={44} />} tajuk={x.penceramah || "Belum ada penceramah"} sub={<>{x.hari}, RM {x.kadar || 0}<span style={{ display: "block" }}>{pengisianAsar(x) || PENGAJIAN_AM}</span></>} onClick={() => setEdit(i)} />)}
         </Kumpulan>
         <div style={{ marginTop: 16 }}><Medan label="Masa Kuliah Asar" jarak={0} value={musim.masaAsar} placeholder="cth: 5.00 – 5.45 petang" petunjuk="Jika kosong, masa tidak dipaparkan." onChange={e => onUbah({ masaAsar: e.target.value })} style={{ background: C.card }} /></div>
 
@@ -92,8 +93,16 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
       {a && (
         <Helaian atas="Kuliah Asar Ramadan" tajuk={a.hari} onTutup={() => setEdit(null)}>
           <Baris label="Penceramah">
-            <Lungsur cari label="Penceramah" tajuk="Pilih penceramah" nilai={a.penceramah} onUbah={v => ubahAsar({ penceramah: v, idPenceramah: cariPenceramahDalam(penceramahList, v)?.id || "" })}
+            <Lungsur cari label="Penceramah" tajuk="Pilih penceramah" nilai={a.penceramah} onUbah={v => ubahAsar({ penceramah: v, idPenceramah: cariPenceramahDalam(penceramahList, v)?.id || "", ...(v !== a.penceramah && { pengisian: "", kitab: "" }) })}
               pilihan={[{ nilai: "", label: "Belum dipilih" }, ...(a.penceramah && !nama.includes(a.penceramah) ? [a.penceramah] : []), ...nama]} />
+          </Baris>
+          <Baris label="Pengisian">
+            <Lungsur cari label="Pengisian" tajuk="Pilih pengisian" nilai={a.pengisian || PENGAJIAN_AM} onUbah={v => ubahAsar({ pengisian: v === PENGAJIAN_AM ? "" : v })}
+              pilihan={[PENGAJIAN_AM, ...pilihanRujukan(senaraiPengisian, a.pengisian).filter(x => x.nilai && x.nilai !== PENGAJIAN_AM)]} />
+          </Baris>
+          <Baris label="Kitab (jika ada)">
+            <Lungsur cari label="Kitab" tajuk="Pilih kitab" nilai={a.kitab || ""} onUbah={v => ubahAsar({ kitab: v })}
+              pilihan={[{ nilai: "", label: "Tiada kitab" }, ...pilihanRujukan(senaraiKitab, a.kitab).filter(x => x.nilai)]} />
           </Baris>
           <Medan label="Saguhati (RM)" jarak={0} type="number" inputMode="numeric" min={0} value={a.kadar} onFocus={e => e.target.select()} onChange={e => ubahAsar({ kadar: Number(e.target.value) || 0 })} />
           <Butang onClick={() => setEdit(null)}>Siap</Butang>

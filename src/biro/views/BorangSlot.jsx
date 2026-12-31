@@ -4,14 +4,12 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import { Baris, PilihSatu, Tanda } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
-import { QIAM, WAKTU_OPTS, majlisBesar } from "../konstanta.js"
-import { kitabTeks, nilaiProgram, pilihanProgram } from "../program.js"
+import { PENGAJIAN_AM, QIAM, WAKTU_OPTS, majlisBesar } from "../konstanta.js"
+import { nilaiProgram, pilihanProgram } from "../program.js"
 import { JENIS_KULIAH } from "../programBesar.js"
-import { belumAda } from "../slot.js"
+import { belumAda, kuliahAsarSlot, teksPengisian } from "../slot.js"
 import { hariDari, tarikhKeISO } from "../tarikh.js"
 import { bolehSarapan, bolehTasbih, ubahanProgram } from "../templat.js"
-
-const teksPengisian = x => [x.pengisian, kitabTeks(x)].filter(Boolean).join(" – ")
 
 /** Borang butiran satu kuliah. `onUbah(patch)` dipanggil setiap perubahan (kuliah sedia ada disimpan automatik).
  *  `baharu` = draf: hanya ditambah ke jadual bila `onSiap` ditekan. */
@@ -20,15 +18,15 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
   const medan = { width: "100%", minHeight: 50, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.medanTepi}`, background: C.medan, color: C.txt, fontSize: 16, fontFamily: "inherit", boxSizing: "border-box" }
   const dua = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }
   const profil = cariPenceramah(slot.penceramah)
-  const qiam = slot.waktu === QIAM
-  const pengisianBagi = p => (qiam ? [] : (p?.pengisian_list || []).filter(teksPengisian)) // imam Qiamullail tidak membawa kitab kuliahnya
+  const qiam = slot.waktu === QIAM, asar = kuliahAsarSlot(slot)
+  const pengisianBagi = p => (qiam || asar ? [] : (p?.pengisian_list || []).filter(teksPengisian)) // Qiamullail dan Kuliah Asar tidak membawa kitab kuliah biasa penceramah
   const pilihanPengisian = pengisianBagi(profil)
 
   function pilihPenceramah(nama) {
     if (nama === "__baru__") return onTambahPenceramah()
     const p = cariPenceramah(nama)
     const senarai = pengisianBagi(p)
-    onUbah({ penceramah: nama, idPenceramah: p?.id || "", ...(senarai.length === 1 ? { pengisian: teksPengisian(senarai[0]) } : senarai.length > 1 ? { pengisian: "" } : {}) })
+    onUbah({ penceramah: nama, idPenceramah: p?.id || "", ...(senarai.length === 1 ? { pengisian: teksPengisian(senarai[0]) } : senarai.length > 1 || asar ? { pengisian: "" } : {}) })
   }
   const nombor = (label, kunci) => (
     <Baris label={label}>
@@ -59,10 +57,10 @@ export default function BorangSlot({ slot, bulan, baharu, masaLalai, masaTemplat
             { nilai: "__baru__", label: "+ Tambah penceramah baharu" },
           ]} />
       </Baris>
-      <Baris label="Pengisian atau kitab" petunjuk={pilihanPengisian.length === 1 ? "Ikut Rujukan penceramah ini." : null}>
+      <Baris label="Pengisian atau kitab" petunjuk={pilihanPengisian.length === 1 ? "Ikut Rujukan penceramah ini." : asar ? `Jika kosong, ${PENGAJIAN_AM} digunakan.` : null}>
         {pilihanPengisian.length === 1 ? <div style={{ ...medan, display: "flex", alignItems: "center", lineHeight: 1.4 }}>{teksPengisian(pilihanPengisian[0])}</div>
           : pilihanPengisian.length > 1 ? <Lungsur label="Pengisian atau kitab" kosong="Pilih pengisian" nilai={slot.pengisian} onUbah={v => onUbah({ pengisian: v })} pilihan={[{ nilai: "", label: "Belum dipilih" }, ...pilihanPengisian.map(teksPengisian)]} style={medan} />
-            : <input aria-label="Pengisian atau kitab" value={slot.pengisian || ""} onChange={e => onUbah({ pengisian: e.target.value })} placeholder="cth: Sirah Nabawiyah" style={medan} />}
+            : <input aria-label="Pengisian atau kitab" value={slot.pengisian || ""} onChange={e => onUbah({ pengisian: e.target.value })} placeholder={asar ? PENGAJIAN_AM : "cth: Sirah Nabawiyah"} style={medan} />}
       </Baris>
       <Baris label="Masa" petunjuk={masaTemplat ? "Jika kosong, masa tidak dipaparkan." : "Jika kosong, masa biasa digunakan."}>
         <input aria-label="Masa" value={slot.masaKustom || ""} onChange={e => onUbah({ masaKustom: e.target.value })} placeholder={masaLalai || "cth: 9.00 pagi – 10.30 pagi"} style={medan} />

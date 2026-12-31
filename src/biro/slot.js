@@ -1,5 +1,5 @@
 // Logik satu slot kuliah yang dikongsi antara halaman Hari Ini dan skrin bulan (Jadual/Laporan).
-import { PROGRAM_OPTS, QIAM } from "./konstanta.js"
+import { PENGAJIAN_AM, PROGRAM_OPTS, QIAM } from "./konstanta.js"
 import { getNamaProgram, kitabTeks, programPengganti, programSlot, programTopikDariPengisian } from "./program.js"
 import { tarikhKeISO } from "./tarikh.js"
 import { majlisYasin, patutHadirAuto, sudahBerlangsung } from "./waktuSolat.js"
@@ -9,7 +9,7 @@ const normNama = s => (s || "").replace(/\./g, "").replace(/\s+/g, " ").trim().t
 /** Cari penceramah dengan nama (sokong perbezaan kecil: titik, spasi berganda). */
 export const cariPenceramahDalam = (senarai, nama) => senarai.find(p => p.nama === nama || normNama(p.nama) === normNama(nama))
 
-const teksPengisian = x => [x.pengisian, kitabTeks(x)].filter(Boolean).join(" – ")
+export const teksPengisian = x => [x.pengisian, kitabTeks(x)].filter(Boolean).join(" – ")
 const pengisianPenceramah = (senarai, nama) => (cariPenceramahDalam(senarai, nama)?.pengisian_list || []).map(teksPengisian).filter(Boolean)
 
 /** Pengisian yang dibawa oleh pengganti; "" jika pengisian asal diteruskan. */
@@ -18,9 +18,13 @@ const pengisianPengganti = s => (s.status === "Ganti" && s.ganti && s.pengisianG
 /** Pengisian seperti direkodkan dalam jadual (tanpa merujuk senarai penceramah; nama program jika programnya ditukar), untuk laporan dan portal. */
 export const pengisianRekod = s => pengisianPengganti(s) || programPengganti(s) || (typeof s.pengisian === "string" ? s.pengisian : "")
 
+/** Kuliah Asar ada pengisiannya sendiri (Ramadan dan raya, atau butiran kuliah), bukan pengisian kuliah biasa penceramah itu dalam Rujukan. */
+export const kuliahAsarSlot = s => s.waktu === "Asar" && !s.programRasmi && getNamaProgram(s) === "Kuliah Asar"
+
 /** Teks pengisian slot: pengisian pengganti jika dipilih; kosong jika programnya ditukar (pengisian asal tidak diteruskan); jika penceramah hanya ada satu pengisian dalam Rujukan, ikut Rujukan. */
 export function pengisianSlot(slot, penceramahAktif) {
   if (pengisianPengganti(slot) || programPengganti(slot)) return pengisianPengganti(slot)
+  if (kuliahAsarSlot(slot)) return slot.pengisian || PENGAJIAN_AM
   const senarai = pengisianPenceramah(penceramahAktif, slot.penceramah)
   if (senarai.length === 1 && !slot.programRasmi && slot.waktu !== QIAM) return senarai[0]
   return slot.pengisian || ""

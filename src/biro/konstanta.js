@@ -25,8 +25,9 @@ export const PENCERAMAH_SEDIA_ADA = [
   "Penceramah Jemputan",
 ]
 
+export const PENGAJIAN_AM = "Pengajian Am" // pengisian Kuliah Asar jika tiada yang khusus
 export const PENGISIAN_JENIS = [
-  "Pengajian Am", "Tauhid", "Hadith", "Sirah Nabawiyah",
+  PENGAJIAN_AM, "Tauhid", "Hadith", "Sirah Nabawiyah",
   "Tajwid & Tafsir", "Tazkirah Jumaat", "Pengurusan Jenazah",
   "Tahsin Al-Quran", "Tasauf", "Tafsir", "Fiqh",
   "Wirid Khujakan", "Wirid Ratib Al-Atas", "Ceramah Maal Hijrah",
