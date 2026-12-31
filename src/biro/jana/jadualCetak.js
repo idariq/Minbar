@@ -6,6 +6,7 @@ import { getNamaProgram } from "../program.js"
 import { gambarSlot } from "../programBesar.js"
 import { ditangguh, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
+import { kelasPegawai } from "../waktuSolat.js"
 import { muatImej } from "./foto.js"
 import {
   FON, KELABU, KERTAS, TINTA, berbayang, campur, lukisAwan, lukisBintang, lukisBulan, lukisBulatSlot, lukisCop, lukisLogo, lukisMatahari, muatTeks, pastikanFon, pecahPengisian, penulis,
@@ -155,7 +156,7 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
   const ikutHari = {}, jelas = new Set()
   for (const slot of (data.minggu || []).flatMap(m => m.slots || [])) {
     const iso = tarikhKeISO(slot.tarikh, bulan)
-    if (!iso?.startsWith(bulan) || slot.ditangguhJadual) continue // kuliah yang dibatalkan tidak dikeluarkan
+    if (!iso?.startsWith(bulan) || slot.ditangguhJadual || kelasPegawai(slot)) continue // dibatalkan, atau tidak terbuka kepada jemaah
     const program = getNamaProgram(slot), { topik, kitab } = pecahPengisian(getPengisian(slot), program), masa = getMasaSlot(slot) || ""
     const sembunyi = masaJelas(slot, masa)
     if (sembunyi) jelas.add(slot.waktu)

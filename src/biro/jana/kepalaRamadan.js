@@ -51,17 +51,21 @@ export function lukisSenaraiRamadan(ctx, { rona, kepala, petak, baris, latar }) 
   kotak(TEPI, KEPALA_Y, petakX - 12 - TEPI, KEPALA_T, 20, campur("#ffffff", rona.utama, 0.16)); kotak(petakX - 4, KEPALA_Y, W - TEPI - petakX + 4, KEPALA_T, 20, rona.utama)
   tulis(kepala[0], (TEPI + petakX - 12) / 2, KEPALA_Y + 43, 800, 34, rona.gelap, "center")
   tulis(kepala[1], (petakX - 4 + W - TEPI) / 2, KEPALA_Y + 43, 800, 36, "#fff", "center")
+  // Semua nama bersaiz sama: yang panjang menjadi dua baris, bukan mengecil
+  const lebar = petakX - 14 - namaX, sub = baris.map(b => (b.sub ? muatTeks(ctx, b.sub, 600, lebar, 29, 25) : { baris: [], saiz: 0 }))
+  let saizNama = sub.some(s => s.baris.length > 1) ? 34 : 38
+  while (saizNama > 29 && baris.some(b => muatTeks(ctx, b.nama || b.kosong, 800, lebar, saizNama, saizNama).baris.length > 2)) saizNama--
   baris.forEach((b, i) => {
     const y = BARIS_Y + i * (BARIS_T + SELA), { utama } = b.rona, tengah = TEPI + HARI_L / 2
     berbayang(ctx, () => kotak(TEPI, y, W - TEPI * 2, BARIS_T, 26, latar || campur("#ffffff", utama, 0.12)), 8, 0.18)
     kotak(TEPI, y, HARI_L, BARIS_T, 26, utama)
     tulis(b.hari, tengah, y + 37, 800, 33, "#fff", "center")
     lukisFotoBulat(ctx, b.foto, tengah, y + 95, 48, b.rona)
-    const lebar = petakX - 14 - namaX, sub = b.sub ? muatTeks(ctx, b.sub, 600, lebar, 29, 25) : { baris: [], saiz: 0 }, jarakSub = sub.saiz * 1.12
-    const nama = muatTeks(ctx, b.nama || b.kosong, 800, lebar, sub.baris.length > 1 ? 34 : 38, 29), jarak = nama.saiz * 1.14, tinggiSub = b.sub ? sub.baris.length * jarakSub + 5 : 0
+    const s = sub[i], jarakSub = s.saiz * 1.12
+    const nama = muatTeks(ctx, b.nama || b.kosong, 800, lebar, saizNama, saizNama), jarak = nama.saiz * 1.14, tinggiSub = b.sub ? s.baris.length * jarakSub + 5 : 0
     const atas = y + (BARIS_T - nama.baris.length * jarak - tinggiSub) / 2
     nama.baris.forEach((n, k) => tulis(n, namaX, atas + k * jarak + nama.saiz * 0.92, 800, nama.saiz, b.nama ? TINTA : KELABU))
-    sub.baris.forEach((n, k) => tulis(n, namaX, atas + nama.baris.length * jarak + 5 + k * jarakSub + sub.saiz * 0.88, 600, sub.saiz, TINTA))
+    s.baris.forEach((n, k) => tulis(n, namaX, atas + nama.baris.length * jarak + 5 + k * jarakSub + s.saiz * 0.88, 600, s.saiz, TINTA))
     b.petak.forEach(([besar, kecil], k) => {
       const x = petakX + k * (petak.lebar + 5), cx = x + petak.lebar / 2
       kotak(x, y + 16, petak.lebar, BARIS_T - 32, 18, KERTAS)
