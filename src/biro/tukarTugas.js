@@ -4,6 +4,7 @@
 // Direkod oleh pegawai sendiri di pautan peribadi; biro boleh merekodnya juga di tab Ubah (ubahTugas.js).
 // Had yang sama disemak semula di pelayan (portal_tukar dalam 00000022_tukar_tugas.sql).
 import { NAMA_WAKTU, semuaSlot, sudahTiba } from "./pegawai.js"
+import { giliran, timData } from "./timPegawai.js"
 
 const LAWAN = { imam: "bilal", bilal: "imam" }
 
@@ -19,6 +20,13 @@ export function hariBoleh(data, peranan, nama, kini) {
     hari.get(s.tarikh).slots.push(s)
   }
   return [...hari.values()].sort((x, y) => x.tarikh.localeCompare(y.tarikh))
+}
+
+/** Rakan yang harinya ditekan oleh `nama`, dan boleh terus diajak bertukar: [{ peranan, nama }]. Kosong jika `nama` sendiri tiada hari untuk diberi. */
+export function rakanPada(data, tarikh, nama, kini) {
+  const tim = timData(data)
+  return ["imam", "bilal"].filter(p => giliran(tim, p).includes(nama) && hariBoleh(data, p, nama, kini).length)
+    .flatMap(p => giliran(tim, p).filter(n => n !== nama && hariBoleh(data, p, n, kini).some(h => h.tarikh === tarikh)).map(n => ({ peranan: p, nama: n })))
 }
 
 const cari = data => new Map(semuaSlot(data).map(s => [s.id, s]))
