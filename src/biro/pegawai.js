@@ -81,8 +81,9 @@ export function bukaRancangan(data) {
 
 export const diganti = (slot, peranan) => !!slot[`${peranan}Asal`] && slot[peranan] !== slot[`${peranan}Asal`]
 
-/** Pengganti yang tiada giliran sendiri tidak boleh ganti balik, jadi saguhati digalakkan. */
-export const jenisGanti = (nama, tim = TIM_ASAL) => (giliran(tim, "imam").includes(nama) || giliran(tim, "bilal").includes(nama) ? "ganti" : "saguhati")
+/** "ganti" = sama giliran dalam peranan itu, jadi boleh diganti balik. Selainnya dibayar sahaja: "bayar" = bergiliran dalam peranan lain
+ *  (bilal menggantikan imam, atau sebaliknya); "saguhati" = tiada giliran langsung (noja, pengerusi). */
+export const jenisGanti = (nama, peranan, tim = TIM_ASAL) => (giliran(tim, peranan).includes(nama) ? "ganti" : giliran(tim, peranan === "imam" ? "bilal" : "imam").includes(nama) ? "bayar" : "saguhati")
 
 /** Pengganti yang dipilih terus apabila pegawai asal tidak hadir; "" jika perlu dipilih sendiri.
  *  Imam: bilal waktu itu jika dia juga ada giliran imam (dia kekal bilal juga), jika tidak pengerusi. Bilal: pengerusi untuk Subuh, noja untuk waktu lain. */
@@ -103,7 +104,7 @@ export const semuaPegawai = tim => [...new Set([...giliran(tim, "imam"), ...gili
 
 /** Senarai penggantian ikut tarikh dan waktu. */
 export const senaraiGanti = data => semuaSlot(data).flatMap(s => PERANAN.filter(([p]) => diganti(s, p))
-  .map(([p, label]) => ({ id: s.id + p, slot: s.id, p, cara: caraUrus(s, p), tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, peranan: label, asal: s[`${p}Asal`], pengganti: s[p], jenis: jenisGanti(s[p], timData(data)), tanda: s[`${p}Tanda`] })))
+  .map(([p, label]) => ({ id: s.id + p, slot: s.id, p, cara: caraUrus(s, p), tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, peranan: label, asal: s[`${p}Asal`], pengganti: s[p], jenis: jenisGanti(s[p], p, timData(data)), tanda: s[`${p}Tanda`] })))
 
 /** Azan waktu itu sudah masuk? `kini` = { iso, minit }. */
 export const sudahTiba = (slot, kini) => slot.tarikh < kini.iso || (slot.tarikh === kini.iso && waktuSolatMuar(kini.iso)[slot.waktu] <= kini.minit)
@@ -129,6 +130,6 @@ export function gantiBerkira(data, kini) {
   const senarai = senaraiGanti(data), dikira = new Map(tambahUrusan(senarai.filter(x => sudahTiba(x, kini))).map(x => [x.id, x]))
   return senarai.map(x => {
     const y = dikira.get(x.id)
-    return y ? { ...y, kira: y.urusan === "selesai" ? "hadir" : "tidak" } : { ...x, urusan: x.jenis === "saguhati" ? "saguhati" : x.cara, kira: "belum" }
+    return y ? { ...y, kira: y.urusan === "selesai" ? "hadir" : "tidak" } : { ...x, urusan: x.jenis === "ganti" ? x.cara : x.jenis, kira: "belum" }
   })
 }

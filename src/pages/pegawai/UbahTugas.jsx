@@ -92,7 +92,7 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
     const tanda = (senarai, tidak) => setIsi(x => ({ ...x, ...Object.fromEntries(senarai.map(s => [s.id, tidak ? gantiAuto(s, p, tim) : asal(s)])) }))
     const digantikan = sehari.filter(s => kini(s) && kini(s) !== asal(s)), pasang = new Map()
     for (const s of digantikan) { const k = `${asal(s)}|${kini(s)}`; pasang.set(k, (pasang.get(k) || 0) + 1) }
-    const ayat = [...pasang].map(([k, n]) => { const [x, y] = k.split("|"); return jenisGanti(y, tim) === "ganti" ? `${x} wajib ganti balik ${n} waktu ${y}.` : `${x} digalakkan memberi saguhati kepada ${y}.` })
+    const ayat = [...pasang].map(([k, n]) => { const [x, y] = k.split("|"); return jenisGanti(y, p, tim) === "ganti" ? `${x} wajib ganti balik ${n} waktu ${y}.` : `${x} bayar ${y} ${n} waktu, tidak perlu ganti balik.` })
     return (
       <Helaian atas={hariTarikh} tajuk={`${label[p]} tidak hadir`} sub="Tekan nama yang tidak hadir. Tekan lagi jika hadir." onTutup={tutup}>
         <div role="group" aria-label={`${label[p]} sehari`} style={{ display: "flex", flexDirection: "column", gap: 8 }}>

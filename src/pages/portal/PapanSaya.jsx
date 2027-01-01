@@ -24,10 +24,12 @@ export default function PapanSaya({ nama, bulan, baris, kini, ganti, onTukar }) 
   const belum = tugasBelumNampak(bulan.data, nama).length > 0 // sebahagian tugasnya belum boleh dilihat
   const [pilih, setPilih] = useState(null) // tarikh yang dibuka
   const slot = semuaSlot(bulan.data)
-  // Jawatan yang dipaparkan: giliran sendiri (noja: bilal, yang boleh digantinya) dan apa-apa peranan yang dipegang bulan ini
-  const papar = PERANAN.filter(([p]) => giliran(tim, p).includes(nama) || (p === "bilal" && nama === tim.noja) || baris.some(t => t.peranan === p)), dua = papar.length > 1
+  // Nama orang lain dipaparkan bagi jawatan sendiri sahaja (noja: bilal); peranan lain hanya pada hari dia sendiri memegangnya
+  const jawatan = PERANAN.map(([p]) => p).filter(p => giliran(tim, p).includes(nama) || (p === "bilal" && nama === tim.noja)), bergiliran = jawatan.length > 0 && nama !== tim.noja
+  const papar = PERANAN.filter(([p]) => jawatan.includes(p) || baris.some(t => t.peranan === p && t.jenis !== "diganti")), dua = papar.length > 1
   /** Pegawai lain yang bertugas pada hari itu; yang paling banyak waktunya jika lebih daripada seorang. */
   const lain = (t, p) => {
+    if (!jawatan.includes(p)) return ""
     const kira = new Map()
     for (const s of slot) if (s.tarikh === t && s[p] && s[p] !== nama) kira.set(s[p], (kira.get(s[p]) || 0) + 1)
     return [...kira].sort((a, b) => b[1] - a[1])[0]?.[0] || ""
@@ -67,7 +69,7 @@ export default function PapanSaya({ nama, bulan, baris, kini, ganti, onTukar }) 
         )
       })}
     </div>
-    <p style={{ ...nota, color: C.txt }}>{ganti && onTukar && bulan.data.dikunci ? "Tekan hari untuk ganti atau tukar tugas." : "Tekan satu hari untuk melihat waktunya."}</p>
+    <p style={{ ...nota, color: C.txt }}>{ganti && onTukar && bulan.data.dikunci ? (bergiliran ? "Tekan hari untuk ganti atau tukar tugas." : "Tekan hari untuk ganti.") : "Tekan satu hari untuk melihat waktunya."}</p>
     {dua && papar.every(([p]) => slot.some(x => x[p])) && <p style={{ ...nota, marginTop: 4 }}>Petak atas imam, petak bawah bilal.</p>}
     {(separa || adaGanti) && <p style={{ ...nota, marginTop: 6, flexWrap: "wrap", gap: "4px 20px" }}>
       {separa && <span><strong style={{ color: C.txt }}>{separa}/{SEHARI}</strong> = {separa} waktu sahaja</span>}
