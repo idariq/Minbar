@@ -9,7 +9,6 @@ import { ayatWaktu } from "../../biro/tugasSaya.js"
 import { PilihSatu } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
-import KalendarHari from "./KalendarHari.jsx"
 import RuangTukar from "./RuangTukar.jsx"
 import { BahagianTukar } from "./SenaraiTukar.jsx"
 
@@ -22,16 +21,15 @@ const RALAT = {
   gagal: "Belum disimpan. Semak sambungan internet, kemudian cuba lagi.",
 }
 
-/** Pegawai (`nama`) menukar tugasnya pada `tarikh` (tanpanya: dipilih pada kalendar dahulu) dengan tugas rakan, selepas ditanya sama ada sudah berbincang. `kini` = had waktu.
+/** Pegawai (`nama`) menukar tugasnya pada `tarikh` dengan tugas rakan, selepas ditanya sama ada sudah berbincang. `kini` = had waktu.
  *  `onSimpan({ peranan, a, b, slotA, slotB })` memulangkan "ok" atau sebab gagal. */
-export default function TukarTugas({ data, nama, tarikh: asal, kini, onSimpan, onTutup }) {
+export default function TukarTugas({ data, nama, tarikh, kini, onSimpan, onTutup }) {
   const { C } = useTheme()
   const tim = timData(data)
-  const bolehPeranan = PERANAN.filter(([p]) => giliran(tim, p).includes(nama) && hariBoleh(data, p, nama, kini).some(h => !asal || h.tarikh === asal))
+  const bolehPeranan = PERANAN.filter(([p]) => giliran(tim, p).includes(nama) && hariBoleh(data, p, nama, kini).some(h => h.tarikh === tarikh))
   const [peranan, setPeranan] = useState(bolehPeranan[0]?.[0] || "imam")
   const [semak, setSemak] = useState(null), [sibuk, setSibuk] = useState(false), [ralat, setRalat] = useState("")
   const label = Object.fromEntries(PERANAN)[peranan]
-  const [hari, setHari] = useState(""), tarikh = asal || hari
 
   // Ringkasan dibekukan di sini: jadual di bawahnya boleh berubah semasa menyimpan
   function teruskan(x) {
@@ -64,16 +62,9 @@ export default function TukarTugas({ data, nama, tarikh: asal, kini, onSimpan, o
     )
   }
 
-  const pilihPeranan = bolehPeranan.length > 1 && <PilihSatu label="Tugas" pilihan={bolehPeranan} nilai={peranan} onUbah={setPeranan} />
-  if (!tarikh) return (
-    <Helaian tajuk="Tukar tugas" sub="Hari anda yang mana mahu ditukar?" onTutup={onTutup}>
-      {pilihPeranan}
-      <KalendarHari label="Hari anda" data={data} peranan={peranan} nama={nama} senarai={hariBoleh(data, peranan, nama, kini)} onPilih={h => setHari(h.tarikh)} />
-    </Helaian>
-  )
   return (
-    <RuangTukar anda data={data} peranan={peranan} nama={nama} tarikh={tarikh} kini={kini} atas={`${!asal && bolehPeranan.length > 1 ? `Tugas ${label.toLowerCase()}` : "Tugas"} anda: ${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} tajuk="Tukar tugas" labelHantar="Teruskan" onHantar={teruskan} onKembali={asal ? undefined : () => setHari("")} onTutup={onTutup}>
-      {asal && pilihPeranan}
+    <RuangTukar anda data={data} peranan={peranan} nama={nama} tarikh={tarikh} kini={kini} atas={`Tugas anda: ${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} tajuk="Tukar tugas" labelHantar="Teruskan" onHantar={teruskan} onTutup={onTutup}>
+      {bolehPeranan.length > 1 && <PilihSatu label="Tugas" pilihan={bolehPeranan} nilai={peranan} onUbah={setPeranan} />}
     </RuangTukar>
   )
 }

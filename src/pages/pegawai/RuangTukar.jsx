@@ -4,16 +4,16 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { ronaPegawai } from "../../biro/magnet.js"
 import { NAMA_WAKTU, PERANAN, semuaSlot } from "../../biro/pegawai.js"
-import { hariDari } from "../../biro/tarikh.js"
+import { hariDari, tarikhPenuh } from "../../biro/tarikh.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { ayatWaktu } from "../../biro/tugasSaya.js"
 import { hariBoleh, tukarBertindih } from "../../biro/tukarTugas.js"
 import { pasangan } from "../../biro/ubahTugas.js"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
-import KalendarHari from "./KalendarHari.jsx"
 import { PilihNama } from "./NamaPegawai.jsx"
 
+const SINGKAT = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
 const nota = { margin: 0, padding: "10px 12px", borderRadius: 14, fontSize: 16, lineHeight: 1.45 }
 // eslint-disable-next-line react-refresh/only-export-components -- soalan yang sama untuk UbahTugas
 export const TANYA_BUANG = { tajuk: "Buang perubahan ini?", mesej: "Perubahan ini belum disimpan.", labelYa: "Buang", labelBatal: "Teruskan", bahaya: true }
@@ -45,6 +45,7 @@ export default function RuangTukar({ data, peranan: p, nama: a, anda, tarikh, ki
   // ── TUKAR HARI: pilih rakan dan harinya ──
   const senaraiB = hariBoleh(data, p, b, kini), slotsA = hariBoleh(data, p, a, kini).find(h => h.tarikh === tarikh)?.slots || []
   if (!hariB) {
+    const sebulan = [...new Set(semuaSlot(data).map(s => s.tarikh))].sort(), kosong = new Date(`${sebulan[0]}T00:00:00`).getDay()
     return (
       <Helaian atas={atas} tajuk={tajuk} sub={`${anda ? "Anda" : a} bertukar dengan siapa?`} onTutup={tutup}>
         {children}
@@ -52,7 +53,19 @@ export default function RuangTukar({ data, peranan: p, nama: a, anda, tarikh, ki
         {b && !senaraiB.length && <p role="status" style={{ margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}>{b} tiada hari yang boleh ditukar dalam bulan ini.</p>}
         {senaraiB.length > 0 && <div>
           <h3 style={{ margin: "0 0 6px", fontSize: 16, lineHeight: 1.4, fontWeight: "700" }}>Pilih hari {b}</h3>
-          <KalendarHari label={`Hari ${b}`} data={data} peranan={p} nama={b} senarai={senaraiB} tanda={tarikh} onPilih={h => { setHariB(h.tarikh); setPilih(pasangan(slotsA, h.slots)) }} />
+          <div role="group" aria-label={`Hari ${b}`} style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", margin: "0 -6px", textAlign: "center" }}>
+            {SINGKAT.map(h => <span key={h} aria-hidden="true" style={{ fontSize: 14, fontWeight: "600", color: C.txtMuted, paddingBottom: 2 }}>{h}</span>)}
+            {Array.from({ length: kosong }, (_, i) => <span key={i} />)}
+            {sebulan.map(t => {
+              const h = senaraiB.find(x => x.tarikh === t), sama = { display: "flex", alignItems: "center", justifyContent: "center", height: 38, borderRadius: 11, fontSize: 16 }
+              if (!h) return <span key={t} aria-hidden="true" style={{ padding: 3 }}><span style={{ ...sama, color: C.txtMuted, ...(t === tarikh && { boxShadow: `inset 0 0 0 2px ${C.navyTxt}`, color: C.txt, fontWeight: "700" }) }}>{+t.slice(8)}</span></span>
+              return (
+                <button key={t} type="button" aria-label={`${h.hari}, ${tarikhPenuh(t)}: ${b} ${h.slots.length} waktu`} onClick={() => { setHariB(t); setPilih(pasangan(slotsA, h.slots)) }} style={{ padding: 3, border: "none", background: "none", fontFamily: "inherit", cursor: "pointer" }}>
+                  <span style={{ ...sama, ...ronaPegawai(b, p, tim), fontWeight: "800" }}>{+t.slice(8)}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>}
         {kaki()}
       </Helaian>
