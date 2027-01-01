@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Check, UserCheck } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { senaraiGanti } from "../../biro/pegawai.js"
-import { bolehUrus, tambahUrusan } from "../../biro/urusGanti.js"
+import { ayatUrusan, bolehUrus, tambahUrusan } from "../../biro/urusGanti.js"
 import { RALAT_URUS } from "../pegawai/ralatUrus.js"
 import { keadaanWaktu, sebabTidakBoleh } from "../../biro/gantiSendiri.js"
 import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
@@ -26,7 +26,7 @@ export default function KadGanti({ x, nama, hanya, sehari = [], onTanda, onUrus,
   const keadaan = keadaanWaktu(x, nama).filter(k => !hanya || k.peranan === hanya).sort((a, b) => (b.jenis === "tugas") - (a.jenis === "tugas"))
   const boleh = keadaan.filter(k => k.jenis === "boleh")
   // Penggantian yang menyelesaikan hutang ganti balik, atau yang diberi saguhati, tidak perlu ditanya
-  const tanya = onUrus ? tambahUrusan(senaraiGanti(x.bulan.data)).filter(g => g.slot === x.slot.id && g.pengganti === nama && (!hanya || g.p === hanya) && bolehUrus(g)) : []
+  const milik = onUrus ? tambahUrusan(senaraiGanti(x.bulan.data)).filter(g => g.slot === x.slot.id && g.pengganti === nama && (!hanya || g.p === hanya)) : [], tanya = milik.filter(bolehUrus)
   const sebab = hanya && !boleh.length ? sebabTidakBoleh(x, hanya, nama) : "", akan = x.depan ? "akan " : ""
   /** Waktu lain hari itu yang belum tiba dan boleh ditanda (atau dibatalkan) bersama waktu ini, bagi pegawai yang sama. */
   const bersama = (peranan, asal, batal) => (x.depan ? sehari.filter(y => y.depan && keadaanWaktu(y, nama).some(k => k.peranan === peranan && k.asal === asal && (batal ? k.batal : k.jenis === "boleh"))) : [])
@@ -58,6 +58,7 @@ export default function KadGanti({ x, nama, hanya, sehari = [], onTanda, onUrus,
           {k.batal && <Butang varian="sekunder" saiz="sm" penuh={false} disabled={!!sibuk} onClick={() => tanda(k.peranan, true)} aria-label={`Batal ganti ${k.label} ${k.asal}`} style={{ fontSize: 16, color: "inherit", borderColor: "currentColor" }}>Batal</Butang>}
         </div>
       ) : <div key={k.peranan} style={ayat}>{k.jenis === "tugas" ? (hanya ? `Ini tugas anda sendiri.${x.depan ? " Untuk bertukar hari, tekan Tukar tugas." : ""}` : `Anda bertugas sebagai ${k.peranan}`) : `${k.kini} ganti ${k.label} ${k.asal}`}</div>)}
+      {milik.filter(g => g.jenis === "bayar").map(g => <p key={g.id} role="status" style={{ margin: "8px 0 0", fontSize: 16, lineHeight: 1.45, overflowWrap: "anywhere" }}>{ayatUrusan(g, nama)}.</p>)}
       {tanya.map(g => g.cara ? (
         <p key={g.id} role="status" style={{ margin: "8px 0 0", fontSize: 16, lineHeight: 1.45, overflowWrap: "anywhere" }}>{g.cara === "tiba" ? `Tidak dimaklumkan awal. ${g.asal} wajib ganti balik.` : "Dimaklumkan awal."} {x.depan ? "Cara ganti balik boleh dipilih dalam tab Rekod selepas waktunya tiba." : "Boleh diubah dalam tab Rekod."}</p>
       ) : (
