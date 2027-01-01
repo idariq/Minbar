@@ -17,8 +17,8 @@ export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
   useEffect(() => {
     const asal = document.activeElement
     refTutup.current?.focus({ preventScroll: true })
-    // Escape menutup dialog paling atas dahulu (cth. Lungsur atau helaian di atasnya)
-    const tekan = e => { if (e.key === "Escape" && [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].pop() === refAkar.current) refOnTutup.current() }
+    // Escape menutup dialog paling atas dahulu (cth. Lungsur atau helaian di atasnya); kekunci yang sama tidak menutup soalan "Buang perubahan?" yang baru dibuka
+    const tekan = e => { if (e.key === "Escape" && [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].pop() === refAkar.current) { e.stopPropagation(); refOnTutup.current() } }
     document.addEventListener("keydown", tekan)
     return () => { document.removeEventListener("keydown", tekan); asal?.focus?.({ preventScroll: true }) }
   }, [])

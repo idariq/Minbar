@@ -28,8 +28,8 @@ export function PilihNama({ label, peranan, tim, senarai, nilai, onPilih, tanpaL
   const { C } = useTheme()
   const lain = nilai && !senarai.includes(nilai) ? nilai : ""
   return (
-    <div role="group" aria-label={label}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+    <div role="group" aria-label={label} style={{ paddingTop: 5 }}>{/* ruang untuk bingkai nama yang dipilih */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
         {senarai.map(n => {
           const pilih = n === nilai
           return (

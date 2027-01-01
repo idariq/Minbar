@@ -21,12 +21,6 @@ export function hariBoleh(data, peranan, nama, kini) {
   return [...hari.values()].sort((x, y) => x.tarikh.localeCompare(y.tarikh))
 }
 
-/** Waktu balasan yang dicadangkan: waktu yang sama dengan yang diberi jika ada, kemudian waktu lain mengikut urutan. */
-export function cadangBalas(beri, slots) {
-  const sama = slots.filter(s => beri.some(b => b.waktu === s.waktu)), lain = slots.filter(s => !sama.includes(s))
-  return [...sama, ...lain].slice(0, beri.length).map(s => s.id)
-}
-
 const cari = data => new Map(semuaSlot(data).map(s => [s.id, s]))
 
 /** Waktu yang menyebabkan seorang menjadi imam dan bilal serentak selepas ditukar: [{ nama, slot }]. */
