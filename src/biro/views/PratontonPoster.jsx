@@ -17,9 +17,10 @@ const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.pn
  *  `poster.bulan` = nama bulan, ditulis besar di atas gambar supaya kad bulan lain tidak terhantar.
  *  `atas` / `bawah` = kawalan tambahan di atas dan di bawah gambar; `onLeret(±1)` = gambar dileret ke kiri atau kanan; `sibuk` = gambar sedang disediakan.
  *  Gambar melintang (`poster.lebar`) memenuhi lebar skrin dan ruang antara butang, dan dileret ke sisi untuk hari lain.
+ *  `kongsi` = butang kongsi sendiri (cth. PDF) menggantikan "Kongsi"; muat turun gambar ditulis "Gambar" supaya keduanya jelas.
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp.
  *  `poster.tanpaNombor` = jika nombornya tiada, WhatsApp meminta pengguna memilih kenalan (imam jemputan biasanya tiada dalam Rujukan). */
-export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret, sibuk }) {
+export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, onLeret, sibuk }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const sentuh = useRef(null)
@@ -66,9 +67,9 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret,
       </div>}
       {bawah}
       <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: `${poster.lebar ? 10 : 14}px 20px calc(${poster.lebar ? 10 : 16}px + env(safe-area-inset-bottom))`, flexShrink: 0 }}>
-        <a href={urlPdf || poster.dataUrl} download={namaMuat} onClick={e => { if (!poster.dataUrl || sibuk) return e.preventDefault(); e.currentTarget.download = namaUnik(namaMuat); if (!poster.kekal) onTutup() }} aria-disabled={!poster.dataUrl || sibuk || undefined} style={{ ...butang, background: "white", color: C.navy, opacity: poster.dataUrl ? 1 : 0.6 }}><Download size={20} aria-hidden="true" /> {urlPdf ? "Simpan PDF" : "Muat turun"}</a>
+        <a href={urlPdf || poster.dataUrl} download={namaMuat} onClick={e => { if (!poster.dataUrl || sibuk) return e.preventDefault(); e.currentTarget.download = namaUnik(namaMuat); if (!poster.kekal) onTutup() }} aria-disabled={!poster.dataUrl || sibuk || undefined} style={{ ...butang, background: "white", color: C.navy, opacity: poster.dataUrl ? 1 : 0.6 }}><Download size={20} aria-hidden="true" /> {urlPdf ? "Simpan PDF" : kongsi ? "Gambar" : "Muat turun"}</a>
         {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
-        {!poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} disabled={!poster.dataUrl || sibuk} style={{ ...butang, opacity: poster.dataUrl ? 1 : 0.6, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
+        {kongsi || !poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} disabled={!poster.dataUrl || sibuk} style={{ ...butang, opacity: poster.dataUrl ? 1 : 0.6, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
       </div>
     </div>
   )

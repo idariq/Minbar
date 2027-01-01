@@ -41,8 +41,8 @@ function PetunjukWarna({ data, hanya, hujung, onBesarkan, sibuk }) {
 }
 
 /** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret menggerakkan papan; di hujung papan, petunjuk "Leret sekali lagi" muncul sebentar dan leret berikutnya menukar tab. `onBesarkan` = buka papan penuh (muat turun dan kongsi) melalui butang di sebelah petunjuk warna, bukan dengan menekan papan.
- *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). `kad` = sebagai kad dalam halaman yang ditatal (pautan peribadi). */
-export default function PapanLihat({ data, bulan, hariIni, hanya, kad, onBesarkan, sibuk }) {
+ *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). Mengisi baki tinggi induknya (lajur flex). `sempit` = kekal selebar telefon pada skrin lebar (pautan peribadi). */
+export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, onBesarkan, sibuk }) {
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
   const [hujung, setHujung] = useState(0) // 1 | -1 = petunjuk menukar tab sedang kelihatan di sebelah itu
@@ -75,11 +75,11 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, kad, onBesarka
   const keping = (x, y, l, t) => ({ position: "absolute", left: x * SKALA, top: (y - U.kepala) * SKALA, width: l * SKALA, height: t * SKALA, overflow: "hidden", background: "white" })
   const gambar = (x, y) => ({ position: "absolute", left: -x * SKALA, top: -y * SKALA, height: tinggi, maxWidth: "none", display: "block" })
   const { L, kiri, kepala, atas, bawah } = U, tamat = bawah + 12 // kaki gambar digantikan oleh PetunjukWarna
-  const papan = <>
-    <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", padding: "2px 0 0 2px", background: "white", ...(!kad && { borderTop: `1px solid ${C.border}` }) }}>
+  return <>
+    <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", padding: "2px 0 0 2px", background: "white", borderTop: `1px solid ${C.border}` }}>
       {/* Tepi putih nipis menutup baki satu piksel apabila kedudukan tatal bukan nombor bulat */}
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none", borderTop: "4px solid white", borderLeft: "4px solid white" }} />
-      <div ref={bekas} data-leret-hujung={hujung || ""} className={kad ? undefined : "papan-lihat"} role="region" aria-label="Papan sebulan" tabIndex={0} style={{ flex: 1, minWidth: 0, overflow: "auto", overscrollBehavior: kad ? "auto" : "contain", background: "white" }}>
+      <div ref={bekas} data-leret-hujung={hujung || ""} className={sempit ? undefined : "papan-lihat"} role="region" aria-label="Papan sebulan" tabIndex={0} style={{ flex: 1, minWidth: 0, overflow: "auto", overscrollBehavior: "contain", background: "white" }}>
         <div style={{ position: "relative", width: L * SKALA, height: (tamat - kepala) * SKALA, margin: "0 auto" }}>
           {/* Salinan lajur waktu dan baris hari yang melekat pada tepi */}
           <div aria-hidden="true" style={{ position: "sticky", top: 0, height: 0, zIndex: 2, pointerEvents: "none" }}>
@@ -97,7 +97,4 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, kad, onBesarka
     </div>
     <PetunjukWarna data={data} hanya={hanya} hujung={hujung} onBesarkan={onBesarkan} sibuk={sibuk} />
   </>
-  if (!kad) return papan
-  // Tinggi disesuaikan supaya butang di bawahnya masih kelihatan pada telefon
-  return <div style={{ display: "flex", flexDirection: "column", margin: "0 -12px", height: "clamp(340px, calc(100svh - 354px), 730px)", border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", background: "white" }}>{papan}</div>
 }
