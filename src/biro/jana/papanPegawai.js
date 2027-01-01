@@ -127,10 +127,12 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   return canvas
 }
 
-/** Gambar papan untuk pratonton, muat turun dan kongsi. `potongKaki` = bahagian bawah (baris kiraan) yang tidak dipaparkan dalam pratonton; draf memerlukan petunjuk di situ. */
+/** Gambar papan untuk pratonton, muat turun dan kongsi. `potongKaki` = bahagian bawah (baris kiraan) yang tidak dipaparkan dalam pratonton; draf memerlukan petunjuk di situ.
+ *  `lekat` = lajur waktu (pecahan gambar) yang kekal di kiri apabila pratonton dileret. */
 export async function janaPapanPegawai(butiran) {
-  const canvas = await lukisPapan(butiran), label = labelBulan(butiran.bulan), nama = tajukPapan(butiran.hanya)
-  return { dataUrl: canvas.toDataURL("image/png"), filename: `${nama} ${label}.png`, tajuk: `${nama[0]}${nama.slice(1).toLowerCase()} ${label}`, lebar: true, potongKaki: butiran.draf ? 0 : (KAKI - 14) / T }
+  const canvas = await lukisPapan(butiran), label = labelBulan(butiran.bulan), nama = tajukPapan(butiran.hanya), u = ukuran(butiran.hanya)
+  return { dataUrl: canvas.toDataURL("image/png"), filename: `${nama} ${label}.png`, tajuk: `${nama[0]}${nama.slice(1).toLowerCase()} ${label}`, lebar: true, potongKaki: butiran.draf ? 0 : (KAKI - 14) / T,
+    nisbah: L / T, lekat: { kiri: (u.kiri + 1) / L, atas: u.kepala / T, bawah: 1 - (u.bawah + 1) / T } }
 }
 
 /** Papan yang sama sebagai PDF A4 melintang satu helai. `dijana` = ayat tarikh dan masa di bawah papan, supaya salinan lama mudah dikenali. */
