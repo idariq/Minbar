@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useSkrinLebar } from "../../hooks/useSkrinLebar.js"
-import { gayaLabel, gayaMagnet } from "../../biro/magnet.js"
-import { NAMA_WAKTU, PERANAN, diganti, mingguPaparan, warnaMagnet } from "../../biro/pegawai.js"
+import { gayaLabel } from "../../biro/magnet.js"
+import { NAMA_WAKTU, PERANAN, WARNA_PAPAN, diganti, mingguPaparan, warnaMagnet } from "../../biro/pegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
 import GelungMinggu from "./GelungMinggu.jsx"
@@ -10,9 +10,11 @@ import IkonPegawai from "./IkonPegawai.jsx"
 
 const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const SINGKAT = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
+// Jarak antara waktu membesar sedikit pada telefon yang tinggi
+const JARAK = "clamp(1px, calc((var(--tinggi-minggu) - 386px) / 40), 3px) 1.5px"
 
 /** Papan yang sudah dikunci, untuk diubah: tekan satu nama atau satu tarikh, `onPilih({ tarikh, peranan, id })` membuka ruang kerjanya (UbahTugas).
- *  Tiada apa-apa berubah pada papan ini sendiri. Telefon: seminggu, bilal di bawah imam. Skrin lebar: sebulan, bersebelahan. */
+ *  Tiada apa-apa berubah pada papan ini sendiri. Telefon: seminggu, imam di atas bilal dalam satu kotak berkembar. Skrin lebar: sebulan, bersebelahan. */
 export default function PapanUbah({ data, mingguKe, onMinggu, hariIni, tabMinggu, onPilih }) {
   const { C } = useTheme()
   const lebar = useSkrinLebar(), tim = timData(data), minggu = mingguPaparan(data)
@@ -40,19 +42,20 @@ export default function PapanUbah({ data, mingguKe, onMinggu, hariIni, tabMinggu
             const s = slots.find(x => x.waktu === w)
             if (!s) return <span key={w + h} aria-hidden="true" className="petak-luar" style={{ ...luar, marginInline: lebar ? 2.5 : 1.5 }} />
             return (
-              <span key={w + h} style={{ minWidth: 0, display: "flex", flexDirection: lebar ? "row" : "column", paddingInline: lebar ? 3 : 0 }}>
-                {PERANAN.map(([p, l]) => {
+              <span key={w + h} style={{ position: "relative", minWidth: 0, display: "flex", flexDirection: lebar ? "row" : "column", margin: lebar ? "2px 3px" : JARAK, borderRadius: 9, overflow: "hidden" }}>
+                {PERANAN.map(([p, l], i) => {
                   const nama = s[p] || "", ganti = diganti(s, p)
                   return (
                     <button key={p} type="button" className="kotak-papan" onClick={() => onPilih({ tarikh: s.tarikh, peranan: p, id: s.id })}
                       aria-label={`${s.hari}, ${tarikhPenuh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}`}
-                      style={{ flex: 1, minWidth: 0, minHeight: 0, padding: lebar ? 1.5 : 0.75, border: "none", background: "none", cursor: "pointer" }}>
-                      <span style={{ height: "100%", ...gayaMagnet(warnaMagnet(nama, p, tim), ganti), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.05, fontSize: nama.length > 7 && !lebar ? 11.5 : nama.length > 6 ? "clamp(11.5px, 3.05vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: nama.length > 6 && !lebar ? "-0.06em" : "-0.05em" }}>
-                        {(lebar || nama.length <= 7) && <IkonPegawai className="ikon-kotak" nama={nama} peranan={p} tim={tim} saiz={16} />}{nama}
+                      style={{ flex: 1, minWidth: 0, minHeight: 0, padding: 0, border: "none", background: "none", cursor: "pointer" }}>
+                      <span style={{ height: "100%", boxSizing: "border-box", background: warnaMagnet(nama, p, tim), color: WARNA_PAPAN.tinta, borderRadius: lebar ? (i ? "0 9px 9px 0" : "9px 0 0 9px") : i ? "0 0 9px 9px" : "9px 9px 0 0", ...(i && { [lebar ? "borderLeft" : "borderTop"]: `1px solid ${WARNA_PAPAN.garis}59` }), ...(ganti && { boxShadow: `inset 0 0 0 2.5px ${WARNA_PAPAN.garis}` }), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.05, fontSize: nama.length > 7 && !lebar ? 11.5 : nama.length > 6 ? "clamp(11.5px, 3.05vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: nama.length > 6 && !lebar ? (ganti ? "-0.09em" : "-0.06em") : "-0.05em" }}>
+                        {(lebar || nama.length <= 7) && <IkonPegawai className="ikon-kotak" nama={nama} peranan={p} tim={tim} saiz={15} />}{nama}
                       </span>
                     </button>
                   )
                 })}
+                <span aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: 9, border: `1px solid ${WARNA_PAPAN.garis}`, pointerEvents: "none" }} />
               </span>
             )
           }),
