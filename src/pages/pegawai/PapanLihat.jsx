@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { janaPapanPegawai, letakHari, ukuran } from "../../biro/jana/papanPegawai.js"
-import { PERANAN, WARNA_PAPAN, diganti, kuota, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
+import { PERANAN, diganti, kuota, semuaSlot } from "../../biro/pegawai.js"
+import { WARNA_PAPAN, gayaMagnet, ronaPegawai } from "../../biro/magnet.js"
 import { timData } from "../../biro/timPegawai.js"
 
 const LEKAT = -12 // tepi kosong gambar disorok semasa ditatal, supaya lajur waktu rapat ke tepi skrin
@@ -15,7 +16,7 @@ function PetunjukWarna({ data, hanya, hujung, onBesarkan, sibuk }) {
   const { C } = useTheme()
   const peranan = PERANAN.filter(([p]) => !hanya || p === hanya)
   const tim = timData(data), ganti = semuaSlot(data).some(s => peranan.some(([p]) => diganti(s, p)))
-  const tanda = { flexShrink: 0, boxSizing: "border-box", width: 13, height: 13, borderRadius: "50%", border: `1px solid ${WARNA_PAPAN.garis}` }
+  const tanda = { flexShrink: 0, boxSizing: "border-box", width: 13, height: 13, borderRadius: "50%", border: "1px solid" }
   const butir = { display: "flex", alignItems: "center", gap: 3, whiteSpace: "nowrap", letterSpacing: "-0.02em" }
   return (
     <div style={{ position: "relative", flexShrink: 0, display: "flex", alignItems: "center", gap: 4, padding: "4px 6px", background: hujung ? C.rona.biru[0] : C.card, transition: "background .2s", borderTop: `1px solid ${C.border}` }}>
@@ -24,8 +25,8 @@ function PetunjukWarna({ data, hanya, hujung, onBesarkan, sibuk }) {
         <div key={p} style={{ display: "flex", gap: 5 }}>
           <strong style={{ flex: "0 0 37px" }}>{l}</strong>
           <div style={{ display: "flex", flexWrap: "wrap", columnGap: 7, minWidth: 0 }}>
-            {kuota(data, p).map(k => <span key={k.nama} style={butir}><span aria-hidden="true" style={{ ...tanda, background: warnaMagnet(k.nama, p, tim) }} /><span>{k.nama}<span className="papan-kira"> {k.waktu}</span></span></span>)}
-            {ganti && i === peranan.length - 1 && <span style={butir}><span aria-hidden="true" style={{ ...tanda, width: 20, borderRadius: 4, borderWidth: 3 }} />Pengganti</span>}
+            {kuota(data, p).map(k => <span key={k.nama} style={butir}><span aria-hidden="true" style={{ ...tanda, ...gayaMagnet(ronaPegawai(k.nama, p, tim)), borderRadius: "50%" }} /><span>{k.nama}<span className="papan-kira"> {k.waktu}</span></span></span>)}
+            {ganti && i === peranan.length - 1 && <span style={butir}><span aria-hidden="true" style={{ ...tanda, width: 20, borderRadius: 4, borderWidth: 3, color: WARNA_PAPAN.ganti }} />Pengganti</span>}
           </div>
         </div>
       ))}
