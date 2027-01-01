@@ -137,8 +137,8 @@ function RekodSaya({ nama, bulan, kini, onUrus }) {
           <h2 style={h2}>{l}</h2>
           <Kumpulan><div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 0", color: C.txt }}>
             <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.5 }}>
-              {x.waktu > 0 && <span style={{ display: "block", fontWeight: "700" }}>{x.tiba ? `${x.hadir} daripada ${x.tiba} waktu` : "Belum bermula"}</span>}
-              {x.waktu > x.tiba && <span style={kecil}>Sebulan: {x.waktu} waktu</span>}
+              {x.waktu > 0 && <span style={{ display: "block", fontWeight: "700" }}>{x.hadir} daripada {x.waktu} waktu</span>}
+              {x.tidak > 0 && <span style={{ ...kecil, color: C.danger }}>Tidak hadir {x.tidak} waktu</span>}
               <span style={x.waktu > 0 ? kecil : { display: "block", fontWeight: "700" }}>Menggantikan {x.menggantikan} waktu</span>
             </span>
             {x.peratus !== null && <strong style={{ fontSize: 30, lineHeight: 1.1, fontWeight: "800" }}>{x.peratus}%</strong>}
@@ -163,7 +163,7 @@ function RekodSaya({ nama, bulan, kini, onUrus }) {
         </div>
       ))}</Kumpulan>
     )}
-    <p style={{ ...kecil, margin: "14px 2px 0" }}>Dikira setakat waktu solat yang sudah masuk. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir.</p>
+    <p style={{ ...kecil, margin: "14px 2px 0" }}>Peratus dikira daripada giliran anda sebulan, jadi ia naik setiap kali anda bertugas. Waktu solat yang belum masuk tidak dikira tidak hadir. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir.</p>
     {ubah && <UrusGanti x={ubah} onSimpan={cara => onUrus({ bulan: bulan.id, slot: ubah.slot, peranan: ubah.p, cara })} onTutup={() => setUbah(null)} />}
   </>
 }

@@ -57,7 +57,7 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
     jadual(`Kehadiran ${l.toLowerCase()}`, [["Pegawai", TEPI + 4, "left", 700], ["Jadual asal", 80, "right"], ["Sudah tiba", 106, "right"], ["Hadir", 126, "right"], ["Menggantikan", 160, "right"], ["Peratus hadir", KANAN - 4, "right", 700]],
       prestasi(data, p, kini).map(x => [x.nama, x.waktu || "–", x.tiba || "–", x.tiba ? x.hadir : "–", x.menggantikan || "–", x.peratus === null ? "–" : `${x.peratus}%`]))
   }
-  perenggan("Hanya waktu solat yang sudah masuk dikira. Jika pegawai sudah ganti balik waktu penggantinya dalam bulan yang sama, waktu itu dikira hadir. Menggantikan ialah waktu bertugas bagi pihak pegawai lain.")
+  perenggan("Peratus hadir dikira daripada jadual asal sebulan. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Menggantikan ialah waktu bertugas bagi pihak pegawai lain.")
 
   const ganti = gantiBerkira(data, kini)
   if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],

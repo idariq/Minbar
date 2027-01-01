@@ -64,8 +64,13 @@ pentadbir diberi amaran sahaja. Tandaan ditutup apabila bahagiannya ditanda siap
 merekodnya sendiri di pautan peribadi (Jadual → tekan hari → Tukar tugas; waktu yang belum tiba sahaja) selepas ditanya sama ada sudah
 berbincang; tiada kelulusan pihak kedua. Biro melihat dan boleh membatalkannya di tab Rekod. Bukan penggantian:
 rancangan turut bertukar, jadi kehadiran tidak terjejas. Jadual Asal dalam laporan kekal seperti semasa dikunci.
-Perubahan pada papan fizikal disalin oleh biro di tab Ubah seperti penggantian biasa; tidak perlu tahu siapa bertukar dengan siapa, kerana
-waktu yang dibalas dalam bulan yang sama dikira hadir. SQL: `supabase/migrations/00000022_tukar_tugas.sql` (jalankan manual).
+Biro juga boleh merekodnya di tab Ubah, termasuk tukaran yang sudah berlaku. Jika biro tidak tahu siapa bertukar dengan siapa, salin
+papan fizikal sebagai penggantian biasa: waktu yang dibalas dalam bulan yang sama dikira hadir. SQL: `supabase/migrations/00000022_tukar_tugas.sql` (jalankan manual).
+
+**Tab Ubah (jadual yang sudah dikunci):** tekan satu nama → "Tidak hadir" atau "Tukar hari" → ruang kerja satu hari (`src/pages/pegawai/UbahTugas.jsx`);
+tekan tarikh untuk sehari. Jadual tidak berubah sehingga Simpan, yang terus dikenakan pada versi terkini di pelayan (`ubahBulan`), supaya tanda
+"Saya ganti" yang dibuat serentak tidak ditimpa. "Undur" di kepala skrin membatalkan perubahan terakhir. Logik: `src/biro/ubahTugas.js`.
+Merancang bulan baharu kekal dengan cara pilih nama, kemudian tekan kotak (`PapanIsi.jsx`).
 
 **"Lihat seperti …":** biro membuka pautan pegawai dengan `&lihat=1` (`src/pasang.js`): paparan sama, tetapi tiada tanda, tukaran atau isian
 disimpan dan pautannya tidak diingati oleh telefon. Bukaan oleh biro yang log masuk tidak dikira dalam "kali terakhir dibuka":
