@@ -8,8 +8,6 @@ import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { ringkasTugas, tugasSebulan } from "../../biro/tugasSaya.js"
 import { hariBoleh } from "../../biro/tukarTugas.js"
-import { PESAN_LIHAT } from "../../pasang.js"
-import { useUi } from "../../context/UiContext.jsx"
 import { useKini } from "../../hooks/useKini.js"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
@@ -18,6 +16,7 @@ import IkonPegawai from "../pegawai/IkonPegawai.jsx"
 import SenaraiTukar from "../pegawai/SenaraiTukar.jsx"
 import TukarTugas from "../pegawai/TukarTugas.jsx"
 import NotaAwal from "./NotaAwal.jsx"
+import { useBatalTukar } from "./useBatalTukar.js"
 
 /** Jadual sehari: lima waktu dengan imam dan bilalnya. Setiap orang dengan warnanya; tugas sendiri tebal dan bergaris.
  *  Bahagian yang belum siap tidak diberi lajur; notanya sudah menyebutnya (NotaAwal). Satu lajur kekal selebar biasa, di tengah.
@@ -50,18 +49,9 @@ export default function PapanHari({ tarikh, nama, data, bar }) {
 /** Papan sehari dalam tetingkap. `nota` = sertakan nota "belum dikunci" (jika skrin di belakangnya tidak memaparkannya).
  *  `onTukar(tukaran)` = papar butang Tukar tugas bagi waktu sendiri yang belum tiba; tukaran sendiri pada hari itu disenaraikan dan boleh dibatalkan. */
 export function HelaianHari({ tarikh, nama, data, hariIni, nota, onTukar, onTutup }) {
-  const kini = useKini(), { sahkan, notis } = useUi()
-  const [tukar, setTukar] = useState(false), [sibuk, setSibuk] = useState("")
+  const kini = useKini(), { batal, sibuk } = useBatalTukar(nama, onTukar)
+  const [tukar, setTukar] = useState(false)
   const boleh = onTukar && PERANAN.some(([p]) => giliran(timData(data), p).includes(nama) && hariBoleh(data, p, nama, kini).some(h => h.tarikh === tarikh))
-  async function batal(t) {
-    const rakan = t.a === nama ? t.b : t.a
-    if (!(await sahkan({ tajuk: "Batalkan tukaran?", mesej: `Tugas anda dan ${rakan} akan kembali seperti sebelum ditukar. Pastikan ${rakan} tahu.`, labelYa: "Ya, batalkan", labelBatal: "Kekalkan" }))) return
-    setSibuk(t.id)
-    const status = await onTukar({ batal: t.id })
-    setSibuk("")
-    if (status === "lihat") notis(PESAN_LIHAT, "info")
-    else if (status !== "ok") notis(status === "gagal" ? "Belum dibatalkan. Semak sambungan internet, kemudian cuba lagi." : "Tukaran ini tidak boleh dibatalkan lagi. Beritahu Biro Pendidikan.")
-  }
   const bertugas = tugasSebulan(data, nama).some(t => t.tarikh === tarikh && t.jenis !== "diganti") || tugasBelumNampak(data, nama).length > 0
   return (
     <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={[hariIni && "Hari ini", !bertugas && "Anda tidak bertugas pada hari ini"].filter(Boolean).join(". ") || undefined} onTutup={onTutup}>

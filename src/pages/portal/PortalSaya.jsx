@@ -34,6 +34,7 @@ import PapanHari, { BarisSeterusnya } from "./PapanHari.jsx"
 import PapanSaya from "./PapanSaya.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import SayaGanti from "./SayaGanti.jsx"
+import TukarSaya from "./TukarSaya.jsx"
 import IsiJadual, { KadIsi } from "./IsiJadual.jsx"
 import KadTidakDapat from "./TidakDapat.jsx"
 import { useIsiJadual } from "./useIsiJadual.js"
@@ -168,7 +169,7 @@ function RekodSaya({ nama, bulan, kini, onUrus }) {
   </>
 }
 
-/** Pautan peribadi seorang imam, bilal atau noja: tugas sendiri, papan penuh dan rekod sendiri. Jadual yang sudah dikunci hanya boleh diubah melalui "Saya ganti"; Imam 1 dan Bilal 1 juga mengisi rancangan yang belum dikunci.
+/** Pautan peribadi seorang imam, bilal atau noja: tugas sendiri, papan penuh dan rekod sendiri. Jadual yang sudah dikunci hanya boleh diubah melalui "Saya ganti" dan "Tukar tugas" (Jadual → Ubah); Imam 1 dan Bilal 1 juga mengisi rancangan yang belum dikunci.
  *  `nama` = nama magnet (kunci dalam jadual); `sapaan` = nama sebenar untuk dipaparkan di kepala. */
 export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
   const { C } = useTheme()
@@ -186,6 +187,7 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
   const jawatan = jawatanOrang(timData((bulan || terkini)?.data), nama)
   const sub = barisNama(sapaan, jawatan)
   const lihat = dilihat || (jawatan[0] === "Noja" ? "ganti" : "saya") // noja tiada giliran sendiri
+  const bergiliran = jawatan.some(j => /^(Imam|Bilal)/.test(j)) // noja hanya boleh mengganti
   const papan = tab === "jadual" && lihat === "papan" // papan memenuhi baki skrin, halaman tidak ditatal
   const sedia = senarai && !ralat
   if (mengisi) return <IsiJadual bulan={mengisi} onSimpan={isian.simpan} onTutup={tutupIsi} />
@@ -203,9 +205,12 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
             {sedia && tab === "hari" && <KadTidakDapat nama={nama} sapaan={sapaan} senarai={halangan.bulan} hariIni={kini.iso} onSimpan={halangan.simpan} />}
             {sedia && tab !== "hari" && (!senarai.length ? <KeadaanKosong ikon={Users2} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini selepas dimuktamadkan." /> : <>
               <div style={{ marginBottom: 14 }}><PilihBulan senarai={senarai} nilai={id} onUbah={setId} /></div>
-              {tab === "jadual" && <TabBaris besar label="Paparan jadual" aktif={lihat} onTukar={setLihat} tab={[{ kunci: "saya", label: "Tugas saya" }, { kunci: "papan", label: "Papan" }, { kunci: "ganti", label: "Ganti" }]} style={{ margin: papan ? "0 0 10px" : "0 0 16px" }} />}
+              {tab === "jadual" && <TabBaris besar label="Paparan jadual" aktif={lihat} onTukar={setLihat} tab={[{ kunci: "saya", label: "Tugas saya" }, { kunci: "papan", label: "Papan" }, { kunci: "ganti", label: bergiliran ? "Ubah" : "Ganti" }]} style={{ margin: papan ? "0 0 10px" : "0 0 16px" }} />}
               {bulan && tab === "jadual" && lihat !== "ganti" && <NotaAwal data={bulan.data} />}
-              {!bulan ? <SkeSenarai /> : tab === "rekod" && bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada rekod" petunjuk="Kehadiran dan penggantian direkod selepas Biro Pendidikan mengunci jadual ini." /> : tab === "rekod" ? <RekodSaya nama={nama} bulan={bulan} kini={kini} onUrus={urus} /> : lihat === "ganti" ? <SayaGanti nama={nama} isi={isi} onTanda={tanda} onUrus={urus} /> : lihat === "saya" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} onTukar={t => tukarTugas(bulan.id, t)} /> : <Papan bulan={bulan} hariIni={kini.iso} />}
+              {!bulan ? <SkeSenarai /> : tab === "rekod" && bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada rekod" petunjuk="Kehadiran dan penggantian direkod selepas Biro Pendidikan mengunci jadual ini." /> : tab === "rekod" ? <RekodSaya nama={nama} bulan={bulan} kini={kini} onUrus={urus} /> : lihat === "ganti" ? <>
+                <SayaGanti nama={nama} isi={isi} onTanda={tanda} onUrus={urus} />
+                {bergiliran && <TukarSaya key={id} nama={nama} bulan={bulan} kini={kini} onTukar={t => tukarTugas(bulan.id, t)} />}
+              </> : lihat === "saya" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} onTukar={t => tukarTugas(bulan.id, t)} /> : <Papan bulan={bulan} hariIni={kini.iso} />}
             </>)}
           </div>
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}

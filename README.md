@@ -39,7 +39,7 @@ Nama magnet ditukar di tempat yang sama melalui `tukar_nama_magnet` (migrasi `00
 Pautan bendahari (skop `bendahari` sahaja, `pegawai` kosong) disenaraikan bersama pengerusi di bawah "Ahli Jawatankuasa".
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
-**"Saya ganti":** bahagian Ganti dalam tab Jadual (pengerusi: tab Pegawai) pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
+**"Saya ganti":** bahagian Ubah dalam tab Jadual (noja: Ganti; pengerusi: Ganti dalam tab Pegawai) pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
 tekan, bahawa dia menggantikan imam atau bilal waktu itu (`src/pages/portal/SayaGanti.jsx`, peraturan dalam `src/biro/gantiSendiri.js`).
 Noja: bilal sahaja; pengerusi: imam dan bilal; pegawai lain: peranan gilirannya. Hanya hari ini dan semalam, tidak menimpa tanda orang lain.
 Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql` (jalankan manual).
@@ -61,7 +61,7 @@ pentadbir diberi amaran sahaja. Tandaan ditutup apabila bahagiannya ditanda siap
 `src/pages/portal/TidakDapat.jsx`. SQL: `supabase/migrations/00000027_tidak_dapat_bertugas.sql` (jalankan manual).
 
 **Tukar tugas:** dua pegawai dalam peranan yang sama boleh bertukar waktu yang sama banyak dalam bulan yang sudah dikunci. Pegawai
-merekodnya sendiri di pautan peribadi (Jadual → tekan hari → Tukar tugas → pilih rakan dan harinya → dua hari bersebelahan, `RuangTukar.jsx`, paparan yang sama dengan Tab Ubah; waktu yang belum tiba sahaja) selepas ditanya sama ada sudah
+merekodnya sendiri di pautan peribadi (Jadual → Ubah → Tukar tugas → pilih hari sendiri, atau Jadual → tekan hari → Tukar tugas → pilih rakan dan harinya → dua hari bersebelahan, `RuangTukar.jsx`, paparan yang sama dengan Tab Ubah; waktu yang belum tiba sahaja) selepas ditanya sama ada sudah
 berbincang; tiada kelulusan pihak kedua. Biro melihat dan boleh membatalkannya di tab Rekod. Bukan penggantian:
 rancangan turut bertukar, jadi kehadiran tidak terjejas. Jadual Asal dalam laporan kekal seperti semasa dikunci.
 Biro juga boleh merekodnya di tab Ubah, termasuk tukaran yang sudah berlaku. Jika biro tidak tahu siapa bertukar dengan siapa, salin

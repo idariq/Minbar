@@ -22,7 +22,7 @@ const RALAT = {
   gagal: "Belum disimpan. Semak sambungan internet, kemudian cuba lagi.",
 }
 
-/** Tab "Ganti": waktu semasa dan satu tekan "Saya ganti". Mengganti jarang berlaku, jadi ia tidak diletakkan dalam Hari ini. */
+/** Jadual → Ubah (noja dan pengerusi: Ganti): waktu semasa dan satu tekan "Saya ganti". Mengganti jarang berlaku, jadi ia tidak diletakkan dalam Hari ini. */
 export default function SayaGanti({ nama, isi, onTanda, onUrus }) {
   const { C } = useTheme()
   const kini = useKini()
