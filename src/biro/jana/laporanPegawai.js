@@ -1,13 +1,14 @@
-// Laporan imam dan bilal sebulan untuk rekod dan audit: prestasi kehadiran, rekod penggantian dan ruang pengesahan (A4 menegak),
+// Laporan pegawai (imam dan bilal) sebulan untuk rekod dan audit: prestasi kehadiran dan rekod penggantian (A4 menegak),
 // kemudian Jadual Asal dan jadual sebenar berbentuk papan (A4 melintang).
 import { PERANAN, gantiBerkira, namaPengganti, prestasi, semuaSlot, sudahTiba } from "../pegawai.js"
 import { formatTarikh } from "../tarikh.js"
 import { timData } from "../timPegawai.js"
 import { NASIHAT_JEMAAH } from "../urusGanti.js"
-import { jam12 } from "../waktuSolat.js"
+import { jam12, sekarangMalaysia } from "../waktuSolat.js"
 import { senaraiTukar } from "../tukarTugas.js"
 import { KANAN, KELABU, TEPI, TINGGI, TINTA, bukaPdf } from "./kertasPdf.js"
 import { lukisPapan } from "./papanPegawai.js"
+import { sediaPratonton } from "./pdfImej.js"
 
 const ATAS = 14, BAWAH = TINGGI - 17, KEPALA_JADUAL = "#e7eef8"
 const KIRAAN = { hadir: "Sudah ganti balik", tidak: "Dikira tidak hadir", bayar: "Tidak hadir (bayar)", belum: "Belum dikira", jemaah: "Tidak hadir (jemaah)" }
@@ -48,7 +49,7 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
     y += 5
   }
 
-  kepala({ unit: null, masjid, tajuk: "Laporan imam dan bilal", label })
+  kepala({ unit: null, masjid, tajuk: "Laporan pegawai", label: `Imam dan bilal, ${label}` })
   y = 58
   if (belumTamat) {
     petak(TEPI, y, KANAN - TEPI, 10, 3, "#fff3cd", "#e6cf8c")
@@ -75,21 +76,14 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
     perenggan("Tukar tugas dibuat atas persetujuan dua pegawai dan bukan penggantian, jadi kehadiran dikira mengikut pegawai selepas ditukar.")
   }
 
-  // ── Pengesahan ──
-  const T = 44
-  if (y + T > BAWAH) { doc.addPage(); y = ATAS }
-  const lebar = (KANAN - TEPI - 10) / 2
-  ;["Disediakan oleh", "Disahkan oleh"].forEach((t, i) => {
-    const x = TEPI + i * (lebar + 10)
-    tulis(t, x, y + 5, 800, 12)
-    garis(x, x + lebar, y + 22, TINTA, 0.3)
-    ;["Nama:", "Jawatan:", "Tarikh:"].forEach((n, k) => tulis(n, x, y + 28 + k * 6.5, 500, 10.5, KELABU))
-  })
-
   for (const papan of [asal, sebenar]) {
     doc.addPage("a4", "landscape")
     doc.addImage(papan.toDataURL("image/jpeg", 0.92), "JPEG", 17.5, 8, 262, 262 * papan.height / papan.width, undefined, "FAST")
   }
-  kaki(`Laporan imam dan bilal ${label}`, masjid)
+  kaki(`Laporan pegawai ${label}`, masjid)
   return doc
 }
+
+/** Laporan setakat waktu ini, sedia untuk PratontonPdf (biro dan pengerusi). `bulan` = { bulan, label, data }. */
+export const sediaLaporanPegawai = async ({ bulan, label, data }) =>
+  sediaPratonton(await janaPdfPegawai({ data, bulan, label, kini: sekarangMalaysia() }), `Laporan_Pegawai_${label.replace(/\s+/g, "_")}.pdf`)

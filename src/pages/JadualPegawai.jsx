@@ -42,8 +42,7 @@ import RekodPegawai from "./pegawai/RekodPegawai.jsx"
 import PratontonPoster from "../biro/views/PratontonPoster.jsx"
 import PratontonPdf from "../components/PratontonPdf.jsx"
 import { janaPapanPegawai } from "../biro/jana/papanPegawai.js"
-import { janaPdfPegawai } from "../biro/jana/laporanPegawai.js"
-import { sediaPratonton } from "../biro/jana/pdfImej.js"
+import { sediaLaporanPegawai } from "../biro/jana/laporanPegawai.js"
 
 // Bulan semasa dibuka pada hari ini, bukan 1 hb
 // (hanya bekas senarai ditatal: scrollIntoView turut menolak kepala skrin keluar)
@@ -288,8 +287,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     if (adaUbah && !((await sahkan({ tajuk: "Simpan dahulu?", mesej: "Ada perubahan yang belum disimpan. Laporan dibuat selepas jadual disimpan.", labelYa: "Simpan" })) && (await simpan()))) return
     setMenjana(true)
     try {
-      const doc = await janaPdfPegawai({ data, bulan: bulanAktif.bulan, label: bulanAktif.label, kini: sekarangMalaysia() })
-      setLaporan(await sediaPratonton(doc, `Laporan_Imam_Bilal_${bulanAktif.label.replace(/\s+/g, "_")}.pdf`))
+      setLaporan(await sediaLaporanPegawai({ bulan: bulanAktif.bulan, label: bulanAktif.label, data }))
     } catch { notis("Laporan tidak dapat disediakan. Semak talian internet, kemudian cuba lagi.") }
     finally { setMenjana(false) }
   }
@@ -557,7 +555,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       </>}
       {adaUbah && !merancang && <BarisTindakan onBatal={keSenarai} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
 
-      {laporan && <PratontonPdf dok={laporan} tajuk="Laporan" onTutup={() => setLaporan(null)} />}
+      {laporan && <PratontonPdf dok={laporan} tajuk="Laporan pegawai" onTutup={() => setLaporan(null)} />}
       {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
       {dikunci && ubah && <UbahTugas data={data} {...ubah} onSimpan={simpanUbah} onTutup={muat => { setUbah(null); if (muat) bukaBulan(bulanAktif, true) }} />}
       {!papanIsi && dipilih && (
