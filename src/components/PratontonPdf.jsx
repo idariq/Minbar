@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Download, X } from "lucide-react"
+import { Download, ExternalLink, X } from "lucide-react"
 import { LatarLangit } from "./ui/Langit.jsx"
 import { namaUnik } from "../muatTurun.js"
 import { useTheme } from "../context/ThemeContext.jsx"
@@ -20,7 +20,10 @@ export default function PratontonPdf({ dok, tajuk = "Pratonton", onTutup }) {
       </div>
       <div style={{ flex: 1, position: "relative", minHeight: 0, display: "flex" }}>
         <div style={{ flex: 1, overflow: "auto", background: C.netral, padding: 8 }}>
-          {ralat ? <p style={{ padding: "48px 24px", textAlign: "center", fontSize: 16, lineHeight: 1.5, color: "#0f172a" }}>Pratonton tidak dapat dipaparkan, tetapi dokumen sudah sedia. Tekan Muat turun.</p> : (
+          {ralat ? <div style={{ padding: "48px 24px", textAlign: "center", fontSize: 16, lineHeight: 1.5, color: "#0f172a" }}>
+            <p style={{ margin: 0 }}>Pratonton tidak dapat dipaparkan di sini, tetapi dokumen sudah sedia.</p>
+            <a href={dok.url} target="_blank" rel="noopener" style={{ minHeight: 52, marginTop: 20, padding: "0 22px", borderRadius: 16, background: "white", color: C.navy, fontWeight: "700", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 9 }}><ExternalLink size={20} aria-hidden="true" /> Buka dokumen</a>
+          </div> : (
             <div style={{ width: `${zum * 100}%`, display: "flex", flexDirection: "column", gap: 10 }}>
               {dok.pages.map((src, i) => <img key={i} src={src} alt={`Halaman ${i + 1}`} style={{ width: "100%", height: "auto", display: "block", background: "#fff" }} />)}
             </div>
