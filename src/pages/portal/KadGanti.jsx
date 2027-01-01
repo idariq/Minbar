@@ -27,7 +27,7 @@ export default function KadGanti({ x, nama, hanya, sehari = [], onTanda, onUrus,
   const boleh = keadaan.filter(k => k.jenis === "boleh")
   // Penggantian yang menyelesaikan hutang ganti balik, atau yang diberi saguhati, tidak perlu ditanya
   const milik = onUrus ? tambahUrusan(senaraiGanti(x.bulan.data)).filter(g => g.slot === x.slot.id && g.pengganti === nama && (!hanya || g.p === hanya)) : [], tanya = milik.filter(bolehUrus)
-  const sebab = hanya && !boleh.length ? sebabTidakBoleh(x, hanya, nama) : "", akan = x.depan ? "akan " : ""
+  const sebab = hanya && !keadaan.length ? sebabTidakBoleh(x, hanya, nama) : "", akan = x.depan ? "akan " : ""
   /** Waktu lain hari itu yang belum tiba dan boleh ditanda (atau dibatalkan) bersama waktu ini, bagi pegawai yang sama. */
   const bersama = (peranan, asal, batal) => (x.depan ? sehari.filter(y => y.depan && keadaanWaktu(y, nama).some(k => k.peranan === peranan && k.asal === asal && (batal ? k.batal : k.jenis === "boleh"))) : [])
   const ayat = { marginTop: 8, fontSize: 18, lineHeight: 1.4, fontWeight: "700", overflowWrap: "anywhere" }

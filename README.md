@@ -41,7 +41,7 @@ Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
 **"Saya ganti":** imam, bilal dan noja menekan satu hari dalam Jadual → Tugas saya, kemudian nama yang digantikan (`GantiHari.jsx`; semalam, hari ini atau lebih awal: "Saya akan ganti"); noja juga ada bahagian Ganti dalam tab Jadual; pengerusi: Ganti dalam tab Pegawai. Pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
 tekan, bahawa dia menggantikan imam atau bilal waktu itu (`src/pages/portal/SayaGanti.jsx`, peraturan dalam `src/biro/gantiSendiri.js`).
-Noja: bilal sahaja; imam, bilal dan pengerusi: kedua-duanya. Tidak menimpa tanda orang lain. Ditanda sehari atau lebih awal = dimaklumkan awal.
+Noja: bilal sahaja; imam, bilal dan pengerusi: kedua-duanya, tetapi bilal menggantikan imam hanya pada waktu dia bergandingan dengan imam itu. Tidak menimpa tanda orang lain. Ditanda sehari atau lebih awal = dimaklumkan awal.
 Ganti balik hanya antara pegawai yang sama giliran (imam dengan imam, bilal dengan bilal; Hazim kedua-duanya). Bilal menggantikan imam, atau imam menggantikan bilal = dibayar, tiada ganti balik.
 Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql`, diganti oleh `00000029_ganti_awal.sql` (jalankan manual).
 

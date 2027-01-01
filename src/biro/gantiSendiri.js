@@ -37,13 +37,15 @@ export function slotHari(bulan, tarikh, kini) {
 }
 
 const bergiliran = (tim, nama) => PERANAN.some(([p]) => giliran(tim, p).includes(nama))
+/** Bilal menggantikan imam hanya pada waktu dia sendiri bergandingan dengan imam itu; yang bergiliran imam boleh bila-bila. */
+const bergandingan = (slot, tim, nama, p) => p !== "imam" || giliran(tim, "imam").includes(nama) || nama === tim.pengerusi || slot.bilal === nama
 /** Peranan yang boleh diganti oleh seseorang: imam, bilal dan pengerusi kedua-duanya; noja bilal sahaja. */
 const perananGanti = (tim, nama, p) => nama === tim.pengerusi || bergiliran(tim, nama) || (p === "bilal" && nama === tim.noja)
 
 /** Boleh ditanda jika belum diganti dan bukan waktunya sendiri.
  *  Bilal yang bertugas boleh turut menjadi imam; imam yang bertugas tidak turut menjadi bilal. */
 export function bolehGanti(slot, peranan, nama, tim) {
-  if (!slot[`${peranan}Asal`] || diganti(slot, peranan) || slot[peranan] === nama || !perananGanti(tim, nama, peranan)) return false
+  if (!slot[`${peranan}Asal`] || diganti(slot, peranan) || slot[peranan] === nama || !perananGanti(tim, nama, peranan) || !bergandingan(slot, tim, nama, peranan)) return false
   return nama === tim.pengerusi || peranan === "imam" || slot.imam !== nama
 }
 
@@ -61,5 +63,6 @@ export function sebabTidakBoleh({ slot, bulan, lepas }, p, nama) {
   const tim = timData(bulan.data)
   if (lepas) return "Waktu ini sudah lama berlalu. Beritahu Biro Pendidikan jika perlu dibetulkan."
   if (!perananGanti(tim, nama, p)) return "Noja hanya boleh menggantikan bilal."
+  if (!bergandingan(slot, tim, nama, p)) return "Anda tidak bertugas sebagai bilal pada waktu ini, jadi tidak boleh menggantikan imamnya."
   return p === "bilal" && slot.imam === nama ? "Anda imam pada waktu ini, jadi tidak boleh menjadi bilal serentak." : ""
 }

@@ -2,7 +2,7 @@
 -- Had (disemak di sini, bukan di telefon sahaja):
 --   nama sendiri sahaja · jadual yang sudah dikunci · semalam, hari ini dan hari akan datang ·
 --   imam, bilal dan pengerusi: imam dan bilal · noja: bilal sahaja ·
---   bilal yang bertugas boleh turut menjadi imam; imam yang bertugas tidak turut menjadi bilal ·
+--   bilal menggantikan imam hanya pada waktu dia sendiri bertugas sebagai bilal; imam yang bertugas tidak turut menjadi bilal ·
 --   tidak menimpa penggantian yang sudah ada · hanya tanda sendiri boleh dibatalkan.
 -- Ganti balik hanya antara pegawai yang sama giliran; bilal menggantikan imam atau sebaliknya = dibayar, jadi portal_urus_ganti (00000028) menolaknya.
 -- Ditanda sekurang-kurangnya sehari lebih awal oleh pegawai yang sama giliran = "dimaklumkan awal" (imamUrus / bilalUrus, lihat 00000028).
@@ -56,7 +56,7 @@ begin
     if kini <> v_nama then v_status := 'sudah_diganti'; end if;
   else
     if asal = v_nama or (v_nama = tim ->> 'pengerusi'
-         or ((bergiliran or (p_peranan = 'bilal' and v_nama = tim ->> 'noja')) and (p_peranan = 'imam' or lawan is distinct from v_nama))) is not true then
+         or ((bergiliran or (p_peranan = 'bilal' and v_nama = tim ->> 'noja')) and (case p_peranan when 'imam' then segiliran or lawan = v_nama else lawan is distinct from v_nama end))) is not true then
       v_status := 'tidak_boleh';
     else
       s := (s - (p_peranan || 'Urus')) || jsonb_build_object(p_peranan, v_nama, p_peranan || 'Tanda', jsonb_build_object('oleh', v_nama, 'pada', to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')));
