@@ -374,7 +374,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   /** Betulkan jawapan "dimaklumkan awal"; terus disimpan. */
   async function urusGanti(x, cara) {
     const baru = structuredClone(data)
-    tulisUrus(semuaSlot(baru).find(s => s.id === x.slot), x.p, cara, "Biro")
+    tulisUrus(semuaSlot(baru).find(s => s.id === x.slot), x.p, cara, "Biro", !!x.janji)
     if (!(await simpan(null, baru))) return "gagal"
     setData(baru)
     setAdaUbah(false)

@@ -1,6 +1,6 @@
 // "Saya ganti": waktu semasa dikesan daripada waktu solat Muar, dan siapa boleh menanda penggantian di pautan peribadinya.
-// Had yang sama disemak semula di pelayan (portal_ganti dalam 00000029_ganti_awal.sql).
-import { NAMA_WAKTU, PERANAN, diganti, semuaSlot } from "./pegawai.js"
+// Had yang sama disemak semula di pelayan (portal_ganti dalam 00000030_tidak_datang_dan_jemaah.sql).
+import { NAMA_WAKTU, PERANAN, diganti, jenisGanti, patutGanti, semuaSlot, yangDiganti } from "./pegawai.js"
 import { tambahHari } from "./tarikh.js"
 import { giliran, timData } from "./timPegawai.js"
 import { waktuSolatMuar } from "./waktuSolat.js"
@@ -45,17 +45,34 @@ const perananGanti = (tim, nama, p) => nama === tim.pengerusi || bergiliran(tim,
 /** Boleh ditanda jika belum diganti dan bukan waktunya sendiri.
  *  Bilal yang bertugas boleh turut menjadi imam; imam yang bertugas tidak turut menjadi bilal. */
 export function bolehGanti(slot, peranan, nama, tim) {
-  if (!slot[`${peranan}Asal`] || diganti(slot, peranan) || slot[peranan] === nama || !perananGanti(tim, nama, peranan) || !bergandingan(slot, tim, nama, peranan)) return false
+  return !diganti(slot, peranan) && layakGanti(slot, peranan, nama, tim)
+}
+function layakGanti(slot, peranan, nama, tim) {
+  const asal = slot[`${peranan}Asal`]
+  if (!asal || asal === nama || slot[peranan] === nama || !perananGanti(tim, nama, peranan) || !bergandingan(slot, tim, nama, peranan)) return false
   return nama === tim.pengerusi || peranan === "imam" || slot.imam !== nama
 }
 
-export const bolehBatal = (slot, peranan, nama) => diganti(slot, peranan) && slot[peranan] === nama && slot[`${peranan}Tanda`]?.oleh === nama
+// Sempadan kasar sebelum azan paling awal setahun; sama dalam SQL
+const MULA = { Subuh: "05:10", Zohor: "12:30", Asar: "15:30", Maghrib: "18:30", Isyak: "19:40" }
+/** Penggantian yang ditanda sebelum waktunya masih satu janji: orangnya mungkin tidak datang. Yang ditanda selepas itu ialah rekod kehadiran. */
+const janjiSahaja = (slot, peranan) => {
+  const t = slot[`${peranan}Tanda`]
+  return diganti(slot, peranan) && !patutGanti(slot, peranan) && t?.oleh === slot[peranan] && new Date(t.pada) < new Date(`${slot.tarikh}T${MULA[slot.waktu]}:00+08:00`)
+}
+/** Jemaah mengisi tempat imam atau bilal: direkod oleh bilal yang bertugas waktu itu (imam sahaja), atau pengerusi. */
+const bolehJemaah = (slot, peranan, nama, tim) => !!slot[`${peranan}Asal`] && slot[peranan] !== nama && (!diganti(slot, peranan) || janjiSahaja(slot, peranan)) && (nama === tim.pengerusi || (peranan === "imam" && slot.bilal === nama))
 
-/** Yang perlu dilihat oleh `nama` bagi satu waktu: "boleh" ditanda, "saya" ganti (batal = tanda sendiri), sedang "tugas", atau sudah diganti orang "lain". */
-export const keadaanWaktu = ({ slot, bulan, lepas }, nama) => PERANAN.flatMap(([p, label]) => {
+export const bolehBatal = (slot, peranan, nama) => diganti(slot, peranan) && slot[`${peranan}Tanda`]?.oleh === nama
+
+/** Yang perlu dilihat oleh `nama` bagi satu waktu: "boleh" ditanda, "saya" ganti (batal = tanda sendiri), sedang "tugas", atau sudah diganti orang "lain".
+ *  `asal` = pegawai yang ketiadaannya diisi; `tidakDatang` = penggantinya (`kini`) hanya berjanji, jadi boleh ditanda tidak datang; `jemaah` = boleh direkod diisi jemaah. */
+export const keadaanWaktu = ({ slot, bulan, lepas, depan }, nama) => PERANAN.flatMap(([p, label]) => {
   const tim = timData(bulan.data), ganti = diganti(slot, p)
-  const jenis = !lepas && bolehGanti(slot, p, nama, tim) ? "boleh" : slot[p] === nama ? (ganti ? "saya" : "tugas") : ganti && perananGanti(tim, nama, p) ? "lain" : ""
-  return jenis ? [{ peranan: p, label, jenis, asal: slot[`${p}Asal`], kini: slot[p], batal: !lepas && bolehBatal(slot, p, nama) }] : []
+  const jenis = !lepas && bolehGanti(slot, p, nama, tim) ? "boleh" : slot[p] === nama ? (ganti ? "saya" : "tugas") : ganti && (perananGanti(tim, nama, p) || slot[`${p}Asal`] === nama || bolehBatal(slot, p, nama)) ? "lain" : ""
+  const tiba = !lepas && !depan, jemaah = tiba && bolehJemaah(slot, p, nama, tim)
+  return jenis || jemaah ? [{ peranan: p, label, jenis, asal: yangDiganti(slot, p), kini: slot[p], batal: !lepas && bolehBatal(slot, p, nama), jemaah,
+    tidakDatang: tiba && janjiSahaja(slot, p) && layakGanti(slot, p, nama, tim), olehJemaah: ganti && jenisGanti(slot[p], p, tim) === "jemaah" }] : []
 })
 
 /** Sebab satu nama tidak boleh ditanda oleh `nama`, untuk dipaparkan apabila ditekan; "" jika boleh atau sudah ada keadaannya. */

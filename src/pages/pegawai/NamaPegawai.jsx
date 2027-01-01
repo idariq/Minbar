@@ -1,6 +1,6 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { ronaPegawai } from "../../biro/magnet.js"
-import { diganti, semuaPegawai } from "../../biro/pegawai.js"
+import { diganti, semuaPegawai, yangDiganti } from "../../biro/pegawai.js"
 import IkonPegawai from "./IkonPegawai.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 
@@ -19,7 +19,7 @@ export function PilNama({ nama, peranan, tim, nota, kosong = "Belum diisi", styl
 /** Imam dan bilal bagi satu waktu, bersebelahan. `kosong(p)` = teks jika nama belum ada. */
 export function NamaSlot({ slot, tim, kosong, style }) {
   return [["imam", "Imam"], ["bilal", "Bilal"]].map(([p, label]) => (
-    <PilNama key={p} nama={slot[p]} peranan={label} tim={tim} kosong={kosong?.(p)} nota={diganti(slot, p) ? `ganti ${slot[`${p}Asal`]}` : ""} style={style} />
+    <PilNama key={p} nama={slot[p]} peranan={label} tim={tim} kosong={kosong?.(p)} nota={diganti(slot, p) ? `ganti ${yangDiganti(slot, p)}` : ""} style={style} />
   ))
 }
 

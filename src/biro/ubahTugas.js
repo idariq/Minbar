@@ -1,15 +1,25 @@
 // Perubahan pada jadual yang sudah dikunci, direkod oleh biro di tab Ubah. Setiap fungsi mengubah `data` terus dan memulangkan `false`
 // (tanpa mengubah apa-apa) jika jadual terkini sudah berbeza daripada yang dilihat oleh pengguna, jadi ia selamat diulang pada versi terbaru.
-import { NAMA_WAKTU, semuaSlot } from "./pegawai.js"
+import { NAMA_WAKTU, patutGanti, semuaSlot } from "./pegawai.js"
 
 const cari = data => new Map(semuaSlot(data).map(s => [s.id, s]))
-const BUTIR = ["", "Asal", "Tanda", "Urus"]
+const BUTIR = ["", "Asal", "Tanda", "Urus", "Patut"]
 
-/** `ubah` = [{ id, dulu, nama }]: pengganti baharu, atau nama asal jika dia hadir. */
+/** `ubah` = [{ id, dulu, nama, patut }]: pengganti baharu, atau nama asal jika dia hadir. `patut` = yang sepatutnya mengganti tetapi tidak datang ("" jika tiada);
+ *  tandanya sendiri dan jawapan "dimaklumkan awal" disimpan bersamanya. */
 export function catatGanti(data, peranan, ubah) {
   const slot = cari(data)
   if (!data.dikunci || !ubah.every(u => slot.get(u.id)?.[peranan] === u.dulu)) return false
-  for (const u of ubah) { const s = slot.get(u.id); s[peranan] = u.nama; delete s[`${peranan}Tanda`] }
+  for (const u of ubah) {
+    const s = slot.get(u.id), [T, U, P] = ["Tanda", "Urus", "Patut"].map(k => peranan + k), lama = patutGanti(s, peranan), patut = u.nama === s[`${peranan}Asal`] ? "" : u.patut || ""
+    if (patut !== lama) {
+      const dia = patut && patut === u.dulu // dia sendiri yang direkod sebagai pengganti sebelum ini
+      if (patut) s[P] = { nama: patut, ...(dia && s[T] && { tanda: s[T] }), ...(dia && s[U] && { urus: s[U] }) }
+      else delete s[P]
+      delete s[U] // jawapan lama tentang orang lain
+    }
+    s[peranan] = u.nama; delete s[T]
+  }
 }
 
 /** Tukaran yang sama seperti di pautan pegawai (tukarTugas.js), tetapi waktu yang sudah berlalu juga boleh direkod. */

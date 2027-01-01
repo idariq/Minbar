@@ -30,7 +30,7 @@ export default function SayaGanti({ nama, isi, onTanda, onUrus }) {
   if (!x) return <KeadaanKosong ikon={UserCheck} mesej="Belum ada waktu untuk ditanda" petunjuk="Waktu solat semasa akan dipaparkan di sini selepas jadualnya dikunci dan bulannya bermula." />
   const semasa = x === semua[0]
   // Waktu lepas yang boleh ditanda atau dibatalkan oleh orang ini sahaja
-  const terlupa = semua.slice(1).map(y => ({ ...y, tanda: keadaanWaktu(y, nama).filter(k => k.jenis === "boleh" || k.batal) })).filter(y => y.tanda.length)
+  const terlupa = semua.slice(1).map(y => ({ ...y, tanda: keadaanWaktu(y, nama).filter(k => k.jenis === "boleh" || k.tidakDatang || k.batal) })).filter(y => y.tanda.length)
   const tukar = id => { setPilih(id ? { id, semasa: idSemasa } : null); setVersi(n => n + 1); setBuka(false) }
 
   return (
@@ -49,7 +49,7 @@ export default function SayaGanti({ nama, isi, onTanda, onUrus }) {
             <button key={y.slot.id} type="button" onClick={() => tukar(y.slot.id)} style={{ width: "100%", minHeight: 60, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", border: "none", borderTop: i ? `1px solid ${C.border}` : "none", background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
               <LencanaWaktu besar waktu={y.waktu} />
               <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.4, overflowWrap: "anywhere" }}>
-                {y.tanda.map(k => <span key={k.peranan} style={{ display: "block", fontWeight: "700" }}>{k.batal ? "Anda ganti " : ""}{k.label} {k.asal}</span>)}
+                {y.tanda.map(k => <span key={k.peranan} style={{ display: "block", fontWeight: "700" }}>{k.batal && k.jenis === "saya" ? "Anda ganti " : ""}{k.label} {k.tidakDatang ? `${k.kini} (ganti ${k.asal})` : k.asal}</span>)}
                 <span style={{ display: "block", fontSize: 16, color: C.txtMuted }}>{y.bila === "semalam" ? "Semalam" : "Hari ini"}, {tarikhPenuh(y.tarikh)}</span>
               </span>
               <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />

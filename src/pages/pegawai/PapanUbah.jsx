@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useSkrinLebar } from "../../hooks/useSkrinLebar.js"
 import { WARNA_PAPAN, gayaLabel, ronaPegawai } from "../../biro/magnet.js"
-import { NAMA_WAKTU, PERANAN, diganti, mingguPaparan } from "../../biro/pegawai.js"
+import { NAMA_WAKTU, PERANAN, diganti, mingguPaparan, yangDiganti } from "../../biro/pegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
 import GelungMinggu from "./GelungMinggu.jsx"
@@ -47,7 +47,7 @@ export default function PapanUbah({ data, mingguKe, onMinggu, hariIni, tabMinggu
                   const nama = s[p] || "", ganti = diganti(s, p)
                   return (
                     <button key={p} type="button" className="kotak-papan" onClick={() => onPilih({ tarikh: s.tarikh, peranan: p, id: s.id })}
-                      aria-label={`${s.hari}, ${tarikhPenuh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama}${ganti ? `, ganti ${s[`${p}Asal`]}` : ""}`}
+                      aria-label={`${s.hari}, ${tarikhPenuh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama}${ganti ? `, ganti ${yangDiganti(s, p)}` : ""}`}
                       style={{ flex: 1, minWidth: 0, minHeight: 0, padding: 0, border: "none", background: "none", cursor: "pointer" }}>
                       <span style={{ height: "100%", boxSizing: "border-box", ...ronaPegawai(nama, p, tim), borderRadius: lebar ? (i ? "0 9px 9px 0" : "9px 0 0 9px") : i ? "0 0 9px 9px" : "9px 9px 0 0", ...(i && { [lebar ? "borderLeft" : "borderTop"]: `1px solid ${WARNA_PAPAN.tinta}33` }), ...(ganti && { boxShadow: `inset 0 0 0 2.5px ${WARNA_PAPAN.ganti}` }), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.05, fontSize: nama.length > 7 && !lebar ? 11.5 : nama.length > 6 ? "clamp(11.5px, 3.05vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: nama.length > 6 && !lebar ? (ganti ? "-0.09em" : "-0.06em") : "-0.05em" }}>
                         {(lebar || nama.length <= 7) && <IkonPegawai className="ikon-kotak" nama={nama} peranan={p} tim={tim} saiz={15} />}{nama}

@@ -1,14 +1,16 @@
 // Laporan imam dan bilal sebulan untuk rekod dan audit: prestasi kehadiran, rekod penggantian dan ruang pengesahan (A4 menegak),
 // kemudian Jadual Asal dan jadual sebenar berbentuk papan (A4 melintang).
-import { PERANAN, gantiBerkira, prestasi, semuaSlot, sudahTiba } from "../pegawai.js"
+import { PERANAN, gantiBerkira, namaPengganti, prestasi, semuaSlot, sudahTiba } from "../pegawai.js"
 import { formatTarikh } from "../tarikh.js"
+import { timData } from "../timPegawai.js"
+import { NASIHAT_JEMAAH } from "../urusGanti.js"
 import { jam12 } from "../waktuSolat.js"
 import { senaraiTukar } from "../tukarTugas.js"
 import { KANAN, KELABU, TEPI, TINGGI, TINTA, bukaPdf } from "./kertasPdf.js"
 import { lukisPapan } from "./papanPegawai.js"
 
 const ATAS = 14, BAWAH = TINGGI - 17, KEPALA_JADUAL = "#e7eef8"
-const KIRAAN = { hadir: "Sudah ganti balik", tidak: "Dikira tidak hadir", bayar: "Tidak hadir (bayar)", belum: "Belum dikira" }
+const KIRAAN = { hadir: "Sudah ganti balik", tidak: "Dikira tidak hadir", bayar: "Tidak hadir (bayar)", belum: "Belum dikira", jemaah: "Tidak hadir (jemaah)" }
 
 /** `kini` = { iso, minit }; waktu yang azannya belum masuk tidak dikira. */
 export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masjid Parit Setongkat" }) {
@@ -59,10 +61,12 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
   }
   perenggan("Peratus hadir dikira daripada jadual asal sebulan. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Menggantikan ialah waktu bertugas bagi pihak pegawai lain.")
 
-  const ganti = gantiBerkira(data, kini)
+  const semuaGanti = gantiBerkira(data, kini), ganti = semuaGanti.filter(x => !x.janji), tim = timData(data)
   if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],
-    ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, x.pengganti, KIRAAN[["bayar", "saguhati"].includes(x.urusan) && x.kira === "tidak" ? "bayar" : x.kira]]))
+    ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, namaPengganti(x.pengganti, tim), KIRAAN[x.kira !== "tidak" ? x.kira : x.urusan === "saguhati" ? "bayar" : ["bayar", "jemaah"].includes(x.urusan) ? x.urusan : x.kira]]))
   else { tulis("Rekod penggantian", TEPI, y + 4.5, 800, 14); y += 9; perenggan("Tiada penggantian direkodkan.") }
+  for (const x of semuaGanti.filter(y => y.janji)) perenggan(`${formatTarikh(x.tarikh)}, ${x.waktu}: giliran asal ${x.peranan} ${x.asal}. ${x.pengganti} sepatutnya menggantikan tetapi tidak hadir, lalu digantikan oleh ${namaPengganti(x.janji, tim)}.${x.kira === "hadir" ? ` Tanggungan ganti balik antara ${x.pengganti} dan ${x.asal} selesai.` : ""}`)
+  if (ganti.some(x => x.jenis === "jemaah")) perenggan(`Pegawai yang digantikan oleh jemaah ${NASIHAT_JEMAAH}.`)
 
   const tukar = senaraiTukar(data)
   if (tukar.length) {

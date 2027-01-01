@@ -49,11 +49,11 @@ export function useJadualSaya(token, pin) {
     return () => { batal = true }
   }, [perluIsi, id, panggil])
 
-  /** Tanda atau batalkan "Saya ganti"; pulangkan "ok" atau sebabnya. Jadual terkini dari pelayan terus dipaparkan. */
-  const tanda = useCallback(async ({ bulan, slot, peranan, batal = false }) => {
+  /** Tanda atau batalkan "Saya ganti", atau rekod jemaah yang mengisi tempat itu (`jemaah` = namanya, boleh ""); pulangkan "ok" atau sebabnya. Jadual terkini dari pelayan terus dipaparkan. */
+  const tanda = useCallback(async ({ bulan, slot, peranan, batal = false, jemaah }) => {
     if (lihatSahaja) return "lihat"
     try {
-      const { data, error } = await supabase.rpc("portal_ganti", { p_token: token, p_pin: pin || null, p_bulan_id: bulan, p_slot_id: slot, p_peranan: peranan, p_batal: batal })
+      const { data, error } = await supabase.rpc(jemaah === undefined ? "portal_ganti" : "portal_ganti_jemaah", { p_token: token, p_pin: pin || null, p_bulan_id: bulan, p_slot_id: slot, p_peranan: peranan, ...(jemaah === undefined ? { p_batal: batal } : { p_nama: jemaah }) })
       if (error?.code === "PGRST202") return "belum_sedia"
       if (error) return "gagal"
       if (!data) { muat(); return "tidak_boleh" }
