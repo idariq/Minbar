@@ -109,14 +109,14 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
               <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <LencanaWaktu neutral waktu={s.waktu} />
                 <button type="button" aria-pressed={tidak} aria-label={`${s.waktu}: ${asal(s)} tidak hadir`} onClick={() => tanda([s], !tidak)}
-                  style={{ flex: 1, minWidth: 0, minHeight: 48, padding: "4px 8px", borderRadius: 14, border: `1.5px solid ${tidak ? C.border : "transparent"}`, ...(tidak ? { background: C.card, color: C.txtMuted, textDecoration: "line-through" } : ronaPegawai(asal(s), p, tim)), display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit", fontSize: 16, lineHeight: 1.2, fontWeight: tidak ? "500" : "700", textAlign: "left", overflowWrap: "anywhere", cursor: "pointer" }}>
+                  style={{ flex: tidak ? "0 1 auto" : 1, minWidth: 0, minHeight: 48, padding: "4px 8px", borderRadius: 14, border: `1.5px solid ${tidak ? C.border : "transparent"}`, ...(tidak ? { background: C.card, color: C.txtMuted, textDecoration: "line-through" } : ronaPegawai(asal(s), p, tim)), display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit", fontSize: 16, lineHeight: 1.2, fontWeight: tidak ? "500" : "700", textAlign: "left", overflowWrap: "anywhere", cursor: "pointer" }}>
                   {!tidak && <IkonPegawai nama={asal(s)} peranan={p} tim={tim} saiz={22} />}{asal(s)}
                 </button>
                 {tidak && <>
                   <ArrowRight size={16} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />
                   <Lungsur bebas label={`${s.waktu}: pengganti ${asal(s)}`} tajuk={`Pengganti ${asal(s)}, ${s.waktu}`} nilai={kini(s)} kosong="Pilih" onUbah={n => setIsi(x => ({ ...x, [s.id]: n }))}
                     pilihan={[...new Set([...pilihanGanti(s, p, tim), ...semuaPegawai(tim)])].filter(n => n !== asal(s)).concat(JEMAAH)}
-                    style={{ flex: 1.3, width: "auto", minWidth: 0, minHeight: 48, padding: "4px 7px 4px 9px", gap: 3, fontWeight: "700", ...(kini(s) ? { border: "1.5px solid transparent", ...ronaPegawai(kini(s), p, tim) } : { border: `1.5px solid ${C.danger}` }) }} />
+                    style={{ flex: 1, width: "auto", minWidth: 0, minHeight: 48, padding: "4px 5px 4px 8px", gap: 3, fontWeight: "700", ...(kini(s) ? { border: "1.5px solid transparent", ...ronaPegawai(kini(s), p, tim) } : { border: `1.5px solid ${C.danger}` }) }} />
                 </>}
               </div>
             )
