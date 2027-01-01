@@ -9,16 +9,17 @@ const LEKAT = -12 // tepi kosong gambar disorok semasa ditatal, supaya lajur wak
 const TEMPOH_PETUNJUK = 3500 // ms
 const TINGGI = 770, TINGGI_SATU = 664 // nama dalam papan kekal boleh dibaca; selebihnya ditatal. Satu bahagian: tulisannya lebih besar dalam gambar, jadi lebih banyak hari kelihatan
 
-/** Warna dan bilangan waktu setiap pegawai, seringkas mungkin supaya papan mendapat ruang. Kekal di bawah papan, tidak ikut tatal. Di sebelahnya, butang untuk membuka papan penuh. */
-function PetunjukWarna({ data, hanya, onBesarkan, sibuk }) {
+/** Warna dan bilangan waktu setiap pegawai, seringkas mungkin supaya papan mendapat ruang. Kekal di bawah papan, tidak ikut tatal. Di sebelahnya, butang untuk membuka papan penuh.
+ *  `hujung` (1 | -1) = petunjuk menukar tab menggantikan panduan warna sebentar, supaya tiada nama dalam papan yang tertutup. */
+function PetunjukWarna({ data, hanya, hujung, onBesarkan, sibuk }) {
   const { C } = useTheme()
   const peranan = PERANAN.filter(([p]) => !hanya || p === hanya)
   const tim = timData(data), ganti = semuaSlot(data).some(s => peranan.some(([p]) => diganti(s, p)))
   const tanda = { flexShrink: 0, boxSizing: "border-box", width: 13, height: 13, borderRadius: "50%", border: `1px solid ${WARNA_PAPAN.garis}` }
   const butir = { display: "flex", alignItems: "center", gap: 3, whiteSpace: "nowrap", letterSpacing: "-0.02em" }
   return (
-    <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 4, padding: "4px 6px", background: C.card, borderTop: `1px solid ${C.border}` }}>
-    <div role="group" aria-label="Petunjuk warna" style={{ containerType: "inline-size", flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 28px", color: C.txt, fontSize: 14, fontWeight: "600", lineHeight: "20px" }}>
+    <div style={{ position: "relative", flexShrink: 0, display: "flex", alignItems: "center", gap: 4, padding: "4px 6px", background: hujung ? C.rona.biru[0] : C.card, transition: "background .2s", borderTop: `1px solid ${C.border}` }}>
+    <div role="group" aria-label="Petunjuk warna" style={{ visibility: hujung ? "hidden" : "visible", containerType: "inline-size", flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 28px", color: C.txt, fontSize: 14, fontWeight: "600", lineHeight: "20px" }}>
       {peranan.map(([p, l], i) => (
         <div key={p} style={{ display: "flex", gap: 5 }}>
           <strong style={{ flex: "0 0 37px" }}>{l}</strong>
@@ -28,6 +29,11 @@ function PetunjukWarna({ data, hanya, onBesarkan, sibuk }) {
           </div>
         </div>
       ))}
+    </div>
+    <div role="status" style={{ position: "absolute", inset: "0 54px 0 6px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, pointerEvents: "none", color: C.navyTxt, fontSize: 16, lineHeight: 1.3, fontWeight: "700", textAlign: "center" }}>
+      {hujung < 0 && <ChevronLeft size={24} aria-hidden="true" style={{ flexShrink: 0 }} />}
+      {hujung !== 0 && <span>Leret sekali lagi untuk tukar tab</span>}
+      {hujung > 0 && <ChevronRight size={24} aria-hidden="true" style={{ flexShrink: 0 }} />}
     </div>
     <button type="button" aria-label="Besarkan papan untuk dikongsi" aria-busy={sibuk || undefined} disabled={sibuk} onClick={onBesarkan} style={{ flexShrink: 0, width: 44, height: 44, padding: 0, border: "none", borderRadius: 14, background: C.navy, color: "white", display: "grid", placeItems: "center", cursor: "pointer", opacity: sibuk ? 0.6 : 1 }}><Maximize2 size={21} aria-hidden="true" /></button>
     </div>
@@ -73,13 +79,6 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, kad, onBesarka
     <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", padding: "2px 0 0 2px", background: "white", ...(!kad && { borderTop: `1px solid ${C.border}` }) }}>
       {/* Tepi putih nipis menutup baki satu piksel apabila kedudukan tatal bukan nombor bulat */}
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none", borderTop: "4px solid white", borderLeft: "4px solid white" }} />
-      <div role="status" style={{ position: "absolute", zIndex: 4, top: "50%", [hujung < 0 ? "left" : "right"]: 10, transform: "translateY(-50%)", pointerEvents: "none" }}>
-        {hujung !== 0 && <span style={{ display: "flex", alignItems: "center", gap: 6, padding: hujung < 0 ? "10px 18px 10px 10px" : "10px 10px 10px 18px", borderRadius: 24, background: "rgba(30,58,95,0.94)", color: "white", fontSize: 16, lineHeight: 1.35, fontWeight: "600", boxShadow: "0 4px 14px rgba(0,0,0,0.25)", animation: "ayat-masuk .2s ease-out" }}>
-          {hujung < 0 && <ChevronLeft size={24} aria-hidden="true" />}
-          <span>Leret sekali lagi<br />untuk tukar tab</span>
-          {hujung > 0 && <ChevronRight size={24} aria-hidden="true" />}
-        </span>}
-      </div>
       <div ref={bekas} data-leret-hujung={hujung || ""} className={kad ? undefined : "papan-lihat"} role="region" aria-label="Papan sebulan" tabIndex={0} style={{ flex: 1, minWidth: 0, overflow: "auto", overscrollBehavior: kad ? "auto" : "contain", background: "white" }}>
         <div style={{ position: "relative", width: L * SKALA, height: (tamat - kepala) * SKALA, margin: "0 auto" }}>
           {/* Salinan lajur waktu dan baris hari yang melekat pada tepi */}
@@ -96,7 +95,7 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, kad, onBesarka
         </div>
       </div>
     </div>
-    <PetunjukWarna data={data} hanya={hanya} onBesarkan={onBesarkan} sibuk={sibuk} />
+    <PetunjukWarna data={data} hanya={hanya} hujung={hujung} onBesarkan={onBesarkan} sibuk={sibuk} />
   </>
   if (!kad) return papan
   // Tinggi disesuaikan supaya butang di bawahnya masih kelihatan pada telefon
