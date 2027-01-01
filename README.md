@@ -39,14 +39,15 @@ Nama magnet ditukar di tempat yang sama melalui `tukar_nama_magnet` (migrasi `00
 Pautan bendahari (skop `bendahari` sahaja, `pegawai` kosong) disenaraikan bersama pengerusi di bawah "Ahli Jawatankuasa".
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
-**"Saya ganti":** imam dan bilal menekan hari ini atau semalam dalam Jadual → Tugas saya (`GantiHari.jsx`); noja: bahagian Ganti dalam tab Jadual; pengerusi: Ganti dalam tab Pegawai. Pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
+**"Saya ganti":** imam, bilal dan noja menekan satu hari dalam Jadual → Tugas saya, kemudian nama yang digantikan (`GantiHari.jsx`; semalam, hari ini atau lebih awal: "Saya akan ganti"); noja juga ada bahagian Ganti dalam tab Jadual; pengerusi: Ganti dalam tab Pegawai. Pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
 tekan, bahawa dia menggantikan imam atau bilal waktu itu (`src/pages/portal/SayaGanti.jsx`, peraturan dalam `src/biro/gantiSendiri.js`).
-Noja: bilal sahaja; pengerusi: imam dan bilal; pegawai lain: peranan gilirannya. Hanya hari ini dan semalam, tidak menimpa tanda orang lain.
-Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql` (jalankan manual).
+Noja: bilal sahaja; imam, bilal dan pengerusi: kedua-duanya. Tidak menimpa tanda orang lain. Ditanda sehari atau lebih awal = dimaklumkan awal.
+Ganti balik dipadankan walaupun berlainan peranan (bilal menggantikan imam, kemudian imam itu menggantikan bilal tersebut).
+Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql`, diganti oleh `00000029_ganti_awal.sql` (jalankan manual).
 
 **"Dimaklumkan awal?":** selepas menanda "Saya ganti", pengganti yang bergiliran ditanya sama ada dia dimaklumkan awal. Tidak (atau belum dijawab) = wajib
 ganti balik. Ya = pengganti memilih ganti balik atau bayar di tab Rekod, sehingga 7 hari selepas bulan tamat; biro boleh membetulkannya. Penggantian yang memang
-ganti balik, atau oleh noja dan pengerusi (saguhati), tidak ditanya. Waktu yang dibayar kekal dikira tidak hadir. Disimpan dalam `imamUrus` / `bilalUrus` pada slot:
+ganti balik, atau oleh noja dan pengerusi (dibayar sahaja, tiada ganti balik), tidak ditanya. Waktu yang dibayar kekal dikira tidak hadir. Disimpan dalam `imamUrus` / `bilalUrus` pada slot:
 `src/biro/urusGanti.js`, `src/pages/pegawai/UrusGanti.jsx`. SQL: `supabase/migrations/00000028_urus_ganti.sql` (jalankan manual).
 
 **"Isi jadual":** Imam 1 mengisi giliran imam dan Bilal 1 mengisi giliran bilal bagi bulan yang belum dikunci, melalui pautan peribadi

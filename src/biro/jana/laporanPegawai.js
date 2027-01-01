@@ -61,7 +61,7 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
 
   const ganti = gantiBerkira(data, kini)
   if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],
-    ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, x.pengganti, KIRAAN[x.urusan === "bayar" && x.kira === "tidak" ? "bayar" : x.kira]]))
+    ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, x.pengganti, KIRAAN[["bayar", "saguhati"].includes(x.urusan) && x.kira === "tidak" ? "bayar" : x.kira]]))
   else { tulis("Rekod penggantian", TEPI, y + 4.5, 800, 14); y += 9; perenggan("Tiada penggantian direkodkan.") }
 
   const tukar = senaraiTukar(data)

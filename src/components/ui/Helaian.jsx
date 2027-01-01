@@ -24,7 +24,7 @@ export default function Helaian({ atas, tajuk, sub, onTutup, children }) {
   }, [])
   return (
     <div ref={refAkar} role="dialog" aria-modal="true" aria-labelledby={idTajuk} onClick={onTutup}
-      style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(8,18,32,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))" }}>
+      style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(8,18,32,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--jalur-atas, 0px) + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))" }}>
       <div onClick={e => e.stopPropagation()} style={{
         width: "100%", maxWidth: 460, maxHeight: "100%", boxSizing: "border-box", background: C.card, color: C.txt, borderRadius: 26, display: "flex", flexDirection: "column",
         boxShadow: `0 0 0 6px ${lapisKertas(langit)}, 0 16px 40px rgba(0,0,0,0.35)`,

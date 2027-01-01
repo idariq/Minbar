@@ -88,7 +88,7 @@ export function mesejPautan({ nama, sebenar, jawatan, url, pin }) {
   const [isi, ganti] = jawatan.includes("Pengerusi")
     ? ["Jadual kuliah, jadual imam dan bilal serta laporan kewangan boleh dilihat melalui pautan ini:", "imam atau bilal"]
     : tugas.length
-      ? [`Jadual tugas anda sebagai ${sebagai.join(" dan ")} boleh dilihat melalui pautan ini:`, `${sebagai.join(" atau ")} lain`]
+      ? [`Jadual tugas anda sebagai ${sebagai.join(" dan ")} boleh dilihat melalui pautan ini:`, "imam atau bilal lain"]
       : ["Jadual imam dan bilal boleh dilihat melalui pautan ini:", "bilal"]
-  return notisPautan({ sapaan, isi, url, pin, cara: `Apabila menggantikan ${ganti}, buka pautan ini${tugas.length ? `, tekan hari itu dalam tab Jadual, kemudian tekan "Saya ganti"` : ` dan tekan "Saya ganti" dalam tab ${jawatan.includes("Pengerusi") ? "Pegawai" : "Jadual"}`}.${jawatan.some(j => j === "Imam 1" || j === "Bilal 1") ? ` Jadual ${sebagai.join(" dan ")} bulan baharu juga diisi melalui pautan ini.` : ""}` })
+  return notisPautan({ sapaan, isi, url, pin, cara: `Apabila menggantikan ${ganti}, buka pautan ini${tugas.length ? `, tekan hari itu dalam tab Jadual, kemudian tekan nama yang digantikan` : ` dan tekan "Saya ganti" dalam tab ${jawatan.includes("Pengerusi") ? "Pegawai" : "Jadual"}`}.${jawatan.some(j => j === "Imam 1" || j === "Bilal 1") ? ` Jadual ${sebagai.join(" dan ")} bulan baharu juga diisi melalui pautan ini.` : ""}` })
 }

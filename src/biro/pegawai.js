@@ -81,7 +81,7 @@ export function bukaRancangan(data) {
 
 export const diganti = (slot, peranan) => !!slot[`${peranan}Asal`] && slot[peranan] !== slot[`${peranan}Asal`]
 
-/** Pengganti yang tiada giliran sendiri tidak boleh ganti balik, jadi saguhati digalakkan. */
+/** Pengganti yang tiada giliran sendiri tidak boleh diganti balik, jadi dibayar sahaja. */
 export const jenisGanti = (nama, tim = TIM_ASAL) => (giliran(tim, "imam").includes(nama) || giliran(tim, "bilal").includes(nama) ? "ganti" : "saguhati")
 
 /** Pengganti yang dipilih terus apabila pegawai asal tidak hadir; "" jika perlu dipilih sendiri.
