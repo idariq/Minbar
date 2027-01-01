@@ -7,7 +7,7 @@ import { ISI_PAPAN, PENUH_SKRIN, RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { janaPapanPegawai } from "../../biro/jana/papanPegawai.js"
 import { ayatUrusan, bolehUrus, dalamTempohUrus } from "../../biro/urusGanti.js"
-import { PERANAN, gantiBerkira, prestasi } from "../../biro/pegawai.js"
+import { PERANAN, gantiBerkira, namaPengganti, prestasi } from "../../biro/pegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import { labelDariBulan } from "../../biro/kosong.js"
 import { BULAN_MULA_RANCANGAN, timData } from "../../biro/timPegawai.js"
@@ -128,7 +128,7 @@ function RekodSaya({ nama, bulan, kini, onUrus }) {
   const kecil = { display: "block", fontSize: 16, lineHeight: 1.45, color: C.txtMuted }
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "22px 0 8px" }
   const nota = x => (x.kira === "belum" ? "Akan datang" : ayatUrusan(x, nama))
-  const bolehUbah = x => x.pengganti === nama && x.kira !== "belum" && bolehUrus(x) && dalamTempohUrus(bulan.bulan, kini.iso)
+  const bolehUbah = x => !x.janji && x.pengganti === nama && x.kira !== "belum" && bolehUrus(x) && dalamTempohUrus(bulan.bulan, kini.iso)
   return <>
     {peranan.map(([p, l]) => {
       const x = prestasi(bulan.data, p, kini).find(y => y.nama === nama)
@@ -153,10 +153,11 @@ function RekodSaya({ nama, bulan, kini, onUrus }) {
         <div key={x.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
           <LencanaWaktu besar waktu={x.waktu} />
           <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.4, overflowWrap: "anywhere" }}>
-            <span style={{ display: "block", fontWeight: "700" }}>{x.asal === nama ? `${x.peranan} ${x.pengganti} ganti anda` : `Anda ganti ${x.peranan} ${x.asal}`}</span>
+            <span style={{ display: "block", fontWeight: "700" }}>{x.asal === nama ? `${x.peranan} ${namaPengganti(x.pengganti, timData(bulan.data))} ${x.janji ? "sepatutnya menggantikan" : "ganti"} anda` : `Anda ${x.janji ? "sepatutnya menggantikan" : "ganti"} ${x.peranan} ${x.asal}`}</span>
             <span style={kecil}>{x.hari}, {tarikhPenuh(x.tarikh)}</span>
+            {(x.janji || x.patut) && <span style={kecil}>{x.janji ? `${x.pengganti === nama ? "Anda" : x.pengganti} tidak hadir, digantikan oleh ${namaPengganti(x.janji, timData(bulan.data))}` : x.patut}</span>}
             {nota(x) && <span style={kecil}>{nota(x)}</span>}
-            {x.asal === nama && x.kira !== "belum" && bolehUrus(x) && !x.cara && <span style={kecil}>{x.pengganti} belum menjawab sama ada dimaklumkan awal.</span>}
+            {x.asal === nama && x.kira !== "belum" && !x.janji && bolehUrus(x) && !x.cara && <span style={kecil}>{x.pengganti} belum menjawab sama ada dimaklumkan awal.</span>}
             {bolehUbah(x) && !x.cara && <span style={{ ...kecil, color: C.danger }}>Belum dijawab: dimaklumkan awal?</span>}
           </span>
           {bolehUbah(x) && <Butang varian="sekunder" saiz="sm" penuh={false} aria-label={`${x.cara ? "Ubah" : "Jawab"}: ${x.waktu}, ${tarikhPenuh(x.tarikh)}`} onClick={() => (lihatSahaja ? notis(PESAN_LIHAT, "info") : setUbah(x))} style={{ flexShrink: 0, fontSize: 15 }}>{x.cara ? "Ubah" : "Jawab"}</Butang>}

@@ -2,9 +2,10 @@ import { useState } from "react"
 import { FileText } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { ayatUrusan, bolehUrus } from "../../biro/urusGanti.js"
-import { PERANAN, gantiBerkira, prestasi } from "../../biro/pegawai.js"
+import { PERANAN, gantiBerkira, namaPengganti, prestasi } from "../../biro/pegawai.js"
 import { masaSah } from "../../biro/serahan.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
+import { timData } from "../../biro/timPegawai.js"
 import Butang from "../../components/ui/Butang.jsx"
 import { Kumpulan, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import { PilNama } from "./NamaPegawai.jsx"
@@ -42,8 +43,9 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
         <div key={x.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
           <LencanaWaktu waktu={x.waktu} />
           <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.4, overflowWrap: "anywhere" }}>
-            <span style={{ display: "block", fontWeight: "700" }}>{x.pengganti} ganti {x.peranan} {x.asal}</span>
+            <span style={{ display: "block", fontWeight: "700" }}>{namaPengganti(x.pengganti, timData(data))} {x.janji ? "sepatutnya menggantikan" : "ganti"} {x.peranan} {x.asal}</span>
             <span style={{ display: "block", ...kecil }}>{x.hari}, {tarikhPenuh(x.tarikh)}</span>
+            {(x.janji || x.patut) && <span style={{ display: "block", ...kecil }}>{x.janji ? `Tidak hadir, digantikan oleh ${namaPengganti(x.janji, timData(data))}` : x.patut}</span>}
             <span style={{ display: "block", ...kecil }}>{x.kira === "belum" ? "Akan datang" : ayatUrusan(x)}</span>
             {x.kira !== "belum" && bolehUrus(x) && !x.cara && <span style={{ display: "block", ...kecil }}>Belum dijawab: dimaklumkan awal?</span>}
             {x.tanda && <span style={{ display: "block", ...kecil }}>Ditanda sendiri {masaSah(x.tanda.pada, tarikhPenuh)}</span>}

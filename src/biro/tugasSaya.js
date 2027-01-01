@@ -1,5 +1,5 @@
 // Jadual dari sudut pandang seorang pegawai: waktu dia bertugas (termasuk menggantikan) dan waktunya yang diganti orang lain.
-import { PERANAN, diganti, semuaSlot } from "./pegawai.js"
+import { PERANAN, diganti, semuaSlot, yangDiganti } from "./pegawai.js"
 import { JAWATAN, labelJawatan, timData } from "./timPegawai.js"
 
 const LAWAN = { imam: "bilal", bilal: "imam" }
@@ -9,7 +9,7 @@ const LABEL = Object.fromEntries(PERANAN)
 export function tugasWaktu(slot, nama) {
   return PERANAN.flatMap(([p]) => {
     const asal = slot[`${p}Asal`], ganti = diganti(slot, p)
-    if (slot[p] === nama) return [{ peranan: p, jenis: ganti ? "ganti" : "tugas", lain: ganti ? asal : "" }]
+    if (slot[p] === nama) return [{ peranan: p, jenis: ganti ? "ganti" : "tugas", lain: ganti ? yangDiganti(slot, p) : "" }]
     return ganti && asal === nama ? [{ peranan: p, jenis: "diganti", lain: slot[p] }] : []
   })
 }

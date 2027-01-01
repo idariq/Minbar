@@ -2,7 +2,7 @@ import { Fragment } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { ronaPegawai } from "../../biro/magnet.js"
 import { belumNampak, labelBelum } from "../../biro/paparanAwal.js"
-import { PERANAN, diganti, semuaSlot } from "../../biro/pegawai.js"
+import { PERANAN, diganti, semuaSlot, yangDiganti } from "../../biro/pegawai.js"
 import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
 import { LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
@@ -24,7 +24,7 @@ export default function PapanHari({ tarikh, nama, data, bar, dipilih, onPilih })
         {i > 0 && <span aria-hidden="true" style={{ gridColumn: "1 / -1", height: 1, background: C.border }} />}
         <span style={{ gridColumn: 1, display: "flex" }}><LencanaWaktu besar neutral waktu={s.waktu} /></span>
         {lajur.map(([p, l]) => {
-          const n = s[p], asal = s[`${p}Asal`], ganti = !!n && diganti(s, p), saya = n === nama, tekan = !!onPilih && !!n, aktif = dipilih === `${s.id}|${p}`, Petak = tekan ? "button" : "span"
+          const n = s[p], asal = yangDiganti(s, p), ganti = !!n && diganti(s, p), saya = n === nama, tekan = !!onPilih && !!n, aktif = dipilih === `${s.id}|${p}`, Petak = tekan ? "button" : "span"
           return (
             <Petak key={p} {...(tekan && { type: "button", "aria-pressed": aktif, "aria-label": `${s.waktu}, ${l} ${n}${ganti ? ` ganti ${asal}` : ""}`, onClick: () => onPilih(s, p) })} style={{ minWidth: 0, minHeight: 46, padding: "4px 6px", border: "none", borderRadius: 12, display: "flex", flexDirection: "column", justifyContent: "center", fontFamily: "inherit", textAlign: "left", fontSize: 17, lineHeight: 1.25, ...(n ? ronaPegawai(n, p, tim) : { color: C.txtMuted }), fontWeight: saya ? "800" : "500", ...(saya && { boxShadow: `inset 0 0 0 2px ${C.navyTxt}` }), ...(tekan && { cursor: "pointer" }), ...(aktif && { boxShadow: "none", outline: `3px solid ${C.navyTxt}`, outlineOffset: -1 }) }}>
               <span style={{ display: "flex", alignItems: "center", gap: 5 }}><IkonPegawai nama={n} peranan={p} tim={tim} saiz={21} /><span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span className="sr-only">{l} </span>{n || (data.awal ? labelBelum(data, p) : "Belum diisi")}</span></span>

@@ -1,5 +1,7 @@
 // Jadual imam dan bilal: rancangan sebulan → dikunci sebagai Jadual Asal → penggantian direkod.
 // `imamTanda` / `bilalTanda` = { oleh, pada } jika penggantinya menanda sendiri melalui pautan ("Saya ganti").
+// `imamPatut` / `bilalPatut` = { nama, tanda, urus } jika yang sepatutnya mengganti (nama) tidak datang dan tempatnya diisi orang lain: asal → nama → yang bertugas.
+// Nama yang bukan pegawai = jemaah ("Jemaah" jika namanya tidak ditulis).
 // Setiap waktu: { imam, bilal } = yang bertugas; { imamAsal, bilalAsal } = rancangan (diisi semasa dikunci).
 import { tarikhPenuh } from "./tarikh.js"
 import { caraUrus, tambahUrusan } from "./urusGanti.js"
@@ -70,15 +72,27 @@ export function bukaRancangan(data) {
   delete data.dikunci; delete data.tukaran
   for (const s of semuaSlot(data)) {
     s.imam = asal.get(s.id).imam; s.bilal = asal.get(s.id).bilal
-    delete s.imamAsal; delete s.bilalAsal; delete s.imamTanda; delete s.bilalTanda; delete s.imamUrus; delete s.bilalUrus
+    delete s.imamAsal; delete s.bilalAsal; delete s.imamTanda; delete s.bilalTanda; delete s.imamUrus; delete s.bilalUrus; delete s.imamPatut; delete s.bilalPatut
   }
 }
 
 export const diganti = (slot, peranan) => !!slot[`${peranan}Asal`] && slot[peranan] !== slot[`${peranan}Asal`]
 
+/** Yang sepatutnya mengganti waktu ini tetapi tidak datang; "" jika tiada. */
+export const patutGanti = (slot, peranan) => { const n = slot[`${peranan}Patut`]?.nama; return n && diganti(slot, peranan) && n !== slot[peranan] && n !== slot[`${peranan}Asal`] ? n : "" }
+/** Pegawai yang ketiadaannya diisi: yang sepatutnya mengganti, atau pegawai asal. */
+export const yangDiganti = (slot, peranan) => patutGanti(slot, peranan) || slot[`${peranan}Asal`]
+/** cth. "Giliran asal: Hazim. Haziq sepatutnya menggantikan tetapi tidak hadir."; "" jika tiada. */
+export const ayatPatut = (slot, peranan) => { const n = patutGanti(slot, peranan); return n && `Giliran asal: ${slot[`${peranan}Asal`]}. ${n} sepatutnya menggantikan tetapi tidak hadir.` }
+
+export const JEMAAH = "Jemaah"
+/** Nama pengganti untuk ayat; jemaah yang bernama disebut sebagai jemaah, cth. "Ali (jemaah)". */
+export const namaPengganti = (nama, tim = TIM_ASAL) => (nama && nama !== JEMAAH && !semuaPegawai(tim).includes(nama) ? `${nama} (jemaah)` : nama)
+
 /** "ganti" = sama giliran dalam peranan itu, jadi boleh diganti balik. Selainnya dibayar sahaja: "bayar" = bergiliran dalam peranan lain
- *  (bilal menggantikan imam, atau sebaliknya); "saguhati" = tiada giliran langsung (noja, pengerusi). */
-export const jenisGanti = (nama, peranan, tim = TIM_ASAL) => (giliran(tim, peranan).includes(nama) ? "ganti" : giliran(tim, peranan === "imam" ? "bilal" : "imam").includes(nama) ? "bayar" : "saguhati")
+ *  (bilal menggantikan imam, atau sebaliknya); "saguhati" = tiada giliran langsung (noja, pengerusi);
+ *  "jemaah" = bukan pegawai: tiada ganti balik dan tiada bayaran, hanya nasihat tentang elaun. */
+export const jenisGanti = (nama, peranan, tim = TIM_ASAL) => (!semuaPegawai(tim).includes(nama) ? "jemaah" : giliran(tim, peranan).includes(nama) ? "ganti" : giliran(tim, peranan === "imam" ? "bilal" : "imam").includes(nama) ? "bayar" : "saguhati")
 
 /** Pengganti yang dipilih terus apabila pegawai asal tidak hadir; "" jika perlu dipilih sendiri.
  *  Imam: bilal waktu itu jika dia juga ada giliran imam (dia kekal bilal juga), jika tidak pengerusi. Bilal: pengerusi untuk Subuh, noja untuk waktu lain. */
@@ -97,9 +111,14 @@ export const namaPapan = (data, peranan) => [...new Set([...giliran(timData(data
 /** Semua nama, untuk pilihan "Nama lain". */
 export const semuaPegawai = tim => [...new Set([...giliran(tim, "imam"), ...giliran(tim, "bilal"), tim.noja, tim.pengerusi])]
 
-/** Senarai penggantian ikut tarikh dan waktu. */
+const butir = (s, p, label) => ({ slot: s.id, p, tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, peranan: label })
+/** Senarai penggantian ikut tarikh dan waktu, satu bagi setiap waktu yang diganti. `patut` = ayat jika penggantinya mengisi tempat pengganti yang tidak datang. */
 export const senaraiGanti = data => semuaSlot(data).flatMap(s => PERANAN.filter(([p]) => diganti(s, p))
-  .map(([p, label]) => ({ id: s.id + p, slot: s.id, p, cara: caraUrus(s, p), tarikh: s.tarikh, hari: s.hari, waktu: s.waktu, peranan: label, asal: s[`${p}Asal`], pengganti: s[p], jenis: jenisGanti(s[p], p, timData(data)), tanda: s[`${p}Tanda`] })))
+  .map(([p, label]) => ({ ...butir(s, p, label), id: s.id + p, cara: caraUrus(s, p), asal: yangDiganti(s, p), pengganti: s[p], jenis: jenisGanti(s[p], p, timData(data)), tanda: s[`${p}Tanda`], patut: ayatPatut(s, p) })))
+/** Penggantian yang dijanjikan tetapi penggantinya tidak datang (`janji` = yang mengisi tempatnya). Urusannya dengan pegawai asal tetap dikira seolah-olah dia datang;
+ *  ketidakhadirannya sendiri ialah baris berasingan dalam `senaraiGanti`. */
+export const senaraiJanji = data => semuaSlot(data).flatMap(s => PERANAN.filter(([p]) => patutGanti(s, p))
+  .map(([p, label]) => { const n = patutGanti(s, p); return { ...butir(s, p, label), id: `${s.id}${p}Patut`, cara: caraUrus({ [p]: n, [`${p}Urus`]: s[`${p}Patut`].urus }, p), asal: s[`${p}Asal`], pengganti: n, jenis: jenisGanti(n, p, timData(data)), janji: s[p] } }))
 
 /** Azan waktu itu sudah masuk? `kini` = { iso, minit }. */
 export const sudahTiba = (slot, kini) => slot.tarikh < kini.iso || (slot.tarikh === kini.iso && waktuSolatMuar(kini.iso)[slot.waktu] <= kini.minit)
@@ -112,17 +131,18 @@ export function prestasi(data, peranan, kini) {
   const semua = semuaSlot(data), asal = `${peranan}Asal`
   const rancang = kira(semua, s => s[asal]), berlalu = kira(semua.filter(s => sudahTiba(s, kini)), s => s[asal])
   const tukar = gantiBerkira(data, kini).filter(x => x.p === peranan && x.kira !== "belum")
-  const nama = [...new Set([...giliran(timData(data), peranan), ...Object.keys(rancang), ...tukar.map(x => x.pengganti)])]
+  const nama = [...new Set([...giliran(timData(data), peranan), ...Object.keys(rancang), ...tukar.filter(x => !x.janji && x.jenis !== "jemaah").map(x => x.pengganti), ...tukar.filter(x => x.patut).map(x => x.asal)])]
   return nama.map(n => {
     const tidak = tukar.filter(x => x.asal === n && x.kira === "tidak").length, waktu = rancang[n] || 0, tiba = berlalu[n] || 0
-    return { nama: n, waktu, tiba, hadir: tiba - tidak, tidak, menggantikan: tukar.filter(x => x.pengganti === n).length, peratus: waktu ? Math.round(1000 * (tiba - tidak) / waktu) / 10 : null }
+    const hadir = Math.max(0, tiba - tidak) // tidak datang untuk ganti balik turut dikira, walaupun waktu itu bukan gilirannya
+    return { nama: n, waktu, tiba, hadir, tidak, menggantikan: tukar.filter(x => !x.janji && x.pengganti === n).length, peratus: waktu ? Math.round(1000 * hadir / waktu) / 10 : null }
   })
 }
 
 /** Senarai penggantian dengan kiraannya: `kira` = "hadir" (sudah diganti balik dalam bulan sama), "tidak" atau "belum" (azannya belum masuk pada `kini`),
- *  dan `urusan` (urusGanti.js). Jumlah "tidak" setiap pegawai sama dengan tiba − hadir dalam `prestasi`. */
+ *  dan `urusan` (urusGanti.js). Jumlah "tidak" setiap pegawai sama dengan tiba − hadir dalam `prestasi`. Termasuk penggantian yang tidak ditepati (`janji`, lihat senaraiJanji). */
 export function gantiBerkira(data, kini) {
-  const senarai = senaraiGanti(data), dikira = new Map(tambahUrusan(senarai.filter(x => sudahTiba(x, kini))).map(x => [x.id, x]))
+  const janji = senaraiJanji(data), senarai = senaraiGanti(data).flatMap(x => [...janji.filter(y => y.id === `${x.id}Patut`), x]), dikira = new Map(tambahUrusan(senarai.filter(x => sudahTiba(x, kini))).map(x => [x.id, x]))
   return senarai.map(x => {
     const y = dikira.get(x.id)
     return y ? { ...y, kira: y.urusan === "selesai" ? "hadir" : "tidak" } : { ...x, urusan: x.jenis === "ganti" ? x.cara : x.jenis, kira: "belum" }

@@ -3,10 +3,11 @@ import { ArrowLeftRight, ArrowRight, ChevronRight, UserX } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { ronaPegawai } from "../../biro/magnet.js"
-import { NAMA_WAKTU, PERANAN, diganti, gantiAuto, jenisGanti, pilihanGanti, semuaPegawai, semuaSlot } from "../../biro/pegawai.js"
+import { JEMAAH, NAMA_WAKTU, PERANAN, diganti, gantiAuto, jenisGanti, patutGanti, pilihanGanti, semuaPegawai, semuaSlot } from "../../biro/pegawai.js"
 import { hariDari, tarikhPenuh } from "../../biro/tarikh.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { hariBoleh } from "../../biro/tukarTugas.js"
+import { NASIHAT_JEMAAH } from "../../biro/urusGanti.js"
 import { PilihSatu } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
@@ -35,11 +36,16 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
   const nama = ditekan && asal(ditekan) // orang yang ditekan; kosong jika tarikh sahaja yang ditekan
   const [cara, setCara] = useState(ditekan && diganti(ditekan, p) ? "ganti" : null)
   const [isi, setIsi] = useState({}) // penggantian: id waktu → nama baharu
+  const [janji, setJanji] = useState({}) // id waktu → yang sepatutnya mengganti tetapi tidak datang
+  const [tanyaJanji, setTanyaJanji] = useState(false)
   const [a, setA] = useState("") // orang yang bertukar hari
   const [sibuk, setSibuk] = useState(false), [ralat, setRalat] = useState("")
 
   const kini = s => isi[s.id] ?? s[p]
-  const ubah = sehari.filter(s => kini(s) !== s[p]).map(s => ({ id: s.id, dulu: s[p], nama: kini(s) }))
+  // Pengganti yang menanda sendiri, kemudian ditukar kepada orang lain: dia yang sepatutnya datang, melainkan dibuang dalam pilihan di bawah
+  const patutAsal = s => patutGanti(s, p) || (kini(s) !== s[p] && s[`${p}Tanda`]?.oleh === s[p] ? s[p] : "")
+  const patut = s => { const n = janji[s.id] ?? patutAsal(s); return n && kini(s) && ![asal(s), kini(s)].includes(n) && kini(s) !== asal(s) ? n : "" }
+  const ubah = sehari.filter(s => kini(s) !== s[p] || patut(s) !== patutGanti(s, p)).map(s => ({ id: s.id, dulu: s[p], nama: kini(s), patut: patut(s) }))
   const adaUbah = cara === "ganti" && ubah.length > 0
   const bolehTukar = [...new Set(sehari.map(asal))].filter(n => (!nama || n === nama) && giliran(tim, p).includes(n) && hariBoleh(data, p, n).some(h => h.tarikh === tarikh))
 
@@ -56,7 +62,7 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
     setRalat(RALAT[status] || RALAT.gagal)
   }
   const kembali = () => {
-    setRalat(""); setCara(null); setIsi({})
+    setRalat(""); setCara(null); setIsi({}); setJanji({}); setTanyaJanji(false)
   }
 
   const hariTarikh = `${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`
@@ -91,8 +97,9 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
     const kumpulan = nama ? sehari.filter(s => asal(s) === nama) : sehari, semua = kumpulan.every(s => kini(s) !== asal(s))
     const tanda = (senarai, tidak) => setIsi(x => ({ ...x, ...Object.fromEntries(senarai.map(s => [s.id, tidak ? gantiAuto(s, p, tim) : asal(s)])) }))
     const digantikan = sehari.filter(s => kini(s) && kini(s) !== asal(s)), pasang = new Map()
-    for (const s of digantikan) { const k = `${asal(s)}|${kini(s)}`; pasang.set(k, (pasang.get(k) || 0) + 1) }
-    const ayat = [...pasang].map(([k, n]) => { const [x, y] = k.split("|"); return jenisGanti(y, p, tim) === "ganti" ? `${x} wajib ganti balik ${n} waktu ${y}.` : `${x} bayar ${y} ${n} waktu, tidak perlu ganti balik.` })
+    for (const s of digantikan) { const k = `${patut(s) || asal(s)}|${kini(s)}`; pasang.set(k, (pasang.get(k) || 0) + 1) }
+    const ayat = [...pasang].map(([k, n]) => { const [x, y] = k.split("|"); const jenis = jenisGanti(y, p, tim); return jenis === "jemaah" ? `${x} ${NASIHAT_JEMAAH}.` : jenis === "ganti" ? `${x} wajib ganti balik ${n} waktu ${y}.` : `${x} bayar ${y} ${n} waktu, tidak perlu ganti balik.` })
+    const adaJanji = tanyaJanji || Object.keys(janji).length > 0 || digantikan.some(patut)
     return (
       <Helaian atas={hariTarikh} tajuk={`${label[p]} tidak hadir`} sub="Tekan nama yang tidak hadir. Tekan lagi jika hadir." onTutup={tutup}>
         <div role="group" aria-label={`${label[p]} sehari`} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -102,20 +109,31 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
               <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <LencanaWaktu neutral waktu={s.waktu} />
                 <button type="button" aria-pressed={tidak} aria-label={`${s.waktu}: ${asal(s)} tidak hadir`} onClick={() => tanda([s], !tidak)}
-                  style={{ flex: 1, minWidth: 0, minHeight: 48, padding: "4px 8px", borderRadius: 14, border: `1.5px solid ${tidak ? C.border : "transparent"}`, ...(tidak ? { background: C.card, color: C.txtMuted, textDecoration: "line-through" } : ronaPegawai(asal(s), p, tim)), display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit", fontSize: 16, lineHeight: 1.2, fontWeight: tidak ? "500" : "700", textAlign: "left", overflowWrap: "anywhere", cursor: "pointer" }}>
+                  style={{ flex: tidak ? "0 1 auto" : 1, minWidth: 0, minHeight: 48, padding: "4px 8px", borderRadius: 14, border: `1.5px solid ${tidak ? C.border : "transparent"}`, ...(tidak ? { background: C.card, color: C.txtMuted, textDecoration: "line-through" } : ronaPegawai(asal(s), p, tim)), display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit", fontSize: 16, lineHeight: 1.2, fontWeight: tidak ? "500" : "700", textAlign: "left", overflowWrap: "anywhere", cursor: "pointer" }}>
                   {!tidak && <IkonPegawai nama={asal(s)} peranan={p} tim={tim} saiz={22} />}{asal(s)}
                 </button>
                 {tidak && <>
                   <ArrowRight size={16} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />
                   <Lungsur bebas label={`${s.waktu}: pengganti ${asal(s)}`} tajuk={`Pengganti ${asal(s)}, ${s.waktu}`} nilai={kini(s)} kosong="Pilih" onUbah={n => setIsi(x => ({ ...x, [s.id]: n }))}
-                    pilihan={[...new Set([...pilihanGanti(s, p, tim), ...semuaPegawai(tim)])].filter(n => n !== asal(s))}
-                    style={{ flex: 1, width: "auto", minWidth: 0, minHeight: 48, padding: "4px 7px 4px 9px", gap: 3, fontWeight: "700", ...(kini(s) ? { border: "1.5px solid transparent", ...ronaPegawai(kini(s), p, tim) } : { border: `1.5px solid ${C.danger}` }) }} />
+                    pilihan={[...new Set([...pilihanGanti(s, p, tim), ...semuaPegawai(tim)])].filter(n => n !== asal(s)).concat(JEMAAH)}
+                    style={{ flex: 1, width: "auto", minWidth: 0, minHeight: 48, padding: "4px 5px 4px 8px", gap: 3, fontWeight: "700", ...(kini(s) ? { border: "1.5px solid transparent", ...ronaPegawai(kini(s), p, tim) } : { border: `1.5px solid ${C.danger}` }) }} />
                 </>}
               </div>
             )
           })}
         </div>
         <Butang varian="sekunder" onClick={() => tanda(kumpulan.filter(s => semua || kini(s) === asal(s)), !semua)}>{semua ? "Hadir semula sehari" : "Tidak hadir sehari penuh"}</Butang>
+        {digantikan.length > 0 && !adaJanji && <Butang varian="hantu" onClick={() => setTanyaJanji(true)}>Pengganti asal tidak hadir?</Butang>}
+        {adaJanji && digantikan.length > 0 && <div role="group" aria-label="Pengganti asal" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45, color: C.txt }}><strong>Pengganti asal.</strong> Pilih pegawai yang sepatutnya menggantikan tetapi tidak hadir. Pegawai ini akan direkodkan sebagai tidak hadir.</p>
+          {digantikan.map(s => (
+            <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <LencanaWaktu neutral waktu={s.waktu} />
+              <Lungsur label={`${s.waktu}: pengganti asal`} tajuk={`Pengganti asal ${asal(s)}, ${s.waktu}`} nilai={patut(s)} onUbah={n => setJanji(x => ({ ...x, [s.id]: n }))}
+                pilihan={[{ nilai: "", label: "Tiada" }, ...semuaPegawai(tim).filter(n => ![asal(s), kini(s)].includes(n))]} style={{ flex: 1, width: "auto", minWidth: 0 }} />
+            </div>
+          ))}
+        </div>}
         {ayat.length > 0 && <p role="status" style={{ margin: 0, fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>{ayat.join(" ")}</p>}
         {kaki(ubah.length > 0 && ubah.every(u => u.nama), { jenis: "ganti", ubah })}
       </Helaian>
