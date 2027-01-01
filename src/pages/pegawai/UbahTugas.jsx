@@ -115,7 +115,7 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
                 {tidak && <>
                   <ArrowRight size={16} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />
                   <Lungsur bebas label={`${s.waktu}: pengganti ${asal(s)}`} tajuk={`Pengganti ${asal(s)}, ${s.waktu}`} nilai={kini(s)} kosong="Pilih" onUbah={n => setIsi(x => ({ ...x, [s.id]: n }))}
-                    pilihan={[...new Set([...pilihanGanti(s, p, tim), ...semuaPegawai(tim)])].filter(n => n !== asal(s)).concat({ nilai: JEMAAH, label: "Jemaah (bukan pegawai)" })}
+                    pilihan={[...new Set([...pilihanGanti(s, p, tim), ...semuaPegawai(tim)])].filter(n => n !== asal(s)).concat(JEMAAH)}
                     style={{ flex: 1, width: "auto", minWidth: 0, minHeight: 48, padding: "4px 7px 4px 9px", gap: 3, fontWeight: "700", ...(kini(s) ? { border: "1.5px solid transparent", ...ronaPegawai(kini(s), p, tim) } : { border: `1.5px solid ${C.danger}` }) }} />
                 </>}
               </div>
