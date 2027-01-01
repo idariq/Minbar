@@ -1,6 +1,7 @@
 // Papan imam dan bilal: satu gambar melintang (nisbah A4) yang meniru papan magnet di masjid.
 // Setiap nama ada ikon jawatannya, seperti magnet. Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
-import { NAMA_WAKTU, PERANAN, WARNA_PAPAN, diganti, jadualAsal, kuota, semuaSlot, warnaMagnet } from "../pegawai.js"
+import { NAMA_WAKTU, PERANAN, diganti, jadualAsal, kuota, semuaSlot } from "../pegawai.js"
+import { WARNA_PAPAN, ronaPegawai } from "../magnet.js"
 import { timData } from "../timPegawai.js"
 import { belumNampak } from "../paparanAwal.js"
 import { jenisIkon, lukisIkon } from "../ikonPegawai.js"
@@ -8,7 +9,7 @@ import { importSelamat } from "../../importSelamat.js"
 import { muatImej } from "./foto.js"
 import { BLN, FON, KELABU, MERAH, lukisLogo, pastikanFon, penulis } from "./kertas.js"
 
-const { tinta: TINTA } = WARNA_PAPAN
+const { tinta: TINTA, garis: GARIS } = WARNA_PAPAN, BUCU = 12
 const L = 2400, T = 1697, TEPI = 40, HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const KEPALA = 122, BAR_HARI = 78, BAR_SATU = 52, // satu bahagian: tiada baris "Imam / Bilal"
   KAKI = 104, LAJUR_WAKTU = 150
@@ -44,16 +45,17 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   canvas.width = L; canvas.height = T
   const label = labelBulan(bulan), tim = timData(data)
   const peranan = PERANAN.filter(([p]) => !hanya || p === hanya), satu = peranan.length === 1, saizNama = satu ? 36 : 31, ikon = satu ? 37 : 34
-  const magnet = (nama, peranan) => warnaMagnet(nama, peranan, tim)
+  const rona = (nama, peranan) => ronaPegawai(nama, peranan, tim)
+  const gayaGaris = () => { ctx.strokeStyle = GARIS; ctx.lineWidth = 2 }
   const cari = new Map(semuaSlot(data).map(s => [`${s.tarikh} ${s.waktu}`, s]))
-  const kotak = (x, y, l, t, warna, garis, tebal = 2, j = 8) => { ctx.beginPath(); ctx.roundRect(x, y, l, t, j); ctx.fillStyle = warna; ctx.fill(); if (garis) { ctx.strokeStyle = garis; ctx.lineWidth = tebal; ctx.stroke() } }
+  const kotak = (x, y, l, t, warna, garis, tebal = 2, j = BUCU) => { ctx.beginPath(); ctx.roundRect(x, y, l, t, j); ctx.fillStyle = warna; ctx.fill(); if (garis) { ctx.strokeStyle = garis; ctx.lineWidth = tebal; ctx.stroke() } }
   // Nama dikecilkan hingga muat sebaris; nama yang masih panjang dipotong dengan "…"
-  const nama = (teks, cx, cy, had) => {
+  const nama = (teks, cx, cy, had, warna) => {
     let s = saizNama, t = teks
-    const lebar = () => { ctx.font = `800 ${s}px ${FON}`; return ctx.measureText(t).width }
+    const lebar = () => { ctx.font = `700 ${s}px ${FON}`; return ctx.measureText(t).width }
     while (s > 22 && lebar() > had) s--
     while (t.length > 2 && lebar() > had) t = `${t.replace(/…$/, "").slice(0, -1)}…`
-    tulis(t, cx, cy + s * 0.36, 800, s, TINTA, "center")
+    tulis(t, cx, cy + s * 0.36, 700, s, warna, "center")
   }
 
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, L, T)
@@ -70,7 +72,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   const minggu = barisPapan(bulan), baris = (T - gy - KAKI) / minggu.length, tarikhT = 46, petak = (baris - tarikhT - 10) / 5
   HARI.forEach((h, i) => {
     const x = gx + i * lajur
-    kotak(x + 6, KEPALA, lajur - 12, 40, WARNA_PAPAN.hari, TINTA)
+    kotak(x + 6, KEPALA, lajur - 12, 40, WARNA_PAPAN.hari)
     tulis(h, x + lajur / 2, KEPALA + 31, 800, 30, TINTA, "center")
     if (!satu) peranan.forEach(([, l], k) => tulis(l, x + lajur * (k ? 0.75 : 0.25), KEPALA + 68, 700, 24, KELABU, "center"))
   })
@@ -78,14 +80,13 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   const tindih = []
   minggu.forEach((m, r) => {
     const y = gy + r * baris
-    ctx.strokeStyle = "#6b7280"; ctx.lineWidth = 2; ctx.setLineDash([12, 8])
-    ctx.beginPath(); ctx.moveTo(TEPI, y); ctx.lineTo(L - TEPI, y); ctx.stroke(); ctx.setLineDash([])
-    NAMA_WAKTU.forEach((w, i) => { const wy = y + tarikhT + i * petak; kotak(TEPI, wy + 3, LAJUR_WAKTU - 12, petak - 6, WARNA_PAPAN.waktu, TINTA); tulis(w, TEPI + (LAJUR_WAKTU - 12) / 2, wy + petak / 2 + 10, 700, 28, TINTA, "center") })
+    gayaGaris(); ctx.beginPath(); ctx.moveTo(TEPI, y); ctx.lineTo(L - TEPI, y); ctx.stroke()
+    NAMA_WAKTU.forEach((w, i) => { const wy = y + tarikhT + i * petak; kotak(TEPI, wy + 3, LAJUR_WAKTU - 12, petak - 6, WARNA_PAPAN.waktu); tulis(w, TEPI + (LAJUR_WAKTU - 12) / 2, wy + petak / 2 + 10, 700, 28, TINTA, "center") })
     m.forEach((h, c) => {
       if (!h) return
       const x = gx + c * lajur
       const kini = hariIni === `${bulan}-${String(h).padStart(2, "0")}`
-      kotak(x + 6, y + 6, lajur - 12, tarikhT - 10, kini ? WARNA_PAPAN.kini : WARNA_PAPAN.tarikh, TINTA)
+      kotak(x + 6, y + 6, lajur - 12, tarikhT - 10, kini ? WARNA_PAPAN.kini : WARNA_PAPAN.tarikh)
       tulis(kini ? `${h}  Hari ini` : String(h), x + lajur / 2, y + 34, 800, 30, kini ? "#ffffff" : TINTA, "center")
       NAMA_WAKTU.forEach((w, i) => {
         const s = cari.get(`${bulan}-${String(h).padStart(2, "0")} ${w}`), py = y + tarikhT + i * petak + 3, pl = satu ? lajur - 12 : lajur / 2 - 9
@@ -93,19 +94,20 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
           const px = x + 6 + k * (lajur / 2 - 3), n = s?.[p], sama = n && draf && s.imam === s.bilal, ganti = n && diganti(s, p)
           if (!n) { ctx.setLineDash([6, 6]); kotak(px, py, pl, petak - 6, "#ffffff", "#b6bcc6"); ctx.setLineDash([]); return }
           if (sama) tindih.push([px, py, pl])
-          kotak(px, py, pl, petak - 6, magnet(n, p), TINTA, ganti ? 6 : 2)
+          const { background, color } = rona(n, p)
+          kotak(px, py, pl, petak - 6, background, ganti && WARNA_PAPAN.ganti, 6)
           const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0
-          if (jenis) lukisIkon(ctx, jenis, px + (satu ? 14 : 3), py + (petak - 6 - ikon) / 2, ikon, TINTA)
-          nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12)
+          if (jenis) lukisIkon(ctx, jenis, px + (satu ? 14 : 3), py + (petak - 6 - ikon) / 2, ikon, color)
+          nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12, color)
         })
       })
     })
   })
-  for (const [px, py, pl] of tindih) { ctx.strokeStyle = MERAH; ctx.lineWidth = 7; ctx.beginPath(); ctx.roundRect(px, py, pl, petak - 6, 8); ctx.stroke() }
+  for (const [px, py, pl] of tindih) { ctx.strokeStyle = MERAH; ctx.lineWidth = 7; ctx.beginPath(); ctx.roundRect(px, py, pl, petak - 6, BUCU); ctx.stroke() }
   // Garis tegak antara hari
-  ctx.strokeStyle = "#6b7280"; ctx.lineWidth = 2; ctx.setLineDash([12, 8])
+  gayaGaris()
   for (let i = 0; i <= 7; i++) { ctx.beginPath(); ctx.moveTo(gx + i * lajur, gy); ctx.lineTo(gx + i * lajur, T - KAKI); ctx.stroke() }
-  ctx.beginPath(); ctx.moveTo(TEPI, T - KAKI); ctx.lineTo(L - TEPI, T - KAKI); ctx.stroke(); ctx.setLineDash([])
+  ctx.beginPath(); ctx.moveTo(TEPI, T - KAKI); ctx.lineTo(L - TEPI, T - KAKI); ctx.stroke()
 
   // Kaki: bilangan waktu setiap orang (dibanding dengan papan) dan petunjuk bingkai
   let x = TEPI; const ky = T - KAKI + 28
@@ -113,9 +115,9 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
     tulis(l, x, ky + 36, 800, 30, TINTA); x += ctx.measureText(l).width + 14
     if (belumNampak(data).includes(p)) { tulis("belum siap", x, ky + 35, 600, 28, KELABU); x += ctx.measureText("belum siap").width + 36; continue }
     for (const k of kuota(data, p)) {
-      const t = `${k.nama} ${k.waktu}`; ctx.font = `700 28px ${FON}`; const lb = ctx.measureText(t).width + 28, jenis = jenisIkon(tim, k.nama, p), iq = jenis ? 34 : 0
-      kotak(x, ky, lb + iq, 50, magnet(k.nama, p), TINTA); if (jenis) lukisIkon(ctx, jenis, x + 8, ky + 8, 34, TINTA)
-      tulis(t, x + iq + lb / 2, ky + 35, 700, 28, TINTA, "center"); x += lb + iq + 10
+      const t = `${k.nama} ${k.waktu}`; ctx.font = `700 28px ${FON}`; const lb = ctx.measureText(t).width + 28, jenis = jenisIkon(tim, k.nama, p), iq = jenis ? 34 : 0, { background, color } = rona(k.nama, p)
+      kotak(x, ky, lb + iq, 50, background); if (jenis) lukisIkon(ctx, jenis, x + 8, ky + 8, 34, color)
+      tulis(t, x + iq + lb / 2, ky + 35, 700, 28, color, "center"); x += lb + iq + 10
     }
     x += 26
   }

@@ -6,8 +6,8 @@ import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 import { useSkrinLebar } from "../../hooks/useSkrinLebar.js"
 import IkonPegawai from "./IkonPegawai.jsx"
 import GelungMinggu from "./GelungMinggu.jsx"
-import { gayaLabel, gayaMagnet } from "../../biro/magnet.js"
-import { NAMA_WAKTU, PERANAN, kuota, mingguPaparan, namaPapan, semuaPegawai, warnaMagnet } from "../../biro/pegawai.js"
+import { gayaLabel, gayaMagnet, ronaPegawai } from "../../biro/magnet.js"
+import { NAMA_WAKTU, PERANAN, kuota, mingguPaparan, namaPapan, semuaPegawai } from "../../biro/pegawai.js"
 import { ayatOrang, pemeriksa } from "../../biro/tidakDapat.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
@@ -18,7 +18,7 @@ const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const SINGKAT = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
 const labelPeranan = Object.fromEntries(PERANAN)
 
-/** Papan magnet untuk merancang (sebelum dikunci; selepas itu PapanUbah): pilih satu nama, kemudian tekan kotak (satu waktu) atau tarikh (lima waktu).
+/** Papan untuk merancang (sebelum dikunci; selepas itu PapanUbah): pilih satu nama, kemudian tekan kotak (satu waktu) atau tarikh (lima waktu).
  *  Skrin lebar: sebulan penuh, imam dan bilal bersebelahan. Telefon: seminggu, satu peranan pada satu masa; leret ke atas/bawah untuk minggu lain.
  *  Tekan sekali lagi dengan nama yang sama = kosongkan. `onIsi([{ id, nama }], peranan)`.
  *  Di telefon seminggu muat tanpa menatal: tinggi kotak ikut ruang yang ada. `children` di bawah kotak.
@@ -178,7 +178,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, onIsi, onU
     return [...senarai, ...baharu].map(n => {
       const pilih = kuas?.p === p && kuas.nama === n
       return (
-        <button key={n} type="button" aria-pressed={pilih} onClick={() => setKuas(pilih ? null : { p, nama: n })} style={{ flex: 1, minWidth: 0, minHeight: 50, padding: lintang ? "4px 0" : "4px 2px", ...gayaMagnet(warnaMagnet(n, p, tim)), fontSize: lintang ? "clamp(13px, 1.7vw, 14px)" : 15, lineHeight: 1.2, fontWeight: "700", letterSpacing: lintang ? "-0.04em" : "-0.02em", cursor: "pointer", overflowWrap: "anywhere", ...(pilih && { boxShadow: `0 0 0 2px ${C.card}, 0 0 0 4.5px ${C.navyTxt}` }) }}>
+        <button key={n} type="button" aria-pressed={pilih} onClick={() => setKuas(pilih ? null : { p, nama: n })} style={{ flex: 1, minWidth: 0, minHeight: 50, padding: lintang ? "4px 0" : "4px 2px", ...gayaMagnet(ronaPegawai(n, p, tim)), fontSize: lintang ? "clamp(13px, 1.7vw, 14px)" : 15, lineHeight: 1.2, fontWeight: "700", letterSpacing: lintang ? "-0.04em" : "-0.02em", cursor: "pointer", overflowWrap: "anywhere", ...(pilih && { boxShadow: `0 0 0 2px ${C.card}, 0 0 0 4.5px ${C.navyTxt}` }) }}>
           {n}<span style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 4, fontSize: 13, fontWeight: "600" }}><IkonPegawai nama={n} peranan={p} tim={tim} saiz={20} />{k[n] || 0}</span>
         </button>
       )
@@ -238,7 +238,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, onIsi, onU
                     <button key={p} type="button" className="kotak-papan" onClick={() => tekan([s], p)}
                       aria-label={`${s.hari}, ${tarikhPenuh(s.tarikh)}, ${w}, ${l.toLowerCase()}: ${nama || "belum diisi"}${sama ? ", nama imam dan bilal sama" : ""}${salah ? `, ${nama} tidak dapat bertugas` : ""}${tutup ? `, ${kuas.nama} tidak dapat bertugas` : ""}${rakan ? `, ${p === "imam" ? "bilal" : "imam"} ${rakan}` : ""}`}
                       style={{ flex: 1, minWidth: 0, padding: lebar ? 1.5 : "1.5px 0.75px", border: "none", background: "none", cursor: "pointer", ...(bersama && { display: "flex", flexDirection: "column" }) }}>
-                      <span style={{ ...(bersama ? { flex: 1, minHeight: 0, width: "100%", boxSizing: "border-box" } : { height: "100%" }), borderRadius: 8, ...(kunciRakan ? { color: C.txtMuted, border: awas || sama ? `2px solid ${C.danger}` : `1px solid ${C.border}` } : nama ? { ...gayaMagnet(warnaMagnet(nama, p, tim)), ...((sama || salah) && { border: `3px solid ${C.danger}` }), ...(tutup && { opacity: 0.45 }) } : tutup ? { color: C.danger, background: C.dangerLt, border: `1px solid ${C.danger}` } : { color: C.txt, border: `1px dashed ${C.medanTepi}` }),
+                      <span style={{ ...(bersama ? { flex: 1, minHeight: 0, width: "100%", boxSizing: "border-box" } : { height: "100%" }), borderRadius: 8, ...(kunciRakan ? { color: C.txtMuted, border: awas || sama ? `2px solid ${C.danger}` : `1px solid ${C.border}` } : nama ? { ...gayaMagnet(ronaPegawai(nama, p, tim)), ...((sama || salah) && { border: `3px solid ${C.danger}` }), ...(tutup && { opacity: 0.45 }) } : tutup ? { color: C.danger, background: C.dangerLt, border: `1px solid ${C.danger}` } : { color: C.txt, border: `1px dashed ${C.medanTepi}` }),
                         display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", whiteSpace: nama.length > 7 && !lebar ? "normal" : "nowrap", overflowWrap: "anywhere", textAlign: "center", lineHeight: 1.1, fontSize: nama.length > 7 && !lebar ? 11.5 : lintang ? "clamp(11.5px, 1.65vw, 14px)" : nama.length > 6 ? "clamp(11.5px, 3.05vw, 14px)" : "clamp(11.5px, 3.4vw, 14px)", fontWeight: "700", letterSpacing: nama.length > 6 && !lebar ? "-0.06em" : "-0.05em", ...(!bersama && { flexDirection: "column", gap: 1 }) }}>{!bersama && <IkonPegawai className="ikon-kotak" nama={nama} peranan={p} tim={tim} saiz={20} />}{!nama && tutup ? <Ban size={20} aria-hidden="true" /> : nama}</span>
                       {bersama && <span aria-hidden="true" style={{ width: "100%", height: 15, borderRadius: 5, overflow: "hidden", whiteSpace: "nowrap", textAlign: "center", fontSize: 11.5, lineHeight: "15px", letterSpacing: "-0.04em", fontWeight: awas || sama ? "800" : "500", color: awas || sama ? C.danger : C.txtMuted }}>{rakan}</span>}
                     </button>

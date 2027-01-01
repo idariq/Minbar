@@ -4,17 +4,12 @@
 import { tarikhPenuh } from "./tarikh.js"
 import { caraUrus, tambahUrusan } from "./urusGanti.js"
 import { waktuSolatMuar } from "./waktuSolat.js"
-import { BULAN_MULA_RANCANGAN, TIM_ASAL, giliran, jawatanBagi, timData } from "./timPegawai.js"
+import { BULAN_MULA_RANCANGAN, TIM_ASAL, giliran, timData } from "./timPegawai.js"
 
 export const PERANAN = [["imam", "Imam"], ["bilal", "Bilal"]]
 export const NAMA_WAKTU = ["Subuh", "Zohor", "Asar", "Maghrib", "Isyak"]
 /** Pengganti tanpa giliran: noja dan pengerusi. */
 const pengganti = (tim, peranan) => (peranan === "imam" ? [tim.pengerusi] : [tim.noja, tim.pengerusi])
-/** Warna magnet: rona yang sama dengan "Panduan Warna" jadual asal masjid, dilembutkan supaya serasi dengan tema aplikasi. Orang yang memegang dua giliran (cth. Imam 3 dan Bilal 3) mendapat warna mengikut peranannya. */
-const MAGNET = { imam1: "#FFC27D", imam2: "#FFEA9E", imam3: "#8FB9F6", bilal1: "#BFE9CA", bilal2: "#D5CBFB", bilal3: "#CDEAFC", noja: "#F1F5F9", pengerusi: "#F6A096" }
-export const warnaMagnet = (nama, peranan, tim = TIM_ASAL) => MAGNET[jawatanBagi(tim, nama, peranan)] || "#ffffff"
-/** Label papan (nama hari, tarikh, tarikh hari ini, waktu), serta tulisan dan garisnya dalam biru laut tema. */
-export const WARNA_PAPAN = { hari: "#f8efcc", tarikh: "#e2e9f3", kini: "#1e3a5f", waktu: "#f3e3ee", tinta: "#152a47", garis: "#1e3a5f" }
 /** Rancangan dan rekod penggantian bermula Januari 2027; bulan sebelumnya kekal diisi waktu demi waktu. */
 export const adaRancangan = bulan => (bulan || "") >= BULAN_MULA_RANCANGAN
 
