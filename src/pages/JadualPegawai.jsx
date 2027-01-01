@@ -38,6 +38,7 @@ import TabMinggu from "../components/TabMinggu.jsx"
 import { NamaSlot } from "./pegawai/NamaPegawai.jsx"
 import PapanUbah from "./pegawai/PapanUbah.jsx"
 import UbahTugas from "./pegawai/UbahTugas.jsx"
+import LogPerubahan from "./pegawai/LogPerubahan.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
 import PratontonPoster from "../biro/views/PratontonPoster.jsx"
 import PratontonPdf from "../components/PratontonPdf.jsx"
@@ -110,6 +111,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const [pilih, setPilih] = useState(null) // id waktu yang sedang diisi (bulan lama tanpa rancangan)
   const [ubah, setUbah] = useState(null) // jadual dikunci: { tarikh, peranan, id } yang sedang diubah
   const [undurUbah, setUndurUbah] = useState(null) // fungsi yang membatalkan perubahan terakhir dalam tab Ubah
+  const [log, setLog] = useState(false)
   const [tab, setTab] = useState("jadual") // papan | jadual | rekod (bulan yang sudah dikunci dibuka pada papan)
   const [modalBulanBaru, setModalBulanBaru] = useState(false)
   const [formBulan, setFormBulan] = useState({ bulan: "" })
@@ -522,7 +524,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
       {!dalamPapan && atasan}
-      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onBesarkan={lihatPapan} sibuk={menjana} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} onUrus={urusGanti} sibuk={simpanLoading} /></div> : <>
+      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onBesarkan={lihatPapan} sibuk={menjana} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} onLog={() => setLog(true)} onUrus={urusGanti} sibuk={simpanLoading} /></div> : <>
       {dikunci ? <PapanUbah data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} onPilih={setUbah} tabMinggu={dalamPapan ? <>{atasan}{tabMinggu}</> : tabMinggu} /> : merancang ? (
         <PapanIsi data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} tidakDapat={tidakDapat} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={dalamPapan ? <>{atasan}{tabMinggu}</> : tabMinggu}
           lintang={lintang}>
@@ -555,6 +557,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       </>}
       {adaUbah && !merancang && <BarisTindakan onBatal={keSenarai} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
 
+      {log && <LogPerubahan bulan={bulanAktif.bulan} label={bulanAktif.label} onTutup={() => setLog(false)} />}
       {laporan && <PratontonPdf dok={laporan} tajuk="Laporan pegawai" onTutup={() => setLaporan(null)} />}
       {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
       {dikunci && ubah && <UbahTugas data={data} {...ubah} onSimpan={simpanUbah} onTutup={muat => { setUbah(null); if (muat) bukaBulan(bulanAktif, true) }} />}

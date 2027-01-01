@@ -73,6 +73,11 @@ tekan tarikh untuk sehari. Jadual tidak berubah sehingga Simpan, yang terus dike
 "Saya ganti" yang dibuat serentak tidak ditimpa. "Undur" di kepala skrin membatalkan perubahan terakhir. Logik: `src/biro/ubahTugas.js`.
 Merancang bulan baharu kekal dengan cara pilih nama, kemudian tekan kotak (`PapanIsi.jsx`).
 
+**Log perubahan:** pangkalan data merekod sendiri (trigger) setiap tukaran, penggantian, jawapan, tandaan, "siap", kunci dan pembatalannya: siapa, apa dan bila.
+Biro sahaja, baca sahaja: Pegawai → Rekod → Log perubahan (bulan itu), dan baris "… perubahan baharu oleh pegawai" dalam Hari ini, yang hilang selepas dilihat
+pada peranti itu. Tidak dimasukkan dalam Laporan pegawai. Kod: `src/biro/logPegawai.js`, `src/pages/pegawai/LogPerubahan.jsx`.
+SQL: `supabase/migrations/00000032_log_perubahan.sql` (jalankan manual).
+
 **"Lihat seperti …":** biro membuka pautan pegawai dengan `&lihat=1` (`src/pasang.js`): paparan sama, tetapi tiada tanda, tukaran atau isian
 disimpan dan pautannya tidak diingati oleh telefon. Bukaan oleh biro yang log masuk tidak dikira dalam "kali terakhir dibuka":
 `supabase/migrations/00000023_lihat_sahaja.sql` (jalankan manual).
