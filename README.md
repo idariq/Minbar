@@ -58,7 +58,7 @@ SQL: `supabase/migrations/00000020_isi_jadual.sql` (jalankan manual).
 **"Tidak dapat bertugas":** pegawai yang bergiliran menanda sendiri, di pautan peribadi (Hari ini), hari atau waktu yang dia tidak dapat bertugas
 bulan ini atau bulan hadapan, walaupun jadualnya belum dibuka. Dia ditanya dahulu sama ada Imam 1 atau Bilal 1 sudah dimaklumkan, dengan mesej
 WhatsApp siap jika belum. Imam 1 dan Bilal 1 tidak boleh meletakkan namanya pada waktu itu atau menandakan bahagian itu siap selagi namanya masih ada di situ;
-pentadbir diberi amaran sahaja. Tandaan ditutup apabila bahagiannya ditanda siap atau jadual dikunci. Kod: `src/biro/tidakDapat.js`,
+pentadbir diberi amaran sahaja. Imam 1 dan Bilal 1 menyusun gilirannya sendiri, jadi kad ini tidak dipaparkan kepada mereka (`perluMenanda`). Tandaan ditutup apabila bahagiannya ditanda siap atau jadual dikunci. Kod: `src/biro/tidakDapat.js`,
 `src/pages/portal/TidakDapat.jsx`. SQL: `supabase/migrations/00000027_tidak_dapat_bertugas.sql` (jalankan manual).
 
 **Tukar tugas:** dua pegawai dalam peranan yang sama boleh bertukar waktu yang sama banyak dalam bulan yang sudah dikunci. Pegawai
