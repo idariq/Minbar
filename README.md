@@ -95,6 +95,12 @@ dalam kad penceramah. Jamuan sahur tidak direkodkan.
 **Pasang sebagai ikon:** pautan portal menawarkan "Pasang Minbar" (`src/pasang.js`, `src/components/PasangMinbar.jsx`). Ikonnya menggunakan
 `public/portal.webmanifest` dan membuka pautan terakhir yang dibuka pada telefon itu. Token tidak ditulis dalam manifest.
 
+## Saguhati dalam talian
+
+Akaun bank dan QR setiap penceramah disimpan sekali (borang penceramah → Maklumat bayaran) dan dibuka daripada kuliah (Bayar saguhati) untuk
+disalin ke aplikasi bank. Minbar tidak memindahkan wang. Biro yang log masuk sahaja; tidak dihantar ke mana-mana pautan, poster atau laporan.
+Kod: `src/biro/bayaran.js`, `src/biro/views/BayaranPenceramah.jsx`. SQL: `supabase/migrations/00000031_bayaran_penceramah.sql` (jalankan manual).
+
 ## Waktu solat
 
 `src/biro/takwim.js` menyimpan waktu rasmi Zon 4 (Muar) daripada Takwim Jabatan Mufti Johor, setakat 31 Disember 2027. **Tambah tahun baharu

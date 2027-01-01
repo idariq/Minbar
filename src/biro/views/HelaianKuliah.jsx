@@ -35,7 +35,7 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
   }
 
   if (helai.jenis === "slot") return (
-    <HelaianSlot {...{ slot, data, bulan, tajuk, sub }}
+    <HelaianSlot {...{ slot, data, bulan, tajuk, sub }} semuaPenceramah={semPenceramah}
       atas={[...new Set([iso && hariDari(iso), tarikhPenuh(iso), slot.waktu, labelKelas({ ...slot, ganti: "" })].filter(Boolean))].join(", ")}
       penceramahList={penceramahList.filter(x => x.nama !== slot.penceramah)} posterSedia={!menjana}
       onStatus={v => ubah(s => { terapStatus(s, v, sudahBerlangsung(s, iso, getMasaSlot(s), sekarangMalaysia())) })}

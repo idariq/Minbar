@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react"
-import { HandCoins, Image, Pencil } from "lucide-react"
+import { Banknote, HandCoins, Image, Pencil } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import { Baris } from "../../components/ui/Borang.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
+import { penerimaSaguhati } from "../bayaran.js"
 import { adaLejar } from "../lejar.js"
 import { getNamaProgram } from "../program.js"
 import { LALUAN, pilihanLaluan, saguhatiPengerusi, sebabBatal } from "../programBesar.js"
 import { perluBatal, statusSlot } from "../slot.js"
 import { bolehSerahan } from "../serahan.js"
+import BayaranPenceramah from "./BayaranPenceramah.jsx"
 
 function teksWang(slot, data) {
   if (slot.muslimat) return "Saguhati diuruskan HELWA."
@@ -50,13 +52,14 @@ function SebabBatal({ slot, data, bulan, onSimpan }) {
   )
 }
 
-/** Semua tindakan satu kuliah: kehadiran, pengganti, poster, ubah butiran. */
-export default function HelaianSlot({ slot, data, bulan, atas, tajuk, sub, penceramahList, pilihanPengisian, pilihanProgram, onStatus, onSebab, onGanti, onPengisianGanti, onProgramGanti, onPoster, posterLabel = "Poster", posterSedia, onSerahan, onUbah, onTutup }) {
+/** Semua tindakan satu kuliah: kehadiran, pengganti, saguhati dalam talian, poster, ubah butiran. `semuaPenceramah` = semua dalam senarai, termasuk yang tidak aktif. */
+export default function HelaianSlot({ slot, data, bulan, atas, tajuk, sub, penceramahList, semuaPenceramah, pilihanPengisian, pilihanProgram, onStatus, onSebab, onGanti, onPengisianGanti, onProgramGanti, onPoster, posterLabel = "Poster", posterSedia, onSerahan, onUbah, onTutup }) {
   const { C } = useTheme()
   const kedua = { minHeight: 52, borderRadius: 16, border: `1px solid ${C.border}`, background: C.bg, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
   const batal = !!slot.ditangguhJadual
   const tindih = perluBatal(slot, data, bulan)
   const pengganti = penceramahList.map(p => p.nama)
+  const penerima = penerimaSaguhati(slot, semuaPenceramah), [bayar, setBayar] = useState(null)
   return (
     <Helaian atas={atas} tajuk={tajuk} sub={sub} onTutup={onTutup}>
       {tindih && (
@@ -101,10 +104,13 @@ export default function HelaianSlot({ slot, data, bulan, atas, tajuk, sub, pence
         {slot.autoTutup && !slot.status && <div style={{ fontWeight: "500", color: C.txtMuted }}>Status dikosongkan, jadi tidak ditanda Hadir secara automatik. Tekan Hadir jika kuliah berlangsung.</div>}
       </div>}
       {bolehSerahan(slot, data) && <button type="button" onClick={onSerahan} style={{ ...kedua, background: C.rona.hijau[0], color: C.rona.hijau[1], border: "none" }}><HandCoins size={20} aria-hidden="true" /> Bendahari beri mulai sini</button>}
+      {penerima.map(p => <button key={p.id} type="button" onClick={() => setBayar(p)} style={kedua}><Banknote size={20} aria-hidden="true" style={{ flexShrink: 0 }} /> {penerima.length > 1 ? `Bayar ${p.nama}` : "Bayar saguhati"}</button>)}
       {onPoster && <button type="button" onClick={onPoster} disabled={!posterSedia} style={{ ...kedua, opacity: posterSedia ? 1 : 0.6 }}><Image size={20} aria-hidden="true" /> {posterSedia ? posterLabel : "Menjana…"}</button>}
       <button type="button" onClick={onUbah} style={{ minHeight: 46, border: "none", background: "none", color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
         <Pencil size={18} aria-hidden="true" /> Ubah butiran
       </button>
+      {bayar && <BayaranPenceramah penceramah={bayar} tajuk={penerima.length > 1 ? "Bayar saguhati" : `Saguhati RM ${Number(slot.kadar)}`} onTutup={() => setBayar(null)}
+        nota={[penerima.length > 1 && `Saguhati program ini RM ${Number(slot.kadar)} untuk ${penerima.length} penceramah.`, slot.sarapan > 0 && `Tidak termasuk sarapan RM ${Number(slot.sarapan)}.`].filter(Boolean).join(" ")} />}
     </Helaian>
   )
 }
