@@ -17,6 +17,7 @@ const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.pn
  *  `poster.bulan` = nama bulan, ditulis besar di atas gambar supaya kad bulan lain tidak terhantar.
  *  `atas` / `bawah` = kawalan tambahan di atas dan di bawah gambar; `onLeret(±1)` = gambar dileret ke kiri atau kanan; `sibuk` = gambar sedang disediakan.
  *  Gambar melintang (`poster.lebar`) memenuhi lebar skrin dan ruang antara butang, dan dileret ke sisi untuk hari lain.
+ *  Tanpa `atas` dan `poster.bulan`, ia bermula dari tepi atas skrin dan butang Tutup terapung di sudut kanannya; `poster.potongKaki` = pecahan bawah gambar yang tidak dipaparkan.
  *  `kongsi` = butang kongsi sendiri (cth. PDF) menggantikan "Kongsi"; muat turun gambar ditulis "Gambar" supaya keduanya jelas.
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp.
  *  `poster.tanpaNombor` = jika nombornya tiada, WhatsApp meminta pengguna memilih kenalan (imam jemputan biasanya tiada dalam Rujukan). */
@@ -28,6 +29,7 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
   const urlPdf = poster?.pdf?.url
   useEffect(() => (urlPdf ? () => setTimeout(() => URL.revokeObjectURL(urlPdf), 60000) : undefined), [urlPdf])
   if (!poster) return null
+  const penuh = poster.lebar && !atas && !poster.bulan
   const namaMuat = poster.pdf?.namaFail || poster.filename
   const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9, boxShadow: "0 3px 10px rgba(0,0,0,0.3)" }
 
@@ -51,13 +53,13 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
   return (
     <div role="dialog" aria-modal="true" aria-label={poster.tajuk || (poster.isKad ? "Kad penceramah" : "Poster")} style={{ position: "fixed", inset: 0, zIndex: 10000, background: C.navyDk, color: "white", display: "flex", flexDirection: "column" }}>
       <LatarLangit />
-      <div style={{ position: "relative", display: "flex", justifyContent: atas || poster.bulan ? "space-between" : "flex-end", alignItems: "center", padding: poster.lebar ? "2px 8px 2px 20px" : `8px 12px ${atas || poster.bulan ? 10 : 4}px 20px`, flexShrink: 0 }}>
+      <div style={{ ...(penuh ? { position: "absolute", top: 0, right: 0, zIndex: 1 } : { position: "relative" }), display: "flex", justifyContent: atas || poster.bulan ? "space-between" : "flex-end", alignItems: "center", padding: penuh ? "4px 6px" : poster.lebar ? "2px 8px 2px 20px" : `8px 12px ${atas || poster.bulan ? 10 : 4}px 20px`, flexShrink: 0 }}>
         {atas || (poster.bulan && <p style={{ margin: 0, padding: "7px 18px", borderRadius: 25, background: "rgba(8,18,32,0.72)", fontSize: 22, lineHeight: 1.3, fontWeight: "800", letterSpacing: "-0.02em" }}>{poster.bulan}</p>)}
-        <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: 48, height: 48, border: "none", background: "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
+        <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: penuh ? 44 : 48, height: penuh ? 44 : 48, borderRadius: "50%", border: "none", background: penuh ? "rgba(8,18,32,0.82)" : "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
       </div>
       {poster.lebar ? (
         <div role="region" aria-label={`${poster.tajuk || "Gambar"}. Leret ke sisi untuk hari lain`} tabIndex={0} style={{ position: "relative", flex: 1, minHeight: 0, overflowX: "auto", overflowY: "hidden", overscrollBehaviorX: "contain", display: "flex", background: "white" }}>
-          <img src={poster.dataUrl} alt={poster.filename} style={{ height: "100%", maxWidth: "none", flexShrink: 0, margin: "0 auto", display: "block" }} />
+          <img src={poster.dataUrl} alt={poster.filename} style={{ height: `${100 / (1 - (poster.potongKaki || 0))}%`, maxWidth: "none", flexShrink: 0, margin: "0 auto", display: "block" }} />
         </div>
       ) : <div aria-busy={sibuk || undefined}
         onTouchStart={onLeret && (e => { sentuh.current = e.touches.length === 1 ? e.touches[0].clientX : null })}
