@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 const CUKUP = 60 // jarak leret (px) yang memadai untuk menukar minggu, walaupun perlahan
-const MIN = 268, MAKS = 440 // tinggi satu minggu: lima waktu dengan sasaran sentuh 44px
+const MIN = 268, MAKS = 440 // tinggi lalai satu minggu: lima waktu dengan sasaran sentuh 44px
 
 /** Minggu disusun menegak seperti papan; satu leret = satu minggu dan skrin melekat pada minggu itu.
  *  `kepala` (tab, butang) dan `kaki` (status) kekal di tempatnya. Pada telefon yang terlalu pendek, seluruh kawasan
  *  ditatal bersama supaya satu minggu masih muat penuh. `ke`/`onKe` = minggu semasa, selaras dengan tab;
  *  semasa dileret, ia hanya bertukar selepas papan berhenti pada minggu baharu. */
-export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children }) {
+export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, min = MIN, maks = MAKS, children }) {
   const luar = useRef(null), dalam = useRef(null), refKepala = useRef(null), refKaki = useRef(null)
   const sasaran = useRef(null) // minggu yang sedang dituju oleh tab atau leret
   const semasa = useRef(ke)
@@ -30,14 +30,14 @@ export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children 
   useLayoutEffect(() => {
     const kira = () => {
       const penuh = luar.current.clientHeight, baki = penuh - refKepala.current.offsetHeight - refKaki.current.offsetHeight
-      const r = baki < MIN, tinggi = r ? Math.max(MIN, penuh) : Math.min(MAKS, baki)
+      const r = baki < min, tinggi = r ? Math.max(min, penuh) : Math.min(maks, baki)
       setUkur(u => (u?.ringkas === r && u.tinggi === tinggi ? u : { ringkas: r, tinggi }))
     }
     const pemerhati = new ResizeObserver(kira)
     for (const r of [luar, refKepala, refKaki]) pemerhati.observe(r.current)
     kira()
     return () => pemerhati.disconnect()
-  }, [])
+  }, [min, maks])
 
   // Saiz berubah (telefon dipusing, bar bertambah tinggi): kekal pada minggu yang sama
   useLayoutEffect(() => {
@@ -98,7 +98,7 @@ export default function GelungMinggu({ ke, onKe, jumlah, kepala, kaki, children 
       onTouchStart={mula} onTouchEnd={angkat} onTouchCancel={angkat}
       style={{ flex: 1, minHeight: 0, ...(ringkas ? lekat : { overflow: "clip" }) }}>
       <div ref={refKepala} style={{ scrollSnapAlign: "start" }}>{kepala}</div>
-      <div ref={dalam} onScroll={tatal} className="gelung-minggu" style={{ "--tinggi-minggu": `${ukur?.tinggi ?? MIN}px`, ...(!ringkas && { ...lekat, height: ukur?.tinggi ?? MIN, scrollbarWidth: "none" }) }}>{children}</div>
+      <div ref={dalam} onScroll={tatal} className="gelung-minggu" style={{ "--tinggi-minggu": `${ukur?.tinggi ?? min}px`, ...(!ringkas && { ...lekat, height: ukur?.tinggi ?? min, scrollbarWidth: "none" }) }}>{children}</div>
       <div ref={refKaki} style={{ scrollSnapAlign: "end" }}>{kaki}</div>
     </div>
   )

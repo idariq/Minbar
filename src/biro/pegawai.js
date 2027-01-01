@@ -95,8 +95,8 @@ export function gantiAuto(slot, peranan, tim = TIM_ASAL) {
 /** Pilihan pengganti satu waktu, tanpa pegawai asal. */
 export const pilihanGanti = (slot, peranan, tim = TIM_ASAL) => [...new Set([gantiAuto(slot, peranan, tim), ...pengganti(tim, peranan), ...giliran(tim, peranan)])].filter(n => n && n !== slot[`${peranan}Asal`])
 
-/** Nama di bawah papan: giliran, pengganti biasa (selepas dikunci), dan nama lain yang sudah ada dalam jadual. */
-export const namaPapan = (data, peranan, dikunci) => [...new Set([...giliran(timData(data), peranan), ...(dikunci ? pengganti(timData(data), peranan) : []), ...kuota(data, peranan).map(x => x.nama)])]
+/** Nama di bawah papan: giliran, dan nama lain yang sudah ada dalam jadual. */
+export const namaPapan = (data, peranan) => [...new Set([...giliran(timData(data), peranan), ...kuota(data, peranan).map(x => x.nama)])]
 
 /** Semua nama, untuk pilihan "Nama lain". */
 export const semuaPegawai = tim => [...new Set([...giliran(tim, "imam"), ...giliran(tim, "bilal"), tim.noja, tim.pengerusi])]

@@ -1,7 +1,7 @@
 // Tukar tugas secara sukarela: dua pegawai dalam peranan yang sama bertukar waktu yang sama banyak dalam bulan yang sama, selepas jadual dikunci.
 // Bukan penggantian: rancangan (`imamAsal` / `bilalAsal`) turut bertukar, jadi kehadiran, "Saya ganti" dan laporan terus mengikut pegawai baharu.
-// Setiap tukaran disimpan dalam `data.tukaran`: { id, peranan, a, b, slotA, slotB, oleh, pada } — slotA milik a kini milik b, dan sebaliknya; `oleh` = pegawai yang merekod.
-// Direkod oleh pegawai sendiri di pautan peribadi; biro hanya menyalin perubahan papan fizikal sebagai penggantian (tab Ubah), tanpa perlu tahu pasangannya.
+// Setiap tukaran disimpan dalam `data.tukaran`: { id, peranan, a, b, slotA, slotB, oleh, pada } — slotA milik a kini milik b, dan sebaliknya; `oleh` = pegawai yang merekod, atau "Biro".
+// Direkod oleh pegawai sendiri di pautan peribadi; biro boleh merekodnya juga di tab Ubah (ubahTugas.js).
 // Had yang sama disemak semula di pelayan (portal_tukar dalam 00000022_tukar_tugas.sql).
 import { NAMA_WAKTU, semuaSlot, sudahTiba } from "./pegawai.js"
 
