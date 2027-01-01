@@ -1,6 +1,6 @@
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { ronaPegawai } from "../../biro/magnet.js"
-import { semuaPegawai } from "../../biro/pegawai.js"
+import { diganti, semuaPegawai } from "../../biro/pegawai.js"
 import IkonPegawai from "./IkonPegawai.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 
@@ -14,6 +14,13 @@ export function PilNama({ nama, peranan, tim, nota, kosong = "Belum diisi", styl
       {nota && <span style={{ display: "block", fontSize: 14, fontWeight: "500" }}>{nota}</span>}
     </span>
   )
+}
+
+/** Imam dan bilal bagi satu waktu, bersebelahan. `kosong(p)` = teks jika nama belum ada. */
+export function NamaSlot({ slot, tim, kosong, style }) {
+  return [["imam", "Imam"], ["bilal", "Bilal"]].map(([p, label]) => (
+    <PilNama key={p} nama={slot[p]} peranan={label} tim={tim} kosong={kosong?.(p)} nota={diganti(slot, p) ? `ganti ${slot[`${p}Asal`]}` : ""} style={style} />
+  ))
 }
 
 /** Butang nama untuk dipilih, diikuti "Nama lain" (kecuali `tanpaLain`). */

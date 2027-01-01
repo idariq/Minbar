@@ -34,6 +34,7 @@ import { tindihTidakDapat } from "../biro/tidakDapat.js"
 import PapanIsi from "./pegawai/PapanIsi.jsx"
 import PapanLihat from "./pegawai/PapanLihat.jsx"
 import TabMinggu from "../components/TabMinggu.jsx"
+import { NamaSlot } from "./pegawai/NamaPegawai.jsx"
 import GantiWaktu from "./pegawai/GantiWaktu.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
 import PratontonPoster from "../biro/views/PratontonPoster.jsx"
@@ -477,12 +478,12 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <BarTajuk tajuk="Pegawai" kanan={<ButangTajuk aria-label={dikunci ? "Kongsi papan" : "Lihat papan"} disabled={menjana} onClick={lihatPapan}>{dikunci ? "Kongsi" : "Papan"}</ButangTajuk>}
+      <BarTajuk tajuk="Pegawai" kanan={!dikunci && <ButangTajuk aria-label="Lihat papan" disabled={menjana} onClick={lihatPapan}>Papan</ButangTajuk>}
         amaran={!!statusSimpan} sub={statusSimpan ? "Gagal simpan" : simpanLoading ? "Menyimpan…" : adaUbah ? "Belum disimpan" : merancang ? ayatSiap(data) || "Rancangan disimpan" : dikunci ? "Sudah dikunci" : `${sudahIsi} daripada ${semua.length} waktu diisi`} />
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
       {!dalamPapan && atasan}
-      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} onUrus={urusGanti} sibuk={simpanLoading} /></div> : <>
+      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onBesarkan={lihatPapan} sibuk={menjana} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} onUrus={urusGanti} sibuk={simpanLoading} /></div> : <>
       {papanIsi ? (
         <PapanIsi key={data.dikunci || "rancangan"} data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} dikunci={dikunci} tidakDapat={tidakDapat} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onButiran={setPilih} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={dalamPapan ? <>{atasan}{tabMinggu}</> : tabMinggu}
           lintang={lintang}>
@@ -502,13 +503,11 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
           <section key={h.tarikh} ref={h.tarikh === hariIni ? keHariIni : undefined} style={{ marginTop: 18, scrollMarginTop: 0 }}>
             <TajukHari hariIni={h.tarikh === hariIni}>{h.hari}, {tarikhPenuh(h.tarikh)}</TajukHari>
             <Kumpulan tonjol={h.tarikh === hariIni}>{h.slots.map(s => (
-              <button key={s.id} type="button" onClick={() => setPilih(s.id)} style={{ width: "100%", minHeight: 56, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", fontSize: 15, lineHeight: 1.35, textAlign: "left", cursor: "pointer" }}>
-                <LencanaWaktu waktu={s.waktu} />
-                {s.imam || s.bilal ? <>
-                  <span style={{ flex: 1, minWidth: 0, fontWeight: "600", overflowWrap: "anywhere" }}><span className="sr-only">Imam </span>{s.imam || "—"}</span>
-                  <span style={{ flex: 1, minWidth: 0, color: C.txtMuted, overflowWrap: "anywhere" }}><span className="sr-only">Bilal </span>{s.bilal || "—"}</span>
-                </> : <span style={{ flex: 1, color: C.txtMuted }}>Belum diisi</span>}
-                <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <button key={s.id} type="button" onClick={() => setPilih(s.id)} style={{ width: "100%", minHeight: 56, display: "flex", alignItems: "center", gap: 6, padding: "9px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", fontSize: 15, lineHeight: 1.35, textAlign: "left", cursor: "pointer" }}>
+                <LencanaWaktu neutral waktu={s.waktu} />
+                {s.imam || s.bilal ? <NamaSlot slot={s} tim={timData(data)} style={{ padding: "6px 5px", fontSize: 15 }} />
+                  : <span style={{ flex: 1, paddingLeft: 6, color: C.txtMuted }}>Belum diisi</span>}
+                <ChevronRight size={16} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />
               </button>
             ))}</Kumpulan>
           </section>

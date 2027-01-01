@@ -4,7 +4,7 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
-import { diganti, semuaSlot } from "../../biro/pegawai.js"
+import { semuaSlot } from "../../biro/pegawai.js"
 import { belumNampak, labelBelum } from "../../biro/paparanAwal.js"
 import { tarikhKeISO } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
@@ -21,7 +21,7 @@ import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 import LaporanBendahari from "../LaporanBendahari.jsx"
-import { PilNama } from "../pegawai/NamaPegawai.jsx"
+import { NamaSlot } from "../pegawai/NamaPegawai.jsx"
 import RekodPegawai from "../pegawai/RekodPegawai.jsx"
 import KuliahPortal from "./KuliahPortal.jsx"
 import PilihBulan from "./PilihBulan.jsx"
@@ -86,8 +86,7 @@ function HariIni({ nama, token, pin, jadual, onPoster }) {
         <Kumpulan>{waktu.map(s => (
           <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
             <LencanaWaktu besar neutral waktu={s.waktu} />
-            <PilNama nama={s.imam} peranan="Imam" tim={tim} kosong={kosong("imam")} nota={diganti(s, "imam") ? `ganti ${s.imamAsal}` : ""} />
-            <PilNama nama={s.bilal} peranan="Bilal" tim={tim} kosong={kosong("bilal")} nota={diganti(s, "bilal") ? `ganti ${s.bilalAsal}` : ""} />
+            <NamaSlot slot={s} tim={tim} kosong={kosong} />
           </div>
         ))}</Kumpulan>
       )}

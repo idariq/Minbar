@@ -24,6 +24,8 @@ import { gambarSlot } from "../biro/programBesar.js"
 import { pilihanProgramGanti } from "../biro/program.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { sekarangMalaysia, sudahBerlangsung } from "../biro/waktuSolat.js"
+import { timData } from "../biro/timPegawai.js"
+import { NamaSlot } from "./pegawai/NamaPegawai.jsx"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni } from "../biro/ringkasan.js"
 
 /** Masa waktu/program: tetapan dikongsi (DB) → salinan peranti → lalai. */
@@ -77,7 +79,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
       const h = await ubahBulan("biro_bulan", r.id, tandaAuto(r))
       if (h.ok) r.data = h.rekod.data
     }
-    return { k, m, program: (pr.data || []).filter(x => x.jenis === "program").map(x => x.nilai), guru, senarai, pegawai: p.data ? pegawaiHariIni(p.data.data, k.iso) : null, ralat: (b.error || g.error || p.error)?.message || "" }
+    return { k, m, program: (pr.data || []).filter(x => x.jenis === "program").map(x => x.nilai), guru, senarai, pegawai: p.data ? { waktu: pegawaiHariIni(p.data.data, k.iso), tim: timData(p.data.data) } : null, ralat: (b.error || g.error || p.error)?.message || "" }
   }, [])
 
   const terapkan = useCallback(h => {
@@ -227,11 +229,10 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
               <h2 style={{ ...tajukSeksyen, marginBottom: 0 }}>Imam dan bilal hari ini</h2>
               <button type="button" onClick={onKePegawai} aria-label="Ubah jadual imam dan bilal" style={{ minWidth: 48, minHeight: 44, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", textAlign: "right", cursor: "pointer" }}>Ubah</button>
             </div>
-            <Kumpulan>{pegawai?.length ? pegawai.map(s => (
-              <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: `1px solid ${C.border}`, padding: "12px 0", fontSize: 15, color: C.txt }}>
-                <LencanaWaktu waktu={s.waktu} />
-                <span style={{ flex: 1, minWidth: 0, fontWeight: "600" }}><span className="sr-only">Imam </span>{s.imam || "—"}</span>
-                <span style={{ flex: 1, minWidth: 0, color: C.txtMuted }}><span className="sr-only">Bilal </span>{s.bilal || "—"}</span>
+            <Kumpulan>{pegawai?.waktu.length ? pegawai.waktu.map(s => (
+              <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, borderTop: `1px solid ${C.border}`, padding: "9px 0", color: C.txt }}>
+                <LencanaWaktu besar neutral waktu={s.waktu} />
+                <NamaSlot slot={s} tim={pegawai.tim} />
               </div>
             )) : (
               <button type="button" onClick={onKePegawai} style={barisWang}>

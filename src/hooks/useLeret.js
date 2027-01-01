@@ -19,7 +19,6 @@ async function luncur(el, dari, ke, tempoh) {
  *  Pulangan: `bekas` (ref kawasan sentuhan), `landasan` (ref bahagian yang bergerak, `position: relative`),
  *  `jiran` = null | { arah, atas, gaya }: semasa bukan null, paparkan kandungan sebelah dalam landasan dengan `gaya` itu.
  *  Diabaikan jika helaian/pratonton terbuka, semasa menaip, pada tepi skrin, dan dalam elemen `data-tiada-leret`.
- *  Dalam elemen `data-leret-hujung` (kandungan yang ditatal ke sisi), leret bermula hanya apabila tatalannya sudah sampai ke hujung.
  *  Jangan tambah `touch-action: pan-y` pada bekasnya: Chrome akan menelan ketikan pertama selepas leret pantas. */
 export function useLeretGelongsor({ kunci, ada, pindah, sela = 0 }) {
   const [bekas, setBekas] = useState(null)
@@ -68,7 +67,7 @@ export function useLeretGelongsor({ kunci, ada, pindah, sela = 0 }) {
       const t = e.touches[0]
       g = !sibuk.current && landasan.current && !e.target.closest("[data-tiada-leret]") && t.clientX > TEPI && t.clientX < window.innerWidth - TEPI
         && !document.querySelector('[role="dialog"], [role="alertdialog"]') && !document.activeElement?.matches("input, textarea, select")
-        ? { hujung: e.target.closest("[data-leret-hujung]"), x0: t.clientX, y0: t.clientY, x: 0, laju: 0, jejak: [] } : null
+        ? { x0: t.clientX, y0: t.clientY, x: 0, laju: 0, jejak: [] } : null
     }
     const gerak = e => {
       if (!g) return
@@ -76,8 +75,6 @@ export function useLeretGelongsor({ kunci, ada, pindah, sela = 0 }) {
       if (!g.mendatar) {
         if (Math.hypot(dx, dy) < 8) return
         if (Math.abs(dx) <= Math.abs(dy) * 1.4) { g = null; return } // menatal menegak
-        const h = g.hujung
-        if (h && (dx < 0 ? h.scrollLeft < h.scrollWidth - h.clientWidth - 1 : h.scrollLeft > 1)) { g = null; return } // masih boleh ditatal
         g.mendatar = true
         g.mula = dx // mula dari sini supaya kandungan tidak melompat
         tunjuk(dx < 0 ? 1 : -1)

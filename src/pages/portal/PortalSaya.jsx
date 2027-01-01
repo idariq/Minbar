@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react"
-import { CalendarDays, ClipboardCheck, ListChecks, Maximize2, Sun, Users2 } from "lucide-react"
+import { CalendarDays, ClipboardCheck, ListChecks, Sun, Users2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { PESAN_LIHAT, lihatSahaja } from "../../pasang.js"
@@ -114,9 +114,8 @@ export function Papan({ bulan, hariIni }) {
     setMenjana(false)
   }
   return <>
-    <PapanLihat key={`${bulan.id}${hanya || ""}`} kad data={bulan.data} bulan={bulan.bulan} hariIni={hariIni} hanya={hanya} />
+    <PapanLihat key={`${bulan.id}${hanya || ""}`} kad data={bulan.data} bulan={bulan.bulan} hariIni={hariIni} hanya={hanya} onBesarkan={besarkan} sibuk={menjana} />
     <KongsiPdf bulan={bulan} hanya={hanya} />
-    <Butang varian="sekunder" ikon={Maximize2} disabled={menjana} onClick={besarkan} style={{ marginTop: 10 }}>{menjana ? "Menyediakan gambar…" : "Lihat sebulan penuh"}</Butang>
     {poster && <PratontonPoster poster={poster} onTutup={() => setPoster(null)} />}
   </>
 }
