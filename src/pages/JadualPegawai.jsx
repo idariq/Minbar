@@ -555,7 +555,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       </>}
       {adaUbah && !merancang && <BarisTindakan onBatal={keSenarai} batalLabel="Tutup" onSimpan={() => simpan()} memuat={simpanLoading} simpanLabel={simpanLoading ? "Menyimpan…" : "Simpan"} />}
 
-      {laporan && <PratontonPdf dok={laporan} tajuk="Laporan imam dan bilal" onTutup={() => setLaporan(null)} />}
+      {laporan && <PratontonPdf dok={laporan} tajuk="Laporan pegawai" onTutup={() => setLaporan(null)} />}
       {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
       {dikunci && ubah && <UbahTugas data={data} {...ubah} onSimpan={simpanUbah} onTutup={muat => { setUbah(null); if (muat) bukaBulan(bulanAktif, true) }} />}
       {!papanIsi && dipilih && (

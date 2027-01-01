@@ -153,7 +153,7 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
         </div>
       </div>
       {poster && <PosterPortal token={token} pin={pin} alat={alat} pilih={poster} onTutup={() => setPoster(null)} />}
-      {laporan && <PratontonPdf dok={laporan} tajuk="Laporan imam dan bilal" onTutup={() => setLaporan(null)} />}
+      {laporan && <PratontonPdf dok={laporan} tajuk="Laporan pegawai" onTutup={() => setLaporan(null)} />}
       <BottomNav aktif={tab} onTukar={tukar} senarai={TAB} label="Paparan pengerusi" />
     </div>
   )

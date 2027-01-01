@@ -60,7 +60,7 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
       <p style={{ ...kecil, margin: "12px 2px 0" }}>Tukar tugas tidak menjejaskan kehadiran.</p>
     </>}
     {ubah && <UrusGanti x={ubah} onSimpan={cara => onUrus(ubah, cara)} onTutup={() => setUbah(null)} />}
-    {onLaporan && <Butang ikon={FileText} disabled={menjana} onClick={onLaporan} style={{ marginTop: 26 }}>{menjana ? "Sedang disediakan…" : "Laporan PDF"}</Butang>}
+    {onLaporan && <Butang ikon={FileText} disabled={menjana} onClick={onLaporan} style={{ marginTop: 26 }}>{menjana ? "Sedang disediakan…" : "Laporan pegawai"}</Butang>}
     {onBukaRancangan && <Butang varian="sekunder" onClick={onBukaRancangan} style={{ marginTop: 10 }}>Buka semula rancangan</Butang>}
   </>
 }

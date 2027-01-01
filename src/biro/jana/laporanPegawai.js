@@ -1,4 +1,4 @@
-// Laporan imam dan bilal sebulan untuk rekod dan audit: prestasi kehadiran dan rekod penggantian (A4 menegak),
+// Laporan pegawai (imam dan bilal) sebulan untuk rekod dan audit: prestasi kehadiran dan rekod penggantian (A4 menegak),
 // kemudian Jadual Asal dan jadual sebenar berbentuk papan (A4 melintang).
 import { PERANAN, gantiBerkira, namaPengganti, prestasi, semuaSlot, sudahTiba } from "../pegawai.js"
 import { formatTarikh } from "../tarikh.js"
@@ -49,7 +49,7 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
     y += 5
   }
 
-  kepala({ unit: null, masjid, tajuk: "Laporan imam dan bilal", label })
+  kepala({ unit: null, masjid, tajuk: "Laporan pegawai", label: `Imam dan bilal, ${label}` })
   y = 58
   if (belumTamat) {
     petak(TEPI, y, KANAN - TEPI, 10, 3, "#fff3cd", "#e6cf8c")
@@ -80,10 +80,10 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
     doc.addPage("a4", "landscape")
     doc.addImage(papan.toDataURL("image/jpeg", 0.92), "JPEG", 17.5, 8, 262, 262 * papan.height / papan.width, undefined, "FAST")
   }
-  kaki(`Laporan imam dan bilal ${label}`, masjid)
+  kaki(`Laporan pegawai ${label}`, masjid)
   return doc
 }
 
 /** Laporan setakat waktu ini, sedia untuk PratontonPdf (biro dan pengerusi). `bulan` = { bulan, label, data }. */
 export const sediaLaporanPegawai = async ({ bulan, label, data }) =>
-  sediaPratonton(await janaPdfPegawai({ data, bulan, label, kini: sekarangMalaysia() }), `Laporan_Imam_Bilal_${label.replace(/\s+/g, "_")}.pdf`)
+  sediaPratonton(await janaPdfPegawai({ data, bulan, label, kini: sekarangMalaysia() }), `Laporan_Pegawai_${label.replace(/\s+/g, "_")}.pdf`)
