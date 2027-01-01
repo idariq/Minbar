@@ -28,6 +28,10 @@ export const adaTambahan = (asal, tanda) => Object.entries(tanda).some(([t, w]) 
 /** Imam 1 / Bilal 1 yang perlu dimaklumkan: nama tanpa diri sendiri. */
 export const perluMaklum = (bulan, nama) => [...new Set(bulan.peranan.map(p => bulan.ketua[p]))].filter(k => k && k !== nama)
 
+/** Imam 1 dan Bilal 1 menyusun gilirannya sendiri, jadi tidak perlu menanda. Kecuali jika dia turut bergilir dalam peranan yang disusun orang lain,
+ *  atau tandaan lamanya masih ada (supaya boleh dibuang, kerana ia menahan namanya dalam jadual). */
+export const perluMenanda = (bulan, nama) => bulan.peranan.some(p => bulan.ketua[p] !== nama) || Object.keys(bulan.tanda).length > 0
+
 export const mesejTidakDapat = (saya, label, tanda) => [
   "Assalamualaikum.", "",
   `Saya ${saya}. Saya tidak dapat bertugas pada tarikh berikut dalam jadual ${label}:`,

@@ -6,7 +6,7 @@ import { PESAN_LIHAT, lihatSahaja } from "../../pasang.js"
 import { labelDariBulan } from "../../biro/kosong.js"
 import { NAMA_WAKTU } from "../../biro/pegawai.js"
 import { hariDari, tarikhPenuh } from "../../biro/tarikh.js"
-import { adaTambahan, mesejTidakDapat, perluMaklum, ringkasTanda, sebutWaktu, tekanTarikh } from "../../biro/tidakDapat.js"
+import { adaTambahan, mesejTidakDapat, perluMaklum, perluMenanda, ringkasTanda, sebutWaktu, tekanTarikh } from "../../biro/tidakDapat.js"
 import { Baris, PilihSatu } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
@@ -26,13 +26,13 @@ function Senarai({ tanda }) {
   </ul>
 }
 
-/** Kad dalam Hari ini, bagi setiap bulan yang masih boleh ditanda. */
+/** Kad dalam Hari ini, bagi setiap bulan yang masih boleh ditanda. Tiada bagi Imam 1 dan Bilal 1 yang menyusun jadual sendiri. */
 export default function KadTidakDapat({ nama, sapaan, senarai, hariIni, onSimpan }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const [buka, setBuka] = useState(null)
   return <>
-    {senarai.map(b => {
+    {senarai.filter(b => perluMenanda(b, nama)).map(b => {
       const ada = Object.keys(b.tanda).length > 0, label = labelDariBulan(b.bulan)
       return (
         <section key={b.bulan} aria-label={`Tidak dapat bertugas ${label}`} style={{ marginTop: 26 }}>
