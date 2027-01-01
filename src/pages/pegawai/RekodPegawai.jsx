@@ -12,7 +12,7 @@ import { PilNama } from "./NamaPegawai.jsx"
 import SenaraiTukar from "./SenaraiTukar.jsx"
 import UrusGanti, { BakiGanti } from "./UrusGanti.jsx"
 
-/** Peratus hadir setiap pegawai dan senarai penggantian sebulan. `kini` = { iso, minit }. `onUrus(x, cara)` membetulkan "dimaklumkan awal". Tanpa `onLaporan` = lihat sahaja (portal pengerusi). */
+/** Peratus hadir setiap pegawai dan senarai penggantian sebulan. `kini` = { iso, minit }. `onUrus(x, cara)` membetulkan "dimaklumkan awal". Tanpa `onUrus` = lihat sahaja (portal pengerusi). */
 export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRancangan, onBatalTukar, onUrus, sibuk }) {
   const { C } = useTheme()
   const tukar = gantiBerkira(data, kini), [ubah, setUbah] = useState(null)

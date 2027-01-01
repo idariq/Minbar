@@ -1,10 +1,13 @@
 import { useState } from "react"
 import { CalendarDays, ClipboardCheck, Sun, Users2, Wallet } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { useUi } from "../../context/UiContext.jsx"
+import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 import { ISI_PAPAN, PENUH_SKRIN, RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
 import { semuaSlot } from "../../biro/pegawai.js"
+import { sediaLaporanPegawai } from "../../biro/jana/laporanPegawai.js"
 import { belumNampak, labelBelum } from "../../biro/paparanAwal.js"
 import { tarikhKeISO } from "../../biro/tarikh.js"
 import { timData } from "../../biro/timPegawai.js"
@@ -12,6 +15,7 @@ import { barisNama, ikutHari, tugasSebulan } from "../../biro/tugasSaya.js"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BottomNav from "../../components/layout/BottomNav.jsx"
 import PratontonTab from "../../components/layout/PratontonTab.jsx"
+import PratontonPdf from "../../components/PratontonPdf.jsx"
 import PasangMinbar from "../../components/PasangMinbar.jsx"
 import KepalaHariIni from "../../components/ui/KepalaHariIni.jsx"
 import BarisSolat from "../../components/ui/BarisSolat.jsx"
@@ -99,7 +103,7 @@ function HariIni({ nama, token, pin, jadual, onPoster }) {
   </>
 }
 
-function Pegawai({ nama, jadual, lihat, setLihat }) {
+function Pegawai({ nama, jadual, lihat, setLihat, menjana, onLaporan }) {
   const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda } = jadual
   if (ralat) return <Ralat mesej={ralat} onCuba={cuba} />
   if (!senarai) return <SkeSenarai />
@@ -109,15 +113,24 @@ function Pegawai({ nama, jadual, lihat, setLihat }) {
     <TabBaris label="Paparan pegawai" aktif={lihat} onTukar={setLihat} style={{ margin: lihat === "papan" ? "12px 0 10px" : "12px 0 16px" }}
       tab={[{ kunci: "papan", label: "Papan" }, { kunci: "ganti", label: "Ganti" }, { kunci: "rekod", label: "Kehadiran" }]} />
     {lihat === "papan" && <NotaAwal data={bulan?.data} />}
-    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} hariIni={kini.iso} /> : lihat === "ganti" ? <SayaGanti nama={nama} isi={isi} onTanda={tanda} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} kini={kini} />}
+    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} hariIni={kini.iso} /> : lihat === "ganti" ? <SayaGanti nama={nama} isi={isi} onTanda={tanda} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} kini={kini} menjana={menjana} onLaporan={() => onLaporan(bulan)} />}
   </>
 }
 
-/** Pautan pengerusi: semua jadual, kehadiran imam dan bilal serta laporan kewangan. Poster kuliah boleh dimuat turun. Lihat sahaja kecuali "Saya ganti"; tiada pengesahan. */
+/** Pautan pengerusi: semua jadual, kehadiran imam dan bilal serta laporan kewangan. Laporan PDF dan poster kuliah boleh dimuat turun. Lihat sahaja kecuali "Saya ganti"; tiada pengesahan. */
 export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeLogMasuk }) {
   const { C } = useTheme()
   const jadual = useJadualSaya(token, pin), alat = useAlatPoster(token, pin)
   const [poster, setPoster] = useState(null) // disimpan di sini supaya kekal terbuka apabila jadual dimuat semula
+  const { notis } = useUi()
+  const [laporan, setLaporan] = useState(null), [menjana, setMenjana] = useState(false)
+  useKembaliSistem(!!laporan, () => setLaporan(null))
+  async function lihatLaporan(bulan) {
+    setMenjana(true)
+    try { setLaporan(await sediaLaporanPegawai(bulan)) }
+    catch { notis("Laporan tidak dapat disediakan. Semak talian internet, kemudian cuba lagi.") }
+    finally { setMenjana(false) }
+  }
   const onPoster = alat ? setPoster : undefined
   const [tab, setTab] = useState("hari"), [lihat, setLihat] = useState("papan") // Pegawai: "papan" | "ganti" | "rekod"
   const papan = tab === "pegawai" && lihat === "papan"
@@ -132,7 +145,7 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
           {tab === "kuliah" ? <PortalJadual token={token} pin={pin} onPoster={onPoster} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal tajuk={TAJUK.wang} onAdminLogin={onKeLogMasuk} /> : <>
             {tab === "hari" ? <KepalaHariIni iso={iso} sub={barisNama(sapaan, ["Pengerusi"])} /> : <BarTajuk tajuk={TAJUK[tab]} sub={SUB[tab]} />}
             <div style={{ position: "relative", marginTop: tab === "hari" ? -14 : 0, padding: tab === "hari" ? "0 20px 32px" : "8px 20px 32px", ...(papan && ISI_PAPAN) }}>
-              {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} onPoster={onPoster} /> : <Pegawai nama={nama} jadual={jadual} lihat={lihat} setLihat={setLihat} />}
+              {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} onPoster={onPoster} /> : <Pegawai nama={nama} jadual={jadual} lihat={lihat} setLihat={setLihat} menjana={menjana} onLaporan={lihatLaporan} />}
             </div>
           </>}
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
@@ -140,6 +153,7 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
         </div>
       </div>
       {poster && <PosterPortal token={token} pin={pin} alat={alat} pilih={poster} onTutup={() => setPoster(null)} />}
+      {laporan && <PratontonPdf dok={laporan} tajuk="Laporan imam dan bilal" onTutup={() => setLaporan(null)} />}
       <BottomNav aktif={tab} onTukar={tukar} senarai={TAB} label="Paparan pengerusi" />
     </div>
   )
