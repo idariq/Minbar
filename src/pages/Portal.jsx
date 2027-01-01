@@ -27,6 +27,9 @@ const PAPARAN = [
   { kunci: "bendahari", label: "Bendahari", ikon: Wallet },
 ]
 const kunciPin = token => `minbar_portal_pin:${token}`
+/** PIN diingat sehingga tab ditutup; sesetengah pelayar menyekat storan, jadi PIN ditanya semula. */
+const pinSimpanan = token => { try { return sessionStorage.getItem(kunciPin(token)) } catch { return null } }
+const simpanPin = (token, pin) => { try { if (pin) sessionStorage.setItem(kunciPin(token), pin); else sessionStorage.removeItem(kunciPin(token)) } catch { /* storan disekat */ } }
 
 function Skrin({ ikon: Ikon, tajuk, mesej, children }) {
   const { C } = useTheme()
@@ -81,12 +84,12 @@ export default function Portal({ token, onKeLogMasuk }) {
       if (data.status === "ok") {
         const skop = PAPARAN.filter(p => data.skop.includes(p.kunci))
         setInfo({ nama: data.nama, pegawai: data.pegawai || null, paparan: skop }); setTab(skop[0]?.kunci || null); setPinSah(nilaiPin || null)
-        if (nilaiPin) sessionStorage.setItem(kunciPin(token), nilaiPin)
+        if (nilaiPin) simpanPin(token, nilaiPin)
         ingatPautan(token)
         setFasa("ok")
       } else if (data.status === "perlu_pin" || data.status === "pin_salah") {
         if (data.status === "pin_salah") setRalatPin("PIN salah. Cuba lagi.")
-        if (daripadaSimpanan) sessionStorage.removeItem(kunciPin(token))
+        if (daripadaSimpanan) simpanPin(token, null)
         setFasa("pin")
       } else if (data.status === "terkunci") { setFasa("terkunci") }
       else setFasa("tidak_sah")
@@ -100,7 +103,7 @@ export default function Portal({ token, onKeLogMasuk }) {
   }, [semak])
 
   useEffect(() => {
-    const simpan = sessionStorage.getItem(kunciPin(token))
+    const simpan = pinSimpanan(token)
     const t = setTimeout(() => semak(simpan || null, !!simpan), 0)
     return () => clearTimeout(t)
   }, [token, semak])
