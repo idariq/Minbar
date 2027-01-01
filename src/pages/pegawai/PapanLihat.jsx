@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react"
-import { Maximize2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { janaPapanPegawai, letakHari, ukuran } from "../../biro/jana/papanPegawai.js"
 import { PERANAN, WARNA_PAPAN, diganti, kuota, semuaSlot, warnaMagnet } from "../../biro/pegawai.js"
 import { timData } from "../../biro/timPegawai.js"
 
 const LEKAT = -12 // tepi kosong gambar disorok semasa ditatal, supaya lajur waktu rapat ke tepi skrin
+const TEMPOH_PETUNJUK = 3500 // ms
 const TINGGI = 770, TINGGI_SATU = 664 // nama dalam papan kekal boleh dibaca; selebihnya ditatal. Satu bahagian: tulisannya lebih besar dalam gambar, jadi lebih banyak hari kelihatan
 
 /** Warna dan bilangan waktu setiap pegawai, seringkas mungkin supaya papan mendapat ruang. Kekal di bawah papan, tidak ikut tatal. Di sebelahnya, butang untuk membuka papan penuh. */
@@ -33,11 +34,12 @@ function PetunjukWarna({ data, hanya, onBesarkan, sibuk }) {
   )
 }
 
-/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret pada papan hanya menggerakkan papan, tidak menukar tab. `onBesarkan` = buka papan penuh (muat turun dan kongsi) melalui butang di sebelah petunjuk warna, bukan dengan menekan papan.
+/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret menggerakkan papan; di hujung papan, petunjuk "Leret sekali lagi" muncul sebentar dan leret berikutnya menukar tab. `onBesarkan` = buka papan penuh (muat turun dan kongsi) melalui butang di sebelah petunjuk warna, bukan dengan menekan papan.
  *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). `kad` = sebagai kad dalam halaman yang ditatal (pautan peribadi). */
 export default function PapanLihat({ data, bulan, hariIni, hanya, kad, onBesarkan, sibuk }) {
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
+  const [hujung, setHujung] = useState(0) // 1 | -1 = petunjuk menukar tab sedang kelihatan di sebelah itu
   const bekas = useRef(null), url = hasil?.url
   const tinggi = hanya ? TINGGI_SATU : TINGGI, U = ukuran(hanya), SKALA = tinggi / U.T
 
@@ -54,6 +56,15 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, kad, onBesarka
     el.scrollTop = (hari.y - (u.kepala + u.atas) / 2) * skala - el.clientHeight / 2
   }, [url, bulan, hariIni, hanya])
 
+  useEffect(() => {
+    const el = bekas.current
+    if (!url || !el) return undefined
+    let masa
+    const tunjuk = e => { clearTimeout(masa); setHujung(e.detail); masa = setTimeout(() => setHujung(0), TEMPOH_PETUNJUK) }
+    el.addEventListener("leret-hujung", tunjuk)
+    return () => { clearTimeout(masa); el.removeEventListener("leret-hujung", tunjuk) }
+  }, [url])
+
   if (!url) return <p role={hasil?.gagal ? "alert" : "status"} style={{ flex: 1, margin: 0, padding: "40px 28px", textAlign: "center", fontSize: 16, lineHeight: 1.5, color: C.txtMuted }}>{hasil?.gagal ? "Papan tidak dapat dipaparkan. Semak sambungan internet, kemudian buka semula." : "Menyediakan papan…"}</p>
   const keping = (x, y, l, t) => ({ position: "absolute", left: x * SKALA, top: (y - U.kepala) * SKALA, width: l * SKALA, height: t * SKALA, overflow: "hidden", background: "white" })
   const gambar = (x, y) => ({ position: "absolute", left: -x * SKALA, top: -y * SKALA, height: tinggi, maxWidth: "none", display: "block" })
@@ -62,7 +73,14 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, kad, onBesarka
     <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", padding: "2px 0 0 2px", background: "white", ...(!kad && { borderTop: `1px solid ${C.border}` }) }}>
       {/* Tepi putih nipis menutup baki satu piksel apabila kedudukan tatal bukan nombor bulat */}
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none", borderTop: "4px solid white", borderLeft: "4px solid white" }} />
-      <div ref={bekas} data-tiada-leret className={kad ? undefined : "papan-lihat"} role="region" aria-label="Papan sebulan" tabIndex={0} style={{ flex: 1, minWidth: 0, overflow: "auto", overscrollBehavior: kad ? "contain auto" : "contain", background: "white" }}>
+      <div role="status" style={{ position: "absolute", zIndex: 4, top: "50%", [hujung < 0 ? "left" : "right"]: 10, transform: "translateY(-50%)", pointerEvents: "none" }}>
+        {hujung !== 0 && <span style={{ display: "flex", alignItems: "center", gap: 6, padding: hujung < 0 ? "10px 18px 10px 10px" : "10px 10px 10px 18px", borderRadius: 24, background: "rgba(30,58,95,0.94)", color: "white", fontSize: 16, lineHeight: 1.35, fontWeight: "600", boxShadow: "0 4px 14px rgba(0,0,0,0.25)", animation: "ayat-masuk .2s ease-out" }}>
+          {hujung < 0 && <ChevronLeft size={24} aria-hidden="true" />}
+          <span>Leret sekali lagi<br />untuk tukar tab</span>
+          {hujung > 0 && <ChevronRight size={24} aria-hidden="true" />}
+        </span>}
+      </div>
+      <div ref={bekas} data-leret-hujung={hujung || ""} className={kad ? undefined : "papan-lihat"} role="region" aria-label="Papan sebulan" tabIndex={0} style={{ flex: 1, minWidth: 0, overflow: "auto", overscrollBehavior: kad ? "auto" : "contain", background: "white" }}>
         <div style={{ position: "relative", width: L * SKALA, height: (tamat - kepala) * SKALA, margin: "0 auto" }}>
           {/* Salinan lajur waktu dan baris hari yang melekat pada tepi */}
           <div aria-hidden="true" style={{ position: "sticky", top: 0, height: 0, zIndex: 2, pointerEvents: "none" }}>
