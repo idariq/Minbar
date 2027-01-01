@@ -25,8 +25,8 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
           <div key={x.nama} style={{ minHeight: 60, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
             <PilNama nama={x.nama} peranan={l} tim={data.tim} style={{ flex: "0 0 104px" }} />
             <span style={{ flex: 1, minWidth: 0, ...kecil }}>
-              {x.waktu > 0 && <span style={{ display: "block" }}>{x.tiba ? `${x.hadir} daripada ${x.tiba} waktu` : "Belum bermula"}</span>}
-              {x.waktu > x.tiba && <span style={{ display: "block" }}>Sebulan: {x.waktu} waktu</span>}
+              {x.waktu > 0 && <span style={{ display: "block" }}>{x.hadir} daripada {x.waktu} waktu</span>}
+              {x.tidak > 0 && <span style={{ display: "block", color: C.danger }}>Tidak hadir {x.tidak} waktu</span>}
               {x.menggantikan > 0 && <span style={{ display: "block" }}>Menggantikan {x.menggantikan} waktu</span>}
             </span>
             {x.peratus !== null && <strong style={{ fontSize: 19, fontWeight: "800" }}>{x.peratus}%</strong>}
@@ -34,7 +34,7 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
         ))}</Kumpulan>
       </section>
     ))}
-    <p style={{ ...kecil, margin: "12px 2px 0" }}>Dikira setakat waktu solat yang sudah masuk. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir.</p>
+    <p style={{ ...kecil, margin: "12px 2px 0" }}>Peratus dikira daripada giliran sebulan, jadi ia naik setiap kali pegawai bertugas. Waktu solat yang belum masuk tidak dikira tidak hadir. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir.</p>
     <BakiGanti senarai={tukar} />
     <h2 style={tajuk}>Rekod penggantian</h2>
     {tukar.length === 0 ? <p style={{ ...kecil, margin: "0 2px" }}>Belum ada penggantian.</p> : (

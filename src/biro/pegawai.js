@@ -109,8 +109,9 @@ export const senaraiGanti = data => semuaSlot(data).flatMap(s => PERANAN.filter(
 export const sudahTiba = (slot, kini) => slot.tarikh < kini.iso || (slot.tarikh === kini.iso && waktuSolatMuar(kini.iso)[slot.waktu] <= kini.minit)
 
 /** Prestasi setiap pegawai, ikut kiraan e-Jadual: waktu yang sudah diganti balik kepada penggantinya
- *  dalam bulan sama tidak dikira tidak hadir; yang dibayar tetap dikira tidak hadir. Hanya waktu yang azannya sudah masuk pada `kini` dikira:
- *  `waktu` = rancangan sebulan, `tiba` = yang sudah tiba, `hadir` daripada `tiba`; `peratus` null jika belum ada yang tiba. */
+ *  dalam bulan sama tidak dikira tidak hadir; yang dibayar tetap dikira tidak hadir. Hanya waktu yang azannya sudah masuk pada `kini` dikira hadir atau tidak:
+ *  `waktu` = rancangan sebulan, `tiba` = yang sudah tiba, `hadir` dan `tidak` = jumlahnya `tiba`;
+ *  `peratus` = hadir daripada rancangan SEBULAN (meningkat sehingga akhir bulan), null jika tiada giliran. */
 export function prestasi(data, peranan, kini) {
   const semua = semuaSlot(data), asal = `${peranan}Asal`
   const rancang = kira(semua, s => s[asal]), berlalu = kira(semua.filter(s => sudahTiba(s, kini)), s => s[asal])
@@ -118,7 +119,7 @@ export function prestasi(data, peranan, kini) {
   const nama = [...new Set([...giliran(timData(data), peranan), ...Object.keys(rancang), ...tukar.map(x => x.pengganti)])]
   return nama.map(n => {
     const tidak = tukar.filter(x => x.asal === n && x.kira === "tidak").length, waktu = rancang[n] || 0, tiba = berlalu[n] || 0
-    return { nama: n, waktu, tiba, hadir: tiba - tidak, menggantikan: tukar.filter(x => x.pengganti === n).length, peratus: tiba ? Math.round(1000 * (tiba - tidak) / tiba) / 10 : null }
+    return { nama: n, waktu, tiba, hadir: tiba - tidak, tidak, menggantikan: tukar.filter(x => x.pengganti === n).length, peratus: waktu ? Math.round(1000 * (tiba - tidak) / waktu) / 10 : null }
   })
 }
 
