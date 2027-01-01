@@ -1,7 +1,7 @@
 import { supabase } from "../supabase.js"
 
-/** Kecilkan gambar dalam telefon dan muat naik ke storan. `lutsinar` = kekalkan latar lutsinar (gambar orang). Pulangkan URL awam. */
-export async function muatNaikGambar(file, laluan, { maks, lutsinar = false }) {
+/** Kecilkan gambar dalam telefon kepada paling panjang `maks` px. `lutsinar` = kekalkan latar lutsinar. Pulangkan Blob PNG atau JPEG. */
+export async function kecilkanGambar(file, { maks, lutsinar = false }) {
   const url = URL.createObjectURL(file)
   try {
     const img = new Image()
@@ -15,9 +15,15 @@ export async function muatNaikGambar(file, laluan, { maks, lutsinar = false }) {
     ctx.drawImage(img, 0, 0, c.width, c.height)
     const data = await new Promise(r => c.toBlob(r, png ? "image/png" : "image/jpeg", 0.9))
     if (!data) throw new Error("Gambar ini tidak dapat dibaca.")
-    const fail = `${laluan}.${png ? "png" : "jpg"}`, storan = supabase.storage.from("penceramah")
-    const { error } = await storan.upload(fail, data, { upsert: true, contentType: data.type })
-    if (error) throw new Error("Gambar tidak dapat dimuat naik. Semak sambungan internet, kemudian cuba lagi.")
-    return `${storan.getPublicUrl(fail).data.publicUrl}?t=${Date.now()}`
+    return data
   } finally { URL.revokeObjectURL(url) }
+}
+
+/** Kecilkan gambar dan muat naik ke storan awam. `lutsinar` untuk gambar orang. Pulangkan URL awam. */
+export async function muatNaikGambar(file, laluan, pilihan) {
+  const data = await kecilkanGambar(file, pilihan)
+  const fail = `${laluan}.${data.type === "image/png" ? "png" : "jpg"}`, storan = supabase.storage.from("penceramah")
+  const { error } = await storan.upload(fail, data, { upsert: true, contentType: data.type })
+  if (error) throw new Error("Gambar tidak dapat dimuat naik. Semak sambungan internet, kemudian cuba lagi.")
+  return `${storan.getPublicUrl(fail).data.publicUrl}?t=${Date.now()}`
 }

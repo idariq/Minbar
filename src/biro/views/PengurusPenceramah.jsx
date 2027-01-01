@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Plus, Search, Trash2, Upload, X } from "lucide-react"
+import { Banknote, Plus, Search, Trash2, Upload, X } from "lucide-react"
 import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { Baris, BarisPilih, Tanda } from "../../components/ui/Borang.jsx"
@@ -7,6 +7,7 @@ import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import Medan from "../../components/ui/Medan.jsx"
+import BayaranPenceramah from "./BayaranPenceramah.jsx"
 import Muka from "./Muka.jsx"
 import { PENCERAMAH_SEDIA_ADA } from "../konstanta.js"
 import { kitabTeks, pilihanRujukan } from "../program.js"
@@ -18,7 +19,7 @@ const draf = p => ({ id: p.id, nama: p.nama, gambar_url: p.gambar_url || "", no_
 function BorangPenceramah({ addPgKitab, addPgList, editPenceramah: e, editPgKitab, editPgList, gambarUploadLoading, handleGambarUpload, kemasKiniPenceramah, padamPenceramah, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, setEditPenceramah, togolPenceramah }) {
   const { C } = useTheme()
   const [asal] = useState(() => JSON.stringify(e))
-  const [menyimpan, setMenyimpan] = useState(false)
+  const [menyimpan, setMenyimpan] = useState(false), [bayaran, setBayaran] = useState(false)
   const rekod = semPenceramah.find(p => p.id === e.id)
   const ubah = patch => setEditPenceramah(p => ({ ...p, ...patch }))
   const buang = (label, klik) => <button type="button" aria-label={label} onClick={klik} style={{ width: 46, height: 50, marginRight: -10, border: "none", background: "none", color: C.danger, cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}><X size={22} aria-hidden="true" /></button>
@@ -33,7 +34,7 @@ function BorangPenceramah({ addPgKitab, addPgList, editPenceramah: e, editPgKita
     try { await kemasKiniPenceramah(e.id, { nama: e.nama.trim(), pengisian_list: e.pengisian_list, gambar_url: e.gambar_url || null, no_tel: e.no_tel || null }) } finally { setMenyimpan(false) }
   }
   async function padam() {
-    if (await sahkan({ tajuk: "Padam penceramah?", mesej: `${e.nama} akan dibuang daripada senarai.`, labelYa: "Padam", bahaya: true })) padamPenceramah(e.id)
+    if (await sahkan({ tajuk: "Padam penceramah?", mesej: `${e.nama} akan dibuang daripada senarai, termasuk maklumat bayarannya.`, labelYa: "Padam", bahaya: true })) padamPenceramah(e.id)
   }
 
   return (
@@ -50,6 +51,7 @@ function BorangPenceramah({ addPgKitab, addPgList, editPenceramah: e, editPgKita
       </div>
       <Medan label="Nama" jarak={0} value={e.nama} onChange={ev => ubah({ nama: ev.target.value })} />
       <Medan label="Nombor telefon" jarak={0} type="tel" inputMode="tel" value={e.no_tel} placeholder="cth: 0123456789" onChange={ev => ubah({ no_tel: ev.target.value })} />
+      <Butang varian="sekunder" ikon={Banknote} onClick={() => setBayaran(true)} style={{ color: C.navyTxt }}>Maklumat bayaran</Butang>
 
       {e.pengisian_list.map((item, idx) => (
         <div key={idx} style={{ borderTop: `1px solid ${C.border}`, paddingTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -74,6 +76,7 @@ function BorangPenceramah({ addPgKitab, addPgList, editPenceramah: e, editPgKita
       <Tanda label="Aktif (boleh dipilih dalam jadual)" nilai={rekod?.aktif} onUbah={() => togolPenceramah(e.id, rekod?.aktif)} />
       <Butang disabled={menyimpan || !e.nama?.trim()} onClick={simpan}>{menyimpan ? "Menyimpan…" : "Simpan"}</Butang>
       <Butang varian="hantu" ikon={Trash2} onClick={padam} style={{ color: C.danger, fontSize: 15 }}>Padam penceramah</Butang>
+      {bayaran && <BayaranPenceramah penceramah={rekod || e} onTutup={() => setBayaran(false)} />}
     </Helaian>
   )
 }
