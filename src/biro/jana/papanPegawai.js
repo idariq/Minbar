@@ -60,7 +60,11 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   lukisLogo(ctx, logo, TEPI, KEPALA / 2 + 6, 44)
   tulis(`${tajuk} ${label}`, TEPI + 112, 66, 800, 54, TINTA)
   tulis(masjid, TEPI + 112, 106, 600, 30, KELABU)
-  if (draf || data.awal) { kotak(L - TEPI - 300, 28, 300, 72, "#fff3cd", "#8a5a00", 3, 36); tulis(data.awal ? "Belum dikunci" : "Belum muktamad", L - TEPI - 150, 75, 800, 32, "#6b4500", "center") }
+  if (draf || data.awal) {
+    // Di sebelah tajuk: sudut kanan atas dibiarkan kosong untuk butang Tutup dalam pratonton
+    ctx.font = `800 54px ${FON}`; const bx = TEPI + 112 + ctx.measureText(`${tajuk} ${label}`).width + 36
+    kotak(bx, 24, 300, 64, "#fff3cd", "#8a5a00", 3, 32); tulis(data.awal ? "Belum dikunci" : "Belum muktamad", bx + 150, 67, 800, 32, "#6b4500", "center")
+  }
 
   const gx = TEPI + LAJUR_WAKTU, lajur = (L - TEPI - gx) / 7, gy = KEPALA + (satu ? BAR_SATU : BAR_HARI)
   const minggu = barisPapan(bulan), baris = (T - gy - KAKI) / minggu.length, tarikhT = 46, petak = (baris - tarikhT - 10) / 5
@@ -121,10 +125,10 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   return canvas
 }
 
-/** Gambar papan untuk pratonton, muat turun dan kongsi. */
+/** Gambar papan untuk pratonton, muat turun dan kongsi. `potongKaki` = bahagian bawah (baris kiraan) yang tidak dipaparkan dalam pratonton; draf memerlukan petunjuk di situ. */
 export async function janaPapanPegawai(butiran) {
   const canvas = await lukisPapan(butiran), label = labelBulan(butiran.bulan), nama = tajukPapan(butiran.hanya)
-  return { dataUrl: canvas.toDataURL("image/png"), filename: `${nama} ${label}.png`, tajuk: `${nama[0]}${nama.slice(1).toLowerCase()} ${label}`, lebar: true }
+  return { dataUrl: canvas.toDataURL("image/png"), filename: `${nama} ${label}.png`, tajuk: `${nama[0]}${nama.slice(1).toLowerCase()} ${label}`, lebar: true, potongKaki: butiran.draf ? 0 : (KAKI - 14) / T }
 }
 
 /** Papan yang sama sebagai PDF A4 melintang satu helai. `dijana` = ayat tarikh dan masa di bawah papan, supaya salinan lama mudah dikenali. */
