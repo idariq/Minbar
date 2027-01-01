@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { FileText } from "lucide-react"
+import { FileText, History } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { ayatUrusan, bolehUrus } from "../../biro/urusGanti.js"
 import { PERANAN, gantiBerkira, namaPengganti, prestasi } from "../../biro/pegawai.js"
@@ -13,7 +13,7 @@ import SenaraiTukar from "./SenaraiTukar.jsx"
 import UrusGanti, { BakiGanti } from "./UrusGanti.jsx"
 
 /** Peratus hadir setiap pegawai dan senarai penggantian sebulan. `kini` = { iso, minit }. `onUrus(x, cara)` membetulkan "dimaklumkan awal". Tanpa `onUrus` = lihat sahaja (portal pengerusi). */
-export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRancangan, onBatalTukar, onUrus, sibuk }) {
+export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRancangan, onBatalTukar, onUrus, onLog, sibuk }) {
   const { C } = useTheme()
   const tukar = gantiBerkira(data, kini), [ubah, setUbah] = useState(null)
   const tajuk = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "20px 0 8px" }
@@ -61,6 +61,7 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
     </>}
     {ubah && <UrusGanti x={ubah} onSimpan={cara => onUrus(ubah, cara)} onTutup={() => setUbah(null)} />}
     {onLaporan && <Butang ikon={FileText} disabled={menjana} onClick={onLaporan} style={{ marginTop: 26 }}>{menjana ? "Sedang disediakan…" : "Laporan pegawai"}</Butang>}
+    {onLog && <Butang varian="sekunder" ikon={History} onClick={onLog} style={{ marginTop: 10 }}>Log perubahan</Butang>}
     {onBukaRancangan && <Butang varian="sekunder" onClick={onBukaRancangan} style={{ marginTop: 10 }}>Buka semula rancangan</Butang>}
   </>
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CalendarDays, ChevronRight, Image, Plus, Settings, UserX, Wallet } from "lucide-react"
+import { CalendarDays, ChevronRight, History, Image, Plus, Settings, UserX, Wallet } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { ubahBulan } from "../simpanBulan.js"
 import { Kumpulan, LencanaWaktu, PetakIkon } from "../components/ui/Kumpulan.jsx"
@@ -24,6 +24,8 @@ import { gambarSlot } from "../biro/programBesar.js"
 import { pilihanProgramGanti } from "../biro/program.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { sekarangMalaysia, sudahBerlangsung } from "../biro/waktuSolat.js"
+import { bilLogBaharu } from "../biro/logPegawai.js"
+import LogPerubahan from "./pegawai/LogPerubahan.jsx"
 import { timData } from "../biro/timPegawai.js"
 import { NamaSlot } from "./pegawai/NamaPegawai.jsx"
 import { pegawaiHariIni, perluPenceramah, ringkasWang, susunHariIni } from "../biro/ringkasan.js"
@@ -53,6 +55,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   const [pilih, setPilih] = useState(null) // { rekodId, slotId } slot dalam helaian
   const [poster, setPoster] = useState(null)
   const [menjana, setMenjana] = useState(false)
+  const [bilLog, setBilLog] = useState(0), [bukaLog, setBukaLog] = useState(false) // perubahan jadual oleh pegawai yang belum dilihat
   const antri = useRef(Promise.resolve()) // simpanan dibuat satu demi satu ikut turutan ketukan
   const tertunggak = useRef(0)
 
@@ -62,12 +65,13 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   const muatData = useCallback(async () => {
     const k = sekarangMalaysia()
     const bulanIni = k.iso.slice(0, 7), bulanEsok = tambahHari(k.iso, 1).slice(0, 7), bulanSemalam = tambahHari(k.iso, -1).slice(0, 7)
-    const [b, g, p, m, pr] = await Promise.all([
+    const [b, g, p, m, pr, log] = await Promise.all([
       supabase.from("biro_bulan").select("id,bulan,label,data").lte("bulan", bulanEsok).order("bulan", { ascending: false }).limit(3),
       supabase.from("biro_penceramah").select("*").order("nama"),
       supabase.from("pegawai_bulan").select("data").eq("bulan", bulanIni).maybeSingle(),
       muatMasa(),
       supabase.from("biro_senarai").select("jenis,nilai").eq("jenis", "program").order("nilai"),
+      bilLogBaharu().catch(() => 0),
     ])
     const guru = g.data || []
     const guruAktif = guru.filter(x => x.aktif)
@@ -79,11 +83,11 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
       const h = await ubahBulan("biro_bulan", r.id, tandaAuto(r))
       if (h.ok) r.data = h.rekod.data
     }
-    return { k, m, program: (pr.data || []).filter(x => x.jenis === "program").map(x => x.nilai), guru, senarai, pegawai: p.data ? { waktu: pegawaiHariIni(p.data.data, k.iso), tim: timData(p.data.data) } : null, ralat: (b.error || g.error || p.error)?.message || "" }
+    return { k, m, log, program: (pr.data || []).filter(x => x.jenis === "program").map(x => x.nilai), guru, senarai, pegawai: p.data ? { waktu: pegawaiHariIni(p.data.data, k.iso), tim: timData(p.data.data) } : null, ralat: (b.error || g.error || p.error)?.message || "" }
   }, [])
 
   const terapkan = useCallback(h => {
-    setKini(h.k); setMasa(h.m); setSenaraiProgram(h.program); setPenceramah(h.guru); setBulanList(h.senarai); setPegawai(h.pegawai); setRalat(h.ralat); setMuat(false)
+    setKini(h.k); setBilLog(h.log); setMasa(h.m); setSenaraiProgram(h.program); setPenceramah(h.guru); setBulanList(h.senarai); setPegawai(h.pegawai); setRalat(h.ralat); setMuat(false)
   }, [])
 
   // Muat pada mulanya, dan semula bila aplikasi dibuka kembali (tarikh mungkin sudah bertukar)
@@ -220,6 +224,14 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
             </section>
           )}
 
+          {bilLog > 0 && <Kumpulan>
+            <button type="button" aria-haspopup="dialog" onClick={() => setBukaLog(true)} style={barisWang}>
+              <PetakIkon ikon={History} rona="ungu" />
+              <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: "700" }}>{bilLog > 99 ? "Lebih 99" : bilLog} perubahan baharu oleh pegawai</span><span style={{ fontSize: 14, color: C.txtMuted }}>Jadual imam dan bilal</span></span>
+              <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
+            </button>
+          </Kumpulan>}
+
           {senarai("Hari ini", hariIni)}
           {senarai("Semalam", semalam, "Tekan jika tidak hadir")}
           {senarai("Esok", esok)}
@@ -284,6 +296,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           onUbah={() => bukaBulan(pilih.rekodId, { slotId: pilih.slotId })}
           onTutup={() => setPilih(null)} />
       )}
+      {bukaLog && <LogPerubahan onTutup={() => { setBukaLog(false); setBilLog(0) }} />}
       <PosterProgram poster={poster} onTutup={() => setPoster(null)} />
       </div>
     </div>
