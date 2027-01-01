@@ -19,14 +19,14 @@ const nota = { margin: 0, padding: "10px 12px", borderRadius: 14, fontSize: 16, 
 export const TANYA_BUANG = { tajuk: "Buang perubahan ini?", mesej: "Perubahan ini belum disimpan.", labelYa: "Buang", labelBatal: "Teruskan", bahaya: true }
 
 /** Menukar tugas `nama` pada `tarikh` dengan hari seorang rakan: pilih rakan dan harinya pada kalendar kecil, kemudian dua hari bersebelahan selepas bertukar.
- *  Digunakan oleh biro (UbahTugas) dan pegawai sendiri (TukarTugas, `anda`). `kini` = had waktu pegawai: waktu yang sudah masuk tidak boleh ditukar.
+ *  Digunakan oleh biro (UbahTugas) dan pegawai sendiri (TukarTugas; `anda` = namanya). `tetap` = rakan sudah diketahui, jadi terus memilih harinya. `kini` = had waktu pegawai: waktu yang sudah masuk tidak boleh ditukar.
  *  `onHantar({ a, b, slotA, slotB })`. `children` di atas senarai rakan. `onKembali` = langkah sebelum ini, jika ada. */
-export default function RuangTukar({ data, peranan: p, nama: a, anda, tarikh, kini, atas, tajuk, sibuk, ralat, mati, labelHantar, onHantar, onKembali, onTutup, children }) {
+export default function RuangTukar({ data, peranan: p, nama: a, anda, tetap, tarikh, kini, atas, tajuk, sibuk, ralat, mati, labelHantar, onHantar, onKembali, onTutup, children }) {
   const { C } = useTheme()
   const { sahkan } = useUi()
   const tim = timData(data)
   const [rakan, setB] = useState([]), [hariB, setHariB] = useState("")
-  const b = rakan[0] === p ? rakan[1] : "" // peranan ditukar = pilih rakan semula
+  const b = tetap || (rakan[0] === p ? rakan[1] : "") // peranan ditukar = pilih rakan semula
   const [pilih, setPilih] = useState([[], []]) // waktu yang ditukar: [hari a, hari b]
 
   async function tutup() {
@@ -47,12 +47,12 @@ export default function RuangTukar({ data, peranan: p, nama: a, anda, tarikh, ki
   if (!hariB) {
     const sebulan = [...new Set(semuaSlot(data).map(s => s.tarikh))].sort(), kosong = new Date(`${sebulan[0]}T00:00:00`).getDay()
     return (
-      <Helaian atas={atas} tajuk={tajuk} sub={`${anda ? "Anda" : a} bertukar dengan siapa?`} onTutup={tutup}>
+      <Helaian atas={atas} tajuk={tajuk} sub={tetap ? undefined : `${anda === a ? "Anda" : a} bertukar dengan siapa?`} onTutup={tutup}>
         {children}
-        <PilihNama tanpaLain label="Bertukar dengan" peranan={p} tim={tim} senarai={giliran(tim, p).filter(n => n !== a)} nilai={b} onPilih={x => setB([p, x])} />
+        {!tetap && <PilihNama tanpaLain label="Bertukar dengan" peranan={p} tim={tim} senarai={giliran(tim, p).filter(n => n !== a)} nilai={b} onPilih={x => setB([p, x])} />}
         {b && !senaraiB.length && <p role="status" style={{ margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}>{b} tiada hari yang boleh ditukar dalam bulan ini.</p>}
         {senaraiB.length > 0 && <div>
-          <h3 style={{ margin: "0 0 6px", fontSize: 16, lineHeight: 1.4, fontWeight: "700" }}>Pilih hari {b}</h3>
+          <h3 style={{ margin: "0 0 6px", fontSize: 16, lineHeight: 1.4, fontWeight: "700" }}>{anda === b ? `Pilih hari anda untuk diberi kepada ${a}` : `Pilih hari ${b}`}</h3>
           <div role="group" aria-label={`Hari ${b}`} style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", margin: "0 -6px", textAlign: "center" }}>
             {SINGKAT.map(h => <span key={h} aria-hidden="true" style={{ fontSize: 14, fontWeight: "600", color: C.txtMuted, paddingBottom: 2 }}>{h}</span>)}
             {Array.from({ length: kosong }, (_, i) => <span key={i} />)}
@@ -79,7 +79,7 @@ export default function RuangTukar({ data, peranan: p, nama: a, anda, tarikh, ki
   const setAda = (pasang, hidup) => setPilih(x => x.map((ids, i) => { const s = pasang[i]; return !s ? ids : hidup ? [...new Set([...ids, s.id])] : ids.filter(z => z !== s.id) }))
   const tukar = { a, b, slotA: pilih[0], slotB: pilih[1] }, tindih = tukarBertindih(data, { peranan: p, ...tukar })
   return (
-    <Helaian atas={`${tajuk} · ${Object.fromEntries(PERANAN)[p]}`} tajuk={`${anda ? "Anda" : a} dan ${b}`} sub="Jadual selepas bertukar. Tekan ⇄ jika satu waktu tidak ditukar." onTutup={tutup}>
+    <Helaian atas={`${tajuk} · ${Object.fromEntries(PERANAN)[p]}`} tajuk={anda ? `Anda dan ${anda === a ? b : a}` : `${a} dan ${b}`} sub="Jadual selepas bertukar. Tekan ⇄ jika satu waktu tidak ditukar." onTutup={tutup}>
       <div style={{ display: "grid", gridTemplateColumns: "62px 1fr 44px 1fr", gap: "6px 3px", alignItems: "center" }}>
         <span />
         {lajur.map(([t], i) => [i > 0 && <span key="r" />, <strong key={t + i} style={{ textAlign: "center", fontSize: 16, lineHeight: 1.25 }}>{hariDari(t)}<br /><span style={{ fontSize: 19 }}>{+t.slice(8)}</span></strong>])}
