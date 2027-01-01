@@ -70,10 +70,11 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
 
   const gx = TEPI + LAJUR_WAKTU, lajur = (L - TEPI - gx) / 7, gy = KEPALA + (satu ? BAR_SATU : BAR_HARI)
   const minggu = barisPapan(bulan), baris = (T - gy - KAKI) / minggu.length, tarikhT = 46, petak = (baris - tarikhT - 10) / 5
+  const letakKini = letakHari(bulan, hariIni, hanya), lajurKini = letakKini ? Math.floor((letakKini.x - gx) / lajur) : -1
   HARI.forEach((h, i) => {
-    const x = gx + i * lajur
-    kotak(x + 6, KEPALA, lajur - 12, 40, WARNA_PAPAN.hari)
-    tulis(h, x + lajur / 2, KEPALA + 31, 800, 30, TINTA, "center")
+    const x = gx + i * lajur, kini = i === lajurKini
+    kotak(x + 6, KEPALA, lajur - 12, 40, kini ? WARNA_PAPAN.kini : WARNA_PAPAN.hari)
+    tulis(h, x + lajur / 2, KEPALA + 31, 800, 30, kini ? "#ffffff" : TINTA, "center")
     if (!satu) peranan.forEach(([, l], k) => tulis(l, x + lajur * (k ? 0.75 : 0.25), KEPALA + 68, 700, 24, KELABU, "center"))
   })
 
@@ -108,6 +109,8 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   gayaGaris()
   for (let i = 0; i <= 7; i++) { ctx.beginPath(); ctx.moveTo(gx + i * lajur, gy); ctx.lineTo(gx + i * lajur, T - KAKI); ctx.stroke() }
   ctx.beginPath(); ctx.moveTo(TEPI, T - KAKI); ctx.lineTo(L - TEPI, T - KAKI); ctx.stroke()
+  // Hari ini: bingkai tebal mengelilingi seluruh petak hari, di atas garisan papan dan di luar nama
+  if (letakKini) { ctx.strokeStyle = WARNA_PAPAN.kini; ctx.lineWidth = 11; ctx.beginPath(); ctx.roundRect(letakKini.x - lajur / 2, letakKini.y - baris / 2, lajur, baris, 14); ctx.stroke() }
 
   // Kaki: bilangan waktu setiap orang (dibanding dengan papan) dan petunjuk bingkai
   let x = TEPI; const ky = T - KAKI + 28
@@ -133,6 +136,12 @@ export async function janaPapanPegawai(butiran) {
   const canvas = await lukisPapan(butiran), label = labelBulan(butiran.bulan), nama = tajukPapan(butiran.hanya), u = ukuran(butiran.hanya)
   return { dataUrl: canvas.toDataURL("image/png"), filename: `${nama} ${label}.png`, tajuk: `${nama[0]}${nama.slice(1).toLowerCase()} ${label}`, lebar: true, potongKaki: butiran.draf ? 0 : (KAKI - 14) / T,
     nisbah: L / T, lekat: { kiri: (u.kiri + 1) / L, atas: u.kepala / T, bawah: 1 - (u.bawah + 1) / T } }
+}
+
+/** Papan yang dibesarkan: `paparan` = gambar bertanda hari ini untuk skrin, dibuka pada hari itu (`tengah` = pecahan lebar). Gambar yang dimuat turun atau dikongsi kekal tanpa tanda, kerana ia dilihat pada hari lain. */
+export async function janaPapanBesar({ hariIni, ...butiran }) {
+  const bersih = await janaPapanPegawai(butiran), letak = letakHari(butiran.bulan, hariIni, butiran.hanya)
+  return letak ? { ...bersih, paparan: (await lukisPapan({ ...butiran, hariIni })).toDataURL("image/png"), tengah: letak.x / L } : bersih
 }
 
 /** Papan yang sama sebagai PDF A4 melintang satu helai. `dijana` = ayat tarikh dan masa di bawah papan, supaya salinan lama mudah dikenali. */
