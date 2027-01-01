@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react"
 import { Download, FileText } from "lucide-react"
 import { muatTurun } from "../../muatTurun.js"
+import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { janaPdfPapan } from "../../biro/jana/papanPegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import { jam12, sekarangMalaysia } from "../../biro/waktuSolat.js"
 import Butang from "../../components/ui/Butang.jsx"
 
-/** Kongsi papan sebulan sebagai PDF melalui menu kongsi telefon; dimuat turun jika peranti tidak menyokongnya.
+/** Butang dalam papan yang dibesarkan: kongsi papan sebulan sebagai PDF melalui menu kongsi telefon; dimuat turun jika peranti tidak menyokongnya.
  *  PDF disediakan lebih awal kerana telefon hanya membuka menu kongsi serta-merta selepas ditekan. */
 export default function KongsiPdf({ bulan, hanya }) {
+  const { C } = useTheme()
   const { notis } = useUi()
   const [siap, setSiap] = useState(null) // { bulan, hanya, fail } atau { bulan, hanya, gagal }
   const [cuba, setCuba] = useState(0)
@@ -37,5 +39,5 @@ export default function KongsiPdf({ bulan, hanya }) {
     }
   }
   const teks = !kini ? "Menyediakan PDF…" : kini.gagal ? "PDF gagal. Cuba lagi" : boleh ? "Kongsi PDF" : "Muat turun PDF"
-  return <Butang varian="sekunder" ikon={fail && !boleh ? Download : FileText} disabled={!kini} onClick={tekan} style={{ marginTop: 10 }}>{teks}</Butang>
+  return <Butang ikon={fail && !boleh ? Download : FileText} disabled={!kini} onClick={tekan} style={{ flex: 1.5, minHeight: 52, background: C.hijauPadat, color: "white" }}>{teks}</Butang>
 }

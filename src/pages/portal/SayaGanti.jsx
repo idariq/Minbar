@@ -10,6 +10,7 @@ import { PESAN_LIHAT } from "../../pasang.js"
 import { useKini } from "../../hooks/useKini.js"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
+import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { Kumpulan, LencanaWaktu, TajukHari } from "../../components/ui/Kumpulan.jsx"
 
 const RALAT = {
@@ -21,7 +22,7 @@ const RALAT = {
   gagal: "Belum disimpan. Semak sambungan internet, kemudian cuba lagi.",
 }
 
-/** Kad di bawah jadual: waktu semasa dan satu tekan "Saya ganti". Mengganti jarang berlaku, jadi ia tidak diletakkan dalam Hari ini. */
+/** Tab "Ganti": waktu semasa dan satu tekan "Saya ganti". Mengganti jarang berlaku, jadi ia tidak diletakkan dalam Hari ini. */
 export default function SayaGanti({ nama, isi, onTanda, onUrus }) {
   const { C } = useTheme()
   const kini = useKini()
@@ -39,7 +40,7 @@ export default function SayaGanti({ nama, isi, onTanda, onUrus }) {
   const semua = slotLalu(Object.values(isi), kini)
   const idSemasa = semua[0]?.slot.id
   const x = (pilih?.semasa === idSemasa && semua.find(y => y.slot.id === pilih.id)) || semua[0]
-  if (!x) return null
+  if (!x) return <KeadaanKosong ikon={UserCheck} mesej="Belum ada waktu untuk ditanda" petunjuk="Waktu solat semasa akan dipaparkan di sini selepas jadualnya dikunci dan bulannya bermula." />
   const keadaan = keadaanWaktu(x, nama).sort((a, b) => (b.jenis === "tugas") - (a.jenis === "tugas")), semasa = x === semua[0]
   const boleh = keadaan.filter(k => k.jenis === "boleh")
   // Waktu lepas yang boleh ditanda atau dibatalkan oleh orang ini sahaja
@@ -64,7 +65,7 @@ export default function SayaGanti({ nama, isi, onTanda, onUrus }) {
   const tukar = id => { setPilih(id ? { id, semasa: idSemasa } : null); setRalat(""); setBuka(false) }
 
   return (
-    <section aria-label="Saya ganti" style={{ marginTop: 28 }}>
+    <section aria-label="Saya ganti">
       <TajukHari>Ganti pegawai lain</TajukHari>
       <Kumpulan style={{ padding: "14px 14px 8px", color: C.txt }}>
         <div style={{ fontSize: 18, lineHeight: 1.4, fontWeight: "700" }}>{x.waktu} {x.bila}</div>

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { CalendarDays, ClipboardCheck, Sun, Users2, Wallet } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { RUANG_NAV } from "../../constants/layout.js"
+import { ISI_PAPAN, PENUH_SKRIN, RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
 import { WAKTU_SORT } from "../../biro/konstanta.js"
 import { semuaSlot } from "../../biro/pegawai.js"
@@ -99,19 +99,17 @@ function HariIni({ nama, token, pin, jadual, onPoster }) {
   </>
 }
 
-function Pegawai({ nama, jadual }) {
+function Pegawai({ nama, jadual, lihat, setLihat }) {
   const { senarai, isi, id, setId, bulan, ralat, cuba, kini, tanda } = jadual
-  const [lihat, setLihat] = useState("papan")
   if (ralat) return <Ralat mesej={ralat} onCuba={cuba} />
   if (!senarai) return <SkeSenarai />
   if (!senarai.length) return <KeadaanKosong ikon={Users2} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini selepas dimuktamadkan." />
   return <>
     <PilihBulan senarai={senarai} nilai={id} onUbah={setId} />
-    <TabBaris label="Paparan pegawai" aktif={lihat} onTukar={setLihat} style={{ margin: "12px 0 16px" }}
-      tab={[{ kunci: "papan", label: "Papan", ikon: <CalendarDays size={18} aria-hidden="true" /> }, { kunci: "rekod", label: "Kehadiran", ikon: <ClipboardCheck size={18} aria-hidden="true" /> }]} />
+    <TabBaris label="Paparan pegawai" aktif={lihat} onTukar={setLihat} style={{ margin: lihat === "papan" ? "12px 0 10px" : "12px 0 16px" }}
+      tab={[{ kunci: "papan", label: "Papan" }, { kunci: "ganti", label: "Ganti" }, { kunci: "rekod", label: "Kehadiran" }]} />
     {lihat === "papan" && <NotaAwal data={bulan?.data} />}
-    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} hariIni={kini.iso} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} kini={kini} />}
-    {bulan && lihat === "papan" && <SayaGanti nama={nama} isi={isi} onTanda={tanda} />}
+    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} hariIni={kini.iso} /> : lihat === "ganti" ? <SayaGanti nama={nama} isi={isi} onTanda={tanda} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} kini={kini} />}
   </>
 }
 
@@ -121,19 +119,20 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
   const jadual = useJadualSaya(token, pin), alat = useAlatPoster(token, pin)
   const [poster, setPoster] = useState(null) // disimpan di sini supaya kekal terbuka apabila jadual dimuat semula
   const onPoster = alat ? setPoster : undefined
-  const [tab, setTab] = useState("hari")
+  const [tab, setTab] = useState("hari"), [lihat, setLihat] = useState("papan") // Pegawai: "papan" | "ganti" | "rekod"
+  const papan = tab === "pegawai" && lihat === "papan"
   const tukar = t => { window.scrollTo(0, 0); setTab(t) }
   const sebelah = arah => TAB[TAB.findIndex(t => t.kunci === tab) + arah]
   const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!sebelah(arah), pindah: arah => tukar(sebelah(arah).kunci) })
   const { iso } = jadual.kini
   return (
-    <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: RUANG_NAV, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
-      <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-        <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100svh", ...(papan && PENUH_SKRIN), display: "flex", flexDirection: "column", background: C.bg, paddingBottom: RUANG_NAV, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
+      <div ref={bekas} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+        <div ref={landasan} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
           {tab === "kuliah" ? <PortalJadual token={token} pin={pin} onPoster={onPoster} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal tajuk={TAJUK.wang} onAdminLogin={onKeLogMasuk} /> : <>
             {tab === "hari" ? <KepalaHariIni iso={iso} sub={barisNama(sapaan, ["Pengerusi"])} /> : <BarTajuk tajuk={TAJUK[tab]} sub={SUB[tab]} />}
-            <div style={{ position: "relative", marginTop: tab === "hari" ? -14 : 0, padding: tab === "hari" ? "0 20px 32px" : "8px 20px 32px" }}>
-              {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} onPoster={onPoster} /> : <Pegawai nama={nama} jadual={jadual} />}
+            <div style={{ position: "relative", marginTop: tab === "hari" ? -14 : 0, padding: tab === "hari" ? "0 20px 32px" : "8px 20px 32px", ...(papan && ISI_PAPAN) }}>
+              {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} onPoster={onPoster} /> : <Pegawai nama={nama} jadual={jadual} lihat={lihat} setLihat={setLihat} />}
             </div>
           </>}
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}
