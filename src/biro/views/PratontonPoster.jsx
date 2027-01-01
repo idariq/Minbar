@@ -13,7 +13,7 @@ function keFail({ dataUrl, filename }) {
 const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.png", { type: "image/png" })] })
 
 /** Pratonton skrin penuh poster / Jadual A2 / kad penceramah: poster dan jadual dikongsi sebagai gambar melalui menu kongsi telefon
- *  `poster.pdf` = { url, namaFail }: muat turun memberi PDF, bukan gambar.
+ *  `poster.pdf` = { url, namaFail }: PDF untuk dicetak, di samping muat turun gambar.
  *  `poster.bulan` = nama bulan, ditulis besar di atas gambar supaya kad bulan lain tidak terhantar.
  *  `atas` / `bawah` = kawalan tambahan di atas dan di bawah gambar; `onLeret(±1)` = gambar dileret ke kiri atau kanan; `sibuk` = gambar sedang disediakan.
  *  Gambar melintang (`poster.lebar`) memenuhi lebar skrin dan ruang antara butang, dan dileret ke sisi untuk hari lain.
@@ -31,8 +31,9 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
   useEffect(() => (urlPdf ? () => setTimeout(() => URL.revokeObjectURL(urlPdf), 60000) : undefined), [urlPdf])
   if (!poster) return null
   const penuh = poster.lebar && !atas && !poster.bulan
-  const namaMuat = poster.pdf?.namaFail || poster.filename
   const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9, boxShadow: "0 3px 10px rgba(0,0,0,0.3)" }
+
+  const muat = (href, nama, label, sebut) => <a href={href} download={nama} aria-label={sebut} onClick={e => { if (!poster.dataUrl || sibuk) return e.preventDefault(); e.currentTarget.download = namaUnik(nama); if (!poster.kekal) onTutup() }} aria-disabled={!poster.dataUrl || sibuk || undefined} style={{ ...butang, background: "white", color: C.navy, opacity: poster.dataUrl ? 1 : 0.6 }}><Download size={20} aria-hidden="true" /> {label}</a>
 
   async function kongsiPoster() {
     try {
@@ -75,7 +76,8 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
       </div>}
       {bawah}
       <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: `${poster.lebar ? 10 : 14}px 20px calc(${poster.lebar ? 10 : 16}px + env(safe-area-inset-bottom))`, flexShrink: 0 }}>
-        <a href={urlPdf || poster.dataUrl} download={namaMuat} onClick={e => { if (!poster.dataUrl || sibuk) return e.preventDefault(); e.currentTarget.download = namaUnik(namaMuat); if (!poster.kekal) onTutup() }} aria-disabled={!poster.dataUrl || sibuk || undefined} style={{ ...butang, background: "white", color: C.navy, opacity: poster.dataUrl ? 1 : 0.6 }}><Download size={20} aria-hidden="true" /> {urlPdf ? "Simpan PDF" : kongsi ? "Gambar" : "Muat turun"}</a>
+        {muat(poster.dataUrl, poster.filename, kongsi || urlPdf ? "Gambar" : "Muat turun", urlPdf && "Simpan gambar")}
+        {urlPdf && muat(urlPdf, poster.pdf.namaFail, "PDF", "Simpan PDF")}
         {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
         {kongsi || !poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} disabled={!poster.dataUrl || sibuk} style={{ ...butang, opacity: poster.dataUrl ? 1 : 0.6, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
       </div>

@@ -19,7 +19,35 @@
       /* Skrin pembuka: kelihatan sementara aplikasi dimuat, digantikan oleh React */
       .pembuka { position: fixed; inset: 0; display: grid; place-items: center; background: #07609a; }
       .pembuka img { width: 128px; height: 128px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); }
+      .pembuka div { position: absolute; top: calc(50% + 88px); left: 24px; right: 24px; text-align: center; color: #fff; font: 600 17px/1.5 system-ui, sans-serif; }
+      .pembuka p { margin: 0 0 16px; }
+      .pembuka button { min-height: 52px; padding: 0 28px; border: 0; border-radius: 16px; background: #fff; color: #1e3a5f; font: 700 17px system-ui, sans-serif; cursor: pointer; }
     </style>
+    <script>
+      // Skrin pembuka tidak dibiarkan senyap jika fail aplikasi lambat atau gagal sampai. Tiada kesan selepas React mengambil alih.
+      (function () {
+        var KUNCI = "minbar_muat_semula", gagal = false
+        function papar(teks, butang) {
+          var p = document.querySelector(".pembuka")
+          if (!p) return
+          var d = p.querySelector("div") || p.appendChild(document.createElement("div"))
+          d.setAttribute("role", "status")
+          d.innerHTML = "<p></p>" + (butang ? '<button type="button">Muat semula</button>' : "")
+          d.firstChild.textContent = teks
+          if (butang) d.lastChild.onclick = function () { location.reload() }
+        }
+        window.addEventListener("error", function (e) {
+          var t = e.target, fail = t && t.tagName === "SCRIPT" && t.type === "module"
+          if (gagal || !(fail || t === window) || !document.querySelector(".pembuka")) return
+          gagal = true
+          // Fail versi lama sudah tiada selepas kemas kini: muat semula sekali dengan sendiri
+          try { if (fail && navigator.onLine && !sessionStorage.getItem(KUNCI)) { sessionStorage.setItem(KUNCI, "1"); location.reload(); return } } catch { /* storan disekat */ }
+          papar("Minbar tidak dapat dimuatkan. Semak sambungan internet, kemudian cuba lagi.", true)
+        }, true)
+        setTimeout(function () { if (!gagal) papar("Memuatkan…") }, 2000)
+        setTimeout(function () { if (!gagal) papar("Sambungan internet perlahan. Sila tunggu sebentar, atau muat semula.", true) }, 12000)
+      })()
+    </script>
   </head>
   <body>
     <div id="root"><div class="pembuka"><img src="/ikon-192-bulat.png" alt="Minbar" width="128" height="128" /></div></div>
