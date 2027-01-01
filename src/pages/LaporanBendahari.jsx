@@ -21,7 +21,7 @@ import RingkasanLejar from "../components/kewangan/RingkasanLejar.jsx"
 import { BULAN_MULA_LAPORAN, adaLejar, bulanLaporan, kiraLejar } from "../biro/lejar.js"
 import { teksSah } from "../biro/serahan.js"
 import { janaPdfLejar } from "../biro/jana/laporanLejar.js"
-import { renderPdfKeImej } from "../biro/jana/pdfImej.js"
+import { sediaPratonton } from "../biro/jana/pdfImej.js"
 import { pecahBaki } from "../biro/agihan.js"
 import { ringkasHelwa, KADAR_HELWA, helwaBerlangsung } from "../biro/helwa.js"
 
@@ -88,25 +88,12 @@ export default function LaporanBendahari({ token, onAdminLogin, pratonton = fals
                                   .reduce((a, s) => a + s.kadar + (s.sarapan || 0), 0)
   const baki = totalAgihan + bakiLaluTotal - totalDibayar
 
-  async function paparPDF(doc) {
-    const namaFail = `Laporan_Kewangan_${(bulanLabel||"Bulan").replace(/\s+/g,"_")}.pdf`
-    const blobUrl = URL.createObjectURL(doc.output("blob"))
-    try {
-      const pageImgs = await renderPdfKeImej(doc.output("arraybuffer"))
-      setPraState({ url: blobUrl, namaFail, pages: pageImgs })
-    } catch (e) {
-      // PDF sedia (blobUrl) — cuma pratonton imej gagal. Kekalkan modal
-      // dengan butang "Muat Turun" berfungsi, bukan senyap terus gagal.
-      console.error("Gagal papar pratonton (dokumen tetap sedia untuk muat turun):", e)
-      setPraState({ url: blobUrl, namaFail, pages: null, ralatPratonton: true })
-    }
-  }
-
   async function downloadPDF() {
     if (!data || janaPDF) return
     setJanaPDF(true)
     try {
-      await paparPDF(await janaPdfLejar({ data, bulan: bulanList.find(b => b.id === bulanAktifId)?.bulan || "", label: bulanLabel }))
+      const doc = await janaPdfLejar({ data, bulan: bulanList.find(b => b.id === bulanAktifId)?.bulan || "", label: bulanLabel })
+      setPraState(await sediaPratonton(doc, `Laporan_Kewangan_${(bulanLabel || "Bulan").replace(/\s+/g, "_")}.pdf`))
     } catch (e) {
       console.error("Gagal jana PDF:", e)
       notis("Gagal jana laporan PDF: " + (e?.message || "ralat tidak diketahui"))

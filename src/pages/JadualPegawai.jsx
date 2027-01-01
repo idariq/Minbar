@@ -43,7 +43,7 @@ import PratontonPoster from "../biro/views/PratontonPoster.jsx"
 import PratontonPdf from "../components/PratontonPdf.jsx"
 import { janaPapanPegawai } from "../biro/jana/papanPegawai.js"
 import { janaPdfPegawai } from "../biro/jana/laporanPegawai.js"
-import { renderPdfKeImej } from "../biro/jana/pdfImej.js"
+import { sediaPratonton } from "../biro/jana/pdfImej.js"
 
 // Bulan semasa dibuka pada hari ini, bukan 1 hb
 // (hanya bekas senarai ditatal: scrollIntoView turut menolak kepala skrin keluar)
@@ -289,9 +289,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     setMenjana(true)
     try {
       const doc = await janaPdfPegawai({ data, bulan: bulanAktif.bulan, label: bulanAktif.label, kini: sekarangMalaysia() })
-      const dok = { url: doc.output("bloburl"), namaFail: `Laporan_Imam_Bilal_${bulanAktif.label.replace(/\s+/g, "_")}.pdf` }
-      try { dok.pages = await renderPdfKeImej(doc.output("arraybuffer")) } catch { dok.ralatPratonton = true }
-      setLaporan(dok)
+      setLaporan(await sediaPratonton(doc, `Laporan_Imam_Bilal_${bulanAktif.label.replace(/\s+/g, "_")}.pdf`))
     } catch { notis("Laporan tidak dapat disediakan. Semak talian internet, kemudian cuba lagi.") }
     finally { setMenjana(false) }
   }
