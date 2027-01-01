@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { CalendarDays, Users2, Wallet, Lock } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { ingatPautan, lihatSahaja } from "../pasang.js"
+import { keAtasHalaman } from "../penatal.js"
 import { useTheme } from "../context/ThemeContext.jsx"
 import { useLeretGelongsor } from "../hooks/useLeret.js"
 import PratontonTab from "../components/layout/PratontonTab.jsx"
@@ -52,12 +53,12 @@ export function PautanHilang() {
   return <Skrin ikon={Lock} tajuk="Buka semula pautan anda" mesej="Tekan pautan Minbar dalam mesej WhatsApp anda sekali lagi. Selepas itu ikon ini boleh digunakan semula." />
 }
 
-/** Jalur di atas pautan yang dibuka oleh biro melalui "Lihat seperti". */
-function PaparanPegawai({ nama, children }) {
+/** Bekas tatalan semua pautan, seperti aplikasi utama. Halaman itu sendiri tidak ditatal: jika ditatal, Firefox Android menyorokkan bar alamatnya
+ *  dan bar navigasi bawah terapung di tengah kandungan. Jalur di atas untuk pautan yang dibuka oleh biro melalui "Lihat seperti". */
+function BingkaiPautan({ nama, children }) {
   const { C } = useTheme()
-  if (!lihatSahaja) return children
-  return <div style={{ "--jalur-atas": "42px" }}>
-    <p role="status" style={{ position: "sticky", top: 0, zIndex: 500, height: 42, boxSizing: "border-box", padding: "0 16px", background: C.warningLt, color: C.warningTxt, fontSize: 16, fontWeight: "700", lineHeight: "42px", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Paparan {nama}. Lihat sahaja.</p>
+  return <div data-penatal style={{ height: "100dvh", overflowY: "auto", overflowX: "hidden", width: "100vw", marginLeft: "calc(50% - 50vw)", ...(lihatSahaja && { "--jalur-atas": "42px" }) }}>
+    {lihatSahaja && <p role="status" style={{ position: "sticky", top: 0, zIndex: 500, maxWidth: 600, margin: "0 auto", height: 42, boxSizing: "border-box", padding: "0 16px", background: C.warningLt, color: C.warningTxt, fontSize: 16, fontWeight: "700", lineHeight: "42px", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Paparan {nama}. Lihat sahaja.</p>}
     {children}
   </div>
 }
@@ -104,7 +105,7 @@ export default function Portal({ token, onKeLogMasuk }) {
     return () => clearTimeout(t)
   }, [token, semak])
 
-  const tukar = t => { window.scrollTo(0, 0); setTab(t) }
+  const tukar = t => { keAtasHalaman(); setTab(t) }
   const tabSebelah = arah => info?.paparan?.[info.paparan.findIndex(p => p.kunci === tab) + arah]
   const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!tabSebelah(arah), pindah: arah => tukar(tabSebelah(arah).kunci) })
 
@@ -124,11 +125,11 @@ export default function Portal({ token, onKeLogMasuk }) {
 
   const paparan = info.paparan
   if (!paparan.length) return <Skrin ikon={Lock} tajuk="Tiada paparan" mesej="Pautan ini belum diberi sebarang akses. Sila hubungi pentadbir." />
-  if (info.pegawai && paparan.length === PAPARAN.length) return <PaparanPegawai nama={info.pegawai}><PortalPengerusi token={token} pin={pinSah} nama={info.pegawai} sapaan={info.nama} onKeLogMasuk={onKeLogMasuk} /></PaparanPegawai>
-  if (info.pegawai) return <PaparanPegawai nama={info.pegawai}><PortalSaya token={token} pin={pinSah} nama={info.pegawai} sapaan={info.nama} /></PaparanPegawai>
+  if (info.pegawai && paparan.length === PAPARAN.length) return <BingkaiPautan nama={info.pegawai}><PortalPengerusi token={token} pin={pinSah} nama={info.pegawai} sapaan={info.nama} onKeLogMasuk={onKeLogMasuk} /></BingkaiPautan>
+  if (info.pegawai) return <BingkaiPautan nama={info.pegawai}><PortalSaya token={token} pin={pinSah} nama={info.pegawai} sapaan={info.nama} /></BingkaiPautan>
   const banyak = paparan.length > 1
   return (
-    <PaparanPegawai nama={info.nama}>
+    <BingkaiPautan nama={info.nama}>
     <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column", background: C.bg, paddingBottom: banyak ? RUANG_NAV : 0, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
       <div ref={bekas} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
       <div ref={landasan} style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
@@ -141,6 +142,6 @@ export default function Portal({ token, onKeLogMasuk }) {
       </div>
       {banyak && <BottomNav aktif={tab} onTukar={tukar} senarai={paparan} label="Paparan portal" />}
     </div>
-    </PaparanPegawai>
+    </BingkaiPautan>
   )
 }

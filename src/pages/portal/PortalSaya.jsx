@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react"
 import { CalendarDays, ClipboardCheck, ListChecks, Sun, Users2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { keAtasHalaman } from "../../penatal.js"
 import { useUi } from "../../context/UiContext.jsx"
 import { PESAN_LIHAT, lihatSahaja } from "../../pasang.js"
 import { ISI_PAPAN, PENUH_SKRIN, RUANG_NAV } from "../../constants/layout.js"
@@ -180,7 +181,7 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
   const [tab, setTab] = useState("hari"), [dilihat, setLihat] = useState("") // Jadual: "saya" | "papan" | "ganti"
   const { muat: muatIsian } = isian
   const tutupIsi = useCallback(() => { setMengisi(null); muatIsian(); cuba() }, [muatIsian, cuba])
-  const tukar = t => { window.scrollTo(0, 0); setTab(t) }
+  const tukar = t => { keAtasHalaman(); setTab(t) }
   const sebelah = arah => TAB[TAB.findIndex(t => t.kunci === tab) + arah]
   const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!sebelah(arah), pindah: arah => tukar(sebelah(arah).kunci) })
   const terkini = Object.values(isi).sort((a, b) => a.bulan.localeCompare(b.bulan))[0]

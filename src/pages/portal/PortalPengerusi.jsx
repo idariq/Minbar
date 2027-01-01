@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { CalendarDays, ClipboardCheck, Sun, Users2, Wallet } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
+import { keAtasHalaman } from "../../penatal.js"
 import { useUi } from "../../context/UiContext.jsx"
 import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 import { ISI_PAPAN, PENUH_SKRIN, RUANG_NAV } from "../../constants/layout.js"
@@ -134,7 +135,7 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
   const onPoster = alat ? setPoster : undefined
   const [tab, setTab] = useState("hari"), [lihat, setLihat] = useState("papan") // Pegawai: "papan" | "ganti" | "rekod"
   const papan = tab === "pegawai" && lihat === "papan"
-  const tukar = t => { window.scrollTo(0, 0); setTab(t) }
+  const tukar = t => { keAtasHalaman(); setTab(t) }
   const sebelah = arah => TAB[TAB.findIndex(t => t.kunci === tab) + arah]
   const { bekas, landasan, jiran } = useLeretGelongsor({ kunci: tab, ada: arah => !!sebelah(arah), pindah: arah => tukar(sebelah(arah).kunci) })
   const { iso } = jadual.kini

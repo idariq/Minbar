@@ -1,4 +1,5 @@
 import { useLayoutEffect, useEffect, useRef, useState } from "react"
+import { penatalHalaman } from "../penatal.js"
 
 const TEPI = 28      // px dari tepi skrin: milik gerak isyarat "kembali" telefon
 const JARAK = 56     // px mendatar paling sedikit untuk dikira leret pantas
@@ -39,7 +40,7 @@ export function useLeretGelongsor({ kunci, ada, pindah, sela = 0 }) {
     if (!bekas) return undefined
     let g = null // gerak isyarat semasa
     const lebar = () => landasan.current.offsetWidth + sela
-    const tunjuk = arah => { g.arah = arah; setSebelah({ arah, atas: window.scrollY, kunci: kini.current.kunci }) }
+    const tunjuk = arah => { g.arah = arah; setSebelah({ arah, atas: penatalHalaman().scrollTop, kunci: kini.current.kunci }) }
 
     const balik = async dari => { if (landasan.current) await luncur(landasan.current, dari, 0, 220) }
     async function lepas(dibatalkan) {
