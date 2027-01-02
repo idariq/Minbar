@@ -111,6 +111,13 @@ dalam kad penceramah. Jamuan sahur tidak direkodkan.
 **Pasang sebagai ikon:** pautan portal menawarkan "Pasang Minbar" (`src/pasang.js`, `src/components/PasangMinbar.jsx`). Ikonnya menggunakan
 `public/portal.webmanifest` dan membuka pautan terakhir yang dibuka pada telefon itu. Token tidak ditulis dalam manifest.
 
+## Program yang dikendalikan pegawai
+
+Majlis Yasin dan Tahlil diketuai imam yang bertugas Maghrib hari itu. Program tambahan (cth. Budaya Al-Quran) ditetapkan dalam **Penceramah dan kitab → Program → Siapa yang mengendalikan?**.
+Templat dan jadual kuliah kekal menyimpan "Pegawai Bertugas"; nama dibaca daripada jadual imam dan bilal yang sudah dikunci setiap kali dipaparkan (Hari ini, Kuliah, pautan Pengerusi), jadi ikut penggantian.
+Pautan imam, bilal dan noja menyebut program itu pada harinya. Jadual A2, kad, poster dan kewangan kekal "Pegawai Bertugas".
+Kod: `src/biro/programPegawai.js`, `src/hooks/useMaghrib.js`, `src/pages/portal/NotaProgram.jsx`. SQL: `supabase/migrations/00000034_program_pegawai.sql` (jalankan manual).
+
 ## Saguhati dalam talian
 
 Akaun bank dan QR setiap penceramah disimpan sekali (borang penceramah → Maklumat bayaran) dan dibuka daripada kuliah (Bayar saguhati) untuk

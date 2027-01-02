@@ -16,7 +16,7 @@ export default function KepingKuliah({ slot, iso, tajuk, sub, gambarUrl, foto = 
   const kini = useKini()
   const { rona, kad, jalur, label } = useKeping(slot)
   const Bekas = onClick ? "button" : "div"
-  const status = statusSlot(slot)
+  const status = statusSlot(slot), kelas = labelKelas(slot)
   return (
     <Bekas type={onClick && "button"} onClick={onClick} style={{
       width: "100%", minHeight: foto ? 78 : 66, padding: "12px 14px 12px 18px", display: "flex", alignItems: "center", gap: 13,
@@ -25,7 +25,7 @@ export default function KepingKuliah({ slot, iso, tajuk, sub, gambarUrl, foto = 
       <span aria-hidden="true" style={jalur} />
       {foto && <FotoBulat url={gambarUrl} rona={rona} saiz={54} ikon={ikonSlot(slot)} />}
       <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
-        <span style={label}>{slot.waktu}{labelKelas(slot) && `, ${labelKelas(slot)}`}{slot.muslimat ? " (Muslimat)" : ""}</span>
+        <span style={label}>{slot.waktu}{kelas && kelas !== tajuk && `, ${kelas}`}{slot.muslimat ? " (Muslimat)" : ""}</span>
         <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3, color: /^Belum (ada|ditetapkan)/.test(tajuk) ? C.warningTxt : C.txt }}>{tajuk}</span>
         {sub && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>{sub}</span>}
         {digantikan(slot) && <span style={{ display: "block", fontSize: 14, fontWeight: "600", lineHeight: 1.4, color: C.txtMuted, marginTop: 2 }}>Menggantikan {digantikan(slot)}</span>}

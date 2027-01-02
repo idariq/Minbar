@@ -26,6 +26,7 @@ import { SkeSenarai } from "../../components/ui/Ske.jsx"
 import SenaraiTukar from "../pegawai/SenaraiTukar.jsx"
 import UrusGanti, { BakiGanti } from "../pegawai/UrusGanti.jsx"
 import NotaAwal from "./NotaAwal.jsx"
+import NotaProgram from "./NotaProgram.jsx"
 import { BarisSeterusnya } from "./HelaianHari.jsx"
 import PapanHari from "./PapanHari.jsx"
 import JadualPortal, { KongsiPortal } from "./JadualPortal.jsx"
@@ -64,6 +65,7 @@ function HariIni({ nama, saya, isi, kini }) {
     {bulanIni && <section aria-label="Tugas hari ini">
       <h2 style={tajuk}>{bertugas ? "Tugas anda hari ini" : belumIni.length ? "Tugas anda hari ini belum diketahui" : "Anda tidak bertugas hari ini"}</h2>
       <NotaAwal data={bulanIni.data} />
+      {ini.length > 0 && <NotaProgram tarikh={kini.iso} nama={nama} data={bulanIni.data} latar={C.card} />}
       {ini.length > 0 && <Kumpulan tonjol={bertugas} style={{ padding: "12px 14px" }}><PapanHari bar="hariIni" tarikh={kini.iso} nama={nama} data={bulanIni.data} /></Kumpulan>}
     </section>}
     {/* Papan dipaparkan sekali sahaja: hari ini jika ada tugas, jika tidak hari tugas seterusnya */}
@@ -73,6 +75,7 @@ function HariIni({ nama, saya, isi, kini }) {
         <span style={{ fontSize: 16, fontWeight: "700", lineHeight: "22px", padding: "3px 12px", borderRadius: 14, background: C.rona.biru[0], color: C.rona.biru[1] }}>{hariLagi === 1 ? "Esok" : `${hariLagi} hari lagi`}</span>
       </h2>
       {bulanSeterusnya !== bulanIni && <NotaAwal data={bulanSeterusnya.data} />}
+      <NotaProgram tarikh={seterusnya.tarikh} nama={nama} data={bulanSeterusnya.data} latar={C.card} />
       <Kumpulan style={{ padding: "12px 14px" }}><PapanHari bar="lain" tarikh={seterusnya.tarikh} nama={nama} data={bulanSeterusnya.data} /></Kumpulan>
     </section>)}
     {!seterusnya && ![bulanIni, ...depan].some(b => belum(b).length) && <p style={{ margin: "14px 2px 0", fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}>{saya === "Noja" ? "Tiada waktu ganti selepas ini setakat jadual yang ada. Untuk menanda bahawa anda mengganti, tekan hari itu dalam tab Jadual." : "Tiada tugas selepas ini dalam jadual yang ada."}</p>}

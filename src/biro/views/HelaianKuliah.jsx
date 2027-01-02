@@ -10,8 +10,8 @@ import { pilihanProgramGanti } from "../program.js"
 import { tarikhPenuh, hariDari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia, sudahBerlangsung } from "../waktuSolat.js"
 
-/** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Kuliah dan Bendahari. */
-export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, data, getMasaSlot, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, senaraiProgram, setHelai, setModalPenceramah, statusSimpan, teksSimpan }) {
+/** Helaian kuliah yang dipilih (`helai.slotId`): tindakan, kemudian borang butiran. Dikongsi tab Kuliah dan Bendahari. `butiran(slot)` = tajuk dan sub dengan nama pegawai bertugas (tab Kuliah). */
+export default function HelaianKuliah({ bulanAktif, bulanList, butiran, cariPenceramah, data, getMasaSlot, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, senaraiProgram, setHelai, setModalPenceramah, statusSimpan, teksSimpan }) {
   const [menjana, setMenjana] = useState(false)
   const bulan = bulanAktif.bulan
   if (helai?.jenis === "serahan") return <SerahanWang {...{ data, bulan, bulanList, kemas, penceramahList, statusSimpan, teksSimpan }} mulaId={helai.slotId} terimaId={helai.terimaId} onTutup={() => setHelai(null)} />
@@ -19,7 +19,7 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
   if (mIdx < 0) return null
   const slot = data.minggu[mIdx].slots.find(s => s.id === helai.slotId)
   const iso = tarikhKeISO(slot.tarikh, bulan)
-  const { tajuk, sub } = butiranAsal(slot, penceramahList)
+  const { tajuk, sub } = butiran ? butiran({ ...slot, ganti: "" }) : butiranAsal(slot, penceramahList)
   const jenis = jenisPoster(slot, iso, sekarangMalaysia().iso, semPenceramah)
   const tutup = () => setHelai(null)
   const ubah = fn => kemas(d => { const s = d.minggu.flatMap(m => m.slots).find(x => x.id === slot.id); if (s) fn(s) })
@@ -36,7 +36,7 @@ export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, d
 
   if (helai.jenis === "slot") return (
     <HelaianSlot {...{ slot, data, bulan, tajuk, sub }} semuaPenceramah={semPenceramah}
-      atas={[...new Set([iso && hariDari(iso), tarikhPenuh(iso), slot.waktu, labelKelas({ ...slot, ganti: "" })].filter(Boolean))].join(", ")}
+      atas={[...new Set([iso && hariDari(iso), tarikhPenuh(iso), slot.waktu, labelKelas({ ...slot, ganti: "" })].filter(x => x && x !== tajuk))].join(", ")}
       penceramahList={penceramahList.filter(x => x.nama !== slot.penceramah)} posterSedia={!menjana}
       onStatus={v => ubah(s => { terapStatus(s, v, sudahBerlangsung(s, iso, getMasaSlot(s), sekarangMalaysia())) })}
       onSebab={v => ubah(s => { if (s.ditangguhJadual) s.ganti = v })}

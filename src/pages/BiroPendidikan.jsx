@@ -1,3 +1,4 @@
+import { petaKendali } from "../biro/programPegawai.js"
 import { useState, useEffect, useRef } from "react"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
@@ -736,18 +737,19 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
     setInputSenarai(p => ({ ...p, [jenis]: "" }))
   })
 
-  async function kemasSenarai(id, jenis, nilai) {
+  async function kemasSenarai(id, jenis, nilai, kendali = "") {
     const v = nilai.trim()
     if (!v) return
     if (jenis === "program" && programWujud(v, id)) { notis(`${v} sudah ada dalam senarai.`); return }
     const [senaraiSemasa, setSenarai] = rujukan[jenis]
-    const asal = senaraiSemasa.find(x => x.id === id)?.nilai || ""
+    const baris = senaraiSemasa.find(x => x.id === id), asal = baris?.nilai || ""
+    const ubah = { nilai: v, ...(jenis === "program" && kendali !== (baris?.kendali || "") ? { kendali: kendali || null } : {}) }
     if (!samaNama(asal, v) && senaraiSemasa.some(x => x.id !== id && samaNama(x.nilai, v))) { notis(`${v} sudah ada dalam senarai.`); return }
     if (!isLocalId(id)) {
-      const { error } = await supabase.from("biro_senarai").update({ nilai: v }).eq("id", id)
-      if (error) { notis("Gagal kemas kini: " + error.message); return }
+      const { error } = await supabase.from("biro_senarai").update(ubah).eq("id", id)
+      if (error) { notis("kendali" in ubah && ["PGRST204", "42703"].includes(error.code) ? "Pilihan ini belum boleh disimpan. Jalankan SQL 00000034_program_pegawai.sql dahulu." : "Gagal kemas kini: " + error.message); return }
     }
-    const baru = senaraiSemasa.map(x => x.id === id ? { ...x, nilai: v } : x).sort((a, b) => a.nilai.localeCompare(b.nilai))
+    const baru = senaraiSemasa.map(x => x.id === id ? { ...x, ...ubah } : x).sort((a, b) => a.nilai.localeCompare(b.nilai))
     setSenarai(baru)
     const lama = senaraiSemasa.find(x => x.id === id)?.nilai
     if (jenis === "program" && lama && lama !== v) await rebakNama(lama, v, t => tukarProgramDalamTemplat(t, lama, v), b => tukarProgramDalamBulan(b, lama, v))
@@ -917,7 +919,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
   if (view === "musim") return <MusimView musim={musimSkrin} belumSimpan={musimBelumSimpan} onUbah={patch => setMusimDraf({ ...musimSkrin, ...patch })} onSimpan={simpanMusim} onKembali={kembaliDalam} baharu={!(musimKini?.sambung > hariIniISO)} {...{ janaRamadan, penceramahList, pratontonPoster, senaraiKitab, senaraiPengisian, setPratontonPoster, templatData }} />
 
   // ── BULAN EDIT ─────────────────────────────────────────────────────────────
-  if (view === "bulan" && data) return <BulanView {...{ mod, onPautan: () => onPintas("pautan", { id: bulanAktif.id }), onRamadan: kongsiRamadan ? () => onPintas("musim", { id: bulanAktif.id }) : null, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariToken, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, muatBulanKongsi, rehatKad, belumRamadan: rekod => ramadanBelumSimpan(rekod.bulan, musimKini, hariIniISO), janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiProgram, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />
+  if (view === "bulan" && data) return <BulanView {...{ mod, kendaliProgram: petaKendali(senaraiProgramRow), onPautan: () => onPintas("pautan", { id: bulanAktif.id }), onRamadan: kongsiRamadan ? () => onPintas("musim", { id: bulanAktif.id }) : null, bulanList, lejar, bulanSebelah, tukarBulan, hariPilih, setHariPilih, helai, setHelai, bukaSenarai: () => setView("senarai"), adaUbah, addPgKitab, addPgList, baki, bakiLaluTotal, bendahariToken, bulanAktif, cariPenceramah, cetakLoading, data, editPenceramah, editPgKitab, editPgList, gambarUploadLoading, getMasaSlot, getPengisian, handleGambarUpload, janaJadualCetak, muatBulanKongsi, rehatKad, belumRamadan: rekod => ramadanBelumSimpan(rekod.bulan, musimKini, hariIniISO), janaKadPenceramah, janaLaporanPDF, janaPosterId, kemas, kemasKiniPenceramah, laporanLoading, modalPenceramah, muatPenceramahSediaAda, muatSemulaBulanAktif, notis, padamPenceramah, penceramahBaru, penceramahList, praLaporanState, pratontonBendahari, pratontonPoster, removePgKitab, removePgList, sahkan, semPenceramah, senaraiKitab, senaraiPengisian, senaraiProgram, setEditPenceramah, setModalPenceramah, setPenceramahBaru, setPraLaporanState, setPratontonBendahari, setPratontonPoster, setShowSenaraiKad, setStatusSimpan, showSenaraiKad, simpanLoading, simpanSekarang, slotPermulaan, statusSimpan, statusWarna, tambahPenceramah, timpaDenganVersiSaya, togolPenceramah, totalAgihan, totalDibayar, totalGanjak }} />
 
 
   return null

@@ -15,7 +15,9 @@ import { slotKosong } from "../kosong.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { duaBulan } from "../ringkasan.js"
 import { AMARAN_BIASA, gambarSlot, jadiBesar, jadiBiasa } from "../programBesar.js"
-import { butiranSlot, perluBatal } from "../slot.js"
+import { butiranTugas, kendaliSlot } from "../programPegawai.js"
+import { perluBatal } from "../slot.js"
+import { useMaghrib } from "../../hooks/useMaghrib.js"
 import { tarikhPenuh, hariDari, mingguBulan, tambahHari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
@@ -28,6 +30,8 @@ export default function JadualView(p) {
 
   const bulan = bulanAktif.bulan
   const hariIni = sekarangMalaysia().iso
+  const maghrib = useMaghrib(bulan)
+  const butiran = slot => butiranTugas(slot, penceramahList, kendaliSlot(slot, p.kendaliProgram), maghrib[tarikhKeISO(slot.tarikh, bulan)])
   const { dari } = mingguBulan(hariPilih)
   const dalamBulan = iso => iso.startsWith(bulan)
   const hariMinggu = [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(dari, n)).filter(dalamBulan)
@@ -68,7 +72,7 @@ export default function JadualView(p) {
   }
 
   const butangAtas = { flex: 1, minHeight: 50, borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, color: C.navyTxt, fontSize: 16, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9 }
-  const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} tindih={perluBatal(x.slot, data, bulan)} {...butiranSlot(x.slot, penceramahList)} gambarUrl={gambarSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
+  const senarai = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map(x => <KepingKuliah key={x.slot.id} slot={x.slot} iso={x.iso} tindih={perluBatal(x.slot, data, bulan)} {...butiran(x.slot)} gambarUrl={gambarSlot(x.slot, penceramahList)} onClick={() => setHelai({ jenis: "slot", slotId: x.slot.id })} />)}</div>
   const barisKongsi = (kunci, ikon, tajuk, huraian, klik) => (
     <BarisKongsi key={kunci} {...{ kunci, ikon, tajuk, huraian, menjana }} rona={{ a2: "biru", kad: "hijau", ramadan: "jingga", pdf: "kuning" }[kunci]} onClick={klik} />
   )
@@ -99,7 +103,7 @@ export default function JadualView(p) {
       <button type="button" onClick={() => setDraf({ ...slotKosong(), tarikh: hariPilih, hari: hariDari(hariPilih) })} style={{ ...butangAtas, width: "100%", marginTop: 18, background: "transparent", borderStyle: "dashed" }}><Plus size={20} aria-hidden="true" /> Tambah kuliah</button>
       <button type="button" onClick={() => setDraf({ ...slotKosong(), programRasmi: true, kadar: 0, tarikh: hariPilih, hari: hariDari(hariPilih) })} style={{ ...butangAtas, width: "100%", marginTop: 10, background: "transparent", borderStyle: "dashed" }}><Megaphone size={20} aria-hidden="true" /> Tambah program besar</button>
 
-      <HelaianKuliah {...p} />
+      <HelaianKuliah {...p} butiran={butiran} />
       {draf?.programRasmi && (
         <BorangProgram key={draf.id} baharu slot={draf} bulan={bulan} data={data} masaLalai={getMasaSlot({ ...draf, masaKustom: "" })} penceramahList={penceramahList}
           onUbah={patch => setDraf(s => (s?.id === draf.id ? { ...s, ...(typeof patch === "function" ? patch(s) : patch) } : s))} onBiasa={drafBiasa} onSiap={tambah} onTutup={() => setDraf(null)} />
