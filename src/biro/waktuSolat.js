@@ -152,6 +152,13 @@ export function solatSeterusnya({ iso, minit }) {
   return { waktu: "Subuh", jenis: "azan", minit: subuh, lagi: 1440 - minit + subuh, rasmi: adaTakwim(esok), iso: esok }
 }
 
+const TEMPOH_SOLAT = 30, TEMPOH_JUMAAT = 60 // minit selepas azan: solat waktu itu masih dikira sedang berlangsung
+/** Waktu tugas yang sedang berlangsung atau seterusnya pada hari itu (Subuh … Isyak; Jumaat = Zohor), atau null selepas Isyak. */
+export function waktuTugas({ iso, minit }) {
+  const w = waktuSolatMuar(iso)
+  return ["Subuh", "Zohor", "Asar", "Maghrib", "Isyak"].find(n => minit < w[n] + (n === "Zohor" && hariJumaat(iso) ? TEMPOH_JUMAAT : TEMPOH_SOLAT)) || null
+}
+
 /** 1158 → "7.18 malam" */
 export const jam12 = m => { const j = Math.floor(m / 60); return `${j % 12 || 12}.${String(m % 60).padStart(2, "0")} ${j < 12 ? "pagi" : j < 14 ? "tengah hari" : j < 19 ? "petang" : "malam"}` }
 /** 200 → "3 jam 20 minit lagi" */
