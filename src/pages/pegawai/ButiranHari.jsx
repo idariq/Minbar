@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Pencil, Undo2 } from "lucide-react"
+import { CalendarDays, Pencil, Undo2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { ayatLog, logHari, muatLog } from "../../biro/logPegawai.js"
 import { asalDitukar, ceritaHari, namaPengganti } from "../../biro/pegawai.js"
@@ -94,10 +94,10 @@ export default function ButiranHari({ tarikh, data, ubah, onKeMinggu, onTutup })
   }
   return (<>
     <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={tarikh === kini.iso ? "Hari ini" : undefined} onTutup={onTutup}>
-      {ubah && <p style={{ ...gaya.kecil, margin: "-6px 0 -6px" }}>Tekan nama untuk ubah.</p>}
+      {ubah && <p style={{ ...gaya.kecil, margin: "-6px 0 -6px" }}>Tekan nama untuk ubah satu waktu.</p>}
       <PapanHari tarikh={tarikh} data={data} onPilih={ubah && ((s, peranan) => setPilih({ tarikh, peranan, id: s.id }))} asalnya={asalDitukar(data)} />
       {ubah && <div style={{ display: "flex", gap: 10 }}>
-        <Butang varian="sekunder" ikon={Pencil} onClick={() => setPilih({ tarikh })} style={{ flex: "1 0 auto", width: "auto", whiteSpace: "nowrap" }}>Ubah sehari</Butang>
+        <Butang varian="sekunder" ikon={CalendarDays} onClick={() => setPilih({ tarikh })} style={{ flex: "1 0 auto", width: "auto", whiteSpace: "nowrap" }}>Sehari penuh</Butang>
         {ubah.undur && <Butang varian="sekunder" ikon={Undo2} aria-label="Undur perubahan tadi" disabled={ubah.sibuk} onClick={ubah.undur}>Undur</Butang>}
       </div>}
       <CeritaHari tarikh={tarikh} data={data} />

@@ -25,7 +25,7 @@ const RALAT = {
 const label = Object.fromEntries(PERANAN)
 const nota = { margin: 0, padding: "10px 12px", borderRadius: 14, fontSize: 15, lineHeight: 1.45 }
 
-/** Ruang kerja satu hari dalam jadual yang sudah dikunci. Dibuka dengan menekan satu nama (`peranan`, `id`) atau satu tarikh sahaja.
+/** Ruang kerja satu hari dalam jadual yang sudah dikunci. Dibuka dengan menekan satu nama (`peranan`, `id`) atau "Sehari penuh" (tarikh sahaja): semua waktu hari itu terus ditanda tidak hadir.
  *  Jadual sebenar tidak berubah sehingga Simpan. `onSimpan({ jenis: "ganti", peranan, ubah } | { jenis: "tukar", peranan, a, b, slotA, slotB })`
  *  memulangkan "ok", "berubah" atau "gagal"; jika bukan "ok", ruang ini kekal terbuka. `onTutup(perluMuat)`. */
 export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSimpan, onTutup }) {
@@ -90,9 +90,9 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
       </button>
     )
     return (
-      <Helaian atas={nama ? `${hariTarikh} · ${ditekan.waktu}` : undefined} tajuk={nama ? `${label[p]} ${nama}` : hariTarikh} onTutup={tutup}>
+      <Helaian atas={nama ? `${hariTarikh} · ${ditekan.waktu}` : "Sehari penuh"} tajuk={nama ? `${label[p]} ${nama}` : hariTarikh} onTutup={tutup}>
         {!nama && <PilihSatu label="Tugas" pilihan={PERANAN} nilai={p} onUbah={setP} />}
-        {tindakan(UserX, "kuning", nama ? `${nama} tidak hadir` : "Tidak hadir", "Orang lain menggantikan", () => { setCara("ganti"); if (nama) setIsi({ [ditekan.id]: auto(ditekan) }) })}
+        {tindakan(UserX, "kuning", nama ? `${nama} tidak hadir` : "Tidak hadir sehari penuh", "Orang lain menggantikan", () => { setCara("ganti"); setIsi(Object.fromEntries((nama ? [ditekan] : sehari.filter(s => s[p] === asal(s))).map(s => [s.id, auto(s)]))) })}
         {bolehTukar.map(n => tindakan(ArrowLeftRight, "biru", nama ? "Tukar hari" : `${n} tukar hari`, `Bertukar tugas dengan ${label[p].toLowerCase()} lain`, () => { setA(n); setCara("tukar") }))}
       </Helaian>
     )
