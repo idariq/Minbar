@@ -93,8 +93,8 @@ input, select, button {
 
 /* Papan imam dan bilal: skrin lebar guna lebar penuh; kotak lebih rendah jika ada tetikus */
 #root:has(.papan-lebar, .papan-lihat) { max-width: 1320px; }
-/* Petunjuk warna papan: pada ruang sempit, bilangan waktu disorok supaya kekal dua baris (bilangan masih ada dalam papan penuh). */
-@container (max-width: 304px) { .papan-kira { display: none; } }
+/* Petunjuk warna papan: pada ruang sempit, bilangan waktu disorok supaya kekal dua baris (bilangan masih ada dalam gambar yang dimuat turun). */
+@container (max-width: 289px) { .papan-kira { display: none; } }
 .papan-lebar .kotak-papan { height: 44px; }
 .papan-lebar .ikon-kotak { width: 17px; height: 17px; }
 @media (max-width: 1099px) { .papan-lebar .ikon-kotak { display: none; } }

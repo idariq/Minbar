@@ -2,7 +2,7 @@ import { useState } from "react"
 import { ArrowLeftRight, CalendarDays, ChevronRight } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { tugasBelumNampak } from "../../biro/paparanAwal.js"
-import { PERANAN } from "../../biro/pegawai.js"
+import { PERANAN, asalDitukar } from "../../biro/pegawai.js"
 import { tarikhPenuh, hariDari } from "../../biro/tarikh.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { ringkasTugas, tugasSebulan } from "../../biro/tugasSaya.js"
@@ -12,19 +12,20 @@ import { useUi } from "../../context/UiContext.jsx"
 import { useKini } from "../../hooks/useKini.js"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
+import { CeritaHari } from "../pegawai/ButiranHari.jsx"
 import SenaraiTukar from "../pegawai/SenaraiTukar.jsx"
 import TukarTugas from "../pegawai/TukarTugas.jsx"
 import GantiHari from "./GantiHari.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 import PapanHari from "./PapanHari.jsx"
 
-/** Papan sehari dalam tetingkap. `ganti` = { isi, onTanda, onUrus }: pegawai boleh menanda "Saya ganti" di sini. `nota` = sertakan nota "belum dikunci" (jika skrin di belakangnya tidak memaparkannya).
+/** Papan sehari dalam tetingkap. `ganti` = { isi, onTanda, onUrus }: pegawai boleh menanda "Saya ganti" di sini. `nota` = sertakan nota "belum dikunci" (jika skrin di belakangnya tidak memaparkannya). `cerita` = sertakan kisah penggantian dan tukar tugas hari itu.
  *  `onTukar(tukaran)` = papar butang Tukar tugas bagi waktu sendiri yang belum tiba, dan "Tukar dengan …" bagi waktu rakan seperanan; tukaran sendiri pada hari itu disenaraikan dan boleh dibatalkan. */
-export function HelaianHari({ tarikh, nama, data, hariIni, nota, ganti, onTukar, onTutup }) {
+export function HelaianHari({ tarikh, nama, data, hariIni, nota, cerita, ganti, onTukar, onTutup }) {
   const kini = useKini(), { sahkan, notis } = useUi()
   const [tukar, setTukar] = useState(null), [sibuk, setSibuk] = useState("")
   const boleh = onTukar && PERANAN.some(([p]) => giliran(timData(data), p).includes(nama) && hariBoleh(data, p, nama, kini).some(h => h.tarikh === tarikh))
-  const rakan = onTukar ? rakanPada(data, tarikh, nama, kini) : [], dua = PERANAN.every(([p]) => giliran(timData(data), p).includes(nama))
+  const rakan = onTukar ? rakanPada(data, tarikh, nama, kini) : [], pegang = PERANAN.filter(([p]) => giliran(timData(data), p).includes(nama)), dua = pegang.length === PERANAN.length
   async function batal(t) {
     const rakan = t.a === nama ? t.b : t.a
     if (!(await sahkan({ tajuk: "Batalkan tukaran?", mesej: `Tugas anda dan ${rakan} akan kembali seperti sebelum ditukar. Pastikan ${rakan} tahu.`, labelYa: "Ya, batalkan", labelBatal: "Kekalkan" }))) return
@@ -36,12 +37,13 @@ export function HelaianHari({ tarikh, nama, data, hariIni, nota, ganti, onTukar,
   }
   const bertugas = tugasSebulan(data, nama).some(t => t.tarikh === tarikh && t.jenis !== "diganti") || tugasBelumNampak(data, nama).length > 0
   return (
-    <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={[hariIni && "Hari ini", !bertugas && "Anda tidak bertugas pada hari ini"].filter(Boolean).join(". ") || undefined} onTutup={onTutup}>
+    <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={[hariIni && "Hari ini", pegang.length > 0 && !bertugas && "Anda tidak bertugas"].filter(Boolean).join(". ") || undefined} onTutup={onTutup}>
       {nota && <NotaAwal data={data} />}
-      {ganti ? <GantiHari tarikh={tarikh} nama={nama} data={data} {...ganti} /> : <PapanHari tarikh={tarikh} nama={nama} data={data} />}
+      {ganti ? <GantiHari tarikh={tarikh} nama={nama} data={data} asalnya={asalDitukar(data)} {...ganti} /> : <PapanHari tarikh={tarikh} nama={nama} data={data} asalnya={asalDitukar(data)} />}
       {onTukar && <SenaraiTukar data={data} nama={nama} tarikh={tarikh} kini={kini} sibuk={sibuk} onBatal={batal} />}
       {boleh && <Butang varian="sekunder" ikon={ArrowLeftRight} onClick={() => setTukar({})}>{rakan.length ? "Tukar tugas anda" : "Tukar tugas"}</Butang>}
       {rakan.map(r => <Butang key={r.peranan + r.nama} varian="sekunder" ikon={ArrowLeftRight} onClick={() => setTukar({ dengan: r })}>Tukar dengan {r.nama}{dua && ` (${r.peranan})`}</Butang>)}
+      {cerita && <CeritaHari tarikh={tarikh} data={data} nama={nama} />}
       {tukar && <TukarTugas data={data} nama={nama} dengan={tukar.dengan} tarikh={tarikh} kini={kini} onSimpan={onTukar} onTutup={() => setTukar(null)} />}
     </Helaian>
   )

@@ -162,3 +162,10 @@ export function ceritaHari(data, tarikh, kini) {
   }
   return [...hasil.values()]
 }
+
+/** Fungsi (slot, peranan) → pegawai sebelum tugas itu ditukar, atau "" jika tidak ditukar. */
+export function asalDitukar(data) {
+  if (!data.dikunci) return () => ""
+  const asal = new Map(semuaSlot(jadualAsal(data)).map(s => [s.id, s]))
+  return (s, p) => { const n = asal.get(s.id)?.[p]; return n && n !== s[p] ? n : "" }
+}

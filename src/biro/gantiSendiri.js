@@ -26,13 +26,6 @@ export function dekatWaktu({ tarikh, waktu }, { iso, minit }) {
   return hari * 1440 + waktuSolatMuar(tarikh)[waktu] - minit <= HAD_GANDINGAN * 60
 }
 
-/** Waktu lalu yang ada dalam jadual dikunci: [{ …waktuLalu, bulan, slot, dekat }]. */
-export const slotLalu = (senaraiBulan, kini) => waktuLalu(kini).flatMap(x => {
-  const bulan = senaraiBulan.find(b => b.bulan === x.tarikh.slice(0, 7) && b.data.dikunci)
-  const slot = semuaSlot(bulan?.data).find(s => s.tarikh === x.tarikh && s.waktu === x.waktu)
-  return slot ? [{ ...x, bulan, slot, dekat: true }] : []
-})
-
 /** Semua waktu satu hari dalam bulan yang dikunci, ikut urutan: [{ tarikh, waktu, bila, bulan, slot, depan, lepas, dekat }].
  *  `depan` = belum tiba (boleh ditanda lebih awal); `lepas` = sebelum semalam (tidak boleh ditanda lagi). */
 export function slotHari(bulan, tarikh, kini) {

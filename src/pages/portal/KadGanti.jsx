@@ -21,7 +21,7 @@ const RALAT = {
   gagal: "Belum disimpan. Semak sambungan internet, kemudian cuba lagi.",
 }
 
-/** Isi kad "Saya ganti" bagi satu waktu `x` (daripada slotLalu atau slotHari): siapa bertugas, butang Saya ganti / Batal dan soalan "maklumkan lebih awal?". `onSiap` = selepas ditanda atau dibatalkan.
+/** Isi kad "Saya ganti" bagi satu waktu `x` (daripada slotHari): siapa bertugas, butang Saya ganti / Batal dan soalan "maklumkan lebih awal?". `onSiap` = selepas ditanda atau dibatalkan.
  *  `hanya` = satu peranan sahaja (nama yang ditekan pada papan); `sehari` = semua waktu hari itu, untuk menanda atau membatalkan beberapa waktu yang belum tiba sekali gus. */
 export default function KadGanti({ x, nama, hanya, sehari = [], onTanda, onUrus, onSiap }) {
   const { C } = useTheme()
@@ -89,7 +89,7 @@ export default function KadGanti({ x, nama, hanya, sehari = [], onTanda, onUrus,
         <Butang varian="sekunder" ikon={UserCheck} disabled={!!sibuk} onClick={() => tanda(k.peranan, false)} style={{ marginTop: 10, minHeight: 54, fontSize: 17 }}>{sibuk === k.peranan ? "Menyimpan…" : `${k.kini} tidak hadir, saya ganti`}</Butang>
       </div>)}
       {keadaan.filter(k => k.jemaah).map(k => jemaah?.peranan !== k.peranan ? (
-        <div key={"j" + k.peranan} style={{ display: "flex", justifyContent: "center", marginTop: 6 }}><Butang varian="hantu" ikon={Users} penuh={false} disabled={!!sibuk} onClick={() => { setRalat(""); setJemaah({ peranan: k.peranan, nama: "" }) }}>Jemaah sebagai {k.peranan}</Butang></div>
+        <div key={"j" + k.peranan} style={{ display: "flex", justifyContent: "center", marginTop: 6 }}><Butang varian="hantu" ikon={Users} penuh={false} style={{ color: C.navyTxt }} disabled={!!sibuk} onClick={() => { setRalat(""); setJemaah({ peranan: k.peranan, nama: "" }) }}>Jemaah sebagai {k.peranan}</Butang></div>
       ) : (
         <div key={"j" + k.peranan} role="group" aria-label={`Jemaah sebagai ${k.peranan}`} style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${C.border}`, display: "flex", flexDirection: "column", gap: 10 }}>
           <p style={{ margin: 0, fontSize: 17, lineHeight: 1.4, overflowWrap: "anywhere" }}>{k.kini} akan direkodkan sebagai tidak hadir, dan seorang jemaah sebagai {k.peranan}.</p>

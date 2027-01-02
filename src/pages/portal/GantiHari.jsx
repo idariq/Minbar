@@ -9,7 +9,7 @@ import PapanHari from "./PapanHari.jsx"
 
 /** Papan sehari yang setiap namanya boleh ditekan: kad di bawahnya menawarkan "Saya ganti" (atau "Saya akan ganti" bagi waktu yang belum tiba), atau menerangkan sebab tidak boleh.
  *  Hari ini: waktu semasa terus dipilih jika orang lain yang bertugas. Imam yang sedang bertugas perlu menekan nama bilalnya sendiri (jarang berlaku). Jadual yang belum dikunci = papan sahaja. */
-export default function GantiHari({ tarikh, nama, data, isi, onTanda, onUrus }) {
+export default function GantiHari({ tarikh, nama, data, asalnya, isi, onTanda, onUrus }) {
   const { C } = useTheme()
   const kini = useKini(), [pilih, setPilih] = useState(null), bekas = useRef(null)
   const bulan = Object.values(isi).find(b => b.bulan === tarikh.slice(0, 7) && b.data.dikunci), sehari = slotHari(bulan, tarikh, kini)
@@ -21,9 +21,9 @@ export default function GantiHari({ tarikh, nama, data, isi, onTanda, onUrus }) 
   const x = dipilih ? sehari.find(y => y.slot.id === dipilih.id) : lalai && semasa, peranan = dipilih ? dipilih.peranan : lalai
   const tetap = (id, p) => setPilih({ id, peranan: p, semasa: semasa?.slot.id, kali: Date.now() })
   useEffect(() => { if (pilih) bekas.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }) }, [pilih])
-  if (!sehari.length) return <PapanHari tarikh={tarikh} nama={nama} data={data} />
+  if (!sehari.length) return <PapanHari tarikh={tarikh} nama={nama} data={data} asalnya={asalnya} />
   return <>
-    <PapanHari tarikh={tarikh} nama={nama} data={data} dipilih={x && `${x.slot.id}|${peranan}`} onPilih={(slot, p) => tetap(slot.id, p)} />
+    <PapanHari tarikh={tarikh} nama={nama} data={data} asalnya={asalnya} dipilih={x && `${x.slot.id}|${peranan}`} onPilih={(slot, p) => tetap(slot.id, p)} />
     <section ref={bekas} aria-label="Saya ganti">
       <TajukHari>Ganti pegawai lain</TajukHari>
       {x && <div style={{ padding: "12px 14px 14px", borderRadius: 18, border: `1px solid ${C.border}`, background: C.bg, color: C.txt }}><KadGanti key={`${x.slot.id}|${peranan}`} x={x} hanya={peranan} sehari={sehari} nama={nama} onTanda={onTanda} onUrus={onUrus} onSiap={() => tetap(x.slot.id, peranan)} /></div>}
