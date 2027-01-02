@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Download, Maximize2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { hariDi, janaPapanPegawai, letakHari, ukuran } from "../../biro/jana/papanPegawai.js"
-import { PERANAN, diganti, kuota, semuaSlot } from "../../biro/pegawai.js"
+import { PERANAN, diganti, kuota, orangBertugas, semuaSlot } from "../../biro/pegawai.js"
 import { WARNA_PAPAN, gayaMagnet, ronaPegawai } from "../../biro/magnet.js"
 import { waktuTugas } from "../../biro/waktuSolat.js"
 import { useKini } from "../../hooks/useKini.js"
@@ -56,16 +56,15 @@ function PetunjukWarna({ data, hanya, hujung, fokus, onFokus, onBesarkan, onMuat
   )
 }
 
-/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret menggerakkan papan; di hujung papan, petunjuk "Leret sekali lagi" muncul sebentar dan leret berikutnya menukar tab. `onBesarkan(fokus)` = buka papan penuh melalui butang di sebelah petunjuk warna, bukan dengan menekan papan. Tekan satu hari = `butiran(tarikh, tutup)`, atau ButiranHari (`ubah` dihantar kepadanya).
+/** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret menggerakkan papan; di hujung papan, petunjuk "Leret sekali lagi" muncul sebentar dan leret berikutnya menukar tab. `fokus`, `onFokus(nama | null)` = nama yang ditonjolkan, dikongsi dengan papan penuh. `onBesarkan` = buka papan penuh melalui butang di sebelah petunjuk warna, bukan dengan menekan papan. Tekan satu hari = `butiran(tarikh, tutup)`, atau ButiranHari (`ubah` dihantar kepadanya).
  *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). Mengisi baki tinggi induknya (lajur flex). `mula` = tarikh yang terus dibuka. `sempit` = kekal selebar telefon pada skrin lebar (pautan peribadi). */
-export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, butiran, ubah, mula = null, onBesarkan }) {
+export default function PapanLihat({ data, bulan, hariIni, hanya, fokus: pilihan, onFokus, sempit, butiran, ubah, mula = null, onBesarkan }) {
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
   const [hari, setHari] = useState(mula) // tarikh yang butirannya dibuka
   const [muat, setMuat] = useState(false)
-  const [pilihan, setFokus] = useState(null) // nama yang ditekan pada petunjuk warna
   const [hujung, setHujung] = useState(0) // 1 | -1 = petunjuk menukar tab sedang kelihatan di sebelah itu
-  const fokus = PERANAN.some(([p]) => (!hanya || p === hanya) && kuota(data, p).some(k => k.nama === pilihan)) ? pilihan : undefined // bulan lain: nama itu mungkin tiada
+  const fokus = orangBertugas(data, hanya).some(o => o.nama === pilihan) ? pilihan : undefined // bulan lain: nama itu mungkin tiada
   const waktuKini = waktuTugas(useKini()) // papan dilukis semula apabila waktu bertukar
   const dibukaPada = useRef("") // supaya lukisan semula tidak mengalihkan papan yang sedang dilihat
   const bekas = useRef(null), url = hasil?.url
@@ -124,7 +123,7 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, butira
         </div>
       </div>
     </div>
-    <PetunjukWarna data={data} hanya={hanya} hujung={hujung} fokus={fokus} onFokus={setFokus} onBesarkan={() => onBesarkan(fokus)} onMuat={() => setMuat(true)} />
+    <PetunjukWarna data={data} hanya={hanya} hujung={hujung} fokus={fokus} onFokus={onFokus} onBesarkan={onBesarkan} onMuat={() => setMuat(true)} />
     {hari && (butiran ? butiran(hari, () => setHari(null)) : <ButiranHari tarikh={hari} data={data} ubah={ubah} onTutup={() => setHari(null)} />)}
     {muat && <MuatJadual butiran={{ bulan, data, hanya }} onTutup={() => setMuat(false)} />}
   </>

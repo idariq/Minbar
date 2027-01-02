@@ -97,6 +97,9 @@ input, select, button {
 .papan-butang { flex-direction: column; }
 .papan-baris { width: 100%; }
 @container (min-width: 700px) { .papan-butang { flex-direction: row; } .papan-baris { width: auto; } }
+/* Baris nama di bawah jadual yang dibesarkan: telefon melintang memerlukan semua ruang untuk jadual. */
+.papan-nama { display: flex; }
+@media (orientation: landscape) and (max-height: 500px) { .papan-nama { display: none; } }
 .papan-lebar .kotak-papan { height: 44px; }
 .papan-lebar .ikon-kotak { width: 17px; height: 17px; }
 @media (max-width: 1099px) { .papan-lebar .ikon-kotak { display: none; } }
