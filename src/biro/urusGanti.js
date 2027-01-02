@@ -41,7 +41,7 @@ export function ayatUrusan({ urusan, jenis, asal, pengganti, janji }, saya) {
   if (urusan === "bayar") return `${a} memaklumkan awal dan akan membayar ${b}`
   if (urusan === "balik") return `${a} memaklumkan awal dan akan ganti balik kepada ${b}`
   if (urusan === "awal") return `${a} memaklumkan awal. Belum diputuskan: ganti balik atau bayar`
-  return `${a} wajib ganti balik kepada ${b}`
+  return `${a} wajib ganti balik kepada ${b}${janji ? ` kerana waktu ini asalnya giliran ${asal === saya ? "anda" : asal}` : ""}`
 }
 
 /** Yang belum selesai, seorang kepada seorang: [{ asal, pengganti, peranan, balik, awal, bayar, saguhati }] (bilangan waktu). */

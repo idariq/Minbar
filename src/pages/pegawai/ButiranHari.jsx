@@ -60,7 +60,7 @@ export default function ButiranHari({ tarikh, data, nama, onUbah, onTutup }) {
             <div style={gaya.kecil}>{sebutWaktu(k.waktu)}, {k.p}</div>
             <div style={{ fontWeight: "700" }}>{besar(sebut(k.pengganti))} {k.belum && "akan "}menggantikan {sebut(k.asal)}</div>
             {k.patut && <div>{k.patut}</div>}
-            {k.urusan.filter(x => !k.belum || x.urusan).map(x => ayatUrusan(x, nama)).filter(Boolean).map(t => <div key={t} style={gaya.kecil}>{t}.</div>)}
+            {k.urusan.filter(x => !k.belum || x.urusan).sort((x, y) => !!x.janji - !!y.janji).map(x => ayatUrusan(x, nama)).filter(Boolean).map(t => <div key={t} style={gaya.kecil}>{t}.</div>)}
           </div>
         ))}</Kumpulan>
       </section>}
