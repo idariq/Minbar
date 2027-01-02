@@ -23,7 +23,7 @@ function PetunjukWarna({ data, hanya, hujung, fokus, onFokus, onBesarkan, onMuat
     <div style={{ position: "relative", flexShrink: 0, containerType: "inline-size", background: hujung ? C.rona.biru[0] : C.card, transition: "background .2s", borderTop: `1px solid ${C.border}` }}>
     <div style={{ display: "flex", alignItems: "center", gap: 3, padding: "4px 5px" }}>
       <div role="group" aria-label="Petunjuk warna. Tekan nama untuk menonjolkan tugasnya" style={{ visibility: hujung ? "hidden" : "visible", flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 3, color: C.txt }}>
-        <BarisNama kira orang={orangBergilir(data, hanya)} {...{ data, fokus, onFokus }} />
+        <BarisNama {...{ data, hanya, fokus, onFokus }} />
         {ganti && <span className="papan-ganti" style={{ alignItems: "center", gap: 5, marginLeft: 10, fontSize: 14, fontWeight: "600", whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ boxSizing: "border-box", width: 26, height: 16, borderRadius: 5, border: `1.5px dashed ${WARNA_PAPAN.tinta}`, background: WARNA_PAPAN.hari }} />Pengganti</span>}
       </div>
       {[[Download, "Muat turun jadual", onMuat], [Maximize2, "Besarkan jadual", onBesarkan]].map(([Ikon, label, klik]) => (

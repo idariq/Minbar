@@ -23,7 +23,7 @@ export default function PapanBesar({ bulan, data, hariIni, hanya, fokus: pilihan
   const tutup = () => setHari(null)
   return (
     <PratontonPoster poster={poster} tanpaButang bawah={orang.length > 0 && <div role="group" aria-label="Tekan nama untuk menonjolkan tugasnya" className="papan-nama" style={{ position: "relative", flexShrink: 0, flexWrap: "wrap", justifyContent: "center", gap: 3, padding: "4px 5px", background: "white", borderTop: "1px solid #d5dde8" }}>
-      <BarisNama {...{ data, orang, fokus, onFokus }} />
+      <BarisNama asing {...{ data, hanya, fokus, onFokus }} />
     </div>} sudut={draf && { ikon: Download, label: "Muat turun jadual", klik: () => setMuat(true) }} onTutup={onTutup} onTekan={(x, y) => setHari(hariDi(bulan, x, y, hanya))}>
       {hari && (butiran ? butiran(hari, tutup) : <ButiranHari tarikh={hari} data={data} ubah={ubah} onKeMinggu={onKeMinggu} onTutup={tutup} />)}
       {muat && <MuatJadual butiran={{ bulan, data, hanya, draf }} onTutup={() => setMuat(false)} />}
