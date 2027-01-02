@@ -2,10 +2,11 @@ import { useEffect, useState } from "react"
 import { Pencil } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { ayatLog, logHari, muatLog } from "../../biro/logPegawai.js"
-import { ceritaHari, namaPengganti } from "../../biro/pegawai.js"
+import { ceritaHari, jadualAsal, namaPengganti, semuaSlot } from "../../biro/pegawai.js"
 import { masaSah } from "../../biro/serahan.js"
 import { hariDari, tarikhPenuh } from "../../biro/tarikh.js"
 import { sebutWaktu } from "../../biro/tidakDapat.js"
+import { ayatWaktu } from "../../biro/tugasSaya.js"
 import { timData } from "../../biro/timPegawai.js"
 import { ayatUrusan } from "../../biro/urusGanti.js"
 import { senaraiTukar } from "../../biro/tukarTugas.js"
@@ -15,7 +16,6 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
 import { Ske } from "../../components/ui/Ske.jsx"
 import PapanHari from "../portal/PapanHari.jsx"
-import SenaraiTukar from "./SenaraiTukar.jsx"
 
 /** Siapa merekodkan perubahan pada hari itu, dan bila (biro sahaja). */
 function DirekodOleh({ bulan, tarikh, gaya }) {
@@ -47,12 +47,13 @@ function DirekodOleh({ bulan, tarikh, gaya }) {
  *  `nama` = pembaca di pautan peribadi. `onUbah(tarikh)` = biro: papar juga siapa yang merekodkannya, dan butang Ubah. */
 export default function ButiranHari({ tarikh, data, nama, onUbah, onTutup }) {
   const { C } = useTheme(), kini = useKini(), tim = timData(data)
-  const cerita = data.dikunci ? ceritaHari(data, tarikh, kini) : [], tukar = senaraiTukar(data).some(t => t.bahagian.some(x => x.tarikh === tarikh))
+  const cerita = data.dikunci ? ceritaHari(data, tarikh, kini) : [], asal = new Map(semuaSlot(jadualAsal(data)).map(s => [s.id, s]))
+  const tukar = senaraiTukar(data).flatMap(t => t.bahagian.map((x, i) => ({ id: t.id + i, t, x, lain: t.bahagian[1 - i] })).filter(y => y.x.tarikh === tarikh))
   const gaya = { tajuk: { margin: "0 0 8px", fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt }, kecil: { margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txtMuted } }
   const sebut = n => (n === nama ? "anda" : namaPengganti(n, tim)), besar = t => t[0].toUpperCase() + t.slice(1)
   return (
     <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={tarikh === kini.iso ? "Hari ini" : undefined} onTutup={onTutup}>
-      <PapanHari tarikh={tarikh} nama={nama} data={data} />
+      <PapanHari tarikh={tarikh} nama={nama} data={data} asalnya={data.dikunci && ((s, p) => { const n = asal.get(s.id)?.[p]; return n && n !== s[p] ? n : "" })} />
       {cerita.length > 0 && <section>
         <h3 style={gaya.tajuk}>Penggantian</h3>
         <Kumpulan>{cerita.map(k => (
@@ -64,12 +65,19 @@ export default function ButiranHari({ tarikh, data, nama, onUbah, onTutup }) {
           </div>
         ))}</Kumpulan>
       </section>}
-      {tukar && <section>
-        <h3 style={{ ...gaya.tajuk, marginBottom: 0 }}>Tukar tugas</h3>
-        <SenaraiTukar data={data} tarikh={tarikh} />
+      {tukar.length > 0 && <section>
+        <h3 style={gaya.tajuk}>Tukar tugas</h3>
+        <Kumpulan>{tukar.map(({ id, t, x, lain }) => (
+          <div key={id} style={{ padding: "11px 0", borderTop: `1px solid ${C.border}`, fontSize: 16, lineHeight: 1.45, overflowWrap: "anywhere" }}>
+            <div style={gaya.kecil}>{ayatWaktu(x.waktu)}, {t.peranan}</div>
+            <div style={{ fontWeight: "700" }}>Asalnya {sebut(x.asal)}, ditukar kepada {sebut(x.kini)}</div>
+            <div>Sebagai tukaran, {sebut(x.asal)} mengambil tugas {sebut(x.kini)} pada {lain.hari}, {tarikhPenuh(lain.tarikh)}{lain.waktu.length < 5 && `: ${sebutWaktu(lain.waktu)}`}.</div>
+            <div style={gaya.kecil}>Ditukar oleh {t.oleh === nama ? "anda" : t.oleh}, {masaSah(t.pada, tarikhPenuh)}</div>
+          </div>
+        ))}</Kumpulan>
       </section>}
-      {data.dikunci && !cerita.length && !tukar && <p style={gaya.kecil}>Mengikut jadual asal. Tiada penggantian atau tukar tugas.</p>}
-      {onUbah && data.dikunci && (cerita.length > 0 || tukar) && <DirekodOleh bulan={tarikh.slice(0, 7)} tarikh={tarikh} gaya={gaya} />}
+      {data.dikunci && !cerita.length && !tukar.length && <p style={gaya.kecil}>Mengikut jadual asal. Tiada penggantian atau tukar tugas.</p>}
+      {onUbah && data.dikunci && (cerita.length > 0 || tukar.length > 0) && <DirekodOleh bulan={tarikh.slice(0, 7)} tarikh={tarikh} gaya={gaya} />}
       {onUbah && <Butang varian="sekunder" ikon={Pencil} onClick={() => onUbah(tarikh)}>Ubah minggu ini</Butang>}
     </Helaian>
   )

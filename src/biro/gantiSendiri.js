@@ -1,11 +1,12 @@
 // "Saya ganti": waktu semasa dikesan daripada waktu solat Muar, dan siapa boleh menanda penggantian di pautan peribadinya.
-// Had yang sama disemak semula di pelayan (portal_ganti dalam 00000030_tidak_datang_dan_jemaah.sql).
+// Had yang sama disemak semula di pelayan (portal_ganti dalam 00000033_gandingan.sql).
 import { NAMA_WAKTU, PERANAN, diganti, jenisGanti, patutGanti, semuaSlot, yangDiganti } from "./pegawai.js"
 import { tambahHari } from "./tarikh.js"
 import { giliran, timData } from "./timPegawai.js"
 import { waktuSolatMuar } from "./waktuSolat.js"
 
 const AWAL = 15 // minit sebelum azan
+export const HAD_GANDINGAN = 6 // jam sebelum azan: imam dan bilal yang bergandingan saling menggantikan secara terpaksa sahaja, tidak dirancang awal
 const BERLALU = 60 // minit selepas azan: solatnya sudah selesai, jadi "sekarang" menjadi "tadi"
 
 /** Waktu yang sudah bermula hari ini dan semalam, terbaru dahulu: [{ tarikh, waktu, bila }]. Yang pertama ialah waktu semasa. */
@@ -19,38 +20,45 @@ export function waktuLalu({ iso, minit }) {
   ]
 }
 
-/** Waktu lalu yang ada dalam jadual dikunci: [{ …waktuLalu, bulan, slot }]. */
+/** Sudah dalam had gandingan (atau waktunya sudah berlalu)? */
+export function dekatWaktu({ tarikh, waktu }, { iso, minit }) {
+  const hari = Math.round((Date.parse(tarikh) - Date.parse(iso)) / 864e5)
+  return hari * 1440 + waktuSolatMuar(tarikh)[waktu] - minit <= HAD_GANDINGAN * 60
+}
+
+/** Waktu lalu yang ada dalam jadual dikunci: [{ …waktuLalu, bulan, slot, dekat }]. */
 export const slotLalu = (senaraiBulan, kini) => waktuLalu(kini).flatMap(x => {
   const bulan = senaraiBulan.find(b => b.bulan === x.tarikh.slice(0, 7) && b.data.dikunci)
   const slot = semuaSlot(bulan?.data).find(s => s.tarikh === x.tarikh && s.waktu === x.waktu)
-  return slot ? [{ ...x, bulan, slot }] : []
+  return slot ? [{ ...x, bulan, slot, dekat: true }] : []
 })
 
-/** Semua waktu satu hari dalam bulan yang dikunci, ikut urutan: [{ tarikh, waktu, bila, bulan, slot, depan, lepas }].
+/** Semua waktu satu hari dalam bulan yang dikunci, ikut urutan: [{ tarikh, waktu, bila, bulan, slot, depan, lepas, dekat }].
  *  `depan` = belum tiba (boleh ditanda lebih awal); `lepas` = sebelum semalam (tidak boleh ditanda lagi). */
 export function slotHari(bulan, tarikh, kini) {
   const lalu = waktuLalu(kini), had = tambahHari(kini.iso, -1)
   return semuaSlot(bulan?.data).filter(s => s.tarikh === tarikh).sort((a, b) => NAMA_WAKTU.indexOf(a.waktu) - NAMA_WAKTU.indexOf(b.waktu)).map(slot => {
     const ada = lalu.find(x => x.tarikh === tarikh && x.waktu === slot.waktu), lepas = tarikh < had, depan = !ada && !lepas
-    return { tarikh, waktu: slot.waktu, bila: ada?.bila || (depan && tarikh === kini.iso ? "nanti" : ""), bulan, slot, depan, lepas }
+    return { tarikh, waktu: slot.waktu, bila: ada?.bila || (depan && tarikh === kini.iso ? "nanti" : ""), bulan, slot, depan, lepas, dekat: dekatWaktu(slot, kini) }
   })
 }
 
 const bergiliran = (tim, nama) => PERANAN.some(([p]) => giliran(tim, p).includes(nama))
-/** Bilal menggantikan imam hanya pada waktu dia sendiri bergandingan dengan imam itu; yang bergiliran imam boleh bila-bila. */
-const bergandingan = (slot, tim, nama, p) => p !== "imam" || giliran(tim, "imam").includes(nama) || nama === tim.pengerusi || slot.bilal === nama
+/** Gandingan sendiri: imam kepada bilal, atau bilal kepada imam, pada waktu yang sama. */
+const bergandingan = (slot, nama, p) => slot[p === "imam" ? "bilal" : "imam"] === nama
 /** Peranan yang boleh diganti oleh seseorang: imam, bilal dan pengerusi kedua-duanya; noja bilal sahaja. */
 const perananGanti = (tim, nama, p) => nama === tim.pengerusi || bergiliran(tim, nama) || (p === "bilal" && nama === tim.noja)
 
-/** Boleh ditanda jika belum diganti dan bukan waktunya sendiri.
- *  Bilal yang bertugas boleh turut menjadi imam; imam yang bertugas tidak turut menjadi bilal. */
-export function bolehGanti(slot, peranan, nama, tim) {
-  return !diganti(slot, peranan) && layakGanti(slot, peranan, nama, tim)
+/** Boleh ditanda jika belum diganti dan bukan waktunya sendiri. Gandingan sendiri hanya apabila `dekat` (terpaksa).
+ *  Yang tidak bergiliran imam hanya boleh menggantikan imam gandingannya. */
+export function bolehGanti(slot, peranan, nama, tim, dekat) {
+  return !diganti(slot, peranan) && layakGanti(slot, peranan, nama, tim, dekat)
 }
-function layakGanti(slot, peranan, nama, tim) {
+function layakGanti(slot, peranan, nama, tim, dekat) {
   const asal = slot[`${peranan}Asal`]
-  if (!asal || asal === nama || slot[peranan] === nama || !perananGanti(tim, nama, peranan) || !bergandingan(slot, tim, nama, peranan)) return false
-  return nama === tim.pengerusi || peranan === "imam" || slot.imam !== nama
+  if (!asal || asal === nama || slot[peranan] === nama || !perananGanti(tim, nama, peranan)) return false
+  if (nama === tim.pengerusi) return true
+  return bergandingan(slot, nama, peranan) ? dekat : peranan === "bilal" || giliran(tim, "imam").includes(nama)
 }
 
 // Sempadan kasar sebelum azan paling awal setahun; sama dalam SQL
@@ -67,19 +75,20 @@ export const bolehBatal = (slot, peranan, nama) => diganti(slot, peranan) && slo
 
 /** Yang perlu dilihat oleh `nama` bagi satu waktu: "boleh" ditanda, "saya" ganti (batal = tanda sendiri), sedang "tugas", atau sudah diganti orang "lain".
  *  `asal` = pegawai yang ketiadaannya diisi; `tidakDatang` = penggantinya (`kini`) hanya berjanji, jadi boleh ditanda tidak datang; `jemaah` = boleh direkod diisi jemaah. */
-export const keadaanWaktu = ({ slot, bulan, lepas, depan }, nama) => PERANAN.flatMap(([p, label]) => {
+export const keadaanWaktu = ({ slot, bulan, lepas, depan, dekat }, nama) => PERANAN.flatMap(([p, label]) => {
   const tim = timData(bulan.data), ganti = diganti(slot, p)
-  const jenis = !lepas && bolehGanti(slot, p, nama, tim) ? "boleh" : slot[p] === nama ? (ganti ? "saya" : "tugas") : ganti && (perananGanti(tim, nama, p) || slot[`${p}Asal`] === nama || bolehBatal(slot, p, nama)) ? "lain" : ""
+  const jenis = !lepas && bolehGanti(slot, p, nama, tim, dekat) ? "boleh" : slot[p] === nama ? (ganti ? "saya" : "tugas") : ganti && (perananGanti(tim, nama, p) || slot[`${p}Asal`] === nama || bolehBatal(slot, p, nama)) ? "lain" : ""
   const tiba = !lepas && !depan, jemaah = tiba && bolehJemaah(slot, p, nama, tim)
   return jenis || jemaah ? [{ peranan: p, label, jenis, asal: yangDiganti(slot, p), kini: slot[p], batal: !lepas && bolehBatal(slot, p, nama), jemaah,
-    tidakDatang: tiba && janjiSahaja(slot, p) && layakGanti(slot, p, nama, tim), olehJemaah: ganti && jenisGanti(slot[p], p, tim) === "jemaah" }] : []
+    tidakDatang: tiba && janjiSahaja(slot, p) && layakGanti(slot, p, nama, tim, true), olehJemaah: ganti && jenisGanti(slot[p], p, tim) === "jemaah" }] : []
 })
 
 /** Sebab satu nama tidak boleh ditanda oleh `nama`, untuk dipaparkan apabila ditekan; "" jika boleh atau sudah ada keadaannya. */
-export function sebabTidakBoleh({ slot, bulan, lepas }, p, nama) {
+export function sebabTidakBoleh({ slot, bulan, lepas, dekat }, p, nama) {
   const tim = timData(bulan.data)
   if (lepas) return "Waktu ini sudah lama berlalu. Beritahu Biro Pendidikan jika perlu dibetulkan."
   if (!perananGanti(tim, nama, p)) return "Noja hanya boleh menggantikan bilal."
-  if (!bergandingan(slot, tim, nama, p)) return "Anda tidak bertugas sebagai bilal pada waktu ini, jadi tidak boleh menggantikan imamnya."
-  return p === "bilal" && slot.imam === nama ? "Anda imam pada waktu ini, jadi tidak boleh menjadi bilal serentak." : ""
+  if (layakGanti(slot, p, nama, tim, dekat)) return ""
+  if (bergandingan(slot, nama, p)) return `Anda bergandingan dengan ${p} ini, jadi penggantian tidak boleh dirancang awal. Ia boleh ditanda mulai ${HAD_GANDINGAN} jam sebelum azan.`
+  return p === "imam" ? "Anda tidak bertugas sebagai bilal pada waktu ini, jadi tidak boleh menggantikan imamnya." : ""
 }

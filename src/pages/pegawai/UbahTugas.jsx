@@ -4,10 +4,12 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { useUi } from "../../context/UiContext.jsx"
 import { ronaPegawai } from "../../biro/magnet.js"
 import { JEMAAH, NAMA_WAKTU, PERANAN, diganti, gantiAuto, jenisGanti, patutGanti, pilihanGanti, semuaPegawai, semuaSlot } from "../../biro/pegawai.js"
+import { HAD_GANDINGAN, dekatWaktu } from "../../biro/gantiSendiri.js"
 import { hariDari, tarikhPenuh } from "../../biro/tarikh.js"
 import { giliran, timData } from "../../biro/timPegawai.js"
 import { hariBoleh } from "../../biro/tukarTugas.js"
 import { NASIHAT_JEMAAH } from "../../biro/urusGanti.js"
+import { useKini } from "../../hooks/useKini.js"
 import { PilihSatu } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
@@ -29,6 +31,7 @@ const nota = { margin: 0, padding: "10px 12px", borderRadius: 14, fontSize: 15, 
 export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSimpan, onTutup }) {
   const { C } = useTheme()
   const { sahkan } = useUi()
+  const masa = useKini(), dekat = s => dekatWaktu(s, masa)
   const tim = timData(data), sehari = semuaSlot(data).filter(s => s.tarikh === tarikh).sort((a, b) => NAMA_WAKTU.indexOf(a.waktu) - NAMA_WAKTU.indexOf(b.waktu))
   const ditekan = sehari.find(s => s.id === id)
   const [p, setP] = useState(perananMula || "imam")
@@ -42,6 +45,9 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
   const [sibuk, setSibuk] = useState(false), [ralat, setRalat] = useState("")
 
   const kini = s => isi[s.id] ?? s[p]
+  const auto = s => gantiAuto(s, p, tim, dekat(s))
+  // Gandingannya sendiri tidak boleh dirancang awal sebagai pengganti
+  const terlaluAwal = (s, n) => n === s[p === "imam" ? "bilal" : "imam"] && n !== s[p] && n !== tim.pengerusi && !dekat(s)
   // Pengganti yang menanda sendiri, kemudian ditukar kepada orang lain: dia yang sepatutnya datang, melainkan dibuang dalam pilihan di bawah
   const patutAsal = s => patutGanti(s, p) || (kini(s) !== s[p] && s[`${p}Tanda`]?.oleh === s[p] ? s[p] : "")
   const patut = s => { const n = janji[s.id] ?? patutAsal(s); return n && kini(s) && ![asal(s), kini(s)].includes(n) && kini(s) !== asal(s) ? n : "" }
@@ -86,7 +92,7 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
     return (
       <Helaian atas={nama ? `${hariTarikh} · ${ditekan.waktu}` : undefined} tajuk={nama ? `${label[p]} ${nama}` : hariTarikh} onTutup={tutup}>
         {!nama && <PilihSatu label="Tugas" pilihan={PERANAN} nilai={p} onUbah={setP} />}
-        {tindakan(UserX, "kuning", nama ? `${nama} tidak hadir` : "Tidak hadir", "Orang lain menggantikan", () => { setCara("ganti"); if (nama) setIsi({ [ditekan.id]: gantiAuto(ditekan, p, tim) }) })}
+        {tindakan(UserX, "kuning", nama ? `${nama} tidak hadir` : "Tidak hadir", "Orang lain menggantikan", () => { setCara("ganti"); if (nama) setIsi({ [ditekan.id]: auto(ditekan) }) })}
         {bolehTukar.map(n => tindakan(ArrowLeftRight, "biru", nama ? "Tukar hari" : `${n} tukar hari`, `Bertukar tugas dengan ${label[p].toLowerCase()} lain`, () => { setA(n); setCara("tukar") }))}
       </Helaian>
     )
@@ -95,7 +101,7 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
   // ── TIDAK HADIR: satu hari, lima waktu ──
   if (cara === "ganti") {
     const kumpulan = nama ? sehari.filter(s => asal(s) === nama) : sehari, semua = kumpulan.every(s => kini(s) !== asal(s))
-    const tanda = (senarai, tidak) => setIsi(x => ({ ...x, ...Object.fromEntries(senarai.map(s => [s.id, tidak ? gantiAuto(s, p, tim) : asal(s)])) }))
+    const tanda = (senarai, tidak) => setIsi(x => ({ ...x, ...Object.fromEntries(senarai.map(s => [s.id, tidak ? auto(s) : asal(s)])) }))
     const digantikan = sehari.filter(s => kini(s) && kini(s) !== asal(s)), pasang = new Map()
     for (const s of digantikan) { const k = `${patut(s) || asal(s)}|${kini(s)}`; pasang.set(k, (pasang.get(k) || 0) + 1) }
     const ayat = [...pasang].map(([k, n]) => { const [x, y] = k.split("|"); const jenis = jenisGanti(y, p, tim); return jenis === "jemaah" ? `${x} ${NASIHAT_JEMAAH}.` : jenis === "ganti" ? `${x} wajib ganti balik ${n} waktu ${y}.` : `${x} bayar ${y} ${n} waktu, tidak perlu ganti balik.` })
@@ -115,7 +121,7 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
                 {tidak && <>
                   <ArrowRight size={16} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />
                   <Lungsur bebas label={`${s.waktu}: pengganti ${asal(s)}`} tajuk={`Pengganti ${asal(s)}, ${s.waktu}`} nilai={kini(s)} kosong="Pilih" onUbah={n => setIsi(x => ({ ...x, [s.id]: n }))}
-                    pilihan={[...new Set([...pilihanGanti(s, p, tim), ...semuaPegawai(tim)])].filter(n => n !== asal(s)).concat(JEMAAH)}
+                    pilihan={[...new Set([...pilihanGanti(s, p, tim), ...semuaPegawai(tim)])].filter(n => n !== asal(s) && !terlaluAwal(s, n)).concat(JEMAAH)}
                     style={{ flex: 1, width: "auto", minWidth: 0, minHeight: 48, padding: "4px 5px 4px 8px", gap: 3, fontWeight: "700", ...(kini(s) ? { border: "1.5px solid transparent", ...ronaPegawai(kini(s), p, tim) } : { border: `1.5px solid ${C.danger}` }) }} />
                 </>}
               </div>
@@ -134,6 +140,7 @@ export default function UbahTugas({ data, tarikh, peranan: perananMula, id, onSi
             </div>
           ))}
         </div>}
+        {digantikan.some(s => !dekat(s)) && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>{p === "imam" ? "Bilal" : "Imam"} yang bergandingan pada waktu itu boleh dipilih mulai {HAD_GANDINGAN} jam sebelum azan.</p>}
         {ayat.length > 0 && <p role="status" style={{ margin: 0, fontSize: 15, lineHeight: 1.45, color: C.txtMuted }}>{ayat.join(" ")}</p>}
         {kaki(ubah.length > 0 && ubah.every(u => u.nama), { jenis: "ganti", ubah })}
       </Helaian>
