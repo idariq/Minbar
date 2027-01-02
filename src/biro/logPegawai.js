@@ -9,7 +9,7 @@ const KUNCI = "minbar_log_dilihat" // id terakhir yang sudah dilihat pada perant
 const LAJUR = "id,bulan,oleh,biro,jenis,butiran,pada"
 export const HAD_LOG = 200
 
-const CARA = { tiba: "tidak dimaklumkan awal", awal: "dimaklumkan awal, belum diputuskan", balik: "dimaklumkan awal, akan ganti balik", bayar: "dimaklumkan awal, dibayar" }
+const CARA = { tiba: "tidak dimaklumkan awal", awal: "dimaklumkan awal", balik: "dimaklumkan awal, akan ganti balik", bayar: "dimaklumkan awal, dibayar" }
 const pada = (tarikh, waktu) => `${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}: ${sebutWaktu(waktu)}`
 
 /** Satu baris log → { tajuk, baris: [butiran] }. */

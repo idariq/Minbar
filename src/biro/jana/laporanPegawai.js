@@ -62,9 +62,15 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
   }
   perenggan("Peratus hadir dikira daripada jadual asal sebulan. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Menggantikan ialah waktu bertugas bagi pihak pegawai lain.")
 
+  const maklum = PERANAN.flatMap(([p, l]) => prestasi(data, p, kini).map(({ nama, makluman: m }) => [nama, l, m.awal + m.tiada + m.belum, m.awal, m.tiada, m.belum])).filter(b => b[2])
+  if (maklum.length) {
+    jadual("Makluman awal", [["Pegawai", TEPI + 4, "left", 700], ["Tugas", 48, "left"], ["Digantikan", 88, "right"], ["Dimaklumkan", 118, "right"], ["Tanpa makluman", 154, "right"], ["Belum dipastikan", KANAN - 4, "right"]], maklum.map(b => b.map(t => t || "–")))
+    perenggan("Bilangan waktu yang digantikan oleh orang lain, termasuk yang sudah diganti balik. Makluman awal dicatat berasingan dan tidak mengubah peratus hadir. Tukar tugas tidak termasuk.")
+  }
+
   const semuaGanti = gantiBerkira(data, kini), ganti = semuaGanti.filter(x => !x.janji), tim = timData(data)
   if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],
-    ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, namaPengganti(x.pengganti, tim), KIRAAN[x.kira !== "tidak" ? x.kira : x.urusan === "saguhati" ? "bayar" : ["bayar", "jemaah"].includes(x.urusan) ? x.urusan : x.kira]]))
+    ganti.map(x => [`${formatTarikh(x.tarikh)}, ${x.hari}`, x.waktu, x.peranan, x.asal, namaPengganti(x.pengganti, tim), x.balasan ? "Ganti balik" : KIRAAN[x.kira !== "tidak" ? x.kira : x.urusan === "saguhati" ? "bayar" : ["bayar", "jemaah"].includes(x.urusan) ? x.urusan : x.kira]]))
   else { tulis("Rekod penggantian", TEPI, y + 4.5, 800, 14); y += 9; perenggan("Tiada penggantian direkodkan.") }
   for (const x of semuaGanti.filter(y => y.janji)) perenggan(`${formatTarikh(x.tarikh)}, ${x.waktu}: giliran asal ${x.peranan} ${x.asal}. ${x.pengganti} sepatutnya menggantikan tetapi tidak hadir, lalu digantikan oleh ${namaPengganti(x.janji, tim)}.${x.kira === "hadir" ? ` Tanggungan ganti balik antara ${x.pengganti} dan ${x.asal} selesai.` : ""}`)
   if (ganti.some(x => x.jenis === "jemaah")) perenggan(`Pegawai yang digantikan oleh jemaah ${NASIHAT_JEMAAH}.`)

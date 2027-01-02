@@ -6,7 +6,7 @@ import { useUi } from "../../context/UiContext.jsx"
 import { PESAN_LIHAT, lihatSahaja } from "../../pasang.js"
 import { ISI_PAPAN, PENUH_SKRIN, RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
-import { ayatUrusan, bolehUrus, dalamTempohUrus } from "../../biro/urusGanti.js"
+import { ayatMaklum, ayatMakluman, ayatUrusan, bolehUrus, dalamTempohUrus } from "../../biro/urusGanti.js"
 import { gantiBerkira, namaPengganti, prestasi } from "../../biro/pegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import { labelDariBulan } from "../../biro/kosong.js"
@@ -98,7 +98,8 @@ function RekodSaya({ nama, bulan, kini, onUrus }) {
           <Kumpulan><div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 0", color: C.txt }}>
             <span style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.5 }}>
               {x.waktu > 0 && <span style={{ display: "block", fontWeight: "700" }}>{x.hadir} daripada {x.waktu} waktu</span>}
-              {x.tidak > 0 && <span style={{ ...kecil, color: C.danger }}>Tidak hadir {x.tidak} waktu</span>}
+              {x.tidak > 0 && <span style={kecil}>Tidak hadir {x.tidak} waktu</span>}
+              {ayatMakluman(x.makluman) && <span style={kecil}>{ayatMakluman(x.makluman)}</span>}
               <span style={x.waktu > 0 ? kecil : { display: "block", fontWeight: "700" }}>Menggantikan {x.menggantikan} waktu</span>
             </span>
             {x.peratus !== null && <strong style={{ fontSize: 30, lineHeight: 1.1, fontWeight: "800" }}>{x.peratus}%</strong>}
@@ -117,6 +118,7 @@ function RekodSaya({ nama, bulan, kini, onUrus }) {
             <span style={kecil}>{x.hari}, {tarikhPenuh(x.tarikh)}</span>
             {(x.janji || x.patut) && <span style={kecil}>{x.janji ? `${x.pengganti === nama ? "Anda" : x.pengganti} tidak hadir, digantikan oleh ${namaPengganti(x.janji, timData(bulan.data))}` : x.patut}</span>}
             {nota(x) && <span style={kecil}>{nota(x)}</span>}
+            {x.asal === nama && ayatMaklum(x) && <span style={kecil}>{ayatMaklum(x)}</span>}
             {x.asal === nama && x.kira !== "belum" && !x.janji && bolehUrus(x) && !x.cara && <span style={kecil}>{x.pengganti} belum menjawab sama ada dimaklumkan awal.</span>}
             {bolehUbah(x) && !x.cara && <span style={{ ...kecil, color: C.danger }}>Belum dijawab: dimaklumkan awal?</span>}
           </span>
@@ -124,7 +126,7 @@ function RekodSaya({ nama, bulan, kini, onUrus }) {
         </div>
       ))}</Kumpulan>
     )}
-    <p style={{ ...kecil, margin: "14px 2px 0" }}>Peratus dikira daripada giliran anda sebulan, jadi ia naik setiap kali anda bertugas. Waktu solat yang belum masuk tidak dikira tidak hadir. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir.</p>
+    <p style={{ ...kecil, margin: "14px 2px 0" }}>Peratus dikira daripada giliran anda sebulan, jadi ia naik setiap kali anda bertugas. Waktu solat yang belum masuk tidak dikira tidak hadir. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir. Makluman awal dicatat berasingan dan tidak mengubah peratus.</p>
     {bulan.data.tukaran?.some(t => t.a === nama || t.b === nama) && <section aria-label="Tugas yang ditukar">
       <h2 style={h2}>Tugas yang ditukar</h2>
       <SenaraiTukar data={bulan.data} nama={nama} />

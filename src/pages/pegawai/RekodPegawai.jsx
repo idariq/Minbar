@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { FileText, History } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { ayatUrusan, bolehUrus } from "../../biro/urusGanti.js"
+import { ayatMaklum, ayatMakluman, ayatUrusan, belumMaklum } from "../../biro/urusGanti.js"
 import { PERANAN, gantiBerkira, namaPengganti, prestasi } from "../../biro/pegawai.js"
 import { masaSah } from "../../biro/serahan.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
@@ -27,7 +27,8 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
             <PilNama nama={x.nama} peranan={l} tim={data.tim} style={{ flex: "0 0 104px" }} />
             <span style={{ flex: 1, minWidth: 0, ...kecil }}>
               {x.waktu > 0 && <span style={{ display: "block" }}>{x.hadir} daripada {x.waktu} waktu</span>}
-              {x.tidak > 0 && <span style={{ display: "block", color: C.danger }}>Tidak hadir {x.tidak} waktu</span>}
+              {x.tidak > 0 && <span style={{ display: "block" }}>Tidak hadir {x.tidak} waktu</span>}
+              {ayatMakluman(x.makluman) && <span style={{ display: "block" }}>{ayatMakluman(x.makluman)}</span>}
               {x.menggantikan > 0 && <span style={{ display: "block" }}>Menggantikan {x.menggantikan} waktu</span>}
             </span>
             {x.peratus !== null && <strong style={{ fontSize: 19, fontWeight: "800" }}>{x.peratus}%</strong>}
@@ -35,7 +36,7 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
         ))}</Kumpulan>
       </section>
     ))}
-    <p style={{ ...kecil, margin: "12px 2px 0" }}>Peratus dikira daripada giliran sebulan, jadi ia naik setiap kali pegawai bertugas. Waktu solat yang belum masuk tidak dikira tidak hadir. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir.</p>
+    <p style={{ ...kecil, margin: "12px 2px 0" }}>Peratus dikira daripada giliran sebulan, jadi ia naik setiap kali pegawai bertugas. Waktu solat yang belum masuk tidak dikira tidak hadir. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Waktu yang dibayar tetap dikira tidak hadir. Makluman awal dicatat berasingan dan tidak mengubah peratus.</p>
     <BakiGanti senarai={tukar} />
     <h2 style={tajuk}>Rekod penggantian</h2>
     {tukar.length === 0 ? <p style={{ ...kecil, margin: "0 2px" }}>Belum ada penggantian.</p> : (
@@ -47,10 +48,11 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
             <span style={{ display: "block", ...kecil }}>{x.hari}, {tarikhPenuh(x.tarikh)}</span>
             {(x.janji || x.patut) && <span style={{ display: "block", ...kecil }}>{x.janji ? `Tidak hadir, digantikan oleh ${namaPengganti(x.janji, timData(data))}` : x.patut}</span>}
             <span style={{ display: "block", ...kecil }}>{x.kira === "belum" ? "Akan datang" : ayatUrusan(x)}</span>
-            {x.kira !== "belum" && bolehUrus(x) && !x.cara && <span style={{ display: "block", ...kecil }}>Belum dijawab: dimaklumkan awal?</span>}
+            {ayatMaklum(x) && <span style={{ display: "block", ...kecil }}>{ayatMaklum(x)}</span>}
+            {belumMaklum(x) && <span style={{ display: "block", ...kecil }}>Belum dijawab: dimaklumkan awal?</span>}
             {x.tanda && <span style={{ display: "block", ...kecil }}>Ditanda sendiri {masaSah(x.tanda.pada, tarikhPenuh)}</span>}
           </span>
-          {onUrus && bolehUrus(x) && <Butang varian="sekunder" saiz="sm" penuh={false} disabled={sibuk} aria-label={`Ubah: ${x.waktu}, ${tarikhPenuh(x.tarikh)}`} onClick={() => setUbah(x)} style={{ flexShrink: 0, fontSize: 15 }}>Ubah</Butang>}
+          {onUrus && !x.balasan && <Butang varian="sekunder" saiz="sm" penuh={false} disabled={sibuk} aria-label={`Ubah: ${x.waktu}, ${tarikhPenuh(x.tarikh)}`} onClick={() => setUbah(x)} style={{ flexShrink: 0, fontSize: 15 }}>Ubah</Butang>}
         </div>
       ))}</Kumpulan>
     )}

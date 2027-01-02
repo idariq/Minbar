@@ -47,7 +47,8 @@ Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql`, 
 
 **"Dimaklumkan awal?":** selepas menanda "Saya ganti", pengganti yang bergiliran ditanya sama ada dia dimaklumkan awal. Tidak (atau belum dijawab) = wajib
 ganti balik. Ya = pengganti memilih ganti balik atau bayar di tab Rekod, sehingga 7 hari selepas bulan tamat; biro boleh membetulkannya. Penggantian yang memang
-ganti balik, atau oleh pegawai lain tugas, noja dan pengerusi (dibayar sahaja, tiada ganti balik), tidak ditanya. Waktu yang dibayar kekal dikira tidak hadir. Disimpan dalam `imamUrus` / `bilalUrus` pada slot:
+ganti balik, atau oleh pegawai lain tugas, noja dan pengerusi (dibayar sahaja, tiada ganti balik), tidak ditanya dalam pautan; biro boleh mencatat maklumannya melalui "Ubah" dalam Rekod.
+Rekod dan laporan memaparkan makluman awal setiap pegawai berasingan daripada peratus ("Digantikan 3 waktu: 2 dimaklumkan awal, 1 tanpa makluman awal"); peratus tidak berubah. Waktu yang dibayar kekal dikira tidak hadir. Disimpan dalam `imamUrus` / `bilalUrus` pada slot:
 `src/biro/urusGanti.js`, `src/pages/pegawai/UrusGanti.jsx`. SQL: `supabase/migrations/00000028_urus_ganti.sql`, dikemas dalam `00000029_ganti_awal.sql` (jalankan manual).
 
 **"Isi jadual":** Imam 1 mengisi giliran imam dan Bilal 1 mengisi giliran bilal bagi bulan yang belum dikunci, melalui pautan peribadi
