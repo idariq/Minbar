@@ -35,7 +35,7 @@ function PetunjukWarna({ data, hanya, hujung, fokus, onFokus, onBesarkan, onMuat
                 style={{ ...butang, ...magnet, boxShadow: dipilih ? `inset 0 0 0 2px ${magnet.color}` : "none", fontWeight: dipilih ? "800" : "600" }}>{k.nama}<br />{k.waktu}</button>
             })}
             {i === 0 && (fokus ? <button type="button" onClick={() => onFokus(null)} style={{ ...butang, padding: "0 9px", border: `1px solid ${C.navyTxt}`, background: C.card, color: C.navyTxt, fontWeight: "700" }}>Semua</button>
-              : ganti && <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ boxSizing: "border-box", flexShrink: 0, width: 19, height: 12, borderRadius: 4, border: `1.5px solid ${WARNA_PAPAN.tinta}`, background: WARNA_PAPAN.hari }} />Pengganti</span>)}
+              : ganti && <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ boxSizing: "border-box", flexShrink: 0, width: 19, height: 12, borderRadius: 4, border: `1.5px dashed ${WARNA_PAPAN.tinta}`, background: WARNA_PAPAN.hari }} />Pengganti</span>)}
           </div>
         </div>
       ))}

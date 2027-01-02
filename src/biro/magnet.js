@@ -1,5 +1,5 @@
 // Rupa nama dan label jadual pegawai, sama di semua tempat: papan di skrin, gambar dan PDF, tugas sendiri, senarai dan borang.
-// Rona mengikut "Panduan Warna" papan magnet masjid, dilembutkan: latar muda, tulisan gelap serona, tanpa garis. Garis nipis sewarna tulisannya hanya bagi penggantian.
+// Rona mengikut "Panduan Warna" papan magnet masjid, dilembutkan: latar muda, tulisan gelap serona, tanpa garis. Garis putus-putus sewarna tulisannya hanya bagi penggantian.
 import { TIM_ASAL, jawatanBagi } from "./timPegawai.js"
 
 /** Label papan: nama hari, tarikh, tarikh hari ini, waktu; `tinta` = tulisannya, `garis` = garis nipis antara petak. */

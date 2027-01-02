@@ -17,6 +17,7 @@ const KEPALA = 122, BAR_HARI = 78, BAR_SATU = 52, // satu bahagian: tiada baris 
 
 /** Tulisan pegawai lain apabila seorang ditonjolkan: kelabu yang masih mudah dibaca atas putih. */
 const LAIN = "#6b7280"
+const PUTUS = [11, 7] // bingkai pengganti
 
 const labelBulan = bulan => { const [t, b] = bulan.split("-"); return `${BLN[+b - 1]} ${t}` }
 
@@ -109,7 +110,9 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
           const { background, color } = rona(n, p), lain = !!fokus && n !== fokus && yangDiganti(s, p) !== fokus
           const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0, tulisNama = (warna, tebal) => nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12, warna, tebal)
           if (lain) return tulisNama(LAIN, 500)
-          kotak(px, py, pl, petak - 6, background, ganti && color, 3) // pengganti: bingkai nipis sewarna
+          if (ganti) ctx.setLineDash(PUTUS) // pengganti: bingkai putus-putus sewarna
+          kotak(px, py, pl, petak - 6, background, ganti && color, 4)
+          ctx.setLineDash([])
           if (jenis) lukisIkon(ctx, jenis, px + (satu ? 14 : 3), py + (petak - 6 - ikon) / 2, ikon, color)
           tulisNama(color, fokus ? 800 : 700)
         })
@@ -137,7 +140,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
     x += 26
   }
   const nota = tindih.length ? ["Nama imam dan bilal sama", MERAH] : semuaSlot(data).some(s => peranan.some(([p]) => diganti(s, p))) ? ["Pengganti", TINTA] : null
-  if (nota) { tulis(nota[0], L - TEPI, ky + 35, 700, 28, nota[1], "right"); const lb = ctx.measureText(nota[0]).width; kotak(L - TEPI - lb - 66, ky + 6, 50, 38, tindih.length ? "#fff" : WARNA_PAPAN.hari, nota[1], tindih.length ? 6 : 3) }
+  if (nota) { tulis(nota[0], L - TEPI, ky + 35, 700, 28, nota[1], "right"); const lb = ctx.measureText(nota[0]).width; if (!tindih.length) ctx.setLineDash(PUTUS); kotak(L - TEPI - lb - 66, ky + 6, 50, 38, tindih.length ? "#fff" : WARNA_PAPAN.hari, nota[1], tindih.length ? 6 : 4); ctx.setLineDash([]) }
 
   return canvas
 }
