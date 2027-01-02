@@ -14,7 +14,6 @@ import { labelDariBulan } from "../../biro/kosong.js"
 import { BULAN_MULA_RANCANGAN, timData } from "../../biro/timPegawai.js"
 import { ayatBelum, belumNampak, tugasBelumNampak } from "../../biro/paparanAwal.js"
 import { barisNama, ikutHari, jawatanOrang, perananOrang, tugasSebulan } from "../../biro/tugasSaya.js"
-import PratontonPoster from "../../biro/views/PratontonPoster.jsx"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BottomNav from "../../components/layout/BottomNav.jsx"
 import PratontonTab from "../../components/layout/PratontonTab.jsx"
@@ -26,6 +25,7 @@ import KeadaanKosong from "../../components/ui/KeadaanKosong.jsx"
 import { Kumpulan, LencanaWaktu } from "../../components/ui/Kumpulan.jsx"
 import TabBaris from "../../components/ui/TabBaris.jsx"
 import { SkeSenarai } from "../../components/ui/Ske.jsx"
+import PapanBesar from "../pegawai/PapanBesar.jsx"
 import PapanLihat from "../pegawai/PapanLihat.jsx"
 import SenaraiTukar from "../pegawai/SenaraiTukar.jsx"
 import UrusGanti, { BakiGanti } from "../pegawai/UrusGanti.jsx"
@@ -103,7 +103,7 @@ function JadualSaya({ nama, bulan, kini, ganti, onTukar }) {
 }
 
 /** Papan sebulan yang memenuhi skrin, seperti dalam app utama; muat turun dan PDF ada dalam papan yang dibesarkan. Jika satu bahagian sahaja yang siap (imam atau bilal), hanya bahagian itu dipaparkan. */
-export function Papan({ bulan, hariIni }) {
+export function Papan({ bulan, hariIni, nama }) {
   const { notis } = useUi()
   const [poster, setPoster] = useState(null), [menjana, setMenjana] = useState(false)
   const belum = belumNampak(bulan.data)
@@ -115,8 +115,8 @@ export function Papan({ bulan, hariIni }) {
     setMenjana(false)
   }
   return <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", margin: "0 -20px" }}>
-    <PapanLihat key={`${bulan.id}${hanya || ""}`} sempit data={bulan.data} bulan={bulan.bulan} hariIni={hariIni} hanya={hanya} onBesarkan={besarkan} sibuk={menjana} />
-    {poster && <PratontonPoster poster={poster} kongsi={<KongsiPdf bulan={bulan} hanya={hanya} />} onTutup={() => setPoster(null)} />}
+    <PapanLihat key={`${bulan.id}${hanya || ""}`} sempit nama={nama} data={bulan.data} bulan={bulan.bulan} hariIni={hariIni} hanya={hanya} onBesarkan={besarkan} sibuk={menjana} />
+    {poster && <PapanBesar poster={poster} bulan={bulan.bulan} data={bulan.data} hanya={hanya} nama={nama} kongsi={<KongsiPdf bulan={bulan} hanya={hanya} />} onTutup={() => setPoster(null)} />}
   </div>
 }
 
@@ -208,7 +208,7 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
               <div style={{ marginBottom: 14 }}><PilihBulan senarai={senarai} nilai={id} onUbah={setId} /></div>
               {tab === "jadual" && <TabBaris besar label="Paparan jadual" aktif={lihat} onTukar={setLihat} tab={[{ kunci: "saya", label: "Tugas saya" }, { kunci: "papan", label: "Papan" }, ...(noja ? [{ kunci: "ganti", label: "Ganti" }] : [])]} style={{ margin: papan ? "0 0 10px" : "0 0 16px" }} />}
               {bulan && tab === "jadual" && lihat !== "ganti" && <NotaAwal data={bulan.data} />}
-              {!bulan ? <SkeSenarai /> : tab === "rekod" && bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada rekod" petunjuk="Kehadiran dan penggantian direkod selepas Biro Pendidikan mengunci jadual ini." /> : tab === "rekod" ? <RekodSaya nama={nama} bulan={bulan} kini={kini} onUrus={urus} /> : lihat === "ganti" ? <SayaGanti nama={nama} isi={isi} onTanda={tanda} onUrus={urus} /> : lihat === "saya" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} ganti={{ isi, onTanda: tanda, onUrus: urus }} onTukar={t => tukarTugas(bulan.id, t)} /> : <Papan bulan={bulan} hariIni={kini.iso} />}
+              {!bulan ? <SkeSenarai /> : tab === "rekod" && bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada rekod" petunjuk="Kehadiran dan penggantian direkod selepas Biro Pendidikan mengunci jadual ini." /> : tab === "rekod" ? <RekodSaya nama={nama} bulan={bulan} kini={kini} onUrus={urus} /> : lihat === "ganti" ? <SayaGanti nama={nama} isi={isi} onTanda={tanda} onUrus={urus} /> : lihat === "saya" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} ganti={{ isi, onTanda: tanda, onUrus: urus }} onTukar={t => tukarTugas(bulan.id, t)} /> : <Papan bulan={bulan} hariIni={kini.iso} nama={nama} />}
             </>)}
           </div>
           {tab === "hari" && <PasangMinbar style={{ marginTop: -12, marginBottom: 16 }} />}

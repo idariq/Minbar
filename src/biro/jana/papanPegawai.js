@@ -35,6 +35,13 @@ export function letakHari(bulan, iso, hanya) {
   return { x: u.kiri + (c + 0.5) * (L - TEPI - u.kiri) / 7, y: u.atas + (r + 0.5) * (u.bawah - u.atas) / minggu.length }
 }
 
+/** Tarikh hari yang ditekan; `x`, `y` = pecahan lebar dan tinggi gambar. Null di luar petak hari. */
+export function hariDi(bulan, x, y, hanya) {
+  const u = ukuran(hanya), minggu = barisPapan(bulan)
+  const c = Math.floor((x * L - u.kiri) / ((L - TEPI - u.kiri) / 7)), r = Math.floor((y * T - u.atas) / ((u.bawah - u.atas) / minggu.length)), h = c >= 0 && c < 7 && minggu[r]?.[c]
+  return h ? `${bulan}-${String(h).padStart(2, "0")}` : null
+}
+
 /** "Jadual Imam", "Jadual Bilal" atau "Jadual Imam dan Bilal". */
 const tajukPapan = hanya => `Jadual ${PERANAN.filter(([p]) => !hanya || p === hanya).map(([, l]) => l).join(" dan ")}`
 

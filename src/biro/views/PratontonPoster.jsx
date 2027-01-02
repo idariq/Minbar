@@ -18,12 +18,13 @@ const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.pn
  *  `atas` / `bawah` = kawalan tambahan di atas dan di bawah gambar; `onLeret(±1)` = gambar dileret ke kiri atau kanan; `sibuk` = gambar sedang disediakan.
  *  Gambar melintang (`poster.lebar`) memenuhi lebar skrin dan ruang antara butang, dan dileret ke sisi untuk hari lain.
  *  `poster.lekat` = { kiri, atas, bawah } (pecahan gambar): lajur kiri yang kekal nampak semasa dileret, cth. waktu solat pada papan; `poster.nisbah` = lebar / tinggi gambar.
+ *  `onTekan(x, y)` = gambar melintang ditekan pada pecahan lebar dan tinggi itu; `children` = tetingkap di atas pratonton ini.
  *  `poster.paparan` = gambar untuk skrin sahaja (cth. bertanda hari ini), dibuka pada `poster.tengah` (pecahan lebar); yang dimuat turun dan dikongsi tetap `dataUrl`.
  *  Tanpa `atas` dan `poster.bulan`, ia bermula dari tepi atas skrin dan butang Tutup terapung di sudut kanannya; `poster.potongKaki` = pecahan bawah gambar yang tidak dipaparkan.
  *  `kongsi` = butang kongsi sendiri (cth. PDF) menggantikan "Kongsi"; muat turun gambar ditulis "Gambar" supaya keduanya jelas.
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp.
  *  `poster.tanpaNombor` = jika nombornya tiada, WhatsApp meminta pengguna memilih kenalan (imam jemputan biasanya tiada dalam Rujukan). */
-export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, onLeret, sibuk }) {
+export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, onLeret, onTekan, sibuk, children }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const sentuh = useRef(null), tatal = useRef(null)
@@ -40,6 +41,12 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
   const butang = { flex: 1, minHeight: 52, borderRadius: 16, border: "none", fontSize: 16, fontWeight: "700", fontFamily: "inherit", textDecoration: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 9, boxShadow: "0 3px 10px rgba(0,0,0,0.3)" }
 
   const muat = (href, nama, label, sebut) => <a href={href} download={nama} aria-label={sebut} onClick={e => { if (!poster.dataUrl || sibuk) return e.preventDefault(); e.currentTarget.download = namaUnik(nama); if (!poster.kekal) onTutup() }} aria-disabled={!poster.dataUrl || sibuk || undefined} style={{ ...butang, background: "white", color: C.navy, opacity: poster.dataUrl ? 1 : 0.6 }}><Download size={20} aria-hidden="true" /> {label}</a>
+
+  function tekan(e) {
+    const g = e.currentTarget.getBoundingClientRect()
+    if (e.clientX - tatal.current.getBoundingClientRect().left < poster.lekat.kiri * g.width) return // lajur yang melekat, bukan hari di belakangnya
+    onTekan((e.clientX - g.left) / g.width, (e.clientY - g.top) / g.height)
+  }
 
   async function kongsiPoster() {
     try {
@@ -67,7 +74,7 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
       </div>
       {poster.lebar ? (
         <div ref={tatal} role="region" aria-label={`${poster.tajuk || "Gambar"}. Leret ke sisi untuk hari lain`} tabIndex={0} style={{ position: "relative", flex: 1, minHeight: 0, overflowX: "auto", overflowY: "hidden", overscrollBehaviorX: "contain", display: "flex", background: "white" }}>
-          {!poster.lekat ? <img src={poster.dataUrl} alt={poster.filename} style={{ height: "100%", maxWidth: "none", flexShrink: 0, margin: "0 auto", display: "block" }} /> : <div style={{ position: "relative", height: `${100 / (1 - poster.potongKaki)}%`, aspectRatio: poster.nisbah, flexShrink: 0, margin: "0 auto" }}>
+          {!poster.lekat ? <img src={poster.dataUrl} alt={poster.filename} style={{ height: "100%", maxWidth: "none", flexShrink: 0, margin: "0 auto", display: "block" }} /> : <div onClick={onTekan && tekan} style={{ cursor: onTekan && "pointer", position: "relative", height: `${100 / (1 - poster.potongKaki)}%`, aspectRatio: poster.nisbah, flexShrink: 0, margin: "0 auto" }}>
             <div aria-hidden="true" data-lekat="" style={{ position: "sticky", left: 0, zIndex: 1, width: `${poster.lekat.kiri * 100}%`, height: "100%", overflow: "hidden", pointerEvents: "none", clipPath: `inset(${poster.lekat.atas * 100}% 0 ${poster.lekat.bawah * 100}% 0)` }}>
               <img src={poster.paparan || poster.dataUrl} alt="" style={{ position: "absolute", left: 0, top: 0, height: "100%", maxWidth: "none", display: "block" }} />
             </div>
@@ -87,6 +94,7 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
         {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
         {kongsi || !poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} disabled={!poster.dataUrl || sibuk} style={{ ...butang, opacity: poster.dataUrl ? 1 : 0.6, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
       </div>
+      {children}
     </div>
   )
 }
