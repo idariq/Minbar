@@ -154,7 +154,7 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
           {jiran && <PratontonTab utama={sebelah(jiran.arah).kunci === "hari"} nama={barisNama(sapaan, ["Pengerusi"])} gaya={{ ...jiran.gaya, top: jiran.atas, bottom: "auto", height: "100svh" }} tajuk={TAJUK[sebelah(jiran.arah).kunci]} sub={SUB[sebelah(jiran.arah).kunci]} />}
         </div>
       </div>
-      {poster && <PosterPortal token={token} pin={pin} alat={alat} pilih={poster} onTutup={() => setPoster(null)} />}
+      {poster && <PosterPortal token={token} pin={pin} alat={alat} program={jadual.program} pilih={poster} onTutup={() => setPoster(null)} />}
       {laporan && <PratontonPdf dok={laporan} tajuk="Laporan pegawai" onTutup={() => setLaporan(null)} />}
       <BottomNav aktif={tab} onTukar={tukar} senarai={TAB} label="Paparan pengerusi" />
     </div>

@@ -3,6 +3,7 @@
 import { importSelamat } from "../../importSelamat.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { getNamaProgram } from "../program.js"
+import { gelaranKendali } from "../programPegawai.js"
 import { gambarSlot } from "../programBesar.js"
 import { ditangguh, namaSebenar } from "../slot.js"
 import { tarikhKeISO } from "../tarikh.js"
@@ -149,8 +150,8 @@ function lukisPetak(ctx, hari, senarai, { x, y, lebar, tinggi, jumaat, saizTarik
   tulis(String(hari), x + lebar - 12, y + saizTarikh * 0.95, 800, saizTarikh, jumaat ? BIRU : GELAP, "right")
 }
 
-/** Lukis helaian penuh dan pulangkan kanvasnya. */
-export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisian, semPenceramah }) {
+/** Lukis helaian penuh dan pulangkan kanvasnya. `getKendali(slot)` = "imam" | "imam_bilal" | "" (program yang dikendalikan pegawai bertugas). */
+export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisian, getKendali, semPenceramah }) {
   const { bulan, label } = bulanAktif
   // ── Kuliah bulan ini mengikut hari ──
   const ikutHari = {}, jelas = new Set()
@@ -160,7 +161,7 @@ export async function lukisJadualA2({ bulanAktif, data, getMasaSlot, getPengisia
     const program = getNamaProgram(slot), { topik, kitab } = pecahPengisian(getPengisian(slot), program), masa = getMasaSlot(slot) || ""
     const sembunyi = masaJelas(slot, masa)
     if (sembunyi) jelas.add(slot.waktu)
-    ;(ikutHari[+iso.slice(8)] ||= []).push({ slot, rona: ronaPoster(slot), program, nama: (namaSebenar(slot) || "").trim(), isi: [topik, kitab].filter(Boolean).join(" – "), masa: sembunyi ? "" : masa })
+    ;(ikutHari[+iso.slice(8)] ||= []).push({ slot, rona: ronaPoster(slot), program, nama: gelaranKendali(getKendali?.(slot)) || (namaSebenar(slot) || "").trim(), isi: [topik, kitab].filter(Boolean).join(" – "), masa: sembunyi ? "" : masa })
   }
   const semua = Object.values(ikutHari)
   semua.forEach(a => a.sort((p, q) => (WAKTU_SORT[p.slot.waktu] ?? 9) - (WAKTU_SORT[q.slot.waktu] ?? 9)))

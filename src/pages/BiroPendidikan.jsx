@@ -1,4 +1,4 @@
-import { petaKendali } from "../biro/programPegawai.js"
+import { kendaliSlot, petaKendali } from "../biro/programPegawai.js"
 import { useState, useEffect, useRef } from "react"
 import { SkeSenarai } from "../components/ui/Ske.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
@@ -809,7 +809,7 @@ export default function BiroPendidikan({ mod, onPulang, onPintas, daftarPenjaga,
 
 
   async function janaJadualCetak(rekod) {
-    return janaJadualCetakImpl({ ...rujKongsi(rekod), cetakLoading, notis, setCetakLoading })
+    return janaJadualCetakImpl({ ...rujKongsi(rekod), getKendali: s => kendaliSlot(s, petaKendali(senaraiProgramRow)), cetakLoading, notis, setCetakLoading })
   }
 
   function kemasTemplatSlot(gIdx, mIdx, field, val) {
