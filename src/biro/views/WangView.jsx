@@ -15,21 +15,23 @@ import { KADAR_HELWA, ringkasHelwa } from "../helwa.js"
 import { WAKTU_SORT } from "../konstanta.js"
 import { ramalLejar } from "../lejar.js"
 import { belumLepas, ringkasWang } from "../ringkasan.js"
-import { butiranSlot, labelKelas, perluBatal } from "../slot.js"
+import { hariTarikh } from "../serahan.js"
+import { butiranSlot, labelKelas, perluBatal, sebutSlot } from "../slot.js"
 import { formatTarikh, hariDari, tarikhKeISO } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 
 const AWAL = 12 // bilangan rekod keluar masuk yang dipapar pada mulanya
 
-/** Ayat ramalan di bawah jumlah: cukup atau tidak wang untuk kuliah yang belum dilaporkan. */
-function ayatRamalan(data, bulan, hariIni, lejar) {
-  const r = ramalLejar(data, bulan, hariIni)
-  const kiniBulanIni = hariIni.startsWith(bulan)
-  if (kiniBulanIni && r.ada && r.perluSehinggaAhad > 0) return { teks: `Perlu RM ${r.perluSehinggaAhad} lagi hingga ${hariDari(r.ahad)}, ${formatTarikh(r.ahad)}${lejar.tuntutanAkhir > 0 ? " (termasuk tuntutan)" : ""}.`, amaran: true }
-  if (!r.ada || lejar.tuntutanAkhir > 0) return null
+/** Ayat ramalan di bawah jumlah: cukup hingga kuliah atau program yang mana, dan (`butir`) yang seterusnya dengan kekurangannya. */
+function ayatRamalan(data, bulan, hariIni, lejar, penceramahList) {
+  const r = ramalLejar(data, bulan, hariIni), berhutang = lejar.tuntutanAkhir > 0
+  const sebut = s => sebutSlot(s, hariTarikh(tarikhKeISO(s.tarikh, bulan)), penceramahList)
+  const cukup = r.cukupSehingga && `ukup hingga ${sebut(r.cukupSehingga)}.`
+  const seterusnya = r.seterusnya && `Seterusnya ${sebut(r.seterusnya.slot)}, perlu RM ${r.seterusnya.kurang} lagi.`
+  if (hariIni.startsWith(bulan) && r.ada && r.perluSehinggaAhad > 0) return { teks: `Perlu RM ${r.perluSehinggaAhad} lagi hingga ${hariTarikh(r.ahad)}${berhutang ? " (termasuk tuntutan)" : ""}.`, amaran: true, butir: berhutang ? "" : cukup ? `Duit sekarang c${cukup}` : seterusnya }
+  if (!r.ada || berhutang) return null
   if (r.semua) return { teks: "Cukup untuk semua kuliah yang belum dilaporkan." }
-  const s = r.cukupSehingga
-  return s ? { teks: `Cukup hingga ${s.hari}, ${formatTarikh(s.tarikh)}.` } : { teks: "Tidak cukup untuk kuliah seterusnya.", amaran: true }
+  return cukup ? { teks: `C${cukup}`, butir: seterusnya } : { teks: "Tidak cukup untuk kuliah seterusnya.", amaran: true, butir: seterusnya }
 }
 
 /** Tab Bendahari satu bulan: duit di tangan / tuntutan, terima wang, laporan, dan semua keluar masuk. */
@@ -44,7 +46,7 @@ export default function WangView(p) {
   const hariIni = kini.iso
   const utama = ringkasWang(data, bulan)
   const kurang = utama.jenis === "tuntutan" || utama.jumlah < 0
-  const ramalan = lejar ? ayatRamalan(data, bulan, hariIni, lejar) : null
+  const ramalan = lejar ? ayatRamalan(data, bulan, hariIni, lejar, penceramahList) : null
 
   const susun = (a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.slot.waktu] ?? 9) - (WAKTU_SORT[b.slot.waktu] ?? 9)
   const kuliah = data.minggu.flatMap(m => m.slots).filter(s => !s.ditangguhJadual).map(slot => ({ slot, iso: tarikhKeISO(slot.tarikh, bulan) })).sort(susun)
@@ -99,7 +101,7 @@ export default function WangView(p) {
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 20px 28px" }}>
       <BarisBulan label={bulanAktif.label} sebelah={bulanSebelah} onTukar={b => tukarBulan(b)} onSenarai={bukaSenarai} style={{ margin: "2px auto 14px" }} />
 
-      <KadRingkasan label={utama.label} nilai={utama.jumlah} {...{ kurang, kira }} nota={ramalan?.teks} notaAmaran={ramalan?.amaran && kurang} />
+      <KadRingkasan label={utama.label} nilai={utama.jumlah} {...{ kurang, kira }} nota={ramalan?.teks} butir={ramalan?.butir} notaAmaran={ramalan?.amaran && kurang} />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, margin: "14px 0 0" }}>
         {lejar ? <Butang ikon={Plus} onClick={() => setHelai({ jenis: "serahan" })} style={butang}>Terima wang</Butang>

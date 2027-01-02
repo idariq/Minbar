@@ -151,6 +151,12 @@ export function butiranSlot(slot, penceramahAktif) {
   return { tajuk: majlis ? getNamaProgram(slot) : nama || belumAda(slot), sub: majlis ? nama || (slot.programRasmi ? pengisian : nama) : pengisian || getNamaProgram(slot) }
 }
 
+/** Satu kuliah atau program dalam ayat, cth. "Ahad, 3 Jan, Maghrib (Ustaz Ali)". `hari` = teks hari dan tarikhnya. */
+export function sebutSlot(slot, hari, penceramahAktif) {
+  const { tajuk } = butiranSlot(slot, penceramahAktif)
+  return `${[hari, slot.waktu].filter(Boolean).join(", ")} (${tajuk === belumAda(slot) ? tajuk.toLowerCase() : tajuk})`
+}
+
 /** Seperti butiranSlot tetapi kekal dengan penceramah asal, untuk helaian tempat pengganti dipilih. */
 export const butiranAsal = (slot, penceramahAktif) => butiranSlot({ ...slot, ganti: "" }, penceramahAktif)
 

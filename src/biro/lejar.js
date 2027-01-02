@@ -1,5 +1,6 @@
 import { tarikhKeISO } from "./tarikh.js"
 import { pecahBaki } from "./agihan.js"
+import { WAKTU_SORT } from "./konstanta.js"
 
 /**
  * Lejar tunai — pengganti model "agihan" berjujukan untuk bulan baharu.
@@ -125,7 +126,7 @@ export function cadanganTerimaan(data, bulanYYYYMM, tarikhIso) {
 
 /**
  * Ramalan: dengan baki tunai semasa, slot belum dilapor (minggu semasa, Isnin → akhir bulan) boleh ditampung sehingga mana?
- * Hasil: { cukupSehingga: slot|null, semua: bool, perluSehinggaAhad: RM, ahad: ISO }
+ * Hasil: { cukupSehingga: slot|null, seterusnya: { slot, kurang }|null (yang pertama tidak cukup), semua: bool, perluSehinggaAhad: RM, ahad: ISO }
  */
 export function ramalLejar(data, bulanYYYYMM, hariIniISO) {
   const l = kiraLejar(data, bulanYYYYMM)
@@ -136,17 +137,17 @@ export function ramalLejar(data, bulanYYYYMM, hariIniISO) {
     const iso = tarikhKeISO(s.tarikh, bulanYYYYMM)
     if (iso && iso >= isnin) belum.push({ s, iso })
   }
-  belum.sort((a, b) => a.iso.localeCompare(b.iso))
-  let baki = l.bakiAkhir, cukupSehingga = null, semua = true
+  belum.sort((a, b) => a.iso.localeCompare(b.iso) || (WAKTU_SORT[a.s.waktu] ?? 9) - (WAKTU_SORT[b.s.waktu] ?? 9))
+  let baki = l.bakiAkhir, cukupSehingga = null, seterusnya = null, semua = true
   for (const x of belum) {
     const k = kosSlot(x.s)
-    if (k > baki) { semua = false; break }
+    if (k > baki) { semua = false; seterusnya = { slot: x.s, kurang: k - baki }; break }
     baki -= k; cukupSehingga = x.s
   }
   // Perlu berapa lagi untuk cukup sehingga Ahad minggu ini (termasuk melunaskan tuntutan sedia ada)
   const kosSehinggaAhad = belum.filter(x => x.iso <= ahad).reduce((a, x) => a + kosSlot(x.s), 0)
   const perluSehinggaAhad = Math.max(0, kosSehinggaAhad + l.tuntutanAkhir - l.bakiAkhir)
-  return { cukupSehingga, semua, ada: belum.length > 0, perluSehinggaAhad, ahad, bil: belum.length }
+  return { cukupSehingga, seterusnya, semua, ada: belum.length > 0, perluSehinggaAhad, ahad, bil: belum.length }
 }
 
 /** Tukar data bulan baharu kepada mod lejar: tiada agihan jujukan, baki bawaan dalam ringgit, terimaan kosong. */

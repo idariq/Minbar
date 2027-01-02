@@ -11,6 +11,7 @@ import { labelDariBulan } from "../kosong.js"
 import { rm, tarikhPanjang } from "../ringkasan.js"
 import { belumDiterima, cukupHingga, hariTarikh, hinggaLalai, kiraSerahan, liputiSerahan, masaSah, mulaCadangan, programPengerusi, slotSerahan, terapTambahan, terimaBawaan } from "../serahan.js"
 import { getNamaProgram } from "../program.js"
+import { sebutSlot } from "../slot.js"
 import { formatTarikh, hariDari, tambahHari } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 import { supabase } from "../../supabase.js"
@@ -254,7 +255,7 @@ function Skrin({ data, bulan, jiran, kemas, penceramahList = [], mulaId, terimaI
                 {jumlah > 0 && k.tambahan.length > 0 && jumlah < k.ganti + k.kosTambahan && <p aria-live="polite" style={{ ...nota, fontSize: 16, fontWeight: "600", color: C.txt }}>Masih kurang RM {k.ganti + k.kosTambahan - jumlah} untuk {k.tambahan.map(namaTambahan).join(", ")}.</p>}
                 {jumlah > 0 && iMula >= 0 && (!k.tambahan.length || jumlah >= k.ganti + k.kosTambahan) && <p aria-live="polite" style={{ ...nota, fontSize: 16, fontWeight: "600", color: C.txt }}>
                   {k.ganti > 0 && `RM ${Math.min(jumlah, k.ganti)} ganti wang sendiri. `}
-                  {akhir ? `Cukup hingga ${hariTarikh(akhir.iso)}, ${akhir.slot.waktu}.` : jumlah < k.ganti ? `Masih kurang RM ${k.ganti - jumlah} untuk ganti.` : "Tiada lebihan untuk kuliah seterusnya."}
+                  {akhir ? `Cukup hingga ${sebutSlot(akhir.slot, hariTarikh(akhir.iso), penceramahList)}.` : jumlah < k.ganti ? `Masih kurang RM ${k.ganti - jumlah} untuk ganti.` : "Tiada lebihan untuk kuliah seterusnya."}
                 </p>}
               </div>
             )}
