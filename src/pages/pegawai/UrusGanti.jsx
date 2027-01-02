@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useTheme } from "../../context/ThemeContext.jsx"
-import { ayatBaki, bakiGanti } from "../../biro/urusGanti.js"
+import { ayatBaki, bakiGanti, bolehUrus } from "../../biro/urusGanti.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import { PilihSatu } from "../../components/ui/Borang.jsx"
 import Butang from "../../components/ui/Butang.jsx"
@@ -8,12 +8,12 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
 import { RALAT_URUS } from "./ralatUrus.js"
 
-/** Dimaklumkan awal atau tidak, dan cara ia diselesaikan. `x` = satu penggantian (gantiBerkira). `onSimpan(cara)` memulangkan "ok" atau sebab gagal. */
+/** Dimaklumkan awal atau tidak, dan cara ia diselesaikan (`penuh`; jika sudah selesai atau sentiasa dibayar, makluman sahaja). `x` = satu penggantian (gantiBerkira). `onSimpan(cara)` memulangkan "ok" atau sebab gagal. */
 export default function UrusGanti({ x, onSimpan, onTutup }) {
   const { C } = useTheme()
   const [awal, setAwal] = useState(x.cara ? (x.cara === "tiba" ? "tidak" : "ya") : ""), [cara, setCara] = useState(["balik", "bayar"].includes(x.cara) ? x.cara : "awal")
   const [sibuk, setSibuk] = useState(false), [ralat, setRalat] = useState("")
-  const baharu = awal === "ya" ? cara : awal ? "tiba" : ""
+  const penuh = bolehUrus(x), baharu = awal === "ya" ? (penuh ? cara : ["awal", "balik"].includes(x.cara) ? x.cara : x.urusan === "selesai" ? "balik" : "awal") : awal ? "tiba" : ""
   async function simpan() {
     setSibuk(true); setRalat("")
     const s = await onSimpan(baharu)
@@ -23,8 +23,9 @@ export default function UrusGanti({ x, onSimpan, onTutup }) {
   return (
     <Helaian atas={`${x.hari}, ${tarikhPenuh(x.tarikh)}, ${x.waktu}`} tajuk={`${x.pengganti} ganti ${x.peranan} ${x.asal}`} onTutup={onTutup}>
       <PilihSatu label={`Adakah ${x.asal} maklumkan awal?`} pilihan={[["ya", "Ya, awal"], ["tidak", "Tidak"]]} nilai={awal} onUbah={setAwal} />
-      {awal === "ya" && <PilihSatu label="Diselesaikan dengan" pilihan={[["awal", "Belum putus"], ["balik", "Ganti balik"], ["bayar", "Bayar"]]} nilai={cara} onUbah={setCara} />}
-      {awal && <p role="status" style={{ margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txt }}>{{
+      {penuh && awal === "ya" && <PilihSatu label="Diselesaikan dengan" pilihan={[["awal", "Belum putus"], ["balik", "Ganti balik"], ["bayar", "Bayar"]]} nilai={cara} onUbah={setCara} />}
+      {!penuh && <p style={{ margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}>Untuk rekod sahaja. Peratus hadir, bayaran dan ganti balik tidak berubah.</p>}
+      {penuh && awal && <p role="status" style={{ margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txt }}>{{
         tiba: `${x.asal} wajib ganti balik satu waktu ${x.pengganti} dalam bulan ini.`,
         awal: "Pilih ganti balik atau bayar selepas kedua-duanya berbincang.",
         balik: `${x.asal} akan ganti balik satu waktu ${x.pengganti} dalam bulan ini.`,

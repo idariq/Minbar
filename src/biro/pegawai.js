@@ -4,7 +4,7 @@
 // Nama yang bukan pegawai = jemaah ("Jemaah" jika namanya tidak ditulis).
 // Setiap waktu: { imam, bilal } = yang bertugas; { imamAsal, bilalAsal } = rancangan (diisi semasa dikunci).
 import { tarikhPenuh } from "./tarikh.js"
-import { caraUrus, tambahUrusan } from "./urusGanti.js"
+import { caraUrus, makluman, tambahUrusan } from "./urusGanti.js"
 import { waktuSolatMuar } from "./waktuSolat.js"
 import { BULAN_MULA_RANCANGAN, TIM_ASAL, giliran, timData } from "./timPegawai.js"
 
@@ -130,6 +130,7 @@ export const sudahTiba = (slot, kini) => slot.tarikh < kini.iso || (slot.tarikh 
 /** Prestasi setiap pegawai, ikut kiraan e-Jadual: waktu yang sudah diganti balik kepada penggantinya
  *  dalam bulan sama tidak dikira tidak hadir; yang dibayar tetap dikira tidak hadir. Hanya waktu yang azannya sudah masuk pada `kini` dikira hadir atau tidak:
  *  `waktu` = rancangan sebulan, `tiba` = yang sudah tiba, `hadir` dan `tidak` = jumlahnya `tiba`;
+ *  `makluman` = waktu yang digantikan (termasuk yang sudah diganti balik, tetapi bukan waktu ganti balik itu sendiri): { awal, tiada, belum }, asing daripada peratus;
  *  `peratus` = hadir daripada rancangan SEBULAN (meningkat sehingga akhir bulan), null jika tiada giliran. */
 export function prestasi(data, peranan, kini) {
   const semua = semuaSlot(data), asal = `${peranan}Asal`
@@ -139,7 +140,8 @@ export function prestasi(data, peranan, kini) {
   return nama.map(n => {
     const tidak = tukar.filter(x => x.asal === n && x.kira === "tidak").length, waktu = rancang[n] || 0, tiba = berlalu[n] || 0
     const hadir = Math.max(0, tiba - tidak) // tidak datang untuk ganti balik turut dikira, walaupun waktu itu bukan gilirannya
-    return { nama: n, waktu, tiba, hadir, tidak, menggantikan: tukar.filter(x => !x.janji && x.pengganti === n).length, peratus: waktu ? Math.round(1000 * hadir / waktu) / 10 : null }
+    const m = { awal: 0, tiada: 0, belum: 0 }; for (const x of tukar) if (x.asal === n && !x.balasan) m[makluman(x) || "belum"]++
+    return { nama: n, waktu, tiba, hadir, tidak, makluman: m, menggantikan: tukar.filter(x => !x.janji && x.pengganti === n).length, peratus: waktu ? Math.round(1000 * hadir / waktu) / 10 : null }
   })
 }
 
