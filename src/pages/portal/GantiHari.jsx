@@ -8,7 +8,7 @@ import KadGanti from "./KadGanti.jsx"
 import PapanHari from "./PapanHari.jsx"
 
 /** Papan sehari yang setiap namanya boleh ditekan: kad di bawahnya menawarkan "Saya ganti" (atau "Saya akan ganti" bagi waktu yang belum tiba), atau menerangkan sebab tidak boleh.
- *  Hari ini: waktu semasa terus dipilih jika orang lain yang bertugas. Jadual yang belum dikunci = papan sahaja. */
+ *  Hari ini: waktu semasa terus dipilih jika orang lain yang bertugas. Imam yang sedang bertugas perlu menekan nama bilalnya sendiri (jarang berlaku). Jadual yang belum dikunci = papan sahaja. */
 export default function GantiHari({ tarikh, nama, data, isi, onTanda, onUrus }) {
   const { C } = useTheme()
   const kini = useKini(), [pilih, setPilih] = useState(null), bekas = useRef(null)
@@ -17,7 +17,7 @@ export default function GantiHari({ tarikh, nama, data, isi, onTanda, onUrus }) 
   // Nama yang dipilih tidak boleh tertinggal apabila waktu semasa bertukar
   const dipilih = pilih?.semasa === semasa?.slot.id ? pilih : null
   const turutan = giliran(timData(data), "imam").includes(nama) ? ["imam", "bilal"] : ["bilal", "imam"]
-  const keadaan = semasa ? keadaanWaktu(semasa, nama) : [], lalai = ["saya", "boleh"].flatMap(j => turutan.filter(p => keadaan.some(k => k.peranan === p && k.jenis === j)))[0]
+  const keadaan = semasa ? keadaanWaktu(semasa, nama) : [], lalai = ["saya", "boleh"].flatMap(j => turutan.filter(p => keadaan.some(k => k.peranan === p && k.jenis === j && !(j === "boleh" && p === "bilal" && semasa.slot.imam === nama))))[0]
   const x = dipilih ? sehari.find(y => y.slot.id === dipilih.id) : lalai && semasa, peranan = dipilih ? dipilih.peranan : lalai
   const tetap = (id, p) => setPilih({ id, peranan: p, semasa: semasa?.slot.id, kali: Date.now() })
   useEffect(() => { if (pilih) bekas.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }) }, [pilih])

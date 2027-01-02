@@ -94,11 +94,11 @@ export const namaPengganti = (nama, tim = TIM_ASAL) => (nama && nama !== JEMAAH 
  *  "jemaah" = bukan pegawai: tiada ganti balik dan tiada bayaran, hanya nasihat tentang elaun. */
 export const jenisGanti = (nama, peranan, tim = TIM_ASAL) => (!semuaPegawai(tim).includes(nama) ? "jemaah" : giliran(tim, peranan).includes(nama) ? "ganti" : giliran(tim, peranan === "imam" ? "bilal" : "imam").includes(nama) ? "bayar" : "saguhati")
 
-/** Pengganti yang dipilih terus apabila pegawai asal tidak hadir; "" jika perlu dipilih sendiri.
- *  Imam: bilal waktu itu jika dia juga ada giliran imam (dia kekal bilal juga), jika tidak pengerusi. Bilal: pengerusi untuk Subuh, noja untuk waktu lain. */
-export function gantiAuto(slot, peranan, tim = TIM_ASAL) {
+/** Cadangan pengganti apabila pegawai asal tidak hadir; "" jika perlu dipilih sendiri. `dekat` = terpaksa, bukan dirancang awal (dekatWaktu).
+ *  Imam: bilal waktu itu jika dia juga ada giliran imam (dia kekal bilal juga) dan `dekat`, jika tidak pengerusi. Bilal: pengerusi untuk Subuh, noja untuk waktu lain. */
+export function gantiAuto(slot, peranan, tim = TIM_ASAL, dekat = true) {
   const asal = slot[`${peranan}Asal`]
-  const nama = peranan === "imam" ? (giliran(tim, "imam").includes(slot.bilal) && asal !== slot.bilal ? slot.bilal : tim.pengerusi) : slot.waktu === "Subuh" ? tim.pengerusi : tim.noja
+  const nama = peranan === "imam" ? (dekat && giliran(tim, "imam").includes(slot.bilal) && asal !== slot.bilal ? slot.bilal : tim.pengerusi) : slot.waktu === "Subuh" ? tim.pengerusi : tim.noja
   return nama === asal ? "" : nama
 }
 

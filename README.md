@@ -76,6 +76,9 @@ Merancang bulan baharu kekal dengan cara pilih nama, kemudian tekan kotak (`Papa
 **Butiran hari pada papan:** tekan satu hari pada papan (biasa atau dibesarkan) untuk melihat siapa menggantikan siapa, cara ia diselesaikan dan tukar tugas hari itu.
 Biro turut melihat siapa yang merekodkannya (log) dan butang ke tab Ubah. Kod: `src/pages/pegawai/ButiranHari.jsx`, `ceritaHari` dalam `src/biro/pegawai.js`.
 
+**Gandingan:** imam dan bilal pada waktu yang sama hanya boleh saling menggantikan secara terpaksa, mulai 6 jam sebelum azan (`HAD_GANDINGAN` dalam `src/biro/gantiSendiri.js`), bukan dirancang awal.
+Nama yang diisi dahulu untuk biro ialah cadangan sahaja. SQL: `supabase/migrations/00000033_gandingan.sql` (jalankan manual).
+
 **Log perubahan:** pangkalan data merekod sendiri (trigger) setiap tukaran, penggantian, jawapan, tandaan, "siap", kunci dan pembatalannya: siapa, apa dan bila.
 Biro sahaja, baca sahaja: Pegawai → Rekod → Log perubahan (bulan itu), dan baris "… perubahan baharu oleh pegawai" dalam Hari ini, yang hilang selepas dilihat
 pada peranti itu. Tidak dimasukkan dalam Laporan pegawai. Kod: `src/biro/logPegawai.js`, `src/pages/pegawai/LogPerubahan.jsx`.
