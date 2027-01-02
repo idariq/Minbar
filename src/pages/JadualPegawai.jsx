@@ -520,7 +520,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
       <BarTajuk tajuk="Pegawai" kanan={dikunci ? (undurUbah || tab !== "rekod") && <div style={{ display: "flex", gap: 8 }}>
           {undurUbah && <ButangTajuk aria-label="Undur perubahan tadi" disabled={simpanLoading} onClick={undurkan} style={tab !== "rekod" ? { padding: "0 13px" } : undefined}>Undur</ButangTajuk>}
-          {tab !== "rekod" && <KongsiJadual bulan={bulanAktif.bulan} data={data} style={undurUbah ? { padding: "0 13px" } : undefined} />}
+          {tab !== "rekod" && <KongsiJadual bulan={bulanAktif.bulan} data={data} onLaporan={lihatLaporan} style={undurUbah ? { padding: "0 13px" } : undefined} />}
         </div> : <ButangTajuk aria-label="Lihat jadual penuh" onClick={() => setPapan(true)}>Jadual</ButangTajuk>}
         amaran={!!statusSimpan} sub={statusSimpan ? "Gagal simpan" : simpanLoading ? "Menyimpan…" : adaUbah ? "Belum disimpan" : merancang ? ayatSiap(data) || "Rancangan disimpan" : dikunci ? (tab === "papan" ? "Tekan hari untuk lihat atau ubah" : "Sudah dikunci") : `${sudahIsi} daripada ${semua.length} waktu diisi`} />
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />

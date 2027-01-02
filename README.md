@@ -74,7 +74,7 @@ untuk sehari, tekan "Tidak hadir sehari penuh" di situ. Jadual tidak berubah seh
 "Saya ganti" yang dibuat serentak tidak ditimpa. "Undur" dalam jadual mini atau di kepala skrin membatalkan perubahan terakhir. Logik: `src/biro/ubahTugas.js`.
 Merancang bulan baharu kekal dengan cara pilih nama, kemudian tekan kotak (`PapanIsi.jsx`).
 
-**Kongsi jadual:** butang "Kongsi" di kepala skrin (atau ikon di sudut atas jadual yang dibesarkan, semasa dirancang) → gambar atau PDF (`src/pages/pegawai/MuatJadual.jsx`). Di bawah jadual yang dibesarkan hanya ada sebaris nama untuk ditonjolkan (tiada pada telefon melintang).
+**Kongsi jadual:** butang "Kongsi" di kepala skrin (atau ikon di sudut atas jadual yang dibesarkan, semasa dirancang) → pratonton seperti Jadual A2, sebagai gambar atau PDF; bagi biro dan pengerusi, laporan pegawai juga ada di situ (`src/pages/pegawai/MuatJadual.jsx`). Di bawah jadual yang dibesarkan hanya ada sebaris nama untuk ditonjolkan (tiada pada telefon melintang).
 
 **Tonjolkan seorang:** tekan nama di bawah jadual (biro, pegawai dan Pengerusi); nama lain menjadi tulisan kelabu tanpa warna, termasuk apabila jadual dibesarkan. Tekan sekali lagi = kembali. Muat turun sentiasa berwarna penuh.
 

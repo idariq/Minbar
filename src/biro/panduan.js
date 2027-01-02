@@ -37,7 +37,7 @@ export const BAHAGIAN = [
     ["Buat jadual", "Dalam Pegawai, tekan nama bulan, kemudian \"Bulan baharu\"."],
     ["Beritahu Imam 1 dan Bilal 1", "Imam 1 mengisi bahagian imam dan Bilal 1 mengisi bahagian bilal melalui pautan masing-masing. Anda juga boleh mengisinya."],
     ["Kunci", "Apabila semua hari lengkap, semak sekali lagi dan tekan \"Kunci\". Selepas itu, setiap perubahan direkodkan sebagai penggantian atau tukar tugas."],
-    ["Kongsi jadual", "Dalam tab Jadual, tekan \"Kongsi\" di atas. Pilih gambar atau PDF."],
+    ["Kongsi jadual", "Dalam tab Jadual, tekan \"Kongsi\" di atas. Jadual boleh dihantar sebagai gambar atau dicetak sebagai PDF. Laporan pegawai juga ada di situ."],
   ] },
   { tajuk: "Jika imam atau bilal berubah selepas dikunci", isi: [
     ["Pegawai merekodkan sendiri", "Pegawai boleh menanda ganti atau tukar tugas melalui pautannya. Anda tidak perlu meluluskannya."],

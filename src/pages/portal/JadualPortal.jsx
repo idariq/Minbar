@@ -11,8 +11,8 @@ import PapanBesar from "../pegawai/PapanBesar.jsx"
 import PapanLihat from "../pegawai/PapanLihat.jsx"
 import { HelaianHari } from "./HelaianHari.jsx"
 
-/** Butang "Kongsi" di kepala skrin bagi jadual yang sedang dipaparkan. */
-export const KongsiPortal = ({ bulan }) => <KongsiJadual bulan={bulan.bulan} data={bulan.data} hanya={bahagianNampak(bulan.data)} />
+/** Butang "Kongsi" di kepala skrin bagi jadual yang sedang dipaparkan. `onLaporan` = pengerusi sahaja (lihat KongsiJadual). */
+export const KongsiPortal = ({ bulan, onLaporan }) => <KongsiJadual bulan={bulan.bulan} data={bulan.data} hanya={bahagianNampak(bulan.data)} onLaporan={onLaporan} />
 
 /** Jadual sebulan dalam pautan peribadi, memenuhi baki skrin. Tekan nama pada petunjuk warna = tugas pegawai itu sahaja ditonjolkan.
  *  Tekan hari = ganti atau tukar tugas (HelaianHari). `ganti` = { isi, onTanda, onUrus }. Jika satu bahagian sahaja yang siap (imam atau bilal), hanya bahagian itu dipaparkan. */
