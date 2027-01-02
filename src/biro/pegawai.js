@@ -90,8 +90,8 @@ export const JEMAAH = "Jemaah"
 /** Nama pengganti untuk ayat; jemaah yang bernama disebut sebagai jemaah, cth. "Ali (jemaah)". */
 export const namaPengganti = (nama, tim = TIM_ASAL) => (nama && nama !== JEMAAH && !semuaPegawai(tim).includes(nama) ? `${nama} (jemaah)` : nama)
 
-/** Pegawai yang memegang giliran (`hanya` = satu bahagian sahaja), sekali setiap seorang: { nama, peranan } dengan peranan pertamanya. */
-export const orangBergilir = (data, hanya) => PERANAN.filter(([p]) => !hanya || p === hanya).flatMap(([p]) => giliran(timData(data), p).map(nama => ({ nama, peranan: p }))).filter((x, i, a) => a.findIndex(y => y.nama === x.nama) === i)
+/** Pemegang giliran (`hanya` = satu bahagian sahaja), sekali bagi setiap giliran: { nama, peranan }. */
+export const orangBergilir = (data, hanya) => PERANAN.filter(([p]) => !hanya || p === hanya).flatMap(([p]) => giliran(timData(data), p).map(nama => ({ nama, peranan: p })))
 
 /** "ganti" = sama giliran dalam peranan itu, jadi boleh diganti balik. Selainnya dibayar sahaja: "bayar" = bergiliran dalam peranan lain
  *  (bilal menggantikan imam, atau sebaliknya); "saguhati" = tiada giliran langsung (noja, pengerusi);

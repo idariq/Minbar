@@ -1,52 +1,33 @@
 import { useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight, Download, Maximize2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { hariDi, janaPapanPegawai, letakHari, ukuran } from "../../biro/jana/papanPegawai.js"
-import { PERANAN, diganti, kuota, orangBergilir, semuaSlot } from "../../biro/pegawai.js"
-import { WARNA_PAPAN, gayaMagnet, ronaPegawai } from "../../biro/magnet.js"
+import { PERANAN, diganti, orangBergilir, semuaSlot } from "../../biro/pegawai.js"
+import { WARNA_PAPAN } from "../../biro/magnet.js"
 import { waktuTugas } from "../../biro/waktuSolat.js"
 import { useKini } from "../../hooks/useKini.js"
-import { giliran, timData } from "../../biro/timPegawai.js"
+import BarisNama from "./BarisNama.jsx"
 import ButiranHari from "./ButiranHari.jsx"
-import MuatJadual from "./MuatJadual.jsx"
 
 const LEKAT = -12 // tepi kosong gambar disorok semasa ditatal, supaya lajur waktu rapat ke tepi skrin
 const TEMPOH_PETUNJUK = 3500 // ms
 const TINGGI = 770, TINGGI_SATU = 664 // nama dalam papan kekal boleh dibaca; selebihnya ditatal. Satu bahagian: tulisannya lebih besar dalam gambar, jadi lebih banyak hari kelihatan
 
-/** Petunjuk warna yang juga butang: pegawai yang memegang giliran dan bilangan waktunya (pengganti seperti noja dan pengerusi tidak disenaraikan). Tekan nama = tugasnya sahaja berwarna penuh dalam papan (`fokus`); tekan sekali lagi atau "Semua" = kembali. Kekal di bawah papan, tidak ikut tatal. Di sebelahnya, butang muat turun dan butang untuk membesarkan papan.
+/** Sebaris di bawah papan, tidak ikut tatal: nama yang boleh ditekan (BarisNama, juga petunjuk warna), contoh bingkai "Pengganti" jika ruangnya ada, dan butang untuk membesarkan papan.
  *  `hujung` (1 | -1) = petunjuk menukar tab menggantikan nama-nama ini sebentar, supaya tiada nama dalam papan yang tertutup. */
-function PetunjukWarna({ data, hanya, hujung, fokus, onFokus, onBesarkan, onMuat }) {
+function PetunjukWarna({ data, hanya, hujung, fokus, onFokus, onBesarkan }) {
   const { C } = useTheme()
-  const tim = timData(data), baris = PERANAN.filter(([p]) => !hanya || p === hanya).map(([p, l]) => [p, l, kuota(data, p).filter(k => giliran(tim, p).includes(k.nama))])
-  const ganti = semuaSlot(data).some(s => baris.some(([p]) => diganti(s, p)))
-  const butang = { minHeight: 44, minWidth: 44, padding: "0 5px", borderRadius: 10, fontFamily: "inherit", fontSize: 14, lineHeight: "18px", letterSpacing: "-0.02em", whiteSpace: "nowrap", cursor: "pointer" }
+  const ganti = semuaSlot(data).some(s => PERANAN.some(([p]) => (!hanya || p === hanya) && diganti(s, p)))
   return (
     <div style={{ position: "relative", flexShrink: 0, containerType: "inline-size", background: hujung ? C.rona.biru[0] : C.card, transition: "background .2s", borderTop: `1px solid ${C.border}` }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "4px 6px" }}>
-    <div role="group" aria-label="Petunjuk warna. Tekan nama untuk menonjolkan tugasnya" style={{ visibility: hujung ? "hidden" : "visible", flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 28px", color: C.txt, fontSize: 14, fontWeight: "600" }}>
-      {baris.map(([p, l, senarai], i) => (
-        <div key={p} className="papan-baris" style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <strong style={{ flex: "0 0 38px" }}>{l}</strong>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, minWidth: 0 }}>
-            {senarai.map(k => {
-              const dipilih = fokus === k.nama, magnet = gayaMagnet(ronaPegawai(k.nama, p, tim))
-              return <button key={k.nama} type="button" aria-pressed={dipilih} aria-label={`${k.nama}, ${k.waktu} waktu ${p}`} onClick={() => onFokus(dipilih ? null : k.nama)}
-                style={{ ...butang, ...magnet, boxShadow: dipilih ? `inset 0 0 0 2px ${magnet.color}` : "none", fontWeight: dipilih ? "800" : "600" }}>{k.nama}<br />{k.waktu}</button>
-            })}
-            {i === 0 && (fokus ? <button type="button" onClick={() => onFokus(null)} style={{ ...butang, padding: "0 9px", border: `1px solid ${C.navyTxt}`, background: C.card, color: C.navyTxt, fontWeight: "700" }}>Semua</button>
-              : ganti && <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ boxSizing: "border-box", flexShrink: 0, width: 19, height: 12, borderRadius: 4, border: `1.5px dashed ${WARNA_PAPAN.tinta}`, background: WARNA_PAPAN.hari }} />Pengganti</span>)}
-          </div>
-        </div>
-      ))}
+    <div style={{ display: "flex", alignItems: "center", gap: 3, padding: "4px 5px" }}>
+      <div role="group" aria-label="Petunjuk warna. Tekan nama untuk menonjolkan tugasnya" style={{ visibility: hujung ? "hidden" : "visible", flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 3, color: C.txt }}>
+        <BarisNama {...{ data, hanya, fokus, onFokus }} />
+        {ganti && <span className="papan-ganti" style={{ alignItems: "center", gap: 5, marginLeft: 10, fontSize: 14, fontWeight: "600", whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ boxSizing: "border-box", width: 26, height: 16, borderRadius: 5, border: `1.5px dashed ${WARNA_PAPAN.tinta}`, background: WARNA_PAPAN.hari }} />Pengganti</span>}
+      </div>
+      <button type="button" aria-label="Besarkan jadual" onClick={onBesarkan} style={{ flexShrink: 0, width: 40, height: 44, padding: 0, border: "none", borderRadius: 12, background: C.navy, color: "white", display: "grid", placeItems: "center", cursor: "pointer" }}><Maximize2 size={20} aria-hidden="true" /></button>
     </div>
-    <div className={baris.length > 1 ? "papan-butang" : undefined} style={{ flexShrink: 0, display: "flex", gap: 4 }}>
-      {[[Download, "Muat turun jadual", onMuat], [Maximize2, "Besarkan jadual", onBesarkan]].map(([Ikon, label, klik]) => (
-        <button key={label} type="button" aria-label={label} onClick={klik} style={{ width: 44, height: 44, padding: 0, border: "none", borderRadius: 14, background: C.navy, color: "white", display: "grid", placeItems: "center", cursor: "pointer" }}><Ikon size={21} aria-hidden="true" /></button>
-      ))}
-    </div>
-    </div>
-    <div role="status" style={{ position: "absolute", inset: `0 ${baris.length > 1 ? 54 : 102}px 0 6px`, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, pointerEvents: "none", color: C.navyTxt, fontSize: 16, lineHeight: 1.3, fontWeight: "700", textAlign: "center" }}>
+    <div role="status" style={{ position: "absolute", inset: "0 49px 0 6px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, pointerEvents: "none", color: C.navyTxt, fontSize: 16, lineHeight: 1.3, fontWeight: "700", textAlign: "center" }}>
       {hujung < 0 && <ChevronLeft size={24} aria-hidden="true" style={{ flexShrink: 0 }} />}
       {hujung !== 0 && <span>Leret sekali lagi untuk tukar tab</span>}
       {hujung > 0 && <ChevronRight size={24} aria-hidden="true" style={{ flexShrink: 0 }} />}
@@ -61,7 +42,6 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, fokus: pilihan
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
   const [hari, setHari] = useState(mula) // tarikh yang butirannya dibuka
-  const [muat, setMuat] = useState(false)
   const [hujung, setHujung] = useState(0) // 1 | -1 = petunjuk menukar tab sedang kelihatan di sebelah itu
   const fokus = orangBergilir(data, hanya).some(o => o.nama === pilihan) ? pilihan : undefined // bulan lain: nama itu mungkin tiada
   const waktuKini = waktuTugas(useKini()) // papan dilukis semula apabila waktu bertukar
@@ -122,8 +102,7 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, fokus: pilihan
         </div>
       </div>
     </div>
-    <PetunjukWarna data={data} hanya={hanya} hujung={hujung} fokus={fokus} onFokus={onFokus} onBesarkan={onBesarkan} onMuat={() => setMuat(true)} />
+    <PetunjukWarna data={data} hanya={hanya} hujung={hujung} fokus={fokus} onFokus={onFokus} onBesarkan={onBesarkan} />
     {hari && (butiran ? butiran(hari, () => setHari(null)) : <ButiranHari tarikh={hari} data={data} ubah={ubah} onTutup={() => setHari(null)} />)}
-    {muat && <MuatJadual butiran={{ bulan, data, hanya }} onTutup={() => setMuat(false)} />}
   </>
 }

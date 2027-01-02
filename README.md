@@ -73,9 +73,9 @@ papan fizikal sebagai penggantian biasa: waktu yang dibalas dalam bulan yang sam
 "Saya ganti" yang dibuat serentak tidak ditimpa. "Undur" dalam jadual mini atau di kepala skrin membatalkan perubahan terakhir. Logik: `src/biro/ubahTugas.js`.
 Merancang bulan baharu kekal dengan cara pilih nama, kemudian tekan kotak (`PapanIsi.jsx`).
 
-**Muat turun jadual:** ikon di bawah jadual (atau di sudut atas jadual yang dibesarkan, semasa dirancang) → gambar atau PDF (`src/pages/pegawai/MuatJadual.jsx`). Di bawah jadual yang dibesarkan hanya ada sebaris nama untuk ditonjolkan (tiada pada telefon melintang).
+**Kongsi jadual:** butang "Kongsi" di kepala skrin (atau ikon di sudut atas jadual yang dibesarkan, semasa dirancang) → gambar atau PDF (`src/pages/pegawai/MuatJadual.jsx`). Di bawah jadual yang dibesarkan hanya ada sebaris nama untuk ditonjolkan (tiada pada telefon melintang).
 
-**Tonjolkan seorang:** tekan nama di bawah jadual (biro, pegawai dan Pengerusi); nama lain menjadi tulisan kelabu tanpa warna, termasuk apabila jadual dibesarkan. "Semua" atau nama yang sama = kembali. Muat turun sentiasa berwarna penuh.
+**Tonjolkan seorang:** tekan nama di bawah jadual (biro, pegawai dan Pengerusi); nama lain menjadi tulisan kelabu tanpa warna, termasuk apabila jadual dibesarkan. Tekan sekali lagi = kembali. Muat turun sentiasa berwarna penuh.
 
 **Butiran hari pada jadual:** tekan satu hari pada jadual (biasa atau dibesarkan) untuk melihat siapa menggantikan siapa, cara ia diselesaikan dan tukar tugas hari itu.
 Biro turut melihat siapa yang merekodkannya (log) dan boleh mengubahnya di situ. Kod: `src/pages/pegawai/ButiranHari.jsx`, `ceritaHari` dalam `src/biro/pegawai.js`.
