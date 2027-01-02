@@ -113,7 +113,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const [modalBulanBaru, setModalBulanBaru] = useState(false)
   const [formBulan, setFormBulan] = useState({ bulan: "" })
   const [pegawaiList, setPegawaiList] = useState([])
-  const [papan, setPapan] = useState(false) // jadual yang dibesarkan sedang dibuka
+  const [papan, setPapan] = useState(false) // jadual yang dibesarkan sedang dibuka; { fokus } = nama yang ditonjolkan
   const [laporan, setLaporan] = useState(null) // laporan PDF yang sedang dilihat
   const [menjana, setMenjana] = useState(false)
   const [tidakDapat, setTidakDapat] = useState([]) // tandaan pegawai bagi bulan yang sedang dirancang
@@ -521,7 +521,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
       {!dalamPapan && atasan}
-      {dikunci && tab !== "rekod" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} ubah={ubahHari} mula={hariBuka} onBesarkan={() => setPapan(true)} /> : dikunci ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} onLog={() => setLog(true)} onUrus={urusGanti} sibuk={simpanLoading} /></div> : <>
+      {dikunci && tab !== "rekod" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} ubah={ubahHari} mula={hariBuka} onBesarkan={fokus => setPapan({ fokus })} /> : dikunci ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} onLog={() => setLog(true)} onUrus={urusGanti} sibuk={simpanLoading} /></div> : <>
       {merancang ? (
         <PapanIsi data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} tidakDapat={tidakDapat} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={dalamPapan ? <>{atasan}{tabMinggu}</> : tabMinggu}
           lintang={lintang}>
@@ -556,7 +556,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
 
       {log && <LogPerubahan bulan={bulanAktif.bulan} label={bulanAktif.label} onTutup={() => setLog(false)} />}
       {laporan && <PratontonPdf dok={laporan} tajuk="Laporan pegawai" onTutup={() => setLaporan(null)} />}
-      {papan && <PapanBesar bulan={bulanAktif.bulan} data={data} hariIni={hariIni} draf={adaRancangan(bulanAktif.bulan) && !dikunci} ubah={dikunci ? ubahHari : undefined} onKeMinggu={dikunci ? undefined : keUbah} onTutup={() => setPapan(false)} />}
+      {papan && <PapanBesar {...papan} bulan={bulanAktif.bulan} data={data} hariIni={hariIni} draf={adaRancangan(bulanAktif.bulan) && !dikunci} ubah={dikunci ? ubahHari : undefined} onKeMinggu={dikunci ? undefined : keUbah} onTutup={() => setPapan(false)} />}
       {!papanIsi && dipilih && (
         <Helaian atas={`${dipilih.slot.hari}, ${tarikhPenuh(dipilih.slot.tarikh)}`} tajuk={dipilih.slot.waktu} onTutup={() => setPilih(null)}>
           {[["imam", "Imam"], ["bilal", "Bilal"]].map(([k, l]) => (

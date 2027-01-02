@@ -75,6 +75,8 @@ Merancang bulan baharu kekal dengan cara pilih nama, kemudian tekan kotak (`Papa
 
 **Muat turun jadual:** ikon di bawah jadual (atau di sudut atas jadual yang dibesarkan, semasa dirancang) → gambar atau PDF (`src/pages/pegawai/MuatJadual.jsx`). Jadual yang dibesarkan tiada butang lain supaya memenuhi skrin.
 
+**Tonjolkan seorang:** tekan nama di bawah jadual (biro, pegawai dan Pengerusi); tugas orang lain dipudarkan, termasuk apabila jadual dibesarkan. "Semua" atau nama yang sama = kembali. Muat turun sentiasa berwarna penuh.
+
 **Butiran hari pada jadual:** tekan satu hari pada jadual (biasa atau dibesarkan) untuk melihat siapa menggantikan siapa, cara ia diselesaikan dan tukar tugas hari itu.
 Biro turut melihat siapa yang merekodkannya (log) dan boleh mengubahnya di situ. Kod: `src/pages/pegawai/ButiranHari.jsx`, `ceritaHari` dalam `src/biro/pegawai.js`.
 
