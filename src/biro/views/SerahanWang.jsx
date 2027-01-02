@@ -9,13 +9,18 @@ import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 import { isninAhad, kiraLejar, terimaanKosong } from "../lejar.js"
 import { labelDariBulan } from "../kosong.js"
 import { rm, tarikhPanjang } from "../ringkasan.js"
-import { cukupHingga, hinggaLalai, kiraSerahan, masaSah, mulaCadangan, slotSerahan, terimaBawaan } from "../serahan.js"
+import { belumDiterima, cukupHingga, hinggaLalai, kiraSerahan, liputiSerahan, masaSah, mulaCadangan, slotSerahan, terimaBawaan } from "../serahan.js"
+import { getNamaProgram } from "../program.js"
 import { formatTarikh, hariDari, tambahHari } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 import { supabase } from "../../supabase.js"
 import KarouselHari from "./KarouselHari.jsx"
 
 const hariTarikh = iso => `${hariDari(iso)}, ${formatTarikh(iso)}`
+const julatHari = (a, b) => (a === b ? formatTarikh(a) : `${formatTarikh(a)} hingga ${formatTarikh(b)}`)
+/** Nama tambahan yang belum diterima wangnya; serahan lama tidak diketahui kuliahnya. */
+const namaTambahan = x => (!x.slot ? "Tambahan kuliah" : x.slot.programRasmi ? getNamaProgram(x.slot) : x.slot.penceramah || getNamaProgram(x.slot))
+const hariTambahan = x => julatHari(x.iso, x.hingga || x.iso)
 
 const anjakBulan = (bulan, n) => { const d = new Date(+bulan.slice(0, 4), +bulan.slice(5) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` }
 const akhirBulan = bulan => `${bulan}-${new Date(+bulan.slice(0, 4), +bulan.slice(5), 0).getDate()}`
@@ -64,14 +69,19 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
   const { hadapan, lalu, nota: notaHadapan } = jiran
   const senarai = slotSerahan(data, bulan, hadapan)
   const asal = (data.terimaan || []).find(t => t.id === terimaId)
-  const [mula, setMula] = useState(() => mulaId || mulaCadangan([...lalu, ...(data.terimaan || [])], hariIni.slice(0, 7) > bulan ? [] : senarai, hariIni))
+  // Program yang ditambah selepas wang hari itu diserahkan: tanya dahulu wang ini untuk apa
+  const [semuaBelum] = useState(() => belumDiterima(data, bulan, { hadapan, lalu }))
+  const belum = !asal && semuaBelum.item.length && (!mulaId || semuaBelum.item.some(x => x.slot?.id === mulaId)) ? semuaBelum : null
+  const [pilihan, setUntuk] = useState("tambahan")   // tambahan | seterusnya | semua
+  const [mula, setMula] = useState(() => (belum ? null : mulaId) || mulaCadangan([...lalu, ...(data.terimaan || [])], hariIni.slice(0, 7) > bulan ? [] : senarai, hariIni))
   const [hingga, setHingga] = useState(() => hinggaLalai(senarai, mula))
-  const [taip, setTaip] = useState(() => (asal || mula ? null : ""))   // null = jumlah dikira; teks = jumlah lain
+  const [taip, setTaip] = useState(() => (asal || mula || belum ? null : ""))   // null = jumlah dikira; teks = jumlah lain
   const [id] = useState(() => terimaId || terimaanKosong().id)
   // Bulan hadapan dibuka awal: tarikh terima tetap hari ini; bulan lepas: hari terakhir bulan itu
   const [tarikh, setTarikh] = useState(() => asal?.tarikh || (hariIni.slice(0, 7) > bulan ? akhirBulan(bulan) : hariIni))
   const [tukarMula, setTukarMula] = useState(false)
   const [kiraBuka, setKiraBuka] = useState(false)
+  const [diterima, setDiterima] = useState({ item: [], seterusnya: true })
   const [siap, setSiap] = useState(null)   // rekod yang baru disimpan
   const refAkar = useRef(null), refTajuk = useRef(null)
   useKembaliSistem(true, onTutup)
@@ -91,11 +101,20 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
   }, [])
   useEffect(() => { refTajuk.current?.focus({ preventScroll: true }) }, [siap])
 
-  const iMula = senarai.findIndex(x => x.slot.id === mula)
-  const k = kiraSerahan(data, bulan, mula, hingga, { hadapan, lalu })
+  const untuk = belum ? pilihan : "seterusnya", tambahanSahaja = untuk === "tambahan"
+  const iMula = tambahanSahaja ? -1 : senarai.findIndex(x => x.slot.id === mula)
+  const kSeterusnya = kiraSerahan(data, bulan, mula, hingga, { hadapan, lalu })
+  const k = (() => {
+    const asas = tambahanSahaja ? { ...kSeterusnya, dalam: [], hari: [], kos: 0, bertindih: null } : kSeterusnya
+    const idDalam = new Set(asas.dalam.map(x => x.slot.id)), ada = semuaBelum.item.filter(x => !idDalam.has(x.slot?.id))
+    if (untuk === "seterusnya") return { ...asas, tambahan: [], tinggal: ada, kosTambahan: 0 }
+    const kosTambahan = ada.reduce((a, x) => a + x.kos, 0)
+    const ganti = tambahanSahaja ? belum.ganti : Math.min(belum.ganti, asas.ganti)
+    return { ...asas, tambahan: ada, tinggal: [], kosTambahan, ganti, jumlah: asas.kos + kosTambahan + ganti, bakiBebas: Math.max(0, belum.kos - belum.kurang) }
+  })()
   const jumlah = asal ? Number(asal.jumlah) || 0 : taip === null ? k.jumlah : Number(taip) || 0
   const lain = taip !== null
-  const akhir = lain ? cukupHingga(senarai, mula, jumlah - k.ganti) : null
+  const akhir = lain ? cukupHingga(tambahanSahaja ? [] : senarai, mula, jumlah - k.ganti - k.kosTambahan) : null
   const isoMula = iMula < 0 ? "" : senarai[iMula].iso
   const had = akhirBulan(hadapan?.bulan || bulan)
   // Kos setiap hari; pada hari mula hanya kuliah dari slot mula dikira
@@ -113,7 +132,13 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
   function simpan(sah) {
     const disahkan = sah ? new Date().toISOString() : undefined
     const tutupPada = lain ? akhir?.iso : hingga
-    const rekod = asal ? { ...asal, disahkan } : { ...terimaanKosong(tarikh), id, jumlah, ...(iMula >= 0 && tutupPada ? { mula: senarai[iMula].iso, hingga: tutupPada } : {}), ...(sah ? { disahkan } : {}) }
+    const dalam = !lain ? k.dalam : akhir ? senarai.slice(iMula, senarai.findIndex(x => x.slot.id === akhir.slot.id) + 1) : []
+    const ganti = Math.min(jumlah, k.ganti), sisa = Math.max(0, k.kosTambahan - (jumlah - ganti))
+    const diterima = k.tambahan.length && jumlah > ganti ? k.tambahan : []
+    const julat = iMula >= 0 && tutupPada ? { mula: senarai[iMula].iso, hingga: tutupPada }
+      : diterima.length ? { mula: diterima[0].iso, hingga: diterima.map(x => x.hingga || x.iso).sort().at(-1) } : null
+    const rekod = asal ? { ...asal, disahkan } : { ...terimaanKosong(tarikh), id, jumlah, ...(julat ? { ...julat, liputi: liputiSerahan({ dalam, senarai, mula: julat.mula, item: diterima, tinggal: k.tinggal, ganti, sisa }) } : {}), ...(sah ? { disahkan } : {}) }
+    setDiterima({ item: diterima, seterusnya: dalam.length > 0 })
     kemas(d => { d.terimaan = [...(d.terimaan || []).filter(t => t.id !== rekod.id), rekod].sort((x, y) => (x.tarikh || "").localeCompare(y.tarikh || "")) })
     setSiap(rekod)
   }
@@ -154,12 +179,38 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
           {siap ? (<>
             <Kumpulan style={{ marginTop: 16 }}>
               {baris(lejar.bersih < 0 ? "Tuntutan yang masih ada" : "Duit di tangan sekarang", rm(Math.abs(lejar.bersih)), true)}
-              {siap.hingga && baris("Untuk kuliah", siap.mula === siap.hingga ? formatTarikh(siap.mula) : `${formatTarikh(siap.mula)} hingga ${formatTarikh(siap.hingga)}`)}
+              {diterima.item.map(x => baris(`Untuk ${namaTambahan(x)}`, hariTambahan(x)))}
+              {siap.hingga && diterima.seterusnya && baris("Untuk kuliah", julatHari(siap.mula, siap.hingga))}
             </Kumpulan>
             {siap.hingga > akhirBulan(bulan) && <p style={nota}>Bahagian untuk {labelDariBulan(hadapan.bulan)} dibawa ke bulan itu secara automatik.</p>}
             <p role="status" style={{ ...nota, textAlign: "center", ...(statusSimpan ? { color: C.warningTxt, fontWeight: "700" } : {}) }}>{statusSimpan ? "Belum tersimpan. Tekan Selesai, kemudian cuba simpan semula." : teksSimpan}</p>
             <Butang onClick={onTutup} style={{ ...butang, marginTop: 16 }}>Selesai</Butang>
           </>) : (<>
+            {belum && (
+              <section style={{ margin: "16px -6px 0", padding: "14px 14px 16px", borderRadius: 20, background: C.card, border: `1px solid ${C.border}`, boxShadow: C.shadow }}>
+                <h3 id="untuk-apa" style={{ fontSize: 18, fontWeight: "800", lineHeight: 1.3 }}>Wang ini untuk apa?</h3>
+                <p style={{ fontSize: 15, lineHeight: 1.4, color: C.txtMuted, margin: "2px 0 12px" }}>Wang untuk {belum.item.map(x => namaTambahan(x)).join(", ")} belum diterima.</p>
+                <div role="group" aria-labelledby="untuk-apa" style={{ display: "grid", gap: 8 }}>
+                  {(mula ? ["tambahan", "seterusnya", "semua"] : ["tambahan"]).map(v => {
+                    const aktif = untuk === v, seterusnya = kSeterusnya.kos + (v === "semua" ? 0 : kSeterusnya.ganti), ada = belum.item.filter(x => !kSeterusnya.dalam.some(d => d.slot.id === x.slot?.id))
+                    const [nama, hari, wang] = v === "tambahan" ? [belum.item.length === 1 ? `${namaTambahan(belum.item[0])} sahaja` : "Tambahan ini sahaja", belum.item.map(hariTambahan).join(", "), belum.kos + belum.ganti]
+                      : v === "seterusnya" ? ["Kuliah seterusnya", julatHari(senarai.find(x => x.slot.id === mula).iso, hingga), seterusnya]
+                      : ["Kedua-duanya", "", seterusnya + ada.reduce((a, x) => a + x.kos, 0) + Math.min(belum.ganti, kSeterusnya.ganti)]
+                    return (
+                      <button key={v} type="button" aria-pressed={aktif} onClick={() => { setUntuk(v); setTukarMula(false); setTaip(null) }}
+                        style={{ minHeight: 60, padding: "10px 14px", borderRadius: 16, border: `2px solid ${aktif ? C.hijauPadat : C.border}`, background: aktif ? C.rona.hijau[0] : C.card, color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
+                        <span aria-hidden="true" style={{ flexShrink: 0, width: 26, height: 26, borderRadius: "50%", display: "grid", placeItems: "center", border: `2px solid ${aktif ? C.hijauPadat : C.txtMuted}`, background: aktif ? C.hijauPadat : "transparent", color: "white" }}>{aktif && <Check size={17} strokeWidth={3.5} />}</span>
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.3 }}>{nama}</span>
+                          {hari && <span style={{ display: "block", fontSize: 14, lineHeight: 1.4, color: C.txtMuted }}>{hari}</span>}
+                        </span>
+                        <span style={{ fontSize: 17, fontWeight: "800", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{rm(wang)}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
+            )}
             {!asal && iMula >= 0 && !lain && (
               <section style={{ margin: "16px -6px 0", padding: "14px 8px 8px", borderRadius: 20, background: C.card, border: `1px solid ${C.border}`, boxShadow: C.shadow }}>
                 <div style={{ padding: "0 8px 10px" }}>
@@ -177,7 +228,8 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
               <div style={{ marginTop: 16 }}>
                 <Medan label="Berapa bendahari beri? (RM)" inputMode="numeric" value={taip} onChange={e => setTaip(e.target.value.replace(/\D/g, "").slice(0, 6))} jarak={0} style={{ minHeight: 64, fontSize: 28, fontWeight: 800, borderRadius: 18 }} />
                 {iMula >= 0 && <p style={{ ...nota, marginTop: 8 }}>Mula {teksMula}.</p>}
-                {jumlah > 0 && iMula >= 0 && <p aria-live="polite" style={{ ...nota, fontSize: 16, fontWeight: "600", color: C.txt }}>
+                {jumlah > 0 && k.tambahan.length > 0 && jumlah < k.ganti + k.kosTambahan && <p aria-live="polite" style={{ ...nota, fontSize: 16, fontWeight: "600", color: C.txt }}>Masih kurang RM {k.ganti + k.kosTambahan - jumlah} untuk {k.tambahan.map(namaTambahan).join(", ")}.</p>}
+                {jumlah > 0 && iMula >= 0 && (!k.tambahan.length || jumlah >= k.ganti + k.kosTambahan) && <p aria-live="polite" style={{ ...nota, fontSize: 16, fontWeight: "600", color: C.txt }}>
                   {k.ganti > 0 && `RM ${Math.min(jumlah, k.ganti)} ganti wang sendiri. `}
                   {akhir ? `Cukup hingga ${hariTarikh(akhir.iso)}, ${akhir.slot.waktu}.` : jumlah < k.ganti ? `Masih kurang RM ${k.ganti - jumlah} untuk ganti.` : "Tiada lebihan untuk kuliah seterusnya."}
                 </p>}
@@ -187,6 +239,7 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
               {k.ganti > 0 && <p style={{ ...nota, fontSize: 16, fontWeight: "600", color: C.txt }}>Termasuk RM {k.ganti} ganti wang sendiri.</p>}
               <button type="button" aria-expanded={kiraBuka} onClick={() => setKiraBuka(v => !v)} style={{ ...pautan, marginTop: 4 }}>Lihat kiraan {kiraBuka ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</button>
               {kiraBuka && <Kumpulan>
+                {k.tambahan.map(x => baris(`${namaTambahan(x)} (${hariTambahan(x)})`, rm(x.kos)))}
                 {k.hari.map(h => baris(`${hariTarikh(h.iso)} (${h.bil} kuliah)`, rm(h.kos)))}
                 {k.ganti > 0 && baris("Ganti wang sendiri", rm(k.ganti))}
                 {baris("Jumlah", rm(k.jumlah), true)}
@@ -196,7 +249,7 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
             {k.bakiBebas > 0 && !asal && <p style={nota}>Masih ada RM {k.bakiBebas} di tangan daripada serahan sebelum ini. Tidak ditolak daripada jumlah di atas.</p>}
             <Butang disabled={!jumlah || !tarikh || tukarMula} onClick={() => simpan(true)} style={{ minHeight: 70, borderRadius: 20, fontSize: 22, fontWeight: "800", marginTop: 18, background: C.hijauPadat }}>Sahkan {rm(jumlah)}</Butang>
             {!asal && <>
-              {iMula >= 0 && <Butang varian="sekunder" onClick={() => { setTaip(lain ? null : ""); setTukarMula(false) }} style={{ ...butang, marginTop: 12, background: C.card, color: C.navyTxt }}>{lain ? "Guna jumlah yang dikira" : "Jumlah lain"}</Butang>}
+              {(iMula >= 0 || k.tambahan.length > 0) && <Butang varian="sekunder" onClick={() => { setTaip(lain ? null : ""); setTukarMula(false) }} style={{ ...butang, marginTop: 12, background: C.card, color: C.navyTxt }}>{lain ? "Guna jumlah yang dikira" : "Jumlah lain"}</Butang>}
               <div style={{ marginTop: 18 }}><Medan label="Tarikh terima" type="date" value={tarikh} onChange={e => setTarikh(e.target.value)} jarak={0} /></div>
               <Butang varian="hantu" disabled={!jumlah || !tarikh || tukarMula} onClick={() => simpan(false)} style={{ ...butang, marginTop: 6, fontSize: 16, color: C.navyTxt }}>Bendahari tiada, rekod dahulu</Butang>
             </>}

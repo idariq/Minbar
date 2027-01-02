@@ -47,7 +47,7 @@ export const BAHAGIAN = [
   ] },
   { tajuk: "Wang daripada bendahari", langkah: [
     ["Buka serahan", "Dalam Bendahari, tekan \"Terima wang\"."],
-    ["Pilih tarikh", "Pilih hari pertama dan hari terakhir wang itu digunakan. Jumlahnya dikira daripada jadual."],
+    ["Pilih tarikh", "Pilih hari pertama dan hari terakhir wang itu digunakan. Jumlahnya dikira daripada jadual. Jika ada program yang ditambah selepas serahan terdahulu, pilih dahulu wang itu untuk apa."],
     ["Sahkan bersama", "Tunjukkan skrin kepada bendahari, yang menyemak jumlah dan menekan \"Sahkan\". Jika bendahari tiada, pilih \"Bendahari tiada, rekod dahulu\"."],
   ] },
   { tajuk: "Hujung bulan", langkah: [
