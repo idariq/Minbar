@@ -40,7 +40,7 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
       b.forEach((t, k) => { const [, x, jajar, berat = 500] = lajur[k]; tulis(String(t), x, y + 5.5, berat, 11, TINTA, jajar) })
       y += T
     })
-    garis(TEPI, KANAN, y); y += 8
+    garis(TEPI, KANAN, y); y += 6
   }
   const perenggan = teks => {
     const b = pecah(teks, 500, 10, KANAN - TEPI)
@@ -60,13 +60,9 @@ export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masji
     jadual(`Kehadiran ${l.toLowerCase()}`, [["Pegawai", TEPI + 4, "left", 700], ["Jadual asal", 80, "right"], ["Sudah tiba", 106, "right"], ["Hadir", 126, "right"], ["Menggantikan", 160, "right"], ["Peratus hadir", KANAN - 4, "right", 700]],
       prestasi(data, p, kini).map(x => [x.nama, x.waktu || "–", x.tiba || "–", x.tiba ? x.hadir : "–", x.menggantikan || "–", x.peratus === null ? "–" : `${x.peratus}%`]))
   }
-  perenggan("Peratus hadir dikira daripada jadual asal sebulan. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Menggantikan ialah waktu bertugas bagi pihak pegawai lain.")
-
   const maklum = PERANAN.flatMap(([p, l]) => prestasi(data, p, kini).map(({ nama, makluman: m }) => [nama, l, m.awal + m.tiada + m.belum, m.awal, m.tiada, m.belum])).filter(b => b[2])
-  if (maklum.length) {
-    jadual("Makluman awal", [["Pegawai", TEPI + 4, "left", 700], ["Tugas", 48, "left"], ["Digantikan", 88, "right"], ["Dimaklumkan", 118, "right"], ["Tanpa makluman", 154, "right"], ["Belum dipastikan", KANAN - 4, "right"]], maklum.map(b => b.map(t => t || "–")))
-    perenggan("Bilangan waktu yang digantikan oleh orang lain, termasuk yang sudah diganti balik. Makluman awal dicatat berasingan dan tidak mengubah peratus hadir. Tukar tugas tidak termasuk.")
-  }
+  if (maklum.length) jadual("Makluman awal", [["Pegawai", TEPI + 4, "left", 700], ["Tugas", 48, "left"], ["Digantikan", 88, "right"], ["Dimaklumkan", 118, "right"], ["Tanpa makluman", 154, "right"], ["Belum dipastikan", KANAN - 4, "right"]], maklum.map(b => b.map(t => t || "–")))
+  perenggan(`Peratus hadir dikira daripada jadual asal sebulan. Waktu yang sudah diganti balik dalam bulan yang sama dikira hadir. Menggantikan ialah waktu bertugas bagi pihak pegawai lain.${maklum.length ? " Makluman awal tidak mengubah peratus." : ""}`)
 
   const semuaGanti = gantiBerkira(data, kini), ganti = semuaGanti.filter(x => !x.janji), tim = timData(data)
   if (ganti.length) jadual(`Rekod penggantian (${ganti.length} waktu)`, [["Tarikh", TEPI + 4, "left", 700], ["Waktu", 58, "left"], ["Tugas", 80, "left"], ["Pegawai asal", 98, "left"], ["Pengganti", 128, "left"], ["Kiraan", KANAN - 4, "right"]],

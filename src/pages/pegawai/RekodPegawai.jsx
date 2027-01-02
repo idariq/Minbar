@@ -23,15 +23,15 @@ export default function RekodPegawai({ data, kini, menjana, onLaporan, onBukaRan
       <section key={p}>
         <h2 style={tajuk}>Kehadiran {l.toLowerCase()}</h2>
         <Kumpulan>{prestasi(data, p, kini).map(x => (
-          <div key={x.nama} style={{ minHeight: 60, display: "flex", alignItems: "center", gap: 12, padding: "9px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
+          <div key={x.nama} style={{ minHeight: 60, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 12px", padding: "9px 0", borderTop: `1px solid ${C.border}`, color: C.txt }}>
             <PilNama nama={x.nama} peranan={l} tim={data.tim} style={{ flex: "0 0 104px" }} />
             <span style={{ flex: 1, minWidth: 0, ...kecil }}>
               {x.waktu > 0 && <span style={{ display: "block" }}>{x.hadir} daripada {x.waktu} waktu</span>}
               {x.tidak > 0 && <span style={{ display: "block" }}>Tidak hadir {x.tidak} waktu</span>}
-              {ayatMakluman(x.makluman) && <span style={{ display: "block" }}>{ayatMakluman(x.makluman)}</span>}
               {x.menggantikan > 0 && <span style={{ display: "block" }}>Menggantikan {x.menggantikan} waktu</span>}
             </span>
             {x.peratus !== null && <strong style={{ fontSize: 19, fontWeight: "800" }}>{x.peratus}%</strong>}
+            {ayatMakluman(x.makluman) && <span style={{ flex: "1 0 100%", ...kecil }}>{ayatMakluman(x.makluman)}</span>}
           </div>
         ))}</Kumpulan>
       </section>
