@@ -69,7 +69,7 @@ Biro juga boleh merekodnya pada jadual, termasuk tukaran yang sudah berlaku. Jik
 papan fizikal sebagai penggantian biasa: waktu yang dibalas dalam bulan yang sama dikira hadir. SQL: `supabase/migrations/00000022_tukar_tugas.sql` (jalankan manual).
 
 **Ubah jadual yang sudah dikunci:** tab Jadual → tekan hari → tekan nama dalam jadual mini → "Tidak hadir" atau "Tukar hari" → ruang kerja satu hari (`src/pages/pegawai/UbahTugas.jsx`);
-"Ubah sehari" untuk beberapa waktu. Jadual tidak berubah sehingga Simpan, yang terus dikenakan pada versi terkini di pelayan (`ubahBulan`), supaya tanda
+untuk sehari, tekan "Tidak hadir sehari penuh" di situ. Jadual tidak berubah sehingga Simpan, yang terus dikenakan pada versi terkini di pelayan (`ubahBulan`), supaya tanda
 "Saya ganti" yang dibuat serentak tidak ditimpa. "Undur" dalam jadual mini atau di kepala skrin membatalkan perubahan terakhir. Logik: `src/biro/ubahTugas.js`.
 Merancang bulan baharu kekal dengan cara pilih nama, kemudian tekan kotak (`PapanIsi.jsx`).
 

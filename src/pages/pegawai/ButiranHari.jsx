@@ -85,7 +85,7 @@ export function CeritaHari({ tarikh, data, nama }) {
  *  Biro sahaja, jadual dikunci: `ubah` = { simpan, undur, sibuk, muatSemula(tarikh) }; papar juga siapa yang
  *  merekodkannya, dan nama boleh ditekan untuk membuka ruang kerjanya (UbahTugas). Biro, belum dikunci: `onKeMinggu(tarikh)` = ke minggu itu untuk diisi. */
 export default function ButiranHari({ tarikh, data, ubah, onKeMinggu, onTutup }) {
-  const [pilih, setPilih] = useState(null) // { tarikh, peranan?, id? } yang sedang diubah
+  const [pilih, setPilih] = useState(null) // { tarikh, peranan, id } yang sedang diubah
   const kini = useKini(), gaya = useGaya(), { cerita, tukar } = useCerita(data, tarikh)
   async function simpan(x) {
     const status = await ubah.simpan(x)
@@ -96,10 +96,7 @@ export default function ButiranHari({ tarikh, data, ubah, onKeMinggu, onTutup })
     <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={tarikh === kini.iso ? "Hari ini" : undefined} onTutup={onTutup}>
       {ubah && <p style={{ ...gaya.kecil, margin: "-6px 0 -6px" }}>Tekan nama untuk ubah.</p>}
       <PapanHari tarikh={tarikh} data={data} onPilih={ubah && ((s, peranan) => setPilih({ tarikh, peranan, id: s.id }))} asalnya={asalDitukar(data)} />
-      {ubah && <div style={{ display: "flex", gap: 10 }}>
-        <Butang varian="sekunder" ikon={Pencil} onClick={() => setPilih({ tarikh })} style={{ flex: "1 0 auto", width: "auto", whiteSpace: "nowrap" }}>Ubah sehari</Butang>
-        {ubah.undur && <Butang varian="sekunder" ikon={Undo2} aria-label="Undur perubahan tadi" disabled={ubah.sibuk} onClick={ubah.undur}>Undur</Butang>}
-      </div>}
+      {ubah?.undur && <Butang varian="sekunder" ikon={Undo2} aria-label="Undur perubahan tadi" disabled={ubah.sibuk} onClick={ubah.undur}>Undur</Butang>}
       <CeritaHari tarikh={tarikh} data={data} />
       {data.dikunci && !cerita.length && !tukar.length && <p style={gaya.kecil}>Mengikut jadual asal. Tiada penggantian atau tukar tugas.</p>}
       {ubah && (cerita.length > 0 || tukar.length > 0) && <DirekodOleh bulan={tarikh.slice(0, 7)} tarikh={tarikh} data={data} gaya={gaya} />}
