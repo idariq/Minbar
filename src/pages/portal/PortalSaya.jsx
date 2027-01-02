@@ -11,7 +11,7 @@ import { gantiBerkira, namaPengganti, prestasi } from "../../biro/pegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import { labelDariBulan } from "../../biro/kosong.js"
 import { BULAN_MULA_RANCANGAN, timData } from "../../biro/timPegawai.js"
-import { ayatBelum, tugasBelumNampak } from "../../biro/paparanAwal.js"
+import { ayatBelum, bahagianNampak, tugasBelumNampak } from "../../biro/paparanAwal.js"
 import { barisNama, ikutHari, jawatanOrang, perananOrang, tugasSebulan } from "../../biro/tugasSaya.js"
 import BarTajuk from "../../components/layout/BarTajuk.jsx"
 import BottomNav from "../../components/layout/BottomNav.jsx"
@@ -28,7 +28,7 @@ import UrusGanti, { BakiGanti } from "../pegawai/UrusGanti.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 import { BarisSeterusnya } from "./HelaianHari.jsx"
 import PapanHari from "./PapanHari.jsx"
-import JadualPortal from "./JadualPortal.jsx"
+import JadualPortal, { KongsiPortal } from "./JadualPortal.jsx"
 import PilihBulan from "./PilihBulan.jsx"
 import IsiJadual, { KadIsi } from "./IsiJadual.jsx"
 import KadTidakDapat from "./TidakDapat.jsx"
@@ -157,7 +157,7 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
     <div style={{ minHeight: "100svh", ...(papan && PENUH_SKRIN), display: "flex", flexDirection: "column", background: C.bg, paddingBottom: RUANG_NAV, maxWidth: 600, margin: "0 auto", overflowX: "clip" }}>
       <div ref={bekas} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
         <div ref={landasan} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-          {tab === "hari" ? <KepalaHariIni iso={kini.iso} sub={sub} /> : <BarTajuk besar tajuk={TAJUK[tab]} sub={sub} />}
+          {tab === "hari" ? <KepalaHariIni iso={kini.iso} sub={sub} /> : <BarTajuk besar tajuk={TAJUK[tab]} sub={sub} kanan={papan && sedia && bulan && bahagianNampak(bulan.data) !== null && <KongsiPortal bulan={bulan} />} />}
           <div style={{ position: "relative", marginTop: tab === "hari" ? -14 : 0, padding: tab === "hari" ? "0 20px 32px" : "8px 20px 32px", ...(papan && ISI_PAPAN) }}>
             {tab === "hari" && <BarisSolat style={{ marginBottom: 20 }} />}
             {tab === "hari" && isian.senarai.map(b => <KadIsi key={b.id} bulan={b} onBuka={() => (lihatSahaja ? notis(PESAN_LIHAT, "info") : setMengisi(b))} />)}

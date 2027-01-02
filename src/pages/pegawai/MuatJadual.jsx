@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { Download, FileText, Image as Gambar, Share2 } from "lucide-react"
 import { muatTurun } from "../../muatTurun.js"
 import { useTheme } from "../../context/ThemeContext.jsx"
@@ -6,6 +7,7 @@ import { useUi } from "../../context/UiContext.jsx"
 import { janaPapanPegawai, janaPdfPapan } from "../../biro/jana/papanPegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
 import { jam12, sekarangMalaysia } from "../../biro/waktuSolat.js"
+import { ButangTajuk } from "../../components/layout/BarTajuk.jsx"
 import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 
@@ -60,7 +62,16 @@ function Format({ kunci, label, huraian, Ikon, butiran: { bulan, data, hanya, dr
   )
 }
 
-/** Muat turun atau kongsi jadual sebulan, sebagai gambar atau PDF. Fail ini tanpa tanda hari ini dan tanpa warna pudar, kerana ia dilihat oleh orang lain pada hari lain. `butiran` = { bulan, data, hanya, draf } seperti lukisPapan. */
+/** Kongsi atau muat turun jadual sebulan, sebagai gambar atau PDF. Fail ini tanpa tanda hari ini dan tanpa warna pudar, kerana ia dilihat oleh orang lain pada hari lain. `butiran` = { bulan, data, hanya, draf } seperti lukisPapan. */
 export default function MuatJadual({ butiran, onTutup }) {
-  return <Helaian tajuk="Muat turun jadual" onTutup={onTutup}>{FORMAT.map(f => <Format key={f.kunci} {...f} butiran={butiran} />)}</Helaian>
+  return <Helaian tajuk="Kongsi jadual" onTutup={onTutup}>{FORMAT.map(f => <Format key={f.kunci} {...f} butiran={butiran} />)}</Helaian>
+}
+
+/** Butang "Kongsi" di kepala skrin, seperti dalam Kuliah. Helaiannya dibuka di luar kepala supaya menutup bar bawah juga. */
+export function KongsiJadual({ style, ...butiran }) {
+  const [buka, setBuka] = useState(false)
+  return <>
+    <ButangTajuk aria-label="Kongsi jadual" onClick={() => setBuka(true)} style={style}>Kongsi</ButangTajuk>
+    {buka && createPortal(<MuatJadual butiran={butiran} onTutup={() => setBuka(false)} />, document.body)}
+  </>
 }

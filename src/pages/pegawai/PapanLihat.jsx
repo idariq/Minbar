@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight, Download, Maximize2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { hariDi, janaPapanPegawai, letakHari, ukuran } from "../../biro/jana/papanPegawai.js"
 import { PERANAN, diganti, orangBergilir, semuaSlot } from "../../biro/pegawai.js"
@@ -8,15 +8,14 @@ import { waktuTugas } from "../../biro/waktuSolat.js"
 import { useKini } from "../../hooks/useKini.js"
 import BarisNama from "./BarisNama.jsx"
 import ButiranHari from "./ButiranHari.jsx"
-import MuatJadual from "./MuatJadual.jsx"
 
 const LEKAT = -12 // tepi kosong gambar disorok semasa ditatal, supaya lajur waktu rapat ke tepi skrin
 const TEMPOH_PETUNJUK = 3500 // ms
 const TINGGI = 770, TINGGI_SATU = 664 // nama dalam papan kekal boleh dibaca; selebihnya ditatal. Satu bahagian: tulisannya lebih besar dalam gambar, jadi lebih banyak hari kelihatan
 
-/** Sebaris di bawah papan, tidak ikut tatal: nama yang boleh ditekan (BarisNama, juga petunjuk warna), contoh bingkai "Pengganti" jika ruangnya ada, butang muat turun dan butang untuk membesarkan papan.
+/** Sebaris di bawah papan, tidak ikut tatal: nama yang boleh ditekan (BarisNama, juga petunjuk warna), contoh bingkai "Pengganti" jika ruangnya ada, dan butang untuk membesarkan papan.
  *  `hujung` (1 | -1) = petunjuk menukar tab menggantikan nama-nama ini sebentar, supaya tiada nama dalam papan yang tertutup. */
-function PetunjukWarna({ data, hanya, hujung, fokus, onFokus, onBesarkan, onMuat }) {
+function PetunjukWarna({ data, hanya, hujung, fokus, onFokus, onBesarkan }) {
   const { C } = useTheme()
   const ganti = semuaSlot(data).some(s => PERANAN.some(([p]) => (!hanya || p === hanya) && diganti(s, p)))
   return (
@@ -26,11 +25,9 @@ function PetunjukWarna({ data, hanya, hujung, fokus, onFokus, onBesarkan, onMuat
         <BarisNama {...{ data, hanya, fokus, onFokus }} />
         {ganti && <span className="papan-ganti" style={{ alignItems: "center", gap: 5, marginLeft: 10, fontSize: 14, fontWeight: "600", whiteSpace: "nowrap" }}><span aria-hidden="true" style={{ boxSizing: "border-box", width: 26, height: 16, borderRadius: 5, border: `1.5px dashed ${WARNA_PAPAN.tinta}`, background: WARNA_PAPAN.hari }} />Pengganti</span>}
       </div>
-      {[[Download, "Muat turun jadual", onMuat], [Maximize2, "Besarkan jadual", onBesarkan]].map(([Ikon, label, klik]) => (
-        <button key={label} type="button" aria-label={label} onClick={klik} style={{ flexShrink: 0, width: 40, height: 44, padding: 0, border: "none", borderRadius: 12, background: C.navy, color: "white", display: "grid", placeItems: "center", cursor: "pointer" }}><Ikon size={20} aria-hidden="true" /></button>
-      ))}
+      <button type="button" aria-label="Besarkan jadual" onClick={onBesarkan} style={{ flexShrink: 0, width: 40, height: 44, padding: 0, border: "none", borderRadius: 12, background: C.navy, color: "white", display: "grid", placeItems: "center", cursor: "pointer" }}><Maximize2 size={20} aria-hidden="true" /></button>
     </div>
-    <div role="status" style={{ position: "absolute", inset: "0 92px 0 6px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, pointerEvents: "none", color: C.navyTxt, fontSize: 16, lineHeight: 1.3, fontWeight: "700", textAlign: "center" }}>
+    <div role="status" style={{ position: "absolute", inset: "0 49px 0 6px", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, pointerEvents: "none", color: C.navyTxt, fontSize: 16, lineHeight: 1.3, fontWeight: "700", textAlign: "center" }}>
       {hujung < 0 && <ChevronLeft size={24} aria-hidden="true" style={{ flexShrink: 0 }} />}
       {hujung !== 0 && <span>Leret sekali lagi untuk tukar tab</span>}
       {hujung > 0 && <ChevronRight size={24} aria-hidden="true" style={{ flexShrink: 0 }} />}
@@ -45,7 +42,6 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, fokus: pilihan
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
   const [hari, setHari] = useState(mula) // tarikh yang butirannya dibuka
-  const [muat, setMuat] = useState(false)
   const [hujung, setHujung] = useState(0) // 1 | -1 = petunjuk menukar tab sedang kelihatan di sebelah itu
   const fokus = orangBergilir(data, hanya).some(o => o.nama === pilihan) ? pilihan : undefined // bulan lain: nama itu mungkin tiada
   const waktuKini = waktuTugas(useKini()) // papan dilukis semula apabila waktu bertukar
@@ -106,8 +102,7 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, fokus: pilihan
         </div>
       </div>
     </div>
-    <PetunjukWarna data={data} hanya={hanya} hujung={hujung} fokus={fokus} onFokus={onFokus} onBesarkan={onBesarkan} onMuat={() => setMuat(true)} />
+    <PetunjukWarna data={data} hanya={hanya} hujung={hujung} fokus={fokus} onFokus={onFokus} onBesarkan={onBesarkan} />
     {hari && (butiran ? butiran(hari, () => setHari(null)) : <ButiranHari tarikh={hari} data={data} ubah={ubah} onTutup={() => setHari(null)} />)}
-    {muat && <MuatJadual butiran={{ bulan, data, hanya }} onTutup={() => setMuat(false)} />}
   </>
 }

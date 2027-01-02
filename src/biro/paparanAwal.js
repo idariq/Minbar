@@ -7,6 +7,9 @@ import { giliran, timData } from "./timPegawai.js"
 /** Peranan yang namanya belum boleh dilihat, cth. ["bilal"]; [] bagi jadual yang sudah dikunci. */
 export const belumNampak = data => (data?.awal ? PERANAN.map(([p]) => p).filter(p => data.awal[p] !== "siap") : [])
 
+/** Bahagian jadual yang boleh dipaparkan kepada pegawai: undefined = kedua-duanya, "imam" atau "bilal" = yang itu sahaja, null = belum ada. */
+export const bahagianNampak = data => { const belum = belumNampak(data); return !belum.length ? undefined : PERANAN.map(([p]) => p).find(p => !belum.includes(p)) ?? null }
+
 /** Peranan dalam giliran orang ini yang belum boleh dilihat: tugasnya mungkin ada, tetapi belum diketahui. */
 export const tugasBelumNampak = (data, nama) => belumNampak(data).filter(p => giliran(timData(data), p).includes(nama))
 
