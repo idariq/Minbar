@@ -13,7 +13,7 @@ import Helaian from "../../components/ui/Helaian.jsx"
 import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
 import Medan from "../../components/ui/Medan.jsx"
 import { PilNama } from "./NamaPegawai.jsx"
-import { SejarahPertukaran, TukarOrang } from "./TukarOrang.jsx"
+import { SejarahPertukaran, TukarBendahari, TukarOrang } from "./TukarOrang.jsx"
 
 const pautanDari = token => `${window.location.origin}/?portal=${token}`
 
@@ -130,7 +130,7 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
   const digantikan = pilih?.ganti && semua.find(o => o.nama === pilih.ganti)
   const notaGanti = !pilih?.ganti ? "" : !digantikan ? `Batalkan juga pautan ${pilih.ganti}, di bawah senarai.` : digantikan.hingga ? `${pilih.ganti} masih bertugas hingga ${labelDariBulan(digantikan.hingga)}. Batalkan pautannya selepas itu.` : ""
   // Yang sudah ada pengganti tidak perlu butang ini; batalkan pertukarannya dahulu jika tersilap
-  const butangTukar = orang && !orang.hingga && <Butang varian="sekunder" ikon={Users2} disabled={sibuk} onClick={() => setTukar(true)}>Orangnya bertukar</Butang>
+  const butangTukar = (pilih?.bendahari ? a : orang && !orang.hingga) && <Butang varian="sekunder" ikon={Users2} disabled={sibuk} onClick={() => setTukar(true)}>{pilih.bendahari ? "Bendahari bertukar" : "Orangnya bertukar"}</Butang>
   const medanMagnet = <Medan label="Nama magnet" value={magnet} jarak={0} maxLength={12} autoComplete="off" ralat={ralatMagnet} petunjuk="Nama pendek pada papan dan jadual." onChange={e => { setMagnet(e.target.value); setRalatMagnet("") }} />
   const ajk = o => o.kunci.includes("pengerusi")
   return <>
@@ -166,6 +166,7 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
                 <Medan label="Nama sebenar dan sapaan" value={namaBaru} jarak={0} maxLength={60} autoComplete="off" placeholder="cth. Ustaz Ahmad" onChange={e => setNamaBaru(e.target.value)} />
                 <p style={{ margin: "6px 0 0", fontSize: 14, lineHeight: 1.45, color: C.txtMuted, overflowWrap: "anywhere" }}>WhatsApp: "Assalamualaikum {namaSebenar(a) || sapaanAsal(nama, jawatanPilih)}."</p>
                 {orang && <div style={{ marginTop: 14 }}>{medanMagnet}</div>}
+                {pilih.bendahari && tukarNama && <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.45, color: C.txtMuted }}>Ini membetulkan nama sahaja; pautannya kekal sama. Jika orangnya berubah, tekan "Bendahari bertukar".</p>}
                 {(tukarNama || tukarMagnet) && <Butang type="submit" disabled={sibuk || (pilih.bendahari && !namaKemas)} style={{ marginTop: 8 }}>Simpan nama</Butang>}
               </form>
               <Butang ikon={Send} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(mesej)}`, "_blank", "noopener")}>Hantar melalui WhatsApp</Butang>
@@ -183,6 +184,7 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
         </div>
       </Helaian>
     )}
+    {tukar && pilih?.bendahari && a && <TukarBendahari pautan={a} onTutup={() => setTukar(false)} onTersimpan={async n => { await onUbah(); setTukar(false); setPin(""); setNamaBaru(n); setPilih({ nama: n, bendahari: true, id: a.id }) }} />}
     {tukar && orang && <TukarOrang orang={orang} pertukaran={pertukaran} onTutup={() => setTukar(false)} onTersimpan={selepasTukar} />}
   </>
 }

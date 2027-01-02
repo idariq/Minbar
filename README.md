@@ -122,6 +122,7 @@ waktu lain 10 minit, Jumaat tiada (`solatSeterusnya` dalam `src/biro/waktuSolat.
 
 **Tetapan → Pegawai dan AJK** → nama → "Orangnya bertukar" menukar pemegang jawatan (Imam 1–3, Bilal 1–3, noja, pengerusi) mulai bulan tertentu.
 Disimpan dalam `tetapan.pertukaran_pegawai`; migrasi `supabase/migrations/00000016_pertukaran_pegawai.sql` (jalankan manual).
+Bendahari: "Bendahari bertukar" memberi baris pautan yang sama nama dan token baharu serta membuang PIN, jadi pautan lama terus mati.
 Nama asal dan peraturannya: `src/biro/timPegawai.js`. Setiap bulan menyimpan salinan timnya (`data.tim`); bulan yang dikunci tidak berubah.
 
 ## Apabila biro bertukar
