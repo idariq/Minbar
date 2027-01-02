@@ -14,7 +14,7 @@ import { sekarangMalaysia, sudahBerlangsung } from "../waktuSolat.js"
 export default function HelaianKuliah({ bulanAktif, bulanList, cariPenceramah, data, getMasaSlot, helai, janaPosterId, kemas, penceramahList, sahkan, semPenceramah, senaraiProgram, setHelai, setModalPenceramah, statusSimpan, teksSimpan }) {
   const [menjana, setMenjana] = useState(false)
   const bulan = bulanAktif.bulan
-  if (helai?.jenis === "serahan") return <SerahanWang {...{ data, bulan, bulanList, kemas, statusSimpan, teksSimpan }} mulaId={helai.slotId} terimaId={helai.terimaId} onTutup={() => setHelai(null)} />
+  if (helai?.jenis === "serahan") return <SerahanWang {...{ data, bulan, bulanList, kemas, penceramahList, statusSimpan, teksSimpan }} mulaId={helai.slotId} terimaId={helai.terimaId} onTutup={() => setHelai(null)} />
   const mIdx = helai?.slotId ? data.minggu.findIndex(m => m.slots.some(s => s.id === helai.slotId)) : -1
   if (mIdx < 0) return null
   const slot = data.minggu[mIdx].slots.find(s => s.id === helai.slotId)
