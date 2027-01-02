@@ -9,14 +9,16 @@ import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 import { isninAhad, kiraLejar, terimaanKosong } from "../lejar.js"
 import { labelDariBulan } from "../kosong.js"
 import { rm, tarikhPanjang } from "../ringkasan.js"
-import { belumDiterima, cukupHingga, hinggaLalai, kiraSerahan, liputiSerahan, masaSah, mulaCadangan, slotSerahan, terimaBawaan } from "../serahan.js"
+import { belumDiterima, cukupHingga, hariTarikh, hinggaLalai, kiraSerahan, liputiSerahan, masaSah, mulaCadangan, programPengerusi, slotSerahan, terapTambahan, terimaBawaan } from "../serahan.js"
 import { getNamaProgram } from "../program.js"
 import { formatTarikh, hariDari, tambahHari } from "../tarikh.js"
 import { sekarangMalaysia } from "../waktuSolat.js"
 import { supabase } from "../../supabase.js"
 import KarouselHari from "./KarouselHari.jsx"
+import TambahanWang from "./TambahanWang.jsx"
 
-const hariTarikh = iso => `${hariDari(iso)}, ${formatTarikh(iso)}`
+const KUNCI_LIHAT = "minbar_tambahan_dilihat"
+const sudahLihat = () => { try { return JSON.parse(localStorage.getItem(KUNCI_LIHAT)) || [] } catch { return [] } }
 const julatHari = (a, b) => (a === b ? formatTarikh(a) : `${formatTarikh(a)} hingga ${formatTarikh(b)}`)
 /** Nama tambahan yang belum diterima wangnya; serahan lama tidak diketahui kuliahnya. */
 const namaTambahan = x => (!x.slot ? "Tambahan kuliah" : x.slot.programRasmi ? getNamaProgram(x.slot) : x.slot.penceramah || getNamaProgram(x.slot))
@@ -63,7 +65,7 @@ export default function SerahanWang(p) {
 
 /** Skrin penuh untuk ditunjukkan kepada bendahari: jumlah dikira dari slot mula hingga hari yang ditekan, kemudian "Sahkan".
  *  `mulaId` = slot yang ditekan (pilihan). `terimaId` = terimaan sedia ada yang hanya perlu disahkan. */
-function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSimpan, teksSimpan }) {
+function Skrin({ data, bulan, jiran, kemas, penceramahList = [], mulaId, terimaId, onTutup, statusSimpan, teksSimpan }) {
   const { C } = useTheme()
   const hariIni = sekarangMalaysia().iso
   const { hadapan, lalu, nota: notaHadapan } = jiran
@@ -83,13 +85,26 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
   const [kiraBuka, setKiraBuka] = useState(false)
   const [diterima, setDiterima] = useState({ item: [], seterusnya: true })
   const [siap, setSiap] = useState(null)   // rekod yang baru disimpan
-  const refAkar = useRef(null), refTajuk = useRef(null)
-  useKembaliSistem(true, onTutup)
-  const refTutup = useRef(onTutup)
-  useEffect(() => { refTutup.current = onTutup })
+  const refAkar = useRef(null), refTatal = useRef(null), refTajuk = useRef(null)
+  // Ruang kerja "Tambahan wang": null = skrin serahan; "" = senarai sebab
+  const [ruang, setRuang] = useState(null)
+  const pengerusi = programPengerusi(data, bulan, hariIni)
+  const [lihat, setLihat] = useState(sudahLihat)
+  const adaDot = pengerusi.some(x => x.dekat && !lihat.includes(x.slot.id))
+  function bukaRuang() {
+    const baru = [...new Set([...lihat, ...pengerusi.filter(x => x.dekat).map(x => x.slot.id)])].slice(-50)
+    setLihat(baru); setRuang("")
+    try { localStorage.setItem(KUNCI_LIHAT, JSON.stringify(baru)) } catch { /* mod peribadi: dot muncul semula kemudian */ }
+  }
+  const kembali = () => (siap || ruang === null ? onTutup() : setRuang(ruang ? "" : null))
+  useKembaliSistem(true, kembali)
+  const refTutup = useRef(kembali)
+  useEffect(() => { refTutup.current = kembali })
+  useEffect(() => { refTatal.current.scrollTop = 0 }, [ruang])
   useEffect(() => {
     const dahulu = document.activeElement
     const tekan = e => {
+      if (refAkar.current.querySelector("[role=dialog]")) return // senarai pilihan sedang terbuka
       if (e.key === "Escape") return refTutup.current()
       if (e.key !== "Tab") return
       const f = [...refAkar.current.querySelectorAll("button:not(:disabled), input")]
@@ -143,13 +158,20 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
     setSiap(rekod)
   }
 
+  function simpanTambahan(t, sah) {
+    const butir = { ...t, rekod: { ...terimaanKosong(tarikh), id, ...t.rekod, ...(sah ? { disahkan: new Date().toISOString() } : {}) } }
+    kemas(d => { terapTambahan(d, bulan, butir, { hadapan, lalu }) })
+    setDiterima({ item: [], seterusnya: false })
+    setSiap(butir.rekod)
+  }
+
   const kad = { background: C.rona.hijau[0], border: "4px solid white", borderRadius: 26, padding: "16px 18px 18px", textAlign: "center", boxShadow: "0 6px 16px rgba(15,35,64,0.22)" }
   const besar = { fontSize: 54, fontWeight: "800", letterSpacing: "-0.03em", lineHeight: 1.15, fontVariantNumeric: "tabular-nums", color: C.rona.hijau[1] }
   const nota = { margin: "12px 0 0", fontSize: 15, lineHeight: 1.45, color: C.txtMuted }
   const butang = { minHeight: 54, borderRadius: 18, fontSize: 17 }
-  const baris = (kiri, kanan, tebal) => (
+  const baris = (kiri, kanan, tebal, panjang) => (
     <div key={kiri} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 0", fontSize: tebal ? 18 : 16, fontWeight: tebal ? "800" : "500", lineHeight: 1.35, borderTop: `1px solid ${C.border}`, color: C.txt }}>
-      <span>{kiri}</span><span style={{ fontWeight: tebal ? "800" : "700", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{kanan}</span>
+      <span>{kiri}</span><span style={{ fontWeight: tebal ? "800" : "700", textAlign: "right", whiteSpace: panjang ? "normal" : "nowrap", fontVariantNumeric: "tabular-nums" }}>{kanan}</span>
     </div>
   )
   const pautan = { minHeight: 46, minWidth: 46, border: "none", background: "none", padding: 0, color: C.navyTxt, fontSize: 15, fontWeight: "700", fontFamily: "inherit", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }
@@ -158,10 +180,10 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
   const lejar = siap ? kiraLejar(data, bulan) : null
   return (
     <div ref={refAkar} role="dialog" aria-modal="true" aria-label="Serahan wang" style={{ position: "fixed", inset: 0, zIndex: 210, background: C.bg, color: C.txt, display: "flex", flexDirection: "column" }}>
-      <BarTajuk tajuk="Serahan wang" sub={data.masjid || "Bendahari kepada Biro Pendidikan"} onKembali={onTutup} />
-      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "4px 20px 24px" }}>
+      <BarTajuk tajuk={ruang === null || siap ? "Serahan wang" : "Tambahan wang"} sub={data.masjid || "Bendahari kepada Biro Pendidikan"} onKembali={kembali} />
+      <div ref={refTatal} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "4px 20px 24px" }}>
         <div style={{ maxWidth: 560, margin: "0 auto" }}>
-          {siap ? (
+          {!siap && ruang !== null ? <TambahanWang {...{ data, bulan, hariIni, pengerusi, penceramahList }} jenis={ruang} onJenis={setRuang} onSimpan={simpanTambahan} /> : siap ? (
             <section style={{ ...kad, padding: "26px 20px" }}>
               {siap.disahkan && <span aria-hidden="true" style={{ width: 92, height: 92, margin: "0 auto 12px", borderRadius: "50%", border: "7px solid white", background: C.hijauPadat, color: "white", display: "grid", placeItems: "center", boxShadow: "0 4px 8px rgba(15,35,64,0.25)" }}><Check size={52} strokeWidth={3.5} /></span>}
               <h2 ref={refTajuk} tabIndex={-1} style={{ fontSize: 25, fontWeight: "800", lineHeight: 1.3, outline: "none" }}>{siap.disahkan ? "Sudah disahkan" : "Sudah direkod"}</h2>
@@ -176,9 +198,10 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
             </section>
           )}
 
-          {siap ? (<>
+          {!siap && ruang !== null ? null : siap ? (<>
             <Kumpulan style={{ marginTop: 16 }}>
               {baris(lejar.bersih < 0 ? "Tuntutan yang masih ada" : "Duit di tangan sekarang", rm(Math.abs(lejar.bersih)), true)}
+              {siap.tambahan && baris("Untuk", siap.nota, false, true)}
               {diterima.item.map(x => baris(`Untuk ${namaTambahan(x)}`, hariTambahan(x)))}
               {siap.hingga && diterima.seterusnya && baris("Untuk kuliah", julatHari(siap.mula, siap.hingga))}
             </Kumpulan>
@@ -250,7 +273,10 @@ function Skrin({ data, bulan, jiran, kemas, mulaId, terimaId, onTutup, statusSim
             <Butang disabled={!jumlah || !tarikh || tukarMula} onClick={() => simpan(true)} style={{ minHeight: 70, borderRadius: 20, fontSize: 22, fontWeight: "800", marginTop: 18, background: C.hijauPadat }}>Sahkan {rm(jumlah)}</Butang>
             {!asal && <>
               {(iMula >= 0 || k.tambahan.length > 0) && <Butang varian="sekunder" onClick={() => { setTaip(lain ? null : ""); setTukarMula(false) }} style={{ ...butang, marginTop: 12, background: C.card, color: C.navyTxt }}>{lain ? "Guna jumlah yang dikira" : "Jumlah lain"}</Butang>}
-              <div style={{ marginTop: 18 }}><Medan label="Tarikh terima" type="date" value={tarikh} onChange={e => setTarikh(e.target.value)} jarak={0} /></div>
+              <Butang varian="hantu" onClick={bukaRuang} style={{ ...butang, marginTop: 8, fontSize: 16, color: C.navyTxt }}>
+                Tambahan wang{adaDot && <span role="img" aria-label="Ada cadangan" style={{ display: "inline-block", width: 10, height: 10, marginLeft: 8, borderRadius: "50%", background: C.rona.jingga[1] }} />}
+              </Butang>
+              <div style={{ marginTop: 14 }}><Medan label="Tarikh terima" type="date" value={tarikh} onChange={e => setTarikh(e.target.value)} jarak={0} /></div>
               <Butang varian="hantu" disabled={!jumlah || !tarikh || tukarMula} onClick={() => simpan(false)} style={{ ...butang, marginTop: 6, fontSize: 16, color: C.navyTxt }}>Bendahari tiada, rekod dahulu</Butang>
             </>}
           </>)}
