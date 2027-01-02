@@ -80,6 +80,33 @@ export function TukarOrang({ orang, pertukaran, onTutup, onTersimpan }) {
   )
 }
 
+/** Borang apabila bendahari bertukar. Baris pautan yang sama diberi nama dan token baharu serentak, jadi pautan dan PIN lama terus mati. `pautan` = baris akses_portal. */
+export function TukarBendahari({ pautan, onTutup, onTersimpan }) {
+  const { notis } = useUi()
+  const [nama, setNama] = useState(""), [ralat, setRalat] = useState(""), [menyimpan, setMenyimpan] = useState(false)
+
+  async function simpan(e) {
+    e.preventDefault()
+    const baharu = nama.trim().replace(/\s+/g, " ")
+    if (!baharu) return setRalat("Masukkan nama bendahari baharu.")
+    if (baharu.toLowerCase() === pautan.nama.toLowerCase()) return setRalat("Nama ini sama dengan bendahari sekarang.")
+    setMenyimpan(true)
+    const { error } = await supabase.from("akses_portal").update({ nama: baharu, token: crypto.randomUUID(), pin_hash: null, cuba_gagal: 0, terakhir_guna: null })
+      .eq("id", pautan.id).eq("token", pautan.token).select("id").single()
+    if (error) notis("Bendahari tidak dapat ditukar. Semak sambungan internet, kemudian cuba lagi.")
+    else { notis(`Bendahari ditukar kepada ${baharu}. Pautan lama tidak lagi berfungsi.`, "ok"); await onTersimpan(baharu) }
+    setMenyimpan(false)
+  }
+  return (
+    <Helaian atas="Bendahari" tajuk={pautan.nama === "Bendahari" ? "Siapa bendahari baharu?" : `Siapa menggantikan ${pautan.nama}?`} onTutup={() => !menyimpan && onTutup()}>
+      <form onSubmit={simpan}>
+        <Medan label="Nama sebenar dan sapaan" value={nama} maxLength={60} autoComplete="off" placeholder="cth. Tuan Haji Rahman" ralat={ralat} petunjuk="Sebaik disimpan, pautan dan PIN bendahari lama tidak lagi berfungsi, dan pautan baharu dicipta." onChange={e => { setRalat(""); setNama(e.target.value) }} />
+        <Butang type="submit" disabled={menyimpan}>{menyimpan ? "Menyimpan…" : "Tukar bendahari"}</Butang>
+      </form>
+    </Helaian>
+  )
+}
+
 /** Pertukaran yang pernah disimpan, terbaharu dahulu, dengan butang untuk membatalkannya. */
 export function SejarahPertukaran({ tajuk, pertukaran, onUbah }) {
   const { C } = useTheme()
