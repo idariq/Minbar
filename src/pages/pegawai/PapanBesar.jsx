@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Download } from "lucide-react"
 import { hariDi, janaPapanBesar } from "../../biro/jana/papanPegawai.js"
 import { gayaMagnet, ronaPegawai } from "../../biro/magnet.js"
-import { orangBertugas } from "../../biro/pegawai.js"
+import { orangBergilir } from "../../biro/pegawai.js"
 import { timData } from "../../biro/timPegawai.js"
 import { useKembaliSistem } from "../../hooks/useKembaliSistem.js"
 import PratontonPoster from "../../biro/views/PratontonPoster.jsx"
@@ -28,7 +28,7 @@ function BarisNama({ data, orang, fokus, onFokus }) {
 export default function PapanBesar({ bulan, data, hariIni, hanya, fokus: pilihan, onFokus, draf, butiran, ubah, onKeMinggu, onTutup }) {
   const [poster, setPoster] = useState({ tajuk: "Jadual", mesej: "Menyediakan jadual…" })
   const [hari, setHari] = useState(null), [muat, setMuat] = useState(false)
-  const orang = draf ? [] : orangBertugas(data, hanya), fokus = orang.some(o => o.nama === pilihan) ? pilihan : undefined
+  const orang = draf ? [] : orangBergilir(data, hanya), fokus = orang.some(o => o.nama === pilihan) ? pilihan : undefined
   useKembaliSistem(true, onTutup)
   useEffect(() => {
     let batal = false

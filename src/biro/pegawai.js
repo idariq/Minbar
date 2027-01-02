@@ -30,9 +30,6 @@ export function mingguPaparan(data) {
 }
 const kira = (senarai, ambil) => senarai.reduce((k, x) => { const n = ambil(x); if (n) k[n] = (k[n] || 0) + 1; return k }, {})
 
-/** Pegawai yang bertugas dalam jadual itu (`hanya` = satu bahagian sahaja), sekali setiap seorang: { nama, peranan } dengan peranan pertamanya. */
-export const orangBertugas = (data, hanya) => PERANAN.filter(([p]) => !hanya || p === hanya).flatMap(([p]) => kuota(data, p).map(k => ({ nama: k.nama, peranan: p }))).filter((x, i, a) => a.findIndex(y => y.nama === x.nama) === i)
-
 /** Bilangan waktu setiap pegawai dalam rancangan; tiga pegawai bergiliran sentiasa disenaraikan. */
 export function kuota(data, peranan) {
   const k = kira(semuaSlot(data), s => s[peranan])
@@ -92,6 +89,9 @@ export const ayatPatut = (slot, peranan) => { const n = patutGanti(slot, peranan
 export const JEMAAH = "Jemaah"
 /** Nama pengganti untuk ayat; jemaah yang bernama disebut sebagai jemaah, cth. "Ali (jemaah)". */
 export const namaPengganti = (nama, tim = TIM_ASAL) => (nama && nama !== JEMAAH && !semuaPegawai(tim).includes(nama) ? `${nama} (jemaah)` : nama)
+
+/** Pegawai yang memegang giliran (`hanya` = satu bahagian sahaja), sekali setiap seorang: { nama, peranan } dengan peranan pertamanya. */
+export const orangBergilir = (data, hanya) => PERANAN.filter(([p]) => !hanya || p === hanya).flatMap(([p]) => giliran(timData(data), p).map(nama => ({ nama, peranan: p }))).filter((x, i, a) => a.findIndex(y => y.nama === x.nama) === i)
 
 /** "ganti" = sama giliran dalam peranan itu, jadi boleh diganti balik. Selainnya dibayar sahaja: "bayar" = bergiliran dalam peranan lain
  *  (bilal menggantikan imam, atau sebaliknya); "saguhati" = tiada giliran langsung (noja, pengerusi);

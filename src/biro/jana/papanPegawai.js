@@ -109,7 +109,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
           const { background, color } = rona(n, p), lain = !!fokus && n !== fokus && yangDiganti(s, p) !== fokus
           const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0, tulisNama = (warna, tebal) => nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12, warna, tebal)
           if (lain) return tulisNama(LAIN, 500)
-          kotak(px, py, pl, petak - 6, background, ganti && WARNA_PAPAN.ganti, 6)
+          kotak(px, py, pl, petak - 6, background, ganti && color, 3) // pengganti: bingkai nipis sewarna
           if (jenis) lukisIkon(ctx, jenis, px + (satu ? 14 : 3), py + (petak - 6 - ikon) / 2, ikon, color)
           tulisNama(color, fokus ? 800 : 700)
         })
@@ -137,7 +137,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
     x += 26
   }
   const nota = tindih.length ? ["Nama imam dan bilal sama", MERAH] : semuaSlot(data).some(s => peranan.some(([p]) => diganti(s, p))) ? ["Pengganti", TINTA] : null
-  if (nota) { tulis(nota[0], L - TEPI, ky + 35, 700, 28, nota[1], "right"); const lb = ctx.measureText(nota[0]).width; kotak(L - TEPI - lb - 66, ky + 6, 50, 38, "#fff", nota[1], 6) }
+  if (nota) { tulis(nota[0], L - TEPI, ky + 35, 700, 28, nota[1], "right"); const lb = ctx.measureText(nota[0]).width; kotak(L - TEPI - lb - 66, ky + 6, 50, 38, tindih.length ? "#fff" : WARNA_PAPAN.hari, nota[1], tindih.length ? 6 : 3) }
 
   return canvas
 }
