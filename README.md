@@ -115,7 +115,7 @@ dalam kad penceramah. Jamuan sahur tidak direkodkan.
 
 Majlis Yasin dan Tahlil diketuai imam yang bertugas Maghrib hari itu. Program tambahan (cth. Budaya Al-Quran) ditetapkan dalam **Penceramah dan kitab → Program → Siapa yang mengendalikan?**.
 Templat dan jadual kuliah kekal menyimpan "Pegawai Bertugas"; nama dibaca daripada jadual imam dan bilal yang sudah dikunci setiap kali dipaparkan (Hari ini, Kuliah, pautan Pengerusi), jadi ikut penggantian.
-Pautan imam, bilal dan noja menyebut program itu pada harinya. Jadual A2, kad, poster dan kewangan kekal "Pegawai Bertugas".
+Pautan imam, bilal dan noja menyebut program itu pada harinya. Jadual A2 menulis "Imam bertugas" atau "Imam dan bilal bertugas" tanpa nama, kerana ia dicetak untuk sebulan. Kad, poster dan kewangan kekal "Pegawai Bertugas".
 Kod: `src/biro/programPegawai.js`, `src/hooks/useMaghrib.js`, `src/pages/portal/NotaProgram.jsx`. SQL: `supabase/migrations/00000034_program_pegawai.sql` (jalankan manual).
 
 ## Saguhati dalam talian

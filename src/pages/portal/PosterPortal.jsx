@@ -11,26 +11,28 @@ import { janaPosterMalam, janaPosterSemuaMalam } from "../../biro/jana/posterQia
 import { QIAM } from "../../biro/konstanta.js"
 import { qiamLalai, musimKongsi } from "../../biro/musim.js"
 import { duaBulan, isoHariIni } from "../../biro/ringkasan.js"
-import { LABEL_POSTER, butiranSlot, ditangguh, jenisPoster, masaSlot, namaSebenar, pengisianSlot } from "../../biro/slot.js"
+import { butiranTugas } from "../../biro/programPegawai.js"
+import { LABEL_POSTER, ditangguh, jenisPoster, masaSlot, namaSebenar, pengisianSlot } from "../../biro/slot.js"
 import { hariDari, tarikhKeISO, tarikhPenuh } from "../../biro/tarikh.js"
 import { BarisKongsi, TanyaBulan } from "../../biro/views/Kongsi.jsx"
 import PosterProgram from "../../biro/views/PosterProgram.jsx"
 import { supabase } from "../../supabase.js"
 
 /** Poster dan jadual untuk dimuat turun dalam pautan Pengerusi. Lihat sahaja: poster sama seperti yang disediakan biro, tanpa kad jemputan dan kewangan.
- *  `pilih` = { rekod, slot } (satu kuliah) atau { rekod, senarai } (Kongsi; senarai = semua bulan). `alat` = useAlatPoster. */
-export default function PosterPortal({ token, pin, alat, pilih: { rekod, slot, senarai }, onTutup }) {
+ *  `pilih` = { rekod, slot } (satu kuliah) atau { rekod, senarai } (Kongsi; senarai = semua bulan). `alat` = useAlatPoster. `program` = program yang dikendalikan imam dan bilal (useJadualSaya). */
+export default function PosterPortal({ token, pin, alat, program = [], pilih: { rekod, slot, senarai }, onTutup }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const [menjana, setMenjana] = useState(null)
   const [poster, setPoster] = useState(null)
   const [tanya, setTanya] = useState(false) // Jadual A2: "Untuk bulan mana?"
   const { data, bulan } = rekod, hariIni = isoHariIni()
+  const tugas = s => program.find(x => x.slot && x.slot === s.id)
   const getPengisian = s => pengisianSlot(s, alat.aktif)
   const masaDalam = data => s => masaSlot(s, { data, pengisian: getPengisian(s), masaWaktu: alat.masaWaktu, masaProgram: alat.masaProgram })
   const getMasaSlot = masaDalam(data)
   const asas = { masjid: data.masjid || undefined, semPenceramah: alat.penceramah, setPratontonPoster: setPoster }
-  const ruj = { ...asas, bulanAktif: rekod, data, getMasaSlot, getPengisian, notis, setCetakLoading: () => {} }
+  const ruj = { ...asas, bulanAktif: rekod, data, getMasaSlot, getPengisian, getKendali: s => tugas(s)?.kendali, notis, setCetakLoading: () => {} }
 
   async function jana(kunci, kerja) {
     if (menjana) return
@@ -57,7 +59,7 @@ export default function PosterPortal({ token, pin, alat, pilih: { rekod, slot, s
 
   const gambar = <PosterProgram lihat poster={poster} onTutup={() => setPoster(null)} />
   if (slot) {
-    const iso = tarikhKeISO(slot.tarikh, bulan), { tajuk, sub } = butiranSlot(slot, alat.aktif), jenis = jenisPoster(slot, iso || "", hariIni, alat.penceramah), masa = getMasaSlot(slot)
+    const iso = tarikhKeISO(slot.tarikh, bulan), { tajuk, sub } = butiranTugas(slot, alat.aktif, tugas(slot)?.kendali, tugas(slot)), jenis = jenisPoster(slot, iso || "", hariIni, alat.penceramah), masa = getMasaSlot(slot)
     return <>
       <Helaian atas={slot.waktu} tajuk={tajuk} sub={[iso && `${hariDari(iso)}, ${tarikhPenuh(iso)}`, masa].filter(Boolean).join(", ")} onTutup={onTutup}>
         {sub && <p style={{ margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txt }}>{sub}</p>}

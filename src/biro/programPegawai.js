@@ -13,6 +13,9 @@ export const KENDALI = [
 ]
 export const labelKendali = v => (v && KENDALI.find(k => k.nilai === v)?.label) || ""
 
+/** Sebutan pada Jadual A2, yang kekal sebulan selepas dicetak: jawatan sahaja, kerana orangnya boleh bertukar. */
+export const gelaranKendali = v => ({ imam: "Imam bertugas", imam_bilal: "Imam dan bilal bertugas" })[v] || ""
+
 /** Baris Rujukan (jenis "program") → { nama program: kendali }. */
 export const petaKendali = baris => Object.fromEntries((baris || []).filter(x => x.kendali).map(x => [kunciNama(x.nilai), x.kendali]))
 
