@@ -8,10 +8,10 @@ import Butang from "../../components/ui/Butang.jsx"
 import Helaian from "../../components/ui/Helaian.jsx"
 import Lungsur from "../../components/ui/Lungsur.jsx"
 import { WAKTU_OPTS } from "../konstanta.js"
-import { cariPenceramahDalam } from "../slot.js"
+import { cariPenceramahDalam, ikonSlot } from "../slot.js"
 import BorangTemplat from "./BorangTemplat.jsx"
 import { useKeping } from "./keping.js"
-import Muka from "./Muka.jsx"
+import { MukaKuliah } from "./Muka.jsx"
 
 const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 // "Ustaz Hj. Mohamad bin Abdullah" → "Ustaz Hj. Mohamad"
@@ -22,6 +22,8 @@ function KepingTetap({ grup, gambar, terbuka, amaran, onTogol, children }) {
   const { C } = useTheme()
   const { kad, jalur, label } = useKeping({ waktu: grup.waktu, jenisProgram: grup.minggu[0]?.jenisProgram || "" })
   const penuh = [...new Set(grup.minggu.map(m => m.penceramah).filter(Boolean))]
+  // Satu muka bagi setiap penceramah, atau satu ikon bagi program Pegawai Bertugas yang sama
+  const muka = [...new Map(grup.minggu.filter(m => m.penceramah).map(m => ({ ...m, waktu: grup.waktu })).map(s => [ikonSlot(s) || s.penceramah, s])).entries()].slice(0, 2)
   const nama = penuh.map(namaPendek), lebih = nama.length - 2
   const Anak = terbuka ? ChevronUp : ChevronDown
   return (
@@ -33,7 +35,7 @@ function KepingTetap({ grup, gambar, terbuka, amaran, onTogol, children }) {
           <span style={{ display: "block", fontSize: 16, fontWeight: "700", lineHeight: 1.35 }}>{nama.slice(0, 2).join(", ") || "Belum ada penceramah"}{lebih > 0 && ` dan ${lebih} lagi`}</span>
           {amaran.map(t => <span key={t} style={{ display: "block", fontSize: 14, lineHeight: 1.4, fontWeight: "600", color: C.warningTxt, marginTop: 2 }}>{t}</span>)}
         </span>
-        <span style={{ display: "flex", flexShrink: 0 }}>{penuh.slice(0, 2).map((n, i) => <span key={n} style={{ marginLeft: i ? -7 : 0 }}><Muka nama={n} url={gambar(n)} saiz={42} /></span>)}</span>
+        <span style={{ display: "flex", flexShrink: 0 }}>{muka.map(([kunci, s], i) => <span key={kunci} style={{ marginLeft: i ? -7 : 0 }}><MukaKuliah slot={s} url={gambar(s.penceramah)} saiz={42} /></span>)}</span>
         <Anak size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />
       </button>
       {terbuka && <div className="kumpulan" style={{ margin: "0 -4px 14px", padding: "0 12px", borderRadius: 14, background: C.card, boxShadow: C.shadow }}>{children}</div>}
@@ -90,7 +92,7 @@ export default function TemplatView({ senaraiProgram, samakanSemuaMinggu, gantiP
                 amaran={[kosong > 0 && kosong < g.minggu.length && `${kosong} minggu belum diisi`, asing > 0 && `${asing} minggu perlu semak penceramah`].filter(Boolean)}>
                 <div>
                   <div className="kumpulan">
-                    {g.minggu.map((m, mIdx) => <BarisPilih key={mIdx} kiri={<Muka nama={m.penceramah} url={gambar(m.penceramah)} saiz={44} />} tajuk={m.penceramah || "Belum ada penceramah"} sub={[`Minggu ${m.ke}`, m.jenisProgram || m.pengisian, m.muslimat && "HELWA"].filter(Boolean).join(", ")} onClick={() => setEdit({ g: gIdx, m: mIdx })} />)}
+                    {g.minggu.map((m, mIdx) => <BarisPilih key={mIdx} kiri={<MukaKuliah slot={{ ...m, waktu: g.waktu }} url={gambar(m.penceramah)} saiz={44} />} tajuk={m.penceramah || "Belum ada penceramah"} sub={[`Minggu ${m.ke}`, m.jenisProgram || m.pengisian, m.muslimat && "HELWA"].filter(Boolean).join(", ")} onClick={() => setEdit({ g: gIdx, m: mIdx })} />)}
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", borderTop: `1px solid ${C.border}` }}>
                     <Butang varian="hantu" ikon={Plus} penuh={false} onClick={() => tambahTemplatMinggu(gIdx)} style={{ color: C.navyTxt, fontSize: 15, padding: 0 }}>Tambah minggu</Butang>

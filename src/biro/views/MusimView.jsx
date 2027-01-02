@@ -16,7 +16,7 @@ import { bilaQiam } from "../mesejQiam.js"
 import { getNamaProgram, pilihanRujukan } from "../program.js"
 import { cariPenceramahDalam } from "../slot.js"
 import { hariDari, tarikhPenuh } from "../tarikh.js"
-import Muka from "./Muka.jsx"
+import Muka, { MukaKuliah } from "./Muka.jsx"
 import PratontonPoster from "./PratontonPoster.jsx"
 
 const TAB = [{ kunci: "asar", label: "Kuliah Asar" }, { kunci: "qiam", label: "Qiamullail" }, { kunci: "tetapan", label: "Tetapan" }]
@@ -80,7 +80,7 @@ export default function MusimView({ musim, belumSimpan, onUbah, onSimpan, onKemb
         <h2 style={{ ...h2, marginTop: 0 }}>Penceramah</h2>
         <p style={nota}>{perluSemak ? `${perluSemak} hari perlu pilih penceramah.` : "Tekan nama untuk menghantar kad atau mengubahnya."}</p>
         <Kumpulan>
-          {musim.asar.map((x, i) => <BarisPilih key={x.hari} kiri={<Muka nama={x.penceramah} url={cariPenceramahDalam(penceramahList, x.penceramah)?.gambar_url} saiz={44} />} tajuk={x.penceramah || "Belum ada penceramah"} sub={<>{x.hari}, RM {x.kadar || 0}<span style={{ display: "block" }}>{pengisianAsar(x) || PENGAJIAN_AM}</span></>} onClick={() => setEdit(i)} />)}
+          {musim.asar.map((x, i) => <BarisPilih key={x.hari} kiri={<MukaKuliah slot={{ ...x, waktu: "Asar" }} url={cariPenceramahDalam(penceramahList, x.penceramah)?.gambar_url} saiz={44} />} tajuk={x.penceramah || "Belum ada penceramah"} sub={<>{x.hari}, RM {x.kadar || 0}<span style={{ display: "block" }}>{pengisianAsar(x) || PENGAJIAN_AM}</span></>} onClick={() => setEdit(i)} />)}
         </Kumpulan>
         <div style={{ marginTop: 16 }}><Medan label="Masa Kuliah Asar" jarak={0} value={musim.masaAsar} placeholder="cth: 5.00 – 5.45 petang" petunjuk="Jika kosong, masa tidak dipaparkan." onChange={e => onUbah({ masaAsar: e.target.value })} style={{ background: C.card }} /></div>
 
