@@ -15,8 +15,8 @@ const L = 2400, T = 1697, TEPI = 40, HARI = ["Ahad", "Isnin", "Selasa", "Rabu", 
 const KEPALA = 122, BAR_HARI = 78, BAR_SATU = 52, // satu bahagian: tiada baris "Imam / Bilal"
   KAKI = 104, LAJUR_WAKTU = 150
 
-/** Latar pegawai lain apabila seorang ditonjolkan: warna yang sama, jauh lebih cerah; tulisannya tidak dicerahkan supaya mudah dibaca. */
-const pudar = hex => `#${[1, 3, 5].map(i => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * 0.3).toString(16).padStart(2, "0")).join("")}`
+/** Tulisan pegawai lain apabila seorang ditonjolkan: kelabu yang masih mudah dibaca atas putih. */
+const LAIN = "#6b7280"
 
 const labelBulan = bulan => { const [t, b] = bulan.split("-"); return `${BLN[+b - 1]} ${t}` }
 
@@ -48,7 +48,7 @@ export function hariDi(bulan, x, y, hanya) {
 /** "Jadual Imam", "Jadual Bilal" atau "Jadual Imam dan Bilal". */
 const tajukPapan = hanya => `Jadual ${PERANAN.filter(([p]) => !hanya || p === hanya).map(([, l]) => l).join(" dan ")}`
 
-/** Lukis papan sebulan. `hanya` = "imam" atau "bilal" untuk satu bahagian sahaja (nama mendapat seluruh lebar hari). `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja; `waktuKini` = waktu yang sedang atau akan masuk hari itu, labelnya digelapkan pada baris minggu itu. `fokus` = nama yang ditonjolkan: tugasnya (termasuk yang diganti orang) berwarna penuh, yang lain pudar. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
+/** Lukis papan sebulan. `hanya` = "imam" atau "bilal" untuk satu bahagian sahaja (nama mendapat seluruh lebar hari). `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja; `waktuKini` = waktu yang sedang atau akan masuk hari itu, labelnya digelapkan pada baris minggu itu. `fokus` = nama yang ditonjolkan: tugasnya (termasuk yang diganti orang) berwarna penuh, yang lain tulisan kelabu tanpa magnet. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
 export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, hariIni, waktuKini, hanya, fokus, tajuk = tajukPapan(hanya) }) {
   const data = asal ? jadualAsal(semasa) : semasa
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
@@ -107,12 +107,11 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
           if (!n) { ctx.setLineDash([6, 6]); kotak(px, py, pl, petak - 6, "#ffffff", "#b6bcc6"); ctx.setLineDash([]); return }
           if (sama) tindih.push([px, py, pl])
           const { background, color } = rona(n, p), lain = !!fokus && n !== fokus && yangDiganti(s, p) !== fokus
-          kotak(px, py, pl, petak - 6, lain ? pudar(background) : background, ganti && WARNA_PAPAN.ganti, lain ? 3 : 6)
-          const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0
-          ctx.globalAlpha = lain ? 0.5 : 1
+          const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0, tulisNama = (warna, tebal) => nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12, warna, tebal)
+          if (lain) return tulisNama(LAIN, 500)
+          kotak(px, py, pl, petak - 6, background, ganti && WARNA_PAPAN.ganti, 6)
           if (jenis) lukisIkon(ctx, jenis, px + (satu ? 14 : 3), py + (petak - 6 - ikon) / 2, ikon, color)
-          ctx.globalAlpha = 1
-          nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12, color, lain ? 600 : fokus ? 800 : 700)
+          tulisNama(color, fokus ? 800 : 700)
         })
       })
     })
