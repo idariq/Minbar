@@ -124,6 +124,13 @@ waktu lain 10 minit, Jumaat tiada (`solatSeterusnya` dalam `src/biro/waktuSolat.
 Disimpan dalam `tetapan.pertukaran_pegawai`; migrasi `supabase/migrations/00000016_pertukaran_pegawai.sql` (jalankan manual).
 Nama asal dan peraturannya: `src/biro/timPegawai.js`. Setiap bulan menyimpan salinan timnya (`data.tim`); bulan yang dikunci tidak berubah.
 
+## Salinan data
+
+**Tetapan → Muat turun semua data** (sahkan kata laluan) menyimpan semua jadual dan gambar penceramah dalam satu fail JSON; Hari ini mengingatkan jika
+sudah 30 hari (ikut peranti). Token pautan dan PIN tidak disertakan. Fail mengandungi data sulit: jangan masukkan ke dalam repo.
+Pemulihan ke projek Supabase baharu yang kosong: jalankan semua migrasi, kemudian `node skrip/pulih-data.mjs <salinan.json> <folder> <url projek baharu>`.
+Jadual baharu dalam migrasi mesti ditambah dalam `src/biro/salinanData.js` dan `skrip/pulih-data.mjs`.
+
 ## Struktur
 
 - `src/pages/BiroPendidikan.jsx` — skrin utama (jadual bulanan, penceramah, pengisian/kitab)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CalendarDays, ChevronRight, History, Image, Plus, Settings, UserX, Wallet } from "lucide-react"
+import { CalendarDays, ChevronRight, Download, History, Image, Plus, Settings, UserX, Wallet } from "lucide-react"
 import { supabase } from "../supabase.js"
 import { ubahBulan } from "../simpanBulan.js"
 import { Kumpulan, LencanaWaktu, PetakIkon } from "../components/ui/Kumpulan.jsx"
@@ -25,6 +25,8 @@ import { pilihanProgramGanti } from "../biro/program.js"
 import { segerakBakiLalu } from "../biro/bakiBulan.js"
 import { sekarangMalaysia, sudahBerlangsung } from "../biro/waktuSolat.js"
 import { bilLogBaharu } from "../biro/logPegawai.js"
+import { peringatanSalinan, salinanTerakhir } from "../biro/salinanData.js"
+import SalinanData from "../components/SalinanData.jsx"
 import LogPerubahan from "./pegawai/LogPerubahan.jsx"
 import { timData } from "../biro/timPegawai.js"
 import { NamaSlot } from "./pegawai/NamaPegawai.jsx"
@@ -56,6 +58,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
   const [poster, setPoster] = useState(null)
   const [menjana, setMenjana] = useState(false)
   const [bilLog, setBilLog] = useState(0), [bukaLog, setBukaLog] = useState(false) // perubahan jadual oleh pegawai yang belum dilihat
+  const [salinan, setSalinan] = useState(salinanTerakhir), [bukaSalinan, setBukaSalinan] = useState(false) // salinan data terakhir dari peranti ini
   const antri = useRef(Promise.resolve()) // simpanan dibuat satu demi satu ikut turutan ketukan
   const tertunggak = useRef(0)
 
@@ -154,6 +157,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
     }
   }
 
+  const ingatSalinan = bulanList.length > 0 && peringatanSalinan(salinan, hariISO)
   const rekodIni = bulanList.find(r => r.bulan === bulan)
   const { utama, hariIni, semalam, esok } = susunHariIni(bulanList.filter(r => r.bulan >= tambahHari(hariISO, -1).slice(0, 7)), kini)
   const lepas = bulanList.find(r => r.bulan < bulan)
@@ -224,12 +228,17 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
             </section>
           )}
 
-          {bilLog > 0 && <Kumpulan>
-            <button type="button" aria-haspopup="dialog" onClick={() => setBukaLog(true)} style={barisWang}>
+          {(bilLog > 0 || ingatSalinan) && <Kumpulan>
+            {bilLog > 0 && <button type="button" aria-haspopup="dialog" onClick={() => setBukaLog(true)} style={barisWang}>
               <PetakIkon ikon={History} rona="ungu" />
               <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: "700" }}>{bilLog > 99 ? "Lebih 99" : bilLog} perubahan baharu oleh pegawai</span><span style={{ fontSize: 14, color: C.txtMuted }}>Jadual imam dan bilal</span></span>
               <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
-            </button>
+            </button>}
+            {ingatSalinan && <button type="button" aria-haspopup="dialog" onClick={() => setBukaSalinan(true)} style={barisWang}>
+              <PetakIkon ikon={Download} rona="hijau" />
+              <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: "700" }}>{ingatSalinan}</span><span style={{ fontSize: 14, color: C.txtMuted }}>Tekan untuk muat turun semua data</span></span>
+              <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" />
+            </button>}
           </Kumpulan>}
 
           {senarai("Hari ini", hariIni)}
@@ -297,6 +306,7 @@ export default function HariIni({ daftarPenjaga, onBukaBulan, onKeKuliah, onKePe
           onTutup={() => setPilih(null)} />
       )}
       {bukaLog && <LogPerubahan onTutup={() => { setBukaLog(false); setBilLog(0) }} />}
+      {bukaSalinan && <SalinanData onTutup={() => setBukaSalinan(false)} onSiap={() => setSalinan(salinanTerakhir())} />}
       <PosterProgram poster={poster} onTutup={() => setPoster(null)} />
       </div>
     </div>
