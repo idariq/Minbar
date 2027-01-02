@@ -2,6 +2,7 @@
 // Setiap nama ada ikon jawatannya, seperti magnet. Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
 import { NAMA_WAKTU, PERANAN, diganti, jadualAsal, kuota, semuaSlot } from "../pegawai.js"
 import { WARNA_PAPAN, ronaPegawai } from "../magnet.js"
+import { sekarangMalaysia, waktuTugas } from "../waktuSolat.js"
 import { timData } from "../timPegawai.js"
 import { belumNampak } from "../paparanAwal.js"
 import { jenisIkon, lukisIkon } from "../ikonPegawai.js"
@@ -37,8 +38,8 @@ export function letakHari(bulan, iso, hanya) {
 /** "Jadual Imam", "Jadual Bilal" atau "Jadual Imam dan Bilal". */
 const tajukPapan = hanya => `Jadual ${PERANAN.filter(([p]) => !hanya || p === hanya).map(([, l]) => l).join(" dan ")}`
 
-/** Lukis papan sebulan. `hanya` = "imam" atau "bilal" untuk satu bahagian sahaja (nama mendapat seluruh lebar hari). `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
-export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, hariIni, hanya, tajuk = tajukPapan(hanya) }) {
+/** Lukis papan sebulan. `hanya` = "imam" atau "bilal" untuk satu bahagian sahaja (nama mendapat seluruh lebar hari). `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja; `waktuKini` = waktu yang sedang atau akan masuk hari itu, labelnya digelapkan pada baris minggu itu. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
+export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, hariIni, waktuKini, hanya, tajuk = tajukPapan(hanya) }) {
   const data = asal ? jadualAsal(semasa) : semasa
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), tulis = penulis(ctx)
@@ -82,13 +83,13 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   minggu.forEach((m, r) => {
     const y = gy + r * baris
     gayaGaris(); ctx.beginPath(); ctx.moveTo(TEPI, y); ctx.lineTo(L - TEPI, y); ctx.stroke()
-    NAMA_WAKTU.forEach((w, i) => { const wy = y + tarikhT + i * petak; kotak(TEPI, wy + 3, LAJUR_WAKTU - 12, petak - 6, WARNA_PAPAN.waktu); tulis(w, TEPI + (LAJUR_WAKTU - 12) / 2, wy + petak / 2 + 10, 700, 28, TINTA, "center") })
+    NAMA_WAKTU.forEach((w, i) => { const wy = y + tarikhT + i * petak, kini = w === waktuKini && !!hariIni?.startsWith(bulan) && m.includes(+hariIni.slice(8)); kotak(TEPI, wy + 3, LAJUR_WAKTU - 12, petak - 6, kini ? WARNA_PAPAN.kini : WARNA_PAPAN.waktu); tulis(w, TEPI + (LAJUR_WAKTU - 12) / 2, wy + petak / 2 + 10, 700, 28, kini ? "#ffffff" : TINTA, "center") })
     m.forEach((h, c) => {
       if (!h) return
       const x = gx + c * lajur
       const kini = hariIni === `${bulan}-${String(h).padStart(2, "0")}`
       kotak(x + 6, y + 6, lajur - 12, tarikhT - 10, kini ? WARNA_PAPAN.kini : WARNA_PAPAN.tarikh)
-      tulis(kini ? `${h}  Hari ini` : String(h), x + lajur / 2, y + 34, 800, 30, kini ? "#ffffff" : TINTA, "center")
+      tulis(String(h), x + lajur / 2, y + 34, 800, 30, kini ? "#ffffff" : TINTA, "center")
       NAMA_WAKTU.forEach((w, i) => {
         const s = cari.get(`${bulan}-${String(h).padStart(2, "0")} ${w}`), py = y + tarikhT + i * petak + 3, pl = satu ? lajur - 12 : lajur / 2 - 9
         peranan.forEach(([p], k) => {
@@ -109,8 +110,8 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   gayaGaris()
   for (let i = 0; i <= 7; i++) { ctx.beginPath(); ctx.moveTo(gx + i * lajur, gy); ctx.lineTo(gx + i * lajur, T - KAKI); ctx.stroke() }
   ctx.beginPath(); ctx.moveTo(TEPI, T - KAKI); ctx.lineTo(L - TEPI, T - KAKI); ctx.stroke()
-  // Hari ini: bingkai tebal mengelilingi seluruh petak hari, di atas garisan papan dan di luar nama
-  if (letakKini) { ctx.strokeStyle = WARNA_PAPAN.kini; ctx.lineWidth = 11; ctx.beginPath(); ctx.roundRect(letakKini.x - lajur / 2, letakKini.y - baris / 2, lajur, baris, 14); ctx.stroke() }
+  // Hari ini: bingkai mengelilingi seluruh petak hari, di atas garisan papan dan di luar nama
+  if (letakKini) { ctx.strokeStyle = WARNA_PAPAN.kini; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(letakKini.x - lajur / 2, letakKini.y - baris / 2, lajur, baris, 14); ctx.stroke() }
 
   // Kaki: bilangan waktu setiap orang (dibanding dengan papan) dan petunjuk bingkai
   let x = TEPI; const ky = T - KAKI + 28
@@ -141,7 +142,7 @@ export async function janaPapanPegawai(butiran) {
 /** Papan yang dibesarkan: `paparan` = gambar bertanda hari ini untuk skrin, dibuka pada hari itu (`tengah` = pecahan lebar). Gambar yang dimuat turun atau dikongsi kekal tanpa tanda, kerana ia dilihat pada hari lain. */
 export async function janaPapanBesar({ hariIni, ...butiran }) {
   const bersih = await janaPapanPegawai(butiran), letak = letakHari(butiran.bulan, hariIni, butiran.hanya)
-  return letak ? { ...bersih, paparan: (await lukisPapan({ ...butiran, hariIni })).toDataURL("image/png"), tengah: letak.x / L } : bersih
+  return letak ? { ...bersih, paparan: (await lukisPapan({ ...butiran, hariIni, waktuKini: waktuTugas(sekarangMalaysia()) })).toDataURL("image/png"), tengah: letak.x / L } : bersih
 }
 
 /** Papan yang sama sebagai PDF A4 melintang satu helai. `dijana` = ayat tarikh dan masa di bawah papan, supaya salinan lama mudah dikenali. */

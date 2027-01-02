@@ -4,6 +4,8 @@ import { useTheme } from "../../context/ThemeContext.jsx"
 import { janaPapanPegawai, letakHari, ukuran } from "../../biro/jana/papanPegawai.js"
 import { PERANAN, diganti, kuota, semuaSlot } from "../../biro/pegawai.js"
 import { WARNA_PAPAN, gayaMagnet, ronaPegawai } from "../../biro/magnet.js"
+import { waktuTugas } from "../../biro/waktuSolat.js"
+import { useKini } from "../../hooks/useKini.js"
 import { timData } from "../../biro/timPegawai.js"
 
 const LEKAT = -12 // tepi kosong gambar disorok semasa ditatal, supaya lajur waktu rapat ke tepi skrin
@@ -47,17 +49,21 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, onBesa
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
   const [hujung, setHujung] = useState(0) // 1 | -1 = petunjuk menukar tab sedang kelihatan di sebelah itu
+  const waktuKini = waktuTugas(useKini()) // papan dilukis semula apabila waktu bertukar
+  const dibukaPada = useRef("") // supaya lukisan semula tidak mengalihkan papan yang sedang dilihat
   const bekas = useRef(null), url = hasil?.url
   const tinggi = hanya ? TINGGI_SATU : TINGGI, U = ukuran(hanya), SKALA = tinggi / U.T
 
   useEffect(() => {
     let batal = false
-    janaPapanPegawai({ bulan, data, hariIni, hanya }).then(p => !batal && setHasil({ url: p.dataUrl }), () => !batal && setHasil({ gagal: true }))
+    janaPapanPegawai({ bulan, data, hariIni, waktuKini, hanya }).then(p => !batal && setHasil({ url: p.dataUrl }), () => !batal && setHasil({ gagal: true }))
     return () => { batal = true }
-  }, [bulan, data, hariIni, hanya])
+  }, [bulan, data, hariIni, waktuKini, hanya])
   useEffect(() => {
     const hari = letakHari(bulan, hariIni, hanya), el = bekas.current
-    if (!url || !hari || !el) return
+    if (!hari) dibukaPada.current = "" // kembali ke bulan ini: dibuka pada hari ini semula
+    if (!url || !hari || !el || dibukaPada.current === hariIni) return
+    dibukaPada.current = hariIni
     const u = ukuran(hanya), skala = (hanya ? TINGGI_SATU : TINGGI) / u.T
     el.scrollLeft = (hari.x - u.kiri / 2) * skala - el.clientWidth / 2
     el.scrollTop = (hari.y - (u.kepala + u.atas) / 2) * skala - el.clientHeight / 2
