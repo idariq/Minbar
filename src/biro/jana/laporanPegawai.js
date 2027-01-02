@@ -12,7 +12,7 @@ import { sediaPratonton } from "./pdfImej.js"
 
 const ATAS = 14, BAWAH = TINGGI - 17, KEPALA_JADUAL = "#e7eef8"
 const KIRA = "Bilangan waktu solat"
-const KIRAAN = { hadir: "Sudah ganti balik", tidak: "Dikira tidak hadir", bayar: "Tidak hadir (bayar)", belum: "Belum dikira", jemaah: "Tidak hadir (jemaah)" }
+const KIRAAN = { hadir: "Sudah ganti balik", tidak: "Dikira tidak hadir", bayar: "Tidak hadir (bayar)", belum: "Akan datang", jemaah: "Tidak hadir (jemaah)" }
 
 /** `kini` = { iso, minit }; waktu yang azannya belum masuk tidak dikira. */
 export async function janaPdfPegawai({ data, bulan, label, kini, masjid = "Masjid Parit Setongkat" }) {
