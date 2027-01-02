@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 .env
 .claude/
+# Salinan data mengandungi maklumat sulit
+Salinan data Minbar*.json
