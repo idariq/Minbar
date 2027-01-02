@@ -11,8 +11,9 @@ import IkonPegawai from "../pegawai/IkonPegawai.jsx"
 /** Jadual sehari: lima waktu dengan imam dan bilalnya. Setiap orang dengan warnanya; tugas sendiri tebal dan bergaris.
  *  Bahagian yang belum siap tidak diberi lajur; notanya sudah menyebutnya (NotaAwal). Satu lajur kekal selebar biasa, di tengah.
  *  `bar` = tarikh merentangi atas papan ("hariIni" biru gelap, "lain" kelabu) supaya papan hari lain tidak disangka hari ini; tidak perlu dalam tetingkap yang bertajuk tarikh.
+ *  `asalnya(slot, peranan)` = pegawai sebelum tugas itu ditukar ("" jika tidak ditukar), ditulis di bawah nama.
  *  `onPilih(slot, peranan)` = setiap nama boleh ditekan; `dipilih` = "idSlot|peranan" yang sedang dipilih (bergaris tebal). */
-export default function PapanHari({ tarikh, nama, data, bar, dipilih, onPilih }) {
+export default function PapanHari({ tarikh, nama, data, bar, dipilih, asalnya, onPilih }) {
   const { C } = useTheme()
   const tim = timData(data), belum = belumNampak(data), slot = semuaSlot(data).filter(s => s.tarikh === tarikh)
   const lajur = belum.length < PERANAN.length ? PERANAN.filter(([p]) => !belum.includes(p)) : PERANAN
@@ -29,6 +30,7 @@ export default function PapanHari({ tarikh, nama, data, bar, dipilih, onPilih })
             <Petak key={p} {...(tekan && { type: "button", "aria-pressed": aktif, "aria-label": `${s.waktu}, ${l} ${n}${ganti ? ` ganti ${asal}` : ""}`, onClick: () => onPilih(s, p) })} style={{ minWidth: 0, minHeight: 46, padding: "4px 6px", border: "none", borderRadius: 12, display: "flex", flexDirection: "column", justifyContent: "center", fontFamily: "inherit", textAlign: "left", fontSize: 17, lineHeight: 1.25, ...(n ? ronaPegawai(n, p, tim) : { color: C.txtMuted }), fontWeight: saya ? "800" : "500", ...(saya && { boxShadow: `inset 0 0 0 2px ${C.navyTxt}` }), ...(tekan && { cursor: "pointer" }), ...(aktif && { boxShadow: "none", outline: `3px solid ${C.navyTxt}`, outlineOffset: -1 }) }}>
               <span style={{ display: "flex", alignItems: "center", gap: 5 }}><IkonPegawai nama={n} peranan={p} tim={tim} saiz={21} /><span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span className="sr-only">{l} </span>{n || (data.awal ? labelBelum(data, p) : "Belum diisi")}</span></span>
               {ganti && <span style={{ fontSize: 15, fontWeight: "500", overflowWrap: "anywhere" }}>ganti {asal === nama ? "anda" : asal}</span>}
+              {!ganti && asalnya?.(s, p) && <span style={{ fontSize: 15, fontWeight: "500", overflowWrap: "anywhere" }}>asalnya {asalnya(s, p) === nama ? "anda" : asalnya(s, p)}</span>}
             </Petak>
           )
         })}

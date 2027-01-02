@@ -59,10 +59,11 @@ export function kunciRancangan(data, bila) {
   for (const s of semuaSlot(data)) { s.imamAsal = s.imam; s.bilalAsal = s.bilal }
 }
 
-/** Jadual Asal: nama semasa dikunci, sebelum sebarang penggantian atau tukaran tugas (tukarTugas.js). */
+/** Jadual Asal: nama semasa dikunci, sebelum sebarang penggantian atau tukaran tugas (tukarTugas.js), jadi tiada waktu yang dikira diganti. */
 export function jadualAsal(data) {
   const slots = semuaSlot(data).map(s => ({ ...s, imam: s.imamAsal, bilal: s.bilalAsal })), cari = new Map(slots.map(s => [s.id, s]))
   for (const t of [...(data.tukaran || [])].reverse()) for (const [ids, nama] of [[t.slotA, t.a], [t.slotB, t.b]]) for (const id of ids) if (cari.has(id)) cari.get(id)[t.peranan] = nama
+  for (const s of slots) { s.imamAsal = s.imam; s.bilalAsal = s.bilal }
   return { tim: data.tim, minggu: [{ slots }] }
 }
 
