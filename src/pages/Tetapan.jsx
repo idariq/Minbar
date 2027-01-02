@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ChevronRight, Download, Users2, LogOut } from "lucide-react"
+import { ChevronRight, Download, KeyRound, Users2, LogOut } from "lucide-react"
 import { TETAPAN_KULIAH } from "../constants/tetapanKuliah.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
@@ -8,6 +8,7 @@ import BarTajuk from "../components/layout/BarTajuk.jsx"
 import Helaian from "../components/ui/Helaian.jsx"
 import BorangKataLaluan from "../components/BorangKataLaluan.jsx"
 import AksesPortal from "../components/AksesPortal.jsx"
+import TukarKataLaluan from "../components/TukarKataLaluan.jsx"
 import SalinanData from "../components/SalinanData.jsx"
 import { labelSalinan, salinanTerakhir } from "../biro/salinanData.js"
 
@@ -29,10 +30,10 @@ export function PautanSkrin({ onPulang }) {
   )
 }
 
-/** Tetapan: kuliah (templat, musim, penceramah), pegawai dan AJK, salinan data, log keluar (sahkan kata laluan) dan mod paparan. */
+/** Tetapan: kuliah (templat, musim, penceramah), pegawai dan AJK, salinan data, tukar kata laluan, log keluar (sahkan kata laluan) dan mod paparan. */
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const { C } = useTheme()
-  const [dialog, setDialog] = useState(false), [salin, setSalin] = useState(false)
+  const [dialog, setDialog] = useState(false), [salin, setSalin] = useState(false), [tukarKata, setTukarKata] = useState(false)
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "26px 0 8px" }
   const baris = (Ikon, nama, huraian, klik, rona) => (
     <button key={nama} type="button" onClick={klik} style={{ width: "100%", minHeight: 68, display: "flex", alignItems: "center", gap: 14, padding: "10px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
@@ -63,9 +64,11 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
 
       <h2 style={h2}>Akaun</h2>
       <Kumpulan>
+      {baris(KeyRound, "Tukar kata laluan", "Peranti lain akan dilog keluar", () => setTukarKata(true), "kuning")}
       {baris(LogOut, "Log keluar", "Perlu kata laluan", () => setDialog(true), "merah")}
       </Kumpulan>
 
+      {tukarKata && <TukarKataLaluan onTutup={() => setTukarKata(false)} />}
       {salin && <SalinanData onTutup={() => setSalin(false)} />}
       {dialog && (
         <Helaian tajuk="Log keluar?" sub="Masukkan kata laluan untuk sahkan." onTutup={() => setDialog(false)}>

@@ -124,6 +124,11 @@ waktu lain 10 minit, Jumaat tiada (`solatSeterusnya` dalam `src/biro/waktuSolat.
 Disimpan dalam `tetapan.pertukaran_pegawai`; migrasi `supabase/migrations/00000016_pertukaran_pegawai.sql` (jalankan manual).
 Nama asal dan peraturannya: `src/biro/timPegawai.js`. Setiap bulan menyimpan salinan timnya (`data.tim`); bulan yang dikunci tidak berubah.
 
+## Apabila biro bertukar
+
+Akaun Supabase, Vercel dan GitHub kekal dengan penjaga sistem. Penjaga mencipta log masuk baharu (Authentication → Add user), biro baharu menukar kata laluannya
+dalam **Tetapan → Tukar kata laluan** (peranti lain dilog keluar), kemudian penjaga memadam log masuk biro lama.
+
 ## Salinan data
 
 **Tetapan → Muat turun semua data** (sahkan kata laluan) menyimpan semua jadual dan gambar penceramah dalam satu fail JSON; Hari ini mengingatkan jika
