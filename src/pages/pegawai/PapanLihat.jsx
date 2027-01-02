@@ -59,7 +59,7 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, onBesa
     const hari = letakHari(bulan, hariIni, hanya), el = bekas.current
     if (!url || !hari || !el) return
     const u = ukuran(hanya), skala = (hanya ? TINGGI_SATU : TINGGI) / u.T
-    el.scrollLeft = (hari.x + u.kiri / 2) * skala - el.clientWidth / 2
+    el.scrollLeft = (hari.x - u.kiri / 2) * skala - el.clientWidth / 2
     el.scrollTop = (hari.y - (u.kepala + u.atas) / 2) * skala - el.clientHeight / 2
   }, [url, bulan, hariIni, hanya])
 

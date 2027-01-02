@@ -42,7 +42,7 @@ import LogPerubahan from "./pegawai/LogPerubahan.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
 import PratontonPoster from "../biro/views/PratontonPoster.jsx"
 import PratontonPdf from "../components/PratontonPdf.jsx"
-import { janaPapanPegawai } from "../biro/jana/papanPegawai.js"
+import { janaPapanBesar } from "../biro/jana/papanPegawai.js"
 import { sediaLaporanPegawai } from "../biro/jana/laporanPegawai.js"
 
 // Bulan semasa dibuka pada hari ini, bukan 1 hb
@@ -279,7 +279,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
 
   async function lihatPapan() {
     setMenjana(true)
-    try { setPapan(await janaPapanPegawai({ bulan: bulanAktif.bulan, data, draf: adaRancangan(bulanAktif.bulan) && !data.dikunci })) }
+    try { setPapan(await janaPapanBesar({ bulan: bulanAktif.bulan, data, hariIni, draf: adaRancangan(bulanAktif.bulan) && !data.dikunci })) }
     catch { notis("Papan tidak dapat dipaparkan. Cuba lagi.") }
     finally { setMenjana(false) }
   }

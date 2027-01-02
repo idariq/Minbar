@@ -18,6 +18,7 @@ const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.pn
  *  `atas` / `bawah` = kawalan tambahan di atas dan di bawah gambar; `onLeret(±1)` = gambar dileret ke kiri atau kanan; `sibuk` = gambar sedang disediakan.
  *  Gambar melintang (`poster.lebar`) memenuhi lebar skrin dan ruang antara butang, dan dileret ke sisi untuk hari lain.
  *  `poster.lekat` = { kiri, atas, bawah } (pecahan gambar): lajur kiri yang kekal nampak semasa dileret, cth. waktu solat pada papan; `poster.nisbah` = lebar / tinggi gambar.
+ *  `poster.paparan` = gambar untuk skrin sahaja (cth. bertanda hari ini), dibuka pada `poster.tengah` (pecahan lebar); yang dimuat turun dan dikongsi tetap `dataUrl`.
  *  Tanpa `atas` dan `poster.bulan`, ia bermula dari tepi atas skrin dan butang Tutup terapung di sudut kanannya; `poster.potongKaki` = pecahan bawah gambar yang tidak dipaparkan.
  *  `kongsi` = butang kongsi sendiri (cth. PDF) menggantikan "Kongsi"; muat turun gambar ditulis "Gambar" supaya keduanya jelas.
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp.
@@ -25,7 +26,12 @@ const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.pn
 export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, onLeret, sibuk }) {
   const { C } = useTheme()
   const { notis } = useUi()
-  const sentuh = useRef(null)
+  const sentuh = useRef(null), tatal = useRef(null)
+  const tengah = poster?.tengah
+  useEffect(() => {
+    const el = tatal.current
+    if (el && tengah) el.scrollLeft = (tengah - poster.lekat.kiri / 2) * el.scrollWidth - el.clientWidth / 2
+  }, [tengah, poster])
   // PDF dilepaskan daripada ingatan seminit selepas ditutup, supaya muat turun sempat selesai
   const urlPdf = poster?.pdf?.url
   useEffect(() => (urlPdf ? () => setTimeout(() => URL.revokeObjectURL(urlPdf), 60000) : undefined), [urlPdf])
@@ -60,12 +66,12 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
         <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: penuh ? 44 : 48, height: penuh ? 44 : 48, borderRadius: "50%", border: "none", background: penuh ? "rgba(8,18,32,0.82)" : "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
       </div>
       {poster.lebar ? (
-        <div role="region" aria-label={`${poster.tajuk || "Gambar"}. Leret ke sisi untuk hari lain`} tabIndex={0} style={{ position: "relative", flex: 1, minHeight: 0, overflowX: "auto", overflowY: "hidden", overscrollBehaviorX: "contain", display: "flex", background: "white" }}>
+        <div ref={tatal} role="region" aria-label={`${poster.tajuk || "Gambar"}. Leret ke sisi untuk hari lain`} tabIndex={0} style={{ position: "relative", flex: 1, minHeight: 0, overflowX: "auto", overflowY: "hidden", overscrollBehaviorX: "contain", display: "flex", background: "white" }}>
           {!poster.lekat ? <img src={poster.dataUrl} alt={poster.filename} style={{ height: "100%", maxWidth: "none", flexShrink: 0, margin: "0 auto", display: "block" }} /> : <div style={{ position: "relative", height: `${100 / (1 - poster.potongKaki)}%`, aspectRatio: poster.nisbah, flexShrink: 0, margin: "0 auto" }}>
             <div aria-hidden="true" data-lekat="" style={{ position: "sticky", left: 0, zIndex: 1, width: `${poster.lekat.kiri * 100}%`, height: "100%", overflow: "hidden", pointerEvents: "none", clipPath: `inset(${poster.lekat.atas * 100}% 0 ${poster.lekat.bawah * 100}% 0)` }}>
-              <img src={poster.dataUrl} alt="" style={{ position: "absolute", left: 0, top: 0, height: "100%", maxWidth: "none", display: "block" }} />
+              <img src={poster.paparan || poster.dataUrl} alt="" style={{ position: "absolute", left: 0, top: 0, height: "100%", maxWidth: "none", display: "block" }} />
             </div>
-            <img src={poster.dataUrl} alt={poster.filename} style={{ position: "absolute", left: 0, top: 0, height: "100%", maxWidth: "none", display: "block" }} />
+            <img src={poster.paparan || poster.dataUrl} alt={poster.filename} style={{ position: "absolute", left: 0, top: 0, height: "100%", maxWidth: "none", display: "block" }} />
           </div>}
         </div>
       ) : <div aria-busy={sibuk || undefined}

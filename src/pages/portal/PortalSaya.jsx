@@ -6,7 +6,7 @@ import { useUi } from "../../context/UiContext.jsx"
 import { PESAN_LIHAT, lihatSahaja } from "../../pasang.js"
 import { ISI_PAPAN, PENUH_SKRIN, RUANG_NAV } from "../../constants/layout.js"
 import { useLeretGelongsor } from "../../hooks/useLeret.js"
-import { janaPapanPegawai } from "../../biro/jana/papanPegawai.js"
+import { janaPapanBesar } from "../../biro/jana/papanPegawai.js"
 import { ayatUrusan, bolehUrus, dalamTempohUrus } from "../../biro/urusGanti.js"
 import { PERANAN, gantiBerkira, namaPengganti, prestasi } from "../../biro/pegawai.js"
 import { tarikhPenuh } from "../../biro/tarikh.js"
@@ -111,7 +111,7 @@ export function Papan({ bulan, hariIni }) {
   if (belum.length === PERANAN.length) return <KeadaanKosong ikon={CalendarDays} mesej="Papan belum boleh dilihat" petunjuk="Papan akan dipaparkan di sini sebaik bahagian imam atau bilal siap." />
   async function besarkan() {
     setMenjana(true)
-    try { setPoster(await janaPapanPegawai({ bulan: bulan.bulan, data: bulan.data, hanya })) } catch { notis("Gambar tidak dapat disediakan. Cuba lagi.") }
+    try { setPoster(await janaPapanBesar({ bulan: bulan.bulan, data: bulan.data, hanya, hariIni })) } catch { notis("Gambar tidak dapat disediakan. Cuba lagi.") }
     setMenjana(false)
   }
   return <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", margin: "0 -20px" }}>
