@@ -37,12 +37,13 @@ export const BAHAGIAN = [
     ["Buat jadual", "Dalam Pegawai, tekan nama bulan, kemudian \"Bulan baharu\"."],
     ["Beritahu Imam 1 dan Bilal 1", "Imam 1 mengisi bahagian imam dan Bilal 1 mengisi bahagian bilal melalui pautan masing-masing. Anda juga boleh mengisinya."],
     ["Kunci", "Apabila semua hari lengkap, semak sekali lagi dan tekan \"Kunci\". Selepas itu, setiap perubahan direkodkan sebagai penggantian atau tukar tugas."],
-    ["Kongsi jadual", "Besarkan jadual dalam tab Jadual, kemudian kongsikan."],
+    ["Kongsi jadual", "Dalam tab Jadual, tekan ikon muat turun di bawah jadual. Pilih gambar atau PDF."],
   ] },
   { tajuk: "Jika imam atau bilal berubah selepas dikunci", isi: [
     ["Pegawai merekodkan sendiri", "Pegawai boleh menanda ganti atau tukar tugas melalui pautannya. Anda tidak perlu meluluskannya."],
     ["Biro merekodkan", "Dalam Pegawai, tekan hari itu pada jadual, kemudian tekan nama pegawai. Pilih \"Tidak hadir\" atau \"Tukar hari\"."],
     ["Lihat ceritanya", "Dalam tab \"Jadual\", tekan satu hari untuk melihat siapa menggantikan siapa."],
+    ["Lihat tugas seorang", "Di bawah jadual, tekan nama pegawai. Tugas pegawai itu sahaja ditonjolkan. Tekan \"Semua\" untuk kembali."],
     ["Jangan buka semula rancangan untuk perubahan kecil", "\"Buka semula rancangan\" membuang semua rekod ganti dan tukar tugas bulan itu."],
   ] },
   { tajuk: "Wang daripada bendahari", langkah: [

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Pencil, Undo2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext.jsx"
 import { ayatLog, logHari, muatLog } from "../../biro/logPegawai.js"
-import { ceritaHari, jadualAsal, namaPengganti, semuaSlot } from "../../biro/pegawai.js"
+import { asalDitukar, ceritaHari, namaPengganti } from "../../biro/pegawai.js"
 import { masaSah } from "../../biro/serahan.js"
 import { hariDari, tarikhPenuh } from "../../biro/tarikh.js"
 import { sebutWaktu } from "../../biro/tidakDapat.js"
@@ -44,29 +44,18 @@ function DirekodOleh({ bulan, tarikh, data, gaya }) {
   )
 }
 
-/** Butiran satu hari apabila papan ditekan: lima waktu, kisah setiap penggantian, dan tukar tugas yang melibatkan hari itu.
- *  `nama` = pembaca di pautan peribadi. Biro sahaja, jadual dikunci: `ubah` = { simpan, undur, sibuk, muatSemula(tarikh) }; papar juga siapa yang
- *  merekodkannya, dan nama boleh ditekan untuk membuka ruang kerjanya (UbahTugas). Biro, belum dikunci: `onKeMinggu(tarikh)` = ke minggu itu untuk diisi. */
-export default function ButiranHari({ tarikh, data, nama, ubah, onKeMinggu, onTutup }) {
-  const [pilih, setPilih] = useState(null) // { tarikh, peranan?, id? } yang sedang diubah
-  const { C } = useTheme(), kini = useKini(), tim = timData(data)
-  const cerita = data.dikunci ? ceritaHari(data, tarikh, kini) : [], asal = new Map(semuaSlot(jadualAsal(data)).map(s => [s.id, s]))
-  const tukar = senaraiTukar(data).flatMap(t => t.bahagian.map((x, i) => ({ id: t.id + i, t, x, lain: t.bahagian[1 - i] })).filter(y => y.x.tarikh === tarikh))
-  const gaya = { tajuk: { margin: "0 0 8px", fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt }, kecil: { margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txtMuted } }
+/** Penggantian dan tukar tugas yang melibatkan hari itu. */
+function useCerita(data, tarikh) {
+  const kini = useKini()
+  return { cerita: data.dikunci ? ceritaHari(data, tarikh, kini) : [], tukar: senaraiTukar(data).flatMap(t => t.bahagian.map((x, i) => ({ id: t.id + i, t, x, lain: t.bahagian[1 - i] })).filter(y => y.x.tarikh === tarikh)) }
+}
+const useGaya = () => { const { C } = useTheme(); return { tajuk: { margin: "0 0 8px", fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt }, kecil: { margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txtMuted } } }
+
+/** Kisah setiap penggantian dan tukar tugas pada hari itu. `nama` = pembaca di pautan peribadi; tukarannya sendiri tidak diulang di sini (SenaraiTukar memaparkannya dengan butang Batal). */
+export function CeritaHari({ tarikh, data, nama }) {
+  const { C } = useTheme(), gaya = useGaya(), tim = timData(data), { cerita, tukar: semua } = useCerita(data, tarikh), tukar = semua.filter(y => !nama || (y.t.a !== nama && y.t.b !== nama))
   const sebut = n => (n === nama ? "anda" : namaPengganti(n, tim)), besar = t => t[0].toUpperCase() + t.slice(1)
-  async function simpan(x) {
-    const status = await ubah.simpan(x)
-    if (status === "ok") setPilih(null)
-    return status
-  }
-  return (<>
-    <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={tarikh === kini.iso ? "Hari ini" : undefined} onTutup={onTutup}>
-      {ubah && <p style={{ ...gaya.kecil, margin: "-6px 0 -6px" }}>Tekan nama untuk ubah.</p>}
-      <PapanHari tarikh={tarikh} nama={nama} data={data} onPilih={ubah && ((s, peranan) => setPilih({ tarikh, peranan, id: s.id }))} asalnya={data.dikunci && ((s, p) => { const n = asal.get(s.id)?.[p]; return n && n !== s[p] ? n : "" })} />
-      {ubah && <div style={{ display: "flex", gap: 10 }}>
-        <Butang varian="sekunder" ikon={Pencil} onClick={() => setPilih({ tarikh })} style={{ flex: "1 0 auto", width: "auto", whiteSpace: "nowrap" }}>Ubah sehari</Butang>
-        {ubah.undur && <Butang varian="sekunder" ikon={Undo2} aria-label="Undur perubahan tadi" disabled={ubah.sibuk} onClick={ubah.undur}>Undur</Butang>}
-      </div>}
+  return <>
       {cerita.length > 0 && <section>
         <h3 style={gaya.tajuk}>Penggantian</h3>
         <Kumpulan>{cerita.map(k => (
@@ -89,6 +78,29 @@ export default function ButiranHari({ tarikh, data, nama, ubah, onKeMinggu, onTu
           </div>
         ))}</Kumpulan>
       </section>}
+  </>
+}
+
+/** Butiran satu hari apabila papan ditekan: lima waktu, kisah setiap penggantian, dan tukar tugas yang melibatkan hari itu.
+ *  Biro sahaja, jadual dikunci: `ubah` = { simpan, undur, sibuk, muatSemula(tarikh) }; papar juga siapa yang
+ *  merekodkannya, dan nama boleh ditekan untuk membuka ruang kerjanya (UbahTugas). Biro, belum dikunci: `onKeMinggu(tarikh)` = ke minggu itu untuk diisi. */
+export default function ButiranHari({ tarikh, data, ubah, onKeMinggu, onTutup }) {
+  const [pilih, setPilih] = useState(null) // { tarikh, peranan?, id? } yang sedang diubah
+  const kini = useKini(), gaya = useGaya(), { cerita, tukar } = useCerita(data, tarikh)
+  async function simpan(x) {
+    const status = await ubah.simpan(x)
+    if (status === "ok") setPilih(null)
+    return status
+  }
+  return (<>
+    <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={tarikh === kini.iso ? "Hari ini" : undefined} onTutup={onTutup}>
+      {ubah && <p style={{ ...gaya.kecil, margin: "-6px 0 -6px" }}>Tekan nama untuk ubah.</p>}
+      <PapanHari tarikh={tarikh} data={data} onPilih={ubah && ((s, peranan) => setPilih({ tarikh, peranan, id: s.id }))} asalnya={asalDitukar(data)} />
+      {ubah && <div style={{ display: "flex", gap: 10 }}>
+        <Butang varian="sekunder" ikon={Pencil} onClick={() => setPilih({ tarikh })} style={{ flex: "1 0 auto", width: "auto", whiteSpace: "nowrap" }}>Ubah sehari</Butang>
+        {ubah.undur && <Butang varian="sekunder" ikon={Undo2} aria-label="Undur perubahan tadi" disabled={ubah.sibuk} onClick={ubah.undur}>Undur</Butang>}
+      </div>}
+      <CeritaHari tarikh={tarikh} data={data} />
       {data.dikunci && !cerita.length && !tukar.length && <p style={gaya.kecil}>Mengikut jadual asal. Tiada penggantian atau tukar tugas.</p>}
       {ubah && (cerita.length > 0 || tukar.length > 0) && <DirekodOleh bulan={tarikh.slice(0, 7)} tarikh={tarikh} data={data} gaya={gaya} />}
       {onKeMinggu && <Butang varian="sekunder" ikon={Pencil} onClick={() => onKeMinggu(tarikh)}>Ubah minggu ini</Butang>}

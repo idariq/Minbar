@@ -31,7 +31,7 @@ fungsi baca-sahaja `portal_*` (security definer) yang menapis kewangan daripada 
 Migrasi: `supabase/migrations/00000011_akses_portal.sql` (jalankan manual di Supabase SQL Editor).
 
 **Pautan peribadi pegawai:** setiap imam, bilal dan noja mendapat pautan sendiri (`akses_portal.pegawai` = namanya) yang memaparkan
-tugas sendiri, jadual penuh dan rekod sendiri (`src/pages/portal/PortalSaya.jsx`). Pautan portal biasa hanya memaparkan jadual yang sudah dikunci;
+jadual sebulan dengan tugas sendiri ditonjolkan (`src/pages/portal/JadualPortal.jsx`) dan rekod sendiri (`src/pages/portal/PortalSaya.jsx`). Pautan portal biasa hanya memaparkan jadual yang sudah dikunci;
 pautan peribadi juga memaparkan bahagian yang sudah ditanda siap (lihat "Paparan awal").
 Pautan pengerusi (ketiga-tiga skop) melihat semuanya: `src/pages/portal/PortalPengerusi.jsx`.
 `akses_portal.nama` = nama sebenar dengan sapaan (WhatsApp dan kepala pautan), diubah pada pautan itu sendiri; `akses_portal.pegawai` = nama magnet yang dipadankan dengan jadual.
@@ -39,8 +39,8 @@ Nama magnet ditukar di tempat yang sama melalui `tukar_nama_magnet` (migrasi `00
 Pautan bendahari (skop `bendahari` sahaja, `pegawai` kosong) disenaraikan bersama pengerusi di bawah "Ahli Jawatankuasa".
 Migrasi: `supabase/migrations/00000017_pautan_pegawai.sql` (jalankan manual).
 
-**"Saya ganti":** imam, bilal dan noja menekan satu hari dalam Jadual → Tugas saya, kemudian nama yang digantikan (`GantiHari.jsx`; semalam, hari ini atau lebih awal: "Saya akan ganti"); noja juga ada bahagian Ganti dalam tab Jadual; pengerusi: Ganti dalam tab Pegawai. Pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
-tekan, bahawa dia menggantikan imam atau bilal waktu itu (`src/pages/portal/SayaGanti.jsx`, peraturan dalam `src/biro/gantiSendiri.js`).
+**"Saya ganti":** imam, bilal dan noja menekan satu hari dalam tab Jadual (pengerusi: tab Pegawai), kemudian nama yang digantikan (`GantiHari.jsx`; semalam, hari ini atau lebih awal: "Saya akan ganti"). Pautan peribadi mengesan waktu semasa di Muar dan membolehkan penerimanya menanda, dengan satu
+tekan, bahawa dia menggantikan imam atau bilal waktu itu (`src/pages/portal/KadGanti.jsx`, peraturan dalam `src/biro/gantiSendiri.js`).
 Noja: bilal sahaja; imam, bilal dan pengerusi: kedua-duanya, tetapi bilal menggantikan imam hanya pada waktu dia bergandingan dengan imam itu. Tidak menimpa tanda orang lain. Ditanda sehari atau lebih awal = dimaklumkan awal.
 Ganti balik hanya antara pegawai yang sama giliran (imam dengan imam, bilal dengan bilal; Hazim kedua-duanya). Bilal menggantikan imam, atau imam menggantikan bilal = dibayar, tiada ganti balik.
 Semua had disemak di pelayan: `supabase/migrations/00000019_ganti_sendiri.sql`, diganti oleh `00000029_ganti_awal.sql` (jalankan manual).
@@ -62,7 +62,7 @@ pentadbir diberi amaran sahaja. Imam 1 dan Bilal 1 menyusun gilirannya sendiri, 
 `src/pages/portal/TidakDapat.jsx`. SQL: `supabase/migrations/00000027_tidak_dapat_bertugas.sql` (jalankan manual).
 
 **Tukar tugas:** dua pegawai dalam peranan yang sama boleh bertukar waktu yang sama banyak dalam bulan yang sudah dikunci. Pegawai
-merekodnya sendiri di pautan peribadi (Jadual → tekan hari sendiri → Tukar tugas → pilih rakan dan harinya, atau tekan hari rakan → "Tukar dengan …" → pilih hari sendiri → semua waktu atau waktu tertentu → dua hari bersebelahan, `RuangTukar.jsx`, paparan yang sama dengan ruang kerja biro; waktu yang belum tiba sahaja) selepas ditanya sama ada sudah
+merekodnya sendiri di pautan peribadi (tab Jadual → tekan hari sendiri → Tukar tugas → pilih rakan dan harinya, atau tekan hari rakan → "Tukar dengan …" → pilih hari sendiri → semua waktu atau waktu tertentu → dua hari bersebelahan, `RuangTukar.jsx`, paparan yang sama dengan ruang kerja biro; waktu yang belum tiba sahaja) selepas ditanya sama ada sudah
 berbincang; tiada kelulusan pihak kedua. Biro melihat dan boleh membatalkannya di tab Rekod. Bukan penggantian:
 rancangan turut bertukar, jadi kehadiran tidak terjejas. Jadual Asal dalam laporan kekal seperti semasa dikunci.
 Biro juga boleh merekodnya pada jadual, termasuk tukaran yang sudah berlaku. Jika biro tidak tahu siapa bertukar dengan siapa, salin
@@ -72,6 +72,10 @@ papan fizikal sebagai penggantian biasa: waktu yang dibalas dalam bulan yang sam
 "Ubah sehari" untuk beberapa waktu. Jadual tidak berubah sehingga Simpan, yang terus dikenakan pada versi terkini di pelayan (`ubahBulan`), supaya tanda
 "Saya ganti" yang dibuat serentak tidak ditimpa. "Undur" dalam jadual mini atau di kepala skrin membatalkan perubahan terakhir. Logik: `src/biro/ubahTugas.js`.
 Merancang bulan baharu kekal dengan cara pilih nama, kemudian tekan kotak (`PapanIsi.jsx`).
+
+**Muat turun jadual:** ikon di bawah jadual (atau di sudut atas jadual yang dibesarkan, semasa dirancang) → gambar atau PDF (`src/pages/pegawai/MuatJadual.jsx`). Di bawah jadual yang dibesarkan hanya ada sebaris nama untuk ditonjolkan (tiada pada telefon melintang).
+
+**Tonjolkan seorang:** tekan nama di bawah jadual (biro, pegawai dan Pengerusi); nama lain menjadi tulisan kelabu tanpa warna, termasuk apabila jadual dibesarkan. "Semua" atau nama yang sama = kembali. Muat turun sentiasa berwarna penuh.
 
 **Butiran hari pada jadual:** tekan satu hari pada jadual (biasa atau dibesarkan) untuk melihat siapa menggantikan siapa, cara ia diselesaikan dan tukar tugas hari itu.
 Biro turut melihat siapa yang merekodkannya (log) dan boleh mengubahnya di situ. Kod: `src/pages/pegawai/ButiranHari.jsx`, `ceritaHari` dalam `src/biro/pegawai.js`.

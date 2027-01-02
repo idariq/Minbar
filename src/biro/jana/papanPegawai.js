@@ -1,6 +1,6 @@
 // Papan imam dan bilal: satu gambar melintang (nisbah A4) yang meniru papan magnet di masjid.
 // Setiap nama ada ikon jawatannya, seperti magnet. Ahad–Sabtu, lima waktu, imam di kiri dan bilal di kanan. Waktu yang belum diisi dibiarkan kosong.
-import { NAMA_WAKTU, PERANAN, diganti, jadualAsal, kuota, semuaSlot } from "../pegawai.js"
+import { NAMA_WAKTU, PERANAN, diganti, jadualAsal, kuota, semuaSlot, yangDiganti } from "../pegawai.js"
 import { WARNA_PAPAN, ronaPegawai } from "../magnet.js"
 import { sekarangMalaysia, waktuTugas } from "../waktuSolat.js"
 import { timData } from "../timPegawai.js"
@@ -14,6 +14,10 @@ const { tinta: TINTA, garis: GARIS } = WARNA_PAPAN, BUCU = 12
 const L = 2400, T = 1697, TEPI = 40, HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const KEPALA = 122, BAR_HARI = 78, BAR_SATU = 52, // satu bahagian: tiada baris "Imam / Bilal"
   KAKI = 104, LAJUR_WAKTU = 150
+
+/** Tulisan pegawai lain apabila seorang ditonjolkan: kelabu yang masih mudah dibaca atas putih. */
+const LAIN = "#6b7280"
+const PUTUS = [11, 7] // bingkai pengganti
 
 const labelBulan = bulan => { const [t, b] = bulan.split("-"); return `${BLN[+b - 1]} ${t}` }
 
@@ -45,8 +49,8 @@ export function hariDi(bulan, x, y, hanya) {
 /** "Jadual Imam", "Jadual Bilal" atau "Jadual Imam dan Bilal". */
 const tajukPapan = hanya => `Jadual ${PERANAN.filter(([p]) => !hanya || p === hanya).map(([, l]) => l).join(" dan ")}`
 
-/** Lukis papan sebulan. `hanya` = "imam" atau "bilal" untuk satu bahagian sahaja (nama mendapat seluruh lebar hari). `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja; `waktuKini` = waktu yang sedang atau akan masuk hari itu, labelnya digelapkan pada baris minggu itu. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
-export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, hariIni, waktuKini, hanya, tajuk = tajukPapan(hanya) }) {
+/** Lukis papan sebulan. `hanya` = "imam" atau "bilal" untuk satu bahagian sahaja (nama mendapat seluruh lebar hari). `hariIni` (pilihan) = tarikh yang ditandakan, untuk paparan di skrin sahaja; `waktuKini` = waktu yang sedang atau akan masuk hari itu, labelnya digelapkan pada baris minggu itu. `fokus` = nama yang ditonjolkan: tugasnya (termasuk yang diganti orang) berwarna penuh, yang lain tulisan kelabu tanpa magnet. `asal` = Jadual Asal sebelum sebarang penggantian; `tajuk` = perkataan sebelum nama bulan. */
+export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit Setongkat", draf = false, asal = false, hariIni, waktuKini, hanya, fokus, tajuk = tajukPapan(hanya) }) {
   const data = asal ? jadualAsal(semasa) : semasa
   const [logo] = await Promise.all([muatImej("/logo-masjid.jpg"), pastikanFon()])
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), tulis = penulis(ctx)
@@ -58,12 +62,12 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
   const cari = new Map(semuaSlot(data).map(s => [`${s.tarikh} ${s.waktu}`, s]))
   const kotak = (x, y, l, t, warna, garis, tebal = 2, j = BUCU) => { ctx.beginPath(); ctx.roundRect(x, y, l, t, j); ctx.fillStyle = warna; ctx.fill(); if (garis) { ctx.strokeStyle = garis; ctx.lineWidth = tebal; ctx.stroke() } }
   // Nama dikecilkan hingga muat sebaris; nama yang masih panjang dipotong dengan "…"
-  const nama = (teks, cx, cy, had, warna) => {
+  const nama = (teks, cx, cy, had, warna, tebal = 700) => {
     let s = saizNama, t = teks
-    const lebar = () => { ctx.font = `700 ${s}px ${FON}`; return ctx.measureText(t).width }
+    const lebar = () => { ctx.font = `${tebal} ${s}px ${FON}`; return ctx.measureText(t).width }
     while (s > 22 && lebar() > had) s--
     while (t.length > 2 && lebar() > had) t = `${t.replace(/…$/, "").slice(0, -1)}…`
-    tulis(t, cx, cy + s * 0.36, 700, s, warna, "center")
+    tulis(t, cx, cy + s * 0.36, tebal, s, warna, "center")
   }
 
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, L, T)
@@ -103,11 +107,14 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
           const px = x + 6 + k * (lajur / 2 - 3), n = s?.[p], sama = n && draf && s.imam === s.bilal, ganti = n && diganti(s, p)
           if (!n) { ctx.setLineDash([6, 6]); kotak(px, py, pl, petak - 6, "#ffffff", "#b6bcc6"); ctx.setLineDash([]); return }
           if (sama) tindih.push([px, py, pl])
-          const { background, color } = rona(n, p)
-          kotak(px, py, pl, petak - 6, background, ganti && WARNA_PAPAN.ganti, 6)
-          const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0
+          const { background, color } = rona(n, p), lain = !!fokus && n !== fokus && yangDiganti(s, p) !== fokus
+          const jenis = jenisIkon(tim, n, p), ruang = jenis ? 33 : 0, tulisNama = (warna, tebal) => nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12, warna, tebal)
+          if (lain) return tulisNama(LAIN, 500)
+          if (ganti) ctx.setLineDash(PUTUS) // pengganti: bingkai putus-putus sewarna
+          kotak(px, py, pl, petak - 6, background, ganti && color, 4)
+          ctx.setLineDash([])
           if (jenis) lukisIkon(ctx, jenis, px + (satu ? 14 : 3), py + (petak - 6 - ikon) / 2, ikon, color)
-          nama(n, px + ruang + (pl - ruang) / 2, py + (petak - 6) / 2, pl - ruang - 12, color)
+          tulisNama(color, fokus ? 800 : 700)
         })
       })
     })
@@ -133,7 +140,7 @@ export async function lukisPapan({ bulan, data: semasa, masjid = "Masjid Parit S
     x += 26
   }
   const nota = tindih.length ? ["Nama imam dan bilal sama", MERAH] : semuaSlot(data).some(s => peranan.some(([p]) => diganti(s, p))) ? ["Pengganti", TINTA] : null
-  if (nota) { tulis(nota[0], L - TEPI, ky + 35, 700, 28, nota[1], "right"); const lb = ctx.measureText(nota[0]).width; kotak(L - TEPI - lb - 66, ky + 6, 50, 38, "#fff", nota[1], 6) }
+  if (nota) { tulis(nota[0], L - TEPI, ky + 35, 700, 28, nota[1], "right"); const lb = ctx.measureText(nota[0]).width; if (!tindih.length) ctx.setLineDash(PUTUS); kotak(L - TEPI - lb - 66, ky + 6, 50, 38, tindih.length ? "#fff" : WARNA_PAPAN.hari, nota[1], tindih.length ? 6 : 4); ctx.setLineDash([]) }
 
   return canvas
 }
@@ -146,10 +153,10 @@ export async function janaPapanPegawai(butiran) {
     nisbah: L / T, lekat: { kiri: (u.kiri + 1) / L, atas: u.kepala / T, bawah: 1 - (u.bawah + 1) / T } }
 }
 
-/** Papan yang dibesarkan: `paparan` = gambar bertanda hari ini untuk skrin, dibuka pada hari itu (`tengah` = pecahan lebar). Gambar yang dimuat turun atau dikongsi kekal tanpa tanda, kerana ia dilihat pada hari lain. */
-export async function janaPapanBesar({ hariIni, ...butiran }) {
-  const bersih = await janaPapanPegawai(butiran), letak = letakHari(butiran.bulan, hariIni, butiran.hanya)
-  return letak ? { ...bersih, paparan: (await lukisPapan({ ...butiran, hariIni, waktuKini: waktuTugas(sekarangMalaysia()) })).toDataURL("image/png"), tengah: letak.x / L } : bersih
+/** Papan yang dibesarkan untuk dilihat: bertanda hari ini dan dibuka pada hari itu (`tengah` = pecahan lebar). */
+export async function janaPapanBesar(butiran) {
+  const letak = letakHari(butiran.bulan, butiran.hariIni, butiran.hanya)
+  return { ...(await janaPapanPegawai({ ...butiran, waktuKini: waktuTugas(sekarangMalaysia()) })), tengah: letak ? letak.x / L : undefined }
 }
 
 /** Papan yang sama sebagai PDF A4 melintang satu helai. `dijana` = ayat tarikh dan masa di bawah papan, supaya salinan lama mudah dikenali. */
@@ -159,5 +166,5 @@ export async function janaPdfPapan(butiran, dijana) {
   pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", x, 5, lebar, lebar * T / L)
   pdf.setFontSize(10); pdf.setTextColor(74, 85, 104)
   pdf.text(dijana, 297 - x - lebar * TEPI / L, 206, { align: "right" })
-  return new File([pdf.output("blob")], `${tajukPapan(butiran.hanya)} ${labelBulan(butiran.bulan)}${butiran.data.awal ? " (belum dikunci)" : ""}.pdf`, { type: "application/pdf" })
+  return new File([pdf.output("blob")], `${tajukPapan(butiran.hanya)} ${labelBulan(butiran.bulan)}${butiran.data.awal || butiran.draf ? " (belum dikunci)" : ""}.pdf`, { type: "application/pdf" })
 }

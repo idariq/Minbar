@@ -21,18 +21,18 @@ const bolehKongsi = () => !!navigator.canShare?.({ files: [new File(["x"], "x.pn
  *  `onTekan(x, y)` = gambar melintang ditekan pada pecahan lebar dan tinggi itu; `children` = tetingkap di atas pratonton ini.
  *  `poster.paparan` = gambar untuk skrin sahaja (cth. bertanda hari ini), dibuka pada `poster.tengah` (pecahan lebar); yang dimuat turun dan dikongsi tetap `dataUrl`.
  *  Tanpa `atas` dan `poster.bulan`, ia bermula dari tepi atas skrin dan butang Tutup terapung di sudut kanannya; `poster.potongKaki` = pecahan bawah gambar yang tidak dipaparkan.
- *  `kongsi` = butang kongsi sendiri (cth. PDF) menggantikan "Kongsi"; muat turun gambar ditulis "Gambar" supaya keduanya jelas.
+ *  `tanpaButang` = tiada muat turun dan kongsi di bawah, supaya gambar memenuhi skrin; `sudut` = { ikon, label, klik }: butang kecil di sebelah Tutup.
  *  (muat turun sahaja jika peranti tidak menyokongnya); kad dihantar terus kepada penceramah melalui WhatsApp.
  *  `poster.tanpaNombor` = jika nombornya tiada, WhatsApp meminta pengguna memilih kenalan (imam jemputan biasanya tiada dalam Rujukan). */
-export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, onLeret, onTekan, sibuk, children }) {
+export default function PratontonPoster({ poster, onTutup, atas, bawah, onLeret, onTekan, sibuk, tanpaButang, sudut, children }) {
   const { C } = useTheme()
   const { notis } = useUi()
   const sentuh = useRef(null), tatal = useRef(null)
-  const tengah = poster?.tengah
+  const tengah = poster?.tengah, kiri = poster?.lekat?.kiri
   useEffect(() => {
     const el = tatal.current
-    if (el && tengah) el.scrollLeft = (tengah - poster.lekat.kiri / 2) * el.scrollWidth - el.clientWidth / 2
-  }, [tengah, poster])
+    if (el && tengah) el.scrollLeft = (tengah - kiri / 2) * el.scrollWidth - el.clientWidth / 2
+  }, [tengah, kiri]) // tidak dialihkan apabila gambar yang sama dilukis semula
   // PDF dilepaskan daripada ingatan seminit selepas ditutup, supaya muat turun sempat selesai
   const urlPdf = poster?.pdf?.url
   useEffect(() => (urlPdf ? () => setTimeout(() => URL.revokeObjectURL(urlPdf), 60000) : undefined), [urlPdf])
@@ -70,6 +70,7 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
       <LatarLangit />
       <div style={{ ...(penuh ? { position: "absolute", top: 0, right: 0, zIndex: 1 } : { position: "relative" }), display: "flex", justifyContent: atas || poster.bulan ? "space-between" : "flex-end", alignItems: "center", padding: penuh ? "4px 6px" : poster.lebar ? "2px 8px 2px 20px" : `8px 12px ${atas || poster.bulan ? 10 : 4}px 20px`, flexShrink: 0 }}>
         {atas || (poster.bulan && <p style={{ margin: 0, padding: "7px 18px", borderRadius: 25, background: "rgba(8,18,32,0.72)", fontSize: 22, lineHeight: 1.3, fontWeight: "800", letterSpacing: "-0.02em" }}>{poster.bulan}</p>)}
+        {sudut && <button type="button" aria-label={sudut.label} onClick={sudut.klik} style={{ width: 44, height: 44, marginRight: 6, borderRadius: "50%", border: "none", background: "rgba(8,18,32,0.82)", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><sudut.ikon size={22} aria-hidden="true" /></button>}
         <button type="button" aria-label="Tutup" onClick={onTutup} style={{ width: penuh ? 44 : 48, height: penuh ? 44 : 48, borderRadius: "50%", border: "none", background: penuh ? "rgba(8,18,32,0.82)" : "none", color: "white", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={26} aria-hidden="true" /></button>
       </div>
       {poster.lebar ? (
@@ -88,12 +89,12 @@ export default function PratontonPoster({ poster, onTutup, atas, bawah, kongsi, 
           : <img src={poster.dataUrl} alt={poster.filename} style={{ opacity: sibuk ? 0.55 : 1, transition: "opacity .15s", maxWidth: "100%", maxHeight: "100%", objectFit: "contain", boxSizing: "border-box", border: "4px solid white", borderRadius: 16, boxShadow: "0 8px 22px rgba(0,0,0,0.4)", display: "block" }} />}
       </div>}
       {bawah}
-      <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: `${poster.lebar ? 10 : 14}px 20px calc(${poster.lebar ? 10 : 16}px + env(safe-area-inset-bottom))`, flexShrink: 0 }}>
-        {muat(poster.dataUrl, poster.filename, kongsi || urlPdf ? "Gambar" : "Muat turun", urlPdf && "Simpan gambar")}
+      {tanpaButang ? <div style={{ flexShrink: 0, height: "env(safe-area-inset-bottom)" }} /> : <div style={{ position: "relative", width: "100%", maxWidth: 600, margin: "0 auto", display: "flex", gap: 10, padding: `${poster.lebar ? 10 : 14}px 20px calc(${poster.lebar ? 10 : 16}px + env(safe-area-inset-bottom))`, flexShrink: 0 }}>
+        {muat(poster.dataUrl, poster.filename, urlPdf ? "Gambar" : "Muat turun", urlPdf && "Simpan gambar")}
         {urlPdf && muat(urlPdf, poster.pdf.namaFail, "PDF", "Simpan PDF")}
         {poster.isKad && <button type="button" onClick={hantarKad} style={{ ...butang, background: C.hijauPadat, color: "white" }}><MessageCircle size={20} aria-hidden="true" /> WhatsApp</button>}
-        {kongsi || !poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} disabled={!poster.dataUrl || sibuk} style={{ ...butang, opacity: poster.dataUrl ? 1 : 0.6, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
-      </div>
+        {!poster.isKad && bolehKongsi() && <button type="button" onClick={kongsiPoster} disabled={!poster.dataUrl || sibuk} style={{ ...butang, opacity: poster.dataUrl ? 1 : 0.6, background: C.hijauPadat, color: "white" }}><Share2 size={20} aria-hidden="true" /> Kongsi</button>}
+      </div>}
       {children}
     </div>
   )

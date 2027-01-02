@@ -35,8 +35,7 @@ import PosterPortal from "./PosterPortal.jsx"
 import NotaAwal from "./NotaAwal.jsx"
 import BarisTugas from "./BarisTugas.jsx"
 import { BarisSeterusnya } from "./HelaianHari.jsx"
-import { Papan } from "./PortalSaya.jsx"
-import SayaGanti from "./SayaGanti.jsx"
+import JadualPortal from "./JadualPortal.jsx"
 import { useAlatPoster } from "./useAlatPoster.js"
 import { useBulanPortal } from "./useBulanPortal.js"
 import { useJadualSaya } from "./useJadualSaya.js"
@@ -112,9 +111,9 @@ function Pegawai({ nama, jadual, lihat, setLihat, menjana, onLaporan }) {
   return <>
     <PilihBulan senarai={senarai} nilai={id} onUbah={setId} />
     <TabBaris label="Paparan pegawai" aktif={lihat} onTukar={setLihat} style={{ margin: lihat === "papan" ? "12px 0 10px" : "12px 0 16px" }}
-      tab={[{ kunci: "papan", label: "Jadual penuh" }, { kunci: "ganti", label: "Ganti" }, { kunci: "rekod", label: "Kehadiran" }]} />
+      tab={[{ kunci: "papan", label: "Jadual" }, { kunci: "rekod", label: "Kehadiran" }]} />
     {lihat === "papan" && <NotaAwal data={bulan?.data} />}
-    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <Papan bulan={bulan} hariIni={kini.iso} nama={nama} /> : lihat === "ganti" ? <SayaGanti nama={nama} isi={isi} onTanda={tanda} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} kini={kini} menjana={menjana} onLaporan={() => onLaporan(bulan)} />}
+    {!bulan ? <SkeSenarai /> : lihat === "papan" ? <JadualPortal bulan={bulan} hariIni={kini.iso} nama={nama} ganti={{ isi, onTanda: tanda }} /> : bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada kehadiran" petunjuk="Kehadiran direkod selepas Biro Pendidikan mengunci jadual ini." /> : <RekodPegawai data={bulan.data} kini={kini} menjana={menjana} onLaporan={() => onLaporan(bulan)} />}
   </>
 }
 
@@ -133,7 +132,7 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
     finally { setMenjana(false) }
   }
   const onPoster = alat ? setPoster : undefined
-  const [tab, setTab] = useState("hari"), [lihat, setLihat] = useState("papan") // Pegawai: "papan" | "ganti" | "rekod"
+  const [tab, setTab] = useState("hari"), [lihat, setLihat] = useState("papan") // Pegawai: "papan" | "rekod"
   const papan = tab === "pegawai" && lihat === "papan"
   const tukar = t => { keAtasHalaman(); setTab(t) }
   const sebelah = arah => TAB[TAB.findIndex(t => t.kunci === tab) + arah]

@@ -93,8 +93,13 @@ input, select, button {
 
 /* Papan imam dan bilal: skrin lebar guna lebar penuh; kotak lebih rendah jika ada tetikus */
 #root:has(.papan-lebar, .papan-lihat) { max-width: 1320px; }
-/* Petunjuk warna papan: pada ruang sempit, bilangan waktu disorok supaya kekal dua baris (bilangan masih ada dalam papan penuh). */
-@container (max-width: 304px) { .papan-kira { display: none; } }
+/* Petunjuk warna papan: pada ruang sempit, imam dan bilal sebaris penuh setiap satu dan dua butang di tepinya bertindan. */
+.papan-butang { flex-direction: column; }
+.papan-baris { width: 100%; }
+@container (min-width: 700px) { .papan-butang { flex-direction: row; } .papan-baris { width: auto; } }
+/* Baris nama di bawah jadual yang dibesarkan: telefon melintang memerlukan semua ruang untuk jadual. */
+.papan-nama { display: flex; }
+@media (orientation: landscape) and (max-height: 500px) { .papan-nama { display: none; } }
 .papan-lebar .kotak-papan { height: 44px; }
 .papan-lebar .ikon-kotak { width: 17px; height: 17px; }
 @media (max-width: 1099px) { .papan-lebar .ikon-kotak { display: none; } }
