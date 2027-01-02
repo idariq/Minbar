@@ -129,6 +129,7 @@ Nama asal dan peraturannya: `src/biro/timPegawai.js`. Setiap bulan menyimpan sal
 
 Akaun Supabase, Vercel dan GitHub kekal dengan penjaga sistem. Penjaga mencipta log masuk baharu (Authentication → Add user), biro baharu menukar kata laluannya
 dalam **Tetapan → Tukar kata laluan** (peranti lain dilog keluar), kemudian penjaga memadam log masuk biro lama.
+Kerja hariannya ada dalam **Tetapan → Panduan biro** (PDF; kandungan `src/biro/panduan.js`). Kemas kini panduan itu apabila nama butang atau aliran kerja berubah.
 
 ## Salinan data
 

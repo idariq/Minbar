@@ -1,8 +1,11 @@
 import { useState } from "react"
-import { ChevronRight, Download, KeyRound, Users2, LogOut } from "lucide-react"
+import { BookOpen, ChevronRight, Download, KeyRound, Users2, LogOut } from "lucide-react"
 import { TETAPAN_KULIAH } from "../constants/tetapanKuliah.js"
 import { useKembaliSistem } from "../hooks/useKembaliSistem.js"
 import { Kumpulan, PetakIkon } from "../components/ui/Kumpulan.jsx"
+import { useUi } from "../context/UiContext.jsx"
+import { sediaPanduan } from "../biro/jana/panduanPdf.js"
+import PratontonPdf from "../components/PratontonPdf.jsx"
 import { useTheme } from "../context/ThemeContext.jsx"
 import BarTajuk from "../components/layout/BarTajuk.jsx"
 import Helaian from "../components/ui/Helaian.jsx"
@@ -30,10 +33,17 @@ export function PautanSkrin({ onPulang }) {
   )
 }
 
-/** Tetapan: kuliah (templat, musim, penceramah), pegawai dan AJK, salinan data, tukar kata laluan, log keluar (sahkan kata laluan) dan mod paparan. */
+/** Tetapan: kuliah (templat, musim, penceramah), pegawai dan AJK, panduan, salinan data, tukar kata laluan, log keluar (sahkan kata laluan) dan mod paparan. */
 export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
   const { C } = useTheme()
   const [dialog, setDialog] = useState(false), [salin, setSalin] = useState(false), [tukarKata, setTukarKata] = useState(false)
+  const { notis } = useUi()
+  const [panduan, setPanduan] = useState(null), [menjana, setMenjana] = useState(false)
+  async function bukaPanduan() {
+    if (menjana) return
+    setMenjana(true)
+    try { setPanduan(await sediaPanduan()) } catch (e) { console.error("Panduan gagal:", e); notis("Panduan tidak dapat dibuka. Semak sambungan internet, kemudian cuba lagi.") } finally { setMenjana(false) }
+  }
   const h2 = { fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt, margin: "26px 0 8px" }
   const baris = (Ikon, nama, huraian, klik, rona) => (
     <button key={nama} type="button" onClick={klik} style={{ width: "100%", minHeight: 68, display: "flex", alignItems: "center", gap: 14, padding: "10px 0", border: "none", borderTop: `1px solid ${C.border}`, background: "none", color: C.txt, fontFamily: "inherit", textAlign: "left", cursor: "pointer" }}>
@@ -57,8 +67,9 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       {baris(Users2, "Pegawai dan AJK", "Nama, pautan dan pertukaran orang", () => onBuka("pautan"), "ungu")}
       </Kumpulan>
 
-      <h2 style={h2}>Data</h2>
+      <h2 style={h2}>Panduan dan data</h2>
       <Kumpulan>
+      {baris(BookOpen, "Panduan biro", menjana ? "Sedang disediakan…" : "Kerja harian, bulanan dan pertukaran orang", bukaPanduan)}
       {baris(Download, "Muat turun semua data", labelSalinan(salinanTerakhir()), () => setSalin(true), "hijau")}
       </Kumpulan>
 
@@ -68,6 +79,7 @@ export default function Tetapan({ onPulang, onBuka, onLogKeluar }) {
       {baris(LogOut, "Log keluar", "Perlu kata laluan", () => setDialog(true), "merah")}
       </Kumpulan>
 
+      {panduan && <PratontonPdf dok={panduan} tajuk="Panduan biro" onTutup={() => setPanduan(null)} />}
       {tukarKata && <TukarKataLaluan onTutup={() => setTukarKata(false)} />}
       {salin && <SalinanData onTutup={() => setSalin(false)} />}
       {dialog && (
