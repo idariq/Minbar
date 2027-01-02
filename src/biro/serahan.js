@@ -6,7 +6,8 @@ import { formatTarikh, tarikhKeISO } from "./tarikh.js"
  * Serahan wang bendahari: jumlah dikira daripada jadual (slot mula → tarikh hingga) + wang sendiri yang belum diganti.
  * Serahan boleh merentas ke bulan seterusnya: ia direkod sekali dalam bulan yang dibuka, dan lebihannya masuk ke bulan
  * seterusnya sebagai baki bawaan (segerakBakiLalu).
- * Rekodnya ialah satu terimaan biasa dalam lejar dengan medan tambahan { mula, hingga (ISO), disahkan (masa ISO) }.
+ * Rekodnya ialah satu terimaan biasa dalam lejar dengan medan tambahan { mula, hingga (ISO), disahkan (masa ISO),
+ * liputi: { [slotId]: RM } = kos setiap kuliah yang sudah diambil kira ketika itu, supaya program yang ditambah kemudian dikesan }.
  */
 
 /** Slot yang boleh dimulakan dengan serahan. */
@@ -62,6 +63,66 @@ export function kiraSerahan(data, bulan, mulaId, hingga, { hadapan, lalu = [] } 
     dalam, hari, kos, ganti: luar.tuntutanAkhir, jumlah: kos + luar.tuntutanAkhir, bakiBebas: Math.max(0, luar.bakiAkhir - menunggu),
     bertindih: i < 0 ? null : [...lalu, ...(data.terimaan || [])].find(t => t.mula && t.hingga && t.mula <= senarai[i].iso && t.hingga >= senarai[i].iso) || null,
   }
+}
+
+/**
+ * Kuliah dalam hari yang sudah diliputi serahan terdahulu tetapi wangnya belum diterima (program ditambah atau saguhati dinaikkan kemudian).
+ * Hasil: { item: [{ slot?, iso, kos, slots }], kos, kurang, ganti }. `kos` item = bahagian yang belum diterima; `slots` = kuliah yang
+ * ditanda diliputi apabila ia diterima; item tanpa `slot` = tambahan yang tidak diketahui kuliahnya (serahan lama tanpa `liputi`).
+ * `ganti` = wang sendiri selain untuk item itu. Kosong jika duit di tangan sudah mencukupi.
+ */
+export function belumDiterima(data, bulan, { hadapan, lalu = [] } = {}) {
+  const ini = data.terimaan || [], semua = [...lalu, ...ini].filter(t => t.mula && t.hingga)
+  const kosong = { item: [], kos: 0, kurang: 0, ganti: 0 }
+  if (!semua.length) return kosong
+  const l = kiraLejar(data, bulan), hujung = semua.map(t => t.hingga).sort().at(-1)
+  const senarai = slotSerahan(data, bulan), depan = hadapan ? slotSerahan(hadapan.data, hadapan.bulan) : []
+  const jumlahKos = s => s.reduce((a, x) => a + x.kos, 0)
+  // Kuliah bulan hadapan belum dibayar daripada lejar bulan ini, walaupun sudah ditanda di sana
+  const kurang = jumlahKos([...senarai.filter(x => !x.slot.sebenar), ...depan].filter(x => x.iso <= hujung)) + l.tuntutanAkhir - l.bakiAkhir
+  if (kurang <= 0) return kosong
+
+  const dalam = (x, t) => t.mula <= x.iso && x.iso <= t.hingga
+  const tahu = x => Math.max(-1, ...semua.map(t => t.liputi?.[x.slot.id] ?? -1))
+  const item = []
+  for (const x of senarai) {
+    const t = tahu(x)
+    if (t >= 0 ? x.kos > t : semua.some(s => s.liputi && dalam(x, s)) && !semua.some(s => !s.liputi && dalam(x, s))) item.push({ ...x, kos: x.kos - Math.max(0, t), slots: [x] })
+  }
+  // Serahan lama tiada `liputi`: bandingkan wang yang diterima dengan kos jadual pada hari yang sama
+  const lama = ini.filter(t => !t.liputi), julat = lama.filter(t => t.mula && t.hingga)
+  const kumpulan = senarai.filter(x => tahu(x) < 0 && julat.some(t => dalam(x, t)) && !lalu.some(t => !t.liputi && t.mula && t.hingga && dalam(x, t)))
+  let beza = Math.min(kurang, jumlahKos(kumpulan) - lama.reduce((a, t) => a + (Number(t.jumlah) || 0) - (l.perTerima[t.id]?.ganti || 0), 0))
+  const program = []
+  for (const x of kumpulan) if (x.slot.programRasmi && x.kos <= beza) { program.push(x.slot.id); item.push({ ...x, slots: [x] }); beza -= x.kos }
+  const baki = kumpulan.filter(x => !program.includes(x.slot.id))
+  if (beza > 0 && baki.length) item.push({ iso: baki[0].iso, hingga: baki.at(-1).iso, kos: beza, slots: baki })
+  item.sort((a, b) => a.iso.localeCompare(b.iso))
+  const kos = jumlahKos(item)
+  return { item, kos, kurang, ganti: Math.max(0, Math.min(l.tuntutanAkhir, kurang - kos)) }
+}
+
+/**
+ * `liputi` untuk rekod serahan baharu. `dalam` = kuliah dalam julat yang diterima; `senarai` = semua kuliah; `mula` = hari mula;
+ * `item` = tambahan yang diterima sekali; `tinggal` = tambahan yang tidak dipilih; `ganti` = wang sendiri yang diganti; `sisa` = tambahan yang masih kurang.
+ */
+export function liputiSerahan({ dalam, senarai, mula, item = [], tinggal = [], ganti = 0, sisa = 0 }) {
+  const hasil = {}, tunda = new Set(tinggal.flatMap(x => x.slots.map(s => s.slot.id)))
+  // Kuliah lebih awal pada hari mula sengaja tidak dimasukkan: jangan dikesan sebagai tambahan kemudian
+  const pertama = dalam[0]?.slot.id
+  for (const x of senarai) { if (x.slot.id === pertama) break; if (x.iso === mula && !tunda.has(x.slot.id)) hasil[x.slot.id] = x.kos }
+  for (const x of dalam) hasil[x.slot.id] = x.kos
+  for (const x of [...item].reverse()) {
+    const kurang = Math.min(sisa, x.kos); sisa -= kurang
+    if (x.slot) hasil[x.slot.id] = x.slots[0].kos - kurang
+    else if (!kurang) for (const s of x.slots) hasil[s.slot.id] = s.kos
+  }
+  // Wang sendiri yang diganti turut menyelesaikan tambahan yang sudah dibayar, walaupun tambahan itu tidak dipilih
+  for (const x of tinggal) if (x.slot?.sebenar && !(x.slot.id in hasil)) {
+    const ada = Math.min(ganti, x.kos); ganti -= ada
+    if (ada) hasil[x.slot.id] = x.slots[0].kos - x.kos + ada
+  }
+  return hasil
 }
 
 /** Jumlah yang ditaip sendiri cukup hingga kuliah mana (selepas menolak ganti)? null = tidak cukup untuk satu kuliah pun. */
