@@ -39,17 +39,17 @@ function PetunjukWarna({ data, hanya, hujung, onBesarkan, sibuk }) {
       {hujung !== 0 && <span>Leret sekali lagi untuk tukar tab</span>}
       {hujung > 0 && <ChevronRight size={24} aria-hidden="true" style={{ flexShrink: 0 }} />}
     </div>
-    <button type="button" aria-label="Besarkan papan untuk dikongsi" aria-busy={sibuk || undefined} disabled={sibuk} onClick={onBesarkan} style={{ flexShrink: 0, width: 44, height: 44, padding: 0, border: "none", borderRadius: 14, background: C.navy, color: "white", display: "grid", placeItems: "center", cursor: "pointer", opacity: sibuk ? 0.6 : 1 }}><Maximize2 size={21} aria-hidden="true" /></button>
+    <button type="button" aria-label="Besarkan jadual untuk dikongsi" aria-busy={sibuk || undefined} disabled={sibuk} onClick={onBesarkan} style={{ flexShrink: 0, width: 44, height: 44, padding: 0, border: "none", borderRadius: 14, background: C.navy, color: "white", display: "grid", placeItems: "center", cursor: "pointer", opacity: sibuk ? 0.6 : 1 }}><Maximize2 size={21} aria-hidden="true" /></button>
     </div>
   )
 }
 
 /** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret menggerakkan papan; di hujung papan, petunjuk "Leret sekali lagi" muncul sebentar dan leret berikutnya menukar tab. `onBesarkan` = buka papan penuh (muat turun dan kongsi) melalui butang di sebelah petunjuk warna, bukan dengan menekan papan. Tekan satu hari = butirannya (ButiranHari; `nama` dan `onUbah` dihantar kepadanya).
- *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). Mengisi baki tinggi induknya (lajur flex). `sempit` = kekal selebar telefon pada skrin lebar (pautan peribadi). */
-export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, nama, onUbah, onBesarkan, sibuk }) {
+ *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). Mengisi baki tinggi induknya (lajur flex). `mula` = tarikh yang terus dibuka. `sempit` = kekal selebar telefon pada skrin lebar (pautan peribadi). */
+export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, nama, ubah, mula = null, onBesarkan, sibuk }) {
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
-  const [hari, setHari] = useState(null) // tarikh yang butirannya dibuka
+  const [hari, setHari] = useState(mula) // tarikh yang butirannya dibuka
   const [hujung, setHujung] = useState(0) // 1 | -1 = petunjuk menukar tab sedang kelihatan di sebelah itu
   const waktuKini = waktuTugas(useKini()) // papan dilukis semula apabila waktu bertukar
   const dibukaPada = useRef("") // supaya lukisan semula tidak mengalihkan papan yang sedang dilihat
@@ -80,7 +80,7 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, nama, 
     return () => { clearTimeout(masa); el.removeEventListener("leret-hujung", tunjuk) }
   }, [url])
 
-  if (!url) return <p role={hasil?.gagal ? "alert" : "status"} style={{ flex: 1, margin: 0, padding: "40px 28px", textAlign: "center", fontSize: 16, lineHeight: 1.5, color: C.txtMuted }}>{hasil?.gagal ? "Papan tidak dapat dipaparkan. Semak sambungan internet, kemudian buka semula." : "Menyediakan papan…"}</p>
+  if (!url) return <p role={hasil?.gagal ? "alert" : "status"} style={{ flex: 1, margin: 0, padding: "40px 28px", textAlign: "center", fontSize: 16, lineHeight: 1.5, color: C.txtMuted }}>{hasil?.gagal ? "Jadual tidak dapat dipaparkan. Semak sambungan internet, kemudian buka semula." : "Menyediakan jadual…"}</p>
   const keping = (x, y, l, t) => ({ position: "absolute", left: x * SKALA, top: (y - U.kepala) * SKALA, width: l * SKALA, height: t * SKALA, overflow: "hidden", background: "white" })
   const gambar = (x, y) => ({ position: "absolute", left: -x * SKALA, top: -y * SKALA, height: tinggi, maxWidth: "none", display: "block" })
   const { L, kiri, kepala, atas, bawah } = U, tamat = bawah + 12 // kaki gambar digantikan oleh PetunjukWarna
@@ -93,7 +93,7 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, nama, 
     <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", padding: "2px 0 0 2px", background: "white", borderTop: `1px solid ${C.border}` }}>
       {/* Tepi putih nipis menutup baki satu piksel apabila kedudukan tatal bukan nombor bulat */}
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none", borderTop: "4px solid white", borderLeft: "4px solid white" }} />
-      <div ref={bekas} data-leret-hujung={hujung || ""} className={sempit ? undefined : "papan-lihat"} role="region" aria-label="Papan sebulan. Tekan satu hari untuk butirannya" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") setHari(hariIni.startsWith(bulan) ? hariIni : `${bulan}-01`) }} style={{ flex: 1, minWidth: 0, overflow: "auto", overscrollBehavior: "contain", background: "white" }}>
+      <div ref={bekas} data-leret-hujung={hujung || ""} className={sempit ? undefined : "papan-lihat"} role="region" aria-label="Jadual sebulan. Tekan satu hari untuk butirannya" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") setHari(hariIni.startsWith(bulan) ? hariIni : `${bulan}-01`) }} style={{ flex: 1, minWidth: 0, overflow: "auto", overscrollBehavior: "contain", background: "white" }}>
         <div onClick={tekan} style={{ cursor: "pointer", position: "relative", width: L * SKALA, height: (tamat - kepala) * SKALA, margin: "0 auto" }}>
           {/* Salinan lajur waktu dan baris hari yang melekat pada tepi */}
           <div aria-hidden="true" style={{ position: "sticky", top: 0, height: 0, zIndex: 2, pointerEvents: "none" }}>
@@ -104,12 +104,12 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, nama, 
             <div style={keping(0, atas, kiri, bawah - atas)}><img src={url} alt="" style={gambar(0, atas)} /></div>
           </div>
           <div style={keping(0, kepala, L, tamat - kepala)}>
-            <img src={url} alt={`Papan ${hanya || "imam dan bilal"} sebulan`} style={gambar(0, kepala)} />
+            <img src={url} alt={`Jadual ${hanya || "imam dan bilal"} sebulan`} style={gambar(0, kepala)} />
           </div>
         </div>
       </div>
     </div>
     <PetunjukWarna data={data} hanya={hanya} hujung={hujung} onBesarkan={onBesarkan} sibuk={sibuk} />
-    {hari && <ButiranHari tarikh={hari} data={data} nama={nama} onUbah={onUbah} onTutup={() => setHari(null)} />}
+    {hari && <ButiranHari tarikh={hari} data={data} nama={nama} ubah={ubah} onTutup={() => setHari(null)} />}
   </>
 }

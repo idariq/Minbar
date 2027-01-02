@@ -1,4 +1,4 @@
-// Perubahan pada jadual yang sudah dikunci, direkod oleh biro di tab Ubah. Setiap fungsi mengubah `data` terus dan memulangkan `false`
+// Perubahan pada jadual yang sudah dikunci, direkod oleh biro pada papan. Setiap fungsi mengubah `data` terus dan memulangkan `false`
 // (tanpa mengubah apa-apa) jika jadual terkini sudah berbeza daripada yang dilihat oleh pengguna, jadi ia selamat diulang pada versi terbaru.
 import { NAMA_WAKTU, patutGanti, semuaSlot } from "./pegawai.js"
 

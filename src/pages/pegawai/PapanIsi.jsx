@@ -18,7 +18,7 @@ const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const SINGKAT = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
 const labelPeranan = Object.fromEntries(PERANAN)
 
-/** Papan untuk merancang (sebelum dikunci; selepas itu PapanUbah): pilih satu nama, kemudian tekan kotak (satu waktu) atau tarikh (lima waktu).
+/** Papan untuk merancang (sebelum dikunci; selepas itu ButiranHari): pilih satu nama, kemudian tekan kotak (satu waktu) atau tarikh (lima waktu).
  *  Skrin lebar: sebulan penuh, imam dan bilal bersebelahan. Telefon: seminggu, satu peranan pada satu masa; leret ke atas/bawah untuk minggu lain.
  *  Tekan sekali lagi dengan nama yang sama = kosongkan. `onIsi([{ id, nama }], peranan)`.
  *  Di telefon seminggu muat tanpa menatal: tinggi kotak ikut ruang yang ada. `children` di bawah kotak.
@@ -100,7 +100,7 @@ export default function PapanIsi({ data, mingguKe, onMinggu, hariIni, onIsi, onU
   )
 
   if (lintang) return (
-    <div data-tiada-leret role="region" aria-label="Isi papan melintang" style={{ position: "fixed", inset: 0, zIndex: 150, background: C.bg, color: C.txt, display: "flex", flexDirection: "column", padding: "env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)" }}>
+    <div data-tiada-leret role="region" aria-label="Isi jadual melintang" style={{ position: "fixed", inset: 0, zIndex: 150, background: C.bg, color: C.txt, display: "flex", flexDirection: "column", padding: "env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)" }}>
       {perluPusing ? (
         <div role="status" style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 28, textAlign: "center" }}>
           <span aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 14, color: C.navyTxt }}><Smartphone size={52} /><RotateCw size={30} /><Smartphone size={52} style={{ transform: "rotate(90deg)" }} /></span>

@@ -131,7 +131,7 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
   const notaGanti = !pilih?.ganti ? "" : !digantikan ? `Batalkan juga pautan ${pilih.ganti}, di bawah senarai.` : digantikan.hingga ? `${pilih.ganti} masih bertugas hingga ${labelDariBulan(digantikan.hingga)}. Batalkan pautannya selepas itu.` : ""
   // Yang sudah ada pengganti tidak perlu butang ini; batalkan pertukarannya dahulu jika tersilap
   const butangTukar = (pilih?.bendahari ? a : orang && !orang.hingga) && <Butang varian="sekunder" ikon={Users2} disabled={sibuk} onClick={() => setTukar(true)}>{pilih.bendahari ? "Bendahari bertukar" : "Orangnya bertukar"}</Butang>
-  const medanMagnet = <Medan label="Nama magnet" value={magnet} jarak={0} maxLength={12} autoComplete="off" ralat={ralatMagnet} petunjuk="Nama pendek pada papan dan jadual." onChange={e => { setMagnet(e.target.value); setRalatMagnet("") }} />
+  const medanMagnet = <Medan label="Nama magnet" value={magnet} jarak={0} maxLength={12} autoComplete="off" ralat={ralatMagnet} petunjuk="Nama pendek pada papan magnet dan jadual." onChange={e => { setMagnet(e.target.value); setRalatMagnet("") }} />
   const ajk = o => o.kunci.includes("pengerusi")
   return <>
     <h2 style={{ ...tajuk, marginTop: 0 }}>Pegawai</h2>
@@ -147,7 +147,7 @@ export default function PautanPegawai({ tajuk, pautan, bendahari, pertukaran, ma
     </>}
     <SejarahPertukaran tajuk={tajuk} pertukaran={pertukaran || []} onUbah={onUbah} />
     {pilih && (
-      <Helaian atas={pautanLama ? "Pautan lama" : pilih.bendahari && !a ? "Ahli Jawatankuasa" : `${jawatanPilih.join(" dan ")}${orang ? tempoh(orang) : ""}`} tajuk={(!pautanLama && namaSebenar(a)) || nama} sub={a ? masaLalu(a.terakhir_guna) : pilih.bendahari ? "Pautannya: lihat laporan kewangan sahaja: wang diterima, bayaran penceramah dan baki. Tidak boleh mengubah apa-apa." : pengerusi ? "Pautannya: lihat kuliah, imam dan bilal, kehadiran semua pegawai dan laporan kewangan, dan tanda waktu yang dia ganti." : `Pautannya: lihat tugas sendiri, papan penuh dan rekod sendiri, dan tanda waktu yang dia ganti.${jawatanPilih.some(j => j === "Imam 1" || j === "Bilal 1") ? " Juga mengisi jadual bulan baharu." : ""}`} onTutup={() => !sibuk && setPilih(null)}>
+      <Helaian atas={pautanLama ? "Pautan lama" : pilih.bendahari && !a ? "Ahli Jawatankuasa" : `${jawatanPilih.join(" dan ")}${orang ? tempoh(orang) : ""}`} tajuk={(!pautanLama && namaSebenar(a)) || nama} sub={a ? masaLalu(a.terakhir_guna) : pilih.bendahari ? "Pautannya: lihat laporan kewangan sahaja: wang diterima, bayaran penceramah dan baki. Tidak boleh mengubah apa-apa." : pengerusi ? "Pautannya: lihat kuliah, imam dan bilal, kehadiran semua pegawai dan laporan kewangan, dan tanda waktu yang dia ganti." : `Pautannya: lihat tugas sendiri, jadual penuh dan rekod sendiri, dan tanda waktu yang dia ganti.${jawatanPilih.some(j => j === "Imam 1" || j === "Bilal 1") ? " Juga mengisi jadual bulan baharu." : ""}`} onTutup={() => !sibuk && setPilih(null)}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {!a && pilih.bendahari ? <form onSubmit={ciptaBendahari}>
             <Medan label="Nama sebenar dan sapaan" value={namaBaru} placeholder="cth. Tuan Haji Rahman" maxLength={60} autoComplete="off" petunjuk="Digunakan dalam WhatsApp dan pautannya." onChange={e => setNamaBaru(e.target.value)} />
