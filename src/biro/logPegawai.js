@@ -15,16 +15,16 @@ const pada = (tarikh, waktu) => `${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}: ${
 /** Satu baris log → { tajuk, baris: [butiran] }. */
 export function ayatLog({ oleh, jenis, butiran: b = {}, bulan }) {
   const jadual = `jadual ${labelDariBulan(bulan)}`, orang = b.jemaah && b.pengganti !== "Jemaah" ? `${b.pengganti} (jemaah)` : b.pengganti === "Jemaah" ? "jemaah" : b.pengganti
-  const dua = oleh === b.a ? `dengan ${b.b}` : oleh === b.b ? `dengan ${b.a}` : `antara ${b.a} dan ${b.b}`, sendiri = oleh === b.pengganti
+  const sebagai = `menggantikan ${b.asal} sebagai ${b.peranan}`, dua = oleh === b.a ? `dengan ${b.b}` : oleh === b.b ? `dengan ${b.a}` : `antara ${b.a} dan ${b.b}`, sendiri = oleh === b.pengganti
   const waktu = b.tarikh ? [pada(b.tarikh, b.waktu)] : []
   switch (jenis) {
     case "tukar": return { tajuk: `${oleh} merekodkan tukar tugas ${b.peranan} ${dua}`, baris: (b.bahagian || []).map(x => `${pada(x.tarikh, x.waktu)}, kini ${x.kini}`) }
     case "tukar_batal": return { tajuk: `${oleh} membatalkan tukar tugas ${b.peranan} ${dua}`, baris: (b.bahagian || []).map(x => `${pada(x.tarikh, x.waktu)}, kembali kepada ${x.asal}`) }
-    case "ganti": return { tajuk: sendiri ? `${oleh} menandakan ganti ${b.peranan} ${b.asal}` : `${oleh} merekodkan ${orang} ganti ${b.peranan} ${b.asal}`, baris: [...waktu, ...(b.dahulu ? [`Sebelum ini: ${b.dahulu}`] : [])] }
-    case "ganti_batal": return { tajuk: sendiri ? `${oleh} membatalkan ganti ${b.peranan} ${b.asal}` : `${oleh} membatalkan rekod ${orang} ganti ${b.peranan} ${b.asal}`, baris: waktu }
-    case "tidak_datang": return { tajuk: `${oleh} merekodkan ${b.patut} tidak hadir mengganti ${b.peranan} ${b.asal}`, baris: [...waktu, `Digantikan oleh ${orang}`, ...(b.dahulu ? [`Sebelum ini: ${b.dahulu}`] : [])] }
-    case "tidak_datang_batal": return { tajuk: `${oleh} membatalkan rekod ${b.patut} tidak hadir`, baris: [...waktu, `${b.patut} kembali direkod ganti ${b.peranan} ${b.asal}`] }
-    case "urus": return { tajuk: sendiri ? `${oleh} menjawab tentang ganti ${b.peranan} ${b.asal}` : `${oleh} menjawab tentang ${orang} ganti ${b.peranan} ${b.asal}`, baris: [...waktu, `Jawapan: ${CARA[b.cara] || b.cara}`] }
+    case "ganti": return { tajuk: `${oleh} merekodkan ${sendiri ? "dirinya" : orang} ${sebagai}`, baris: [...waktu, ...(b.dahulu ? [`Sebelum ini: ${b.dahulu}`] : [])] }
+    case "ganti_batal": return { tajuk: `${oleh} membatalkan rekod ${sendiri ? "dirinya" : orang} ${sebagai}`, baris: waktu }
+    case "tidak_datang": return { tajuk: `${oleh} merekodkan ${b.patut} tidak hadir untuk ${sebagai}`, baris: [...waktu, `Digantikan oleh ${orang}`, ...(b.dahulu ? [`Sebelum ini: ${b.dahulu}`] : [])] }
+    case "tidak_datang_batal": return { tajuk: `${oleh} membatalkan rekod ${b.patut} tidak hadir`, baris: [...waktu, `${b.patut} kembali direkodkan ${sebagai}`] }
+    case "urus": return { tajuk: `${oleh} menjawab tentang ${sendiri ? "dirinya" : orang} ${sebagai}`, baris: [...waktu, `Jawapan: ${CARA[b.cara] || b.cara}`] }
     case "tanda": return {
       tajuk: `${oleh} ${b.tanda ? "menandakan tidak dapat bertugas" : "membuang tandaan tidak dapat bertugas"}`,
       baris: [...(b.tanda || []).map(x => pada(x.tarikh, x.waktu)), ...(b.buang || []).map(t => `${hariDari(t)}, ${tarikhPenuh(t)}: ${b.tanda ? "tandaan dibuang" : "boleh bertugas semula"}`)],
@@ -48,6 +48,12 @@ export function logIkutHari(senarai, hariIni) {
   }
   return [...k.values()]
 }
+
+/** Log yang menyentuh jadual pada `tarikh`, terbaharu dahulu, dengan `waktu` pada hari itu. */
+export const logHari = (senarai, tarikh) => senarai.flatMap(x => {
+  const waktu = x.butiran?.tarikh === tarikh ? x.butiran.waktu : (x.butiran?.bahagian || []).filter(b => b.tarikh === tarikh).flatMap(b => b.waktu)
+  return waktu?.length ? [{ ...x, waktu }] : []
+})
 
 const dilihat = () => { try { return Number(localStorage.getItem(KUNCI)) || 0 } catch { return 0 } }
 /** Tandakan semua sehingga `id` sudah dilihat; pulangkan tanda sebelumnya. */

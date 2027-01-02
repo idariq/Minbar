@@ -33,6 +33,7 @@ import { ayatSiap, gabung, hariLengkap, ubahan } from "../biro/isiJadual.js"
 import { tulisUrus } from "../biro/urusGanti.js"
 import { tindihTidakDapat } from "../biro/tidakDapat.js"
 import PapanIsi from "./pegawai/PapanIsi.jsx"
+import PapanBesar from "./pegawai/PapanBesar.jsx"
 import PapanLihat from "./pegawai/PapanLihat.jsx"
 import TabMinggu from "../components/TabMinggu.jsx"
 import { NamaSlot } from "./pegawai/NamaPegawai.jsx"
@@ -40,7 +41,6 @@ import PapanUbah from "./pegawai/PapanUbah.jsx"
 import UbahTugas from "./pegawai/UbahTugas.jsx"
 import LogPerubahan from "./pegawai/LogPerubahan.jsx"
 import RekodPegawai from "./pegawai/RekodPegawai.jsx"
-import PratontonPoster from "../biro/views/PratontonPoster.jsx"
 import PratontonPdf from "../components/PratontonPdf.jsx"
 import { janaPapanBesar } from "../biro/jana/papanPegawai.js"
 import { sediaLaporanPegawai } from "../biro/jana/laporanPegawai.js"
@@ -284,6 +284,13 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     finally { setMenjana(false) }
   }
 
+  /** Daripada papan ke skrin yang boleh diubah, pada minggu hari itu. */
+  function keUbah(tarikh) {
+    setPapan(null)
+    setMingguKe(Math.max(0, mingguPaparan(data).findIndex(m => m.slots.some(s => s.tarikh === tarikh))))
+    setTab("jadual")
+  }
+
   async function lihatLaporan() {
     // Laporan mesti sepadan dengan jadual yang tersimpan
     if (adaUbah && !((await sahkan({ tajuk: "Simpan dahulu?", mesej: "Ada perubahan yang belum disimpan. Laporan dibuat selepas jadual disimpan.", labelYa: "Simpan" })) && (await simpan()))) return
@@ -524,7 +531,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 
       {!dalamPapan && atasan}
-      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onBesarkan={lihatPapan} sibuk={menjana} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} onLog={() => setLog(true)} onUrus={urusGanti} sibuk={simpanLoading} /></div> : <>
+      {dikunci && tab === "papan" ? <PapanLihat data={data} bulan={bulanAktif.bulan} hariIni={hariIni} onUbah={keUbah} onBesarkan={lihatPapan} sibuk={menjana} /> : dikunci && tab === "rekod" ? <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 32px" }}><RekodPegawai data={data} kini={sekarangMalaysia()} menjana={menjana} onLaporan={lihatLaporan} onBukaRancangan={bukaSemula} onBatalTukar={batalkanTukar} onLog={() => setLog(true)} onUrus={urusGanti} sibuk={simpanLoading} /></div> : <>
       {dikunci ? <PapanUbah data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} onPilih={setUbah} tabMinggu={dalamPapan ? <>{atasan}{tabMinggu}</> : tabMinggu} /> : merancang ? (
         <PapanIsi data={data} mingguKe={mingguKe} onMinggu={setMingguKe} hariIni={hariIni} tidakDapat={tidakDapat} onIsi={isiPapan} onUndur={undur} bolehUndur={lalu.length > 0} onSimpan={adaUbah ? () => simpan() : undefined} menyimpan={simpanLoading} tabMinggu={dalamPapan ? <>{atasan}{tabMinggu}</> : tabMinggu}
           lintang={lintang}>
@@ -559,7 +566,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
 
       {log && <LogPerubahan bulan={bulanAktif.bulan} label={bulanAktif.label} onTutup={() => setLog(false)} />}
       {laporan && <PratontonPdf dok={laporan} tajuk="Laporan pegawai" onTutup={() => setLaporan(null)} />}
-      {papan && <PratontonPoster poster={papan} onTutup={() => setPapan(null)} />}
+      {papan && <PapanBesar poster={papan} bulan={bulanAktif.bulan} data={data} onUbah={keUbah} onTutup={() => setPapan(null)} />}
       {dikunci && ubah && <UbahTugas data={data} {...ubah} onSimpan={simpanUbah} onTutup={muat => { setUbah(null); if (muat) bukaBulan(bulanAktif, true) }} />}
       {!papanIsi && dipilih && (
         <Helaian atas={`${dipilih.slot.hari}, ${tarikhPenuh(dipilih.slot.tarikh)}`} tajuk={dipilih.slot.waktu} onTutup={() => setPilih(null)}>

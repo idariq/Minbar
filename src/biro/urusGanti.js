@@ -34,14 +34,14 @@ export function dalamTempohUrus(bulan, iso) {
 /** Ayat bagi satu penggantian. `saya` = nama pembaca di pautan peribadi; pengganti tidak diberi tuntutan saguhati. */
 export function ayatUrusan({ urusan, jenis, asal, pengganti, janji }, saya) {
   const a = asal === saya ? "Anda" : asal, b = pengganti === saya ? "anda" : pengganti
-  if (urusan === "selesai") return janji ? "Tanggungan ganti balik selesai" : `${a} sudah ganti balik`
+  if (urusan === "selesai") return janji ? `Urusan ganti antara ${asal === saya ? "anda" : asal} dan ${b} sudah selesai` : `${a} sudah ganti balik kepada ${b}`
   if (urusan === "jemaah") return pengganti === saya ? "" : `Digantikan oleh jemaah. ${a} ${NASIHAT_JEMAAH}`
-  if (urusan === "saguhati") return pengganti === saya ? "" : `${a} bayar ${b}, tidak perlu ganti balik`
-  if (jenis === "bayar") return `${a} bayar ${b}, tidak perlu ganti balik`
-  if (urusan === "bayar") return `Dimaklumkan awal. ${a} bayar ${b}`
-  if (urusan === "balik") return `Dimaklumkan awal. ${a} akan ganti balik`
-  if (urusan === "awal") return "Dimaklumkan awal. Belum diputuskan: ganti balik atau bayar"
-  return `${a} wajib ganti balik`
+  if (urusan === "saguhati") return pengganti === saya ? "" : `${a} perlu membayar ${b}, tidak perlu ganti balik`
+  if (jenis === "bayar") return `${a} perlu membayar ${b}, tidak perlu ganti balik`
+  if (urusan === "bayar") return `${a} memaklumkan awal dan akan membayar ${b}`
+  if (urusan === "balik") return `${a} memaklumkan awal dan akan ganti balik kepada ${b}`
+  if (urusan === "awal") return `${a} memaklumkan awal. Belum diputuskan: ganti balik atau bayar`
+  return `${a} wajib ganti balik kepada ${b}${janji ? ` kerana waktu ini asalnya giliran ${asal === saya ? "anda" : asal}` : ""}`
 }
 
 /** Yang belum selesai, seorang kepada seorang: [{ asal, pengganti, peranan, balik, awal, bayar, saguhati }] (bilangan waktu). */

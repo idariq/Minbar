@@ -73,6 +73,9 @@ tekan tarikh untuk sehari. Jadual tidak berubah sehingga Simpan, yang terus dike
 "Saya ganti" yang dibuat serentak tidak ditimpa. "Undur" di kepala skrin membatalkan perubahan terakhir. Logik: `src/biro/ubahTugas.js`.
 Merancang bulan baharu kekal dengan cara pilih nama, kemudian tekan kotak (`PapanIsi.jsx`).
 
+**Butiran hari pada papan:** tekan satu hari pada papan (biasa atau dibesarkan) untuk melihat siapa menggantikan siapa, cara ia diselesaikan dan tukar tugas hari itu.
+Biro turut melihat siapa yang merekodkannya (log) dan butang ke tab Ubah. Kod: `src/pages/pegawai/ButiranHari.jsx`, `ceritaHari` dalam `src/biro/pegawai.js`.
+
 **Log perubahan:** pangkalan data merekod sendiri (trigger) setiap tukaran, penggantian, jawapan, tandaan, "siap", kunci dan pembatalannya: siapa, apa dan bila.
 Biro sahaja, baca sahaja: Pegawai → Rekod → Log perubahan (bulan itu), dan baris "… perubahan baharu oleh pegawai" dalam Hari ini, yang hilang selepas dilihat
 pada peranti itu. Tidak dimasukkan dalam Laporan pegawai. Kod: `src/biro/logPegawai.js`, `src/pages/pegawai/LogPerubahan.jsx`.

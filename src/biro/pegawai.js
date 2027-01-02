@@ -82,8 +82,8 @@ export const diganti = (slot, peranan) => !!slot[`${peranan}Asal`] && slot[peran
 export const patutGanti = (slot, peranan) => { const n = slot[`${peranan}Patut`]?.nama; return n && diganti(slot, peranan) && n !== slot[peranan] && n !== slot[`${peranan}Asal`] ? n : "" }
 /** Pegawai yang ketiadaannya diisi: yang sepatutnya mengganti, atau pegawai asal. */
 export const yangDiganti = (slot, peranan) => patutGanti(slot, peranan) || slot[`${peranan}Asal`]
-/** cth. "Giliran asal: Hazim. Haziq sepatutnya menggantikan tetapi tidak hadir."; "" jika tiada. */
-export const ayatPatut = (slot, peranan) => { const n = patutGanti(slot, peranan); return n && `Giliran asal: ${slot[`${peranan}Asal`]}. ${n} sepatutnya menggantikan tetapi tidak hadir.` }
+/** cth. "Giliran asal Hazim. Waktu ini diperuntukkan kepada Haziq, tetapi Haziq tidak hadir."; "" jika tiada. */
+export const ayatPatut = (slot, peranan) => { const n = patutGanti(slot, peranan); return n && `Giliran asal ${slot[`${peranan}Asal`]}. Waktu ini diperuntukkan kepada ${n}, tetapi ${n} tidak hadir.` }
 
 export const JEMAAH = "Jemaah"
 /** Nama pengganti untuk ayat; jemaah yang bernama disebut sebagai jemaah, cth. "Ali (jemaah)". */
@@ -147,4 +147,17 @@ export function gantiBerkira(data, kini) {
     const y = dikira.get(x.id)
     return y ? { ...y, kira: y.urusan === "selesai" ? "hadir" : "tidak" } : { ...x, urusan: x.jenis === "ganti" ? x.cara : x.jenis, kira: "belum" }
   })
+}
+
+/** Kisah penggantian pada satu hari: [{ id, p, waktu: […], asal, pengganti, patut, belum, urusan: [gantiBerkira] }]; waktu yang kisahnya sama digabungkan.
+ *  `asal` = yang ketiadaannya diisi (yangDiganti), `patut` = ayatPatut, `belum` = azannya belum masuk. */
+export function ceritaHari(data, tarikh, kini) {
+  const urusan = gantiBerkira(data, kini), hasil = new Map(), slots = semuaSlot(data).filter(s => s.tarikh === tarikh)
+  for (const [p] of PERANAN) for (const s of slots) if (diganti(s, p)) {
+    const x = { p, asal: yangDiganti(s, p), pengganti: s[p], patut: ayatPatut(s, p), belum: !sudahTiba(s, kini), urusan: urusan.filter(y => y.slot === s.id && y.p === p) }
+    const id = [p, x.asal, x.pengganti, x.patut, x.belum, ...x.urusan.map(y => y.urusan)].join("|")
+    if (!hasil.has(id)) hasil.set(id, { id, waktu: [], ...x })
+    hasil.get(id).waktu.push(s.waktu)
+  }
+  return [...hasil.values()]
 }

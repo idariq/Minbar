@@ -1,0 +1,76 @@
+import { useEffect, useState } from "react"
+import { Pencil } from "lucide-react"
+import { useTheme } from "../../context/ThemeContext.jsx"
+import { ayatLog, logHari, muatLog } from "../../biro/logPegawai.js"
+import { ceritaHari, namaPengganti } from "../../biro/pegawai.js"
+import { masaSah } from "../../biro/serahan.js"
+import { hariDari, tarikhPenuh } from "../../biro/tarikh.js"
+import { sebutWaktu } from "../../biro/tidakDapat.js"
+import { timData } from "../../biro/timPegawai.js"
+import { ayatUrusan } from "../../biro/urusGanti.js"
+import { senaraiTukar } from "../../biro/tukarTugas.js"
+import { useKini } from "../../hooks/useKini.js"
+import Butang from "../../components/ui/Butang.jsx"
+import Helaian from "../../components/ui/Helaian.jsx"
+import { Kumpulan } from "../../components/ui/Kumpulan.jsx"
+import { Ske } from "../../components/ui/Ske.jsx"
+import PapanHari from "../portal/PapanHari.jsx"
+import SenaraiTukar from "./SenaraiTukar.jsx"
+
+/** Siapa merekodkan perubahan pada hari itu, dan bila (biro sahaja). */
+function DirekodOleh({ bulan, tarikh, gaya }) {
+  const { C } = useTheme()
+  const [log, setLog] = useState(null), [ralat, setRalat] = useState("")
+  useEffect(() => {
+    let batal = false
+    muatLog(bulan).then(x => { if (!batal) setLog(logHari(x, tarikh)) }).catch(e => { if (!batal) setRalat(e.message) })
+    return () => { batal = true }
+  }, [bulan, tarikh])
+  return (
+    <section>
+      <h3 style={gaya.tajuk}>Direkodkan oleh</h3>
+      {ralat ? <p role="alert" style={gaya.kecil}>{ralat}</p> : !log ? <Ske tinggi={60} jejari={16} /> : !log.length ? <p style={gaya.kecil}>Tiada dalam log. Perubahan ini dibuat sebelum log diaktifkan.</p> : (
+        <Kumpulan>{log.map(x => (
+          <div key={x.id} style={{ padding: "11px 0", borderTop: `1px solid ${C.border}`, overflowWrap: "anywhere" }}>
+            <div style={{ fontSize: 16, fontWeight: "700", lineHeight: 1.4 }}>{ayatLog(x).tajuk}</div>
+            <div style={gaya.kecil}>{sebutWaktu(x.waktu)}</div>
+            {x.jenis !== "tukar" && x.jenis !== "tukar_batal" && ayatLog(x).baris.slice(1).map(t => <div key={t} style={gaya.kecil}>{t}</div>)}
+            <div style={gaya.kecil}>{masaSah(x.pada, tarikhPenuh)}</div>
+          </div>
+        ))}</Kumpulan>
+      )}
+    </section>
+  )
+}
+
+/** Butiran satu hari apabila papan ditekan: lima waktu, kisah setiap penggantian, dan tukar tugas yang melibatkan hari itu. Baca sahaja.
+ *  `nama` = pembaca di pautan peribadi. `onUbah(tarikh)` = biro: papar juga siapa yang merekodkannya, dan butang Ubah. */
+export default function ButiranHari({ tarikh, data, nama, onUbah, onTutup }) {
+  const { C } = useTheme(), kini = useKini(), tim = timData(data)
+  const cerita = data.dikunci ? ceritaHari(data, tarikh, kini) : [], tukar = senaraiTukar(data).some(t => t.bahagian.some(x => x.tarikh === tarikh))
+  const gaya = { tajuk: { margin: "0 0 8px", fontSize: 17, fontWeight: "700", lineHeight: 1.4, color: C.txt }, kecil: { margin: 0, fontSize: 16, lineHeight: 1.45, color: C.txtMuted } }
+  const sebut = n => (n === nama ? "anda" : namaPengganti(n, tim)), besar = t => t[0].toUpperCase() + t.slice(1)
+  return (
+    <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={tarikh === kini.iso ? "Hari ini" : undefined} onTutup={onTutup}>
+      <PapanHari tarikh={tarikh} nama={nama} data={data} />
+      {cerita.length > 0 && <section>
+        <h3 style={gaya.tajuk}>Penggantian</h3>
+        <Kumpulan>{cerita.map(k => (
+          <div key={k.id} style={{ padding: "11px 0", borderTop: `1px solid ${C.border}`, fontSize: 16, lineHeight: 1.45, overflowWrap: "anywhere" }}>
+            <div style={gaya.kecil}>{sebutWaktu(k.waktu)}, {k.p}</div>
+            <div style={{ fontWeight: "700" }}>{besar(sebut(k.pengganti))} {k.belum && "akan "}menggantikan {sebut(k.asal)}</div>
+            {k.patut && <div>{k.patut}</div>}
+            {k.urusan.filter(x => !k.belum || x.urusan).sort((x, y) => !!x.janji - !!y.janji).map(x => ayatUrusan(x, nama)).filter(Boolean).map(t => <div key={t} style={gaya.kecil}>{t}.</div>)}
+          </div>
+        ))}</Kumpulan>
+      </section>}
+      {tukar && <section>
+        <h3 style={{ ...gaya.tajuk, marginBottom: 0 }}>Tukar tugas</h3>
+        <SenaraiTukar data={data} tarikh={tarikh} />
+      </section>}
+      {data.dikunci && !cerita.length && !tukar && <p style={gaya.kecil}>Mengikut jadual asal. Tiada penggantian atau tukar tugas.</p>}
+      {onUbah && data.dikunci && (cerita.length > 0 || tukar) && <DirekodOleh bulan={tarikh.slice(0, 7)} tarikh={tarikh} gaya={gaya} />}
+      {onUbah && <Butang varian="sekunder" ikon={Pencil} onClick={() => onUbah(tarikh)}>Ubah minggu ini</Butang>}
+    </Helaian>
+  )
+}
