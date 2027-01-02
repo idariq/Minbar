@@ -143,7 +143,7 @@ export default function PortalPengerusi({ token, pin, nama, sapaan = nama, onKeL
       <div ref={bekas} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
         <div ref={landasan} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
           {tab === "kuliah" ? <PortalJadual token={token} pin={pin} onPoster={onPoster} /> : tab === "wang" ? <LaporanBendahari token={token} pin={pin} portal tajuk={TAJUK.wang} onAdminLogin={onKeLogMasuk} /> : <>
-            {tab === "hari" ? <KepalaHariIni iso={iso} sub={barisNama(sapaan, ["Pengerusi"])} /> : <BarTajuk tajuk={TAJUK[tab]} sub={SUB[tab]} kanan={papan && !jadual.ralat && jadual.bulan && bahagianNampak(jadual.bulan.data) !== null && <KongsiPortal bulan={jadual.bulan} />} />}
+            {tab === "hari" ? <KepalaHariIni iso={iso} sub={barisNama(sapaan, ["Pengerusi"])} /> : <BarTajuk tajuk={TAJUK[tab]} sub={SUB[tab]} kanan={papan && !jadual.ralat && jadual.bulan && bahagianNampak(jadual.bulan.data) !== null && <KongsiPortal bulan={jadual.bulan} onLaporan={jadual.bulan.data.awal ? undefined : () => lihatLaporan(jadual.bulan)} />} />}
             <div style={{ position: "relative", marginTop: tab === "hari" ? -14 : 0, padding: tab === "hari" ? "0 20px 32px" : "8px 20px 32px", ...(papan && ISI_PAPAN) }}>
               {tab === "hari" ? <HariIni nama={nama} token={token} pin={pin} jadual={jadual} onPoster={onPoster} /> : <Pegawai nama={nama} jadual={jadual} lihat={lihat} setLihat={setLihat} menjana={menjana} onLaporan={lihatLaporan} />}
             </div>
