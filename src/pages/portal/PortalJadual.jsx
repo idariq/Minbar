@@ -16,7 +16,7 @@ import { isoHariIni } from "../../biro/ringkasan.js"
 
 /** Jadual kuliah: baca sahaja (tanpa kadar/agihan; data ditapis di pelayan), satu minggu pada satu masa seperti aplikasi.
  *  `onPoster({ rekod, slot? })` = buka poster satu kuliah, atau Kongsi (pautan Pengerusi sahaja). */
-export default function PortalJadual({ token, pin, onPoster }) {
+export default function PortalJadual({ token, pin, program, onPoster }) {
   const { C } = useTheme()
   const { senarai, id, setId, bulan: rekod, ralat, cuba } = useBulanPortal("portal_jadual", token, pin)
   const [pilih, setPilih] = useState({}) // { id, hari }: hari yang dipilih, sah untuk bulan itu sahaja
@@ -33,7 +33,7 @@ export default function PortalJadual({ token, pin, onPoster }) {
   const pada = iso => semua.filter(x => x.iso === iso)
   const agenda = !hari ? [] : [0, 1, 2, 3, 4, 5, 6].map(n => tambahHari(mingguBulan(hari).dari, n)).filter(h => h.startsWith(bulan) && h >= hari).map(iso => ({ iso, item: pada(iso) })).filter(g => g.item.length)
   const lain = semua.filter(x => !x.iso.startsWith(bulan)) // tiada tarikh, atau tarikh di luar bulan ini
-  const keping = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map((x, i) => <KuliahPortal key={x.slot.id || i} s={x.slot} penceramah={rekod.data.penceramah} onClick={onPoster && (() => onPoster({ rekod, slot: x.slot }))} />)}</div>
+  const keping = item => <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 -6px" }}>{item.map((x, i) => <KuliahPortal key={x.slot.id || i} s={x.slot} penceramah={rekod.data.penceramah} program={program} onClick={onPoster && (() => onPoster({ rekod, slot: x.slot }))} />)}</div>
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>

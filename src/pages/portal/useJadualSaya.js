@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { supabase } from "../../supabase.js"
 import { lihatSahaja } from "../../pasang.js"
 import { BULAN_MULA_RANCANGAN } from "../../biro/timPegawai.js"
@@ -10,6 +10,7 @@ import { sekarangMalaysia } from "../../biro/waktuSolat.js"
 export function useJadualSaya(token, pin) {
   const [senarai, setSenarai] = useState(null)
   const [isi, setIsi] = useState({})   // id bulan → { bulan, label, data }
+  const [program, setProgram] = useState([]) // program yang dikendalikan imam dan bilal Maghrib
   const [id, setId] = useState(null)
   const [ralat, setRalat] = useState("")
   const [kini, setKini] = useState(() => sekarangMalaysia())
@@ -39,6 +40,15 @@ export function useJadualSaya(token, pin) {
     document.addEventListener("visibilitychange", kembali)
     return () => { clearTimeout(t); document.removeEventListener("visibilitychange", kembali) }
   }, [muat])
+
+  // Dimuat semula bersama jadual, supaya nama dalam Kuliah mengikut penggantian terbaru. Tiada apa-apa dipaparkan jika SQL 00000034 belum dijalankan.
+  useEffect(() => {
+    if (!senarai) return undefined
+    let batal = false
+    supabase.rpc("portal_program", { p_token: token, p_pin: pin || null }).then(({ data }) => { if (!batal && Array.isArray(data)) setProgram(data) }, () => {})
+    return () => { batal = true }
+  }, [senarai, isi, token, pin])
+  const isiPenuh = useMemo(() => Object.fromEntries(Object.entries(isi).map(([k, b]) => [k, { ...b, data: { ...b.data, program } }])), [isi, program])
 
   // Bulan lama: dimuat apabila dipilih
   const perluIsi = id && !isi[id]
@@ -88,5 +98,5 @@ export function useJadualSaya(token, pin) {
     } catch { return "gagal" }
   }, [token, pin, muat])
 
-  return { senarai, isi, id, setId, bulan: isi[id] || null, ralat, cuba: muat, kini, tanda, urus, tukarTugas }
+  return { senarai, isi: isiPenuh, program, id, setId, bulan: isiPenuh[id] || null, ralat, cuba: muat, kini, tanda, urus, tukarTugas }
 }

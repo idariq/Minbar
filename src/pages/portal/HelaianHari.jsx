@@ -17,6 +17,7 @@ import SenaraiTukar from "../pegawai/SenaraiTukar.jsx"
 import TukarTugas from "../pegawai/TukarTugas.jsx"
 import GantiHari from "./GantiHari.jsx"
 import NotaAwal from "./NotaAwal.jsx"
+import NotaProgram from "./NotaProgram.jsx"
 import PapanHari from "./PapanHari.jsx"
 
 /** Papan sehari dalam tetingkap. `ganti` = { isi, onTanda, onUrus }: pegawai boleh menanda "Saya ganti" di sini. `nota` = sertakan nota "belum dikunci" (jika skrin di belakangnya tidak memaparkannya). `cerita` = sertakan kisah penggantian dan tukar tugas hari itu.
@@ -39,6 +40,7 @@ export function HelaianHari({ tarikh, nama, data, hariIni, nota, cerita, ganti, 
   return (
     <Helaian tajuk={`${hariDari(tarikh)}, ${tarikhPenuh(tarikh)}`} sub={[hariIni && "Hari ini", pegang.length > 0 && !bertugas && "Anda tidak bertugas"].filter(Boolean).join(". ") || undefined} onTutup={onTutup}>
       {nota && <NotaAwal data={data} />}
+      <NotaProgram tarikh={tarikh} nama={nama} data={data} />
       {ganti ? <GantiHari tarikh={tarikh} nama={nama} data={data} asalnya={asalDitukar(data)} {...ganti} /> : <PapanHari tarikh={tarikh} nama={nama} data={data} asalnya={asalDitukar(data)} />}
       {onTukar && <SenaraiTukar data={data} nama={nama} tarikh={tarikh} kini={kini} sibuk={sibuk} onBatal={batal} />}
       {boleh && <Butang varian="sekunder" ikon={ArrowLeftRight} onClick={() => setTukar({})}>{rakan.length ? "Tukar tugas anda" : "Tukar tugas"}</Butang>}
@@ -59,6 +61,7 @@ export function BarisSeterusnya({ h, nama, data, tajuk = "Seterusnya", style }) 
       <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
         <strong style={{ display: "block", fontWeight: "700" }}>{tajuk}: {h.hari}, {tarikhPenuh(h.tarikh)}</strong>
         {ringkasTugas(h.kumpulan).map(x => <span key={x} style={{ display: "block" }}>{x}</span>)}
+        {(data.program || []).filter(x => x.tarikh === h.tarikh && !x.tangguh).map(x => <span key={x.slot} style={{ display: "block" }}>{x.waktu}: {x.program}</span>)}
         {data.awal && <span style={{ display: "block", fontSize: 16, color: C.txtMuted }}>Belum dikunci</span>}
       </span>
       <ChevronRight size={20} color={C.txtMuted} aria-hidden="true" style={{ flexShrink: 0 }} />

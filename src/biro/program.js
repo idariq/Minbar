@@ -35,7 +35,7 @@ export function pilihanProgramGanti(slot, tambahan) {
 /** Nilai lungsur program: program lalai yang ditulis penuh dikira sama dengan "". */
 export const nilaiProgram = (waktu, semasa) => (semasa === DEFAULT_PROGRAM[waktu] ? "" : semasa || "")
 
-const kunciNama = n => (n || "").replace(/\s+/g, " ").trim().toLowerCase()
+export const kunciNama = n => (n || "").replace(/\s+/g, " ").trim().toLowerCase()
 export const samaNama = (a, b) => kunciNama(a) === kunciNama(b)
 /** Baris Rujukan yang namanya sudah ada di atasnya (yang pertama tidak dikira). */
 export const berulang = senarai => senarai.filter((x, i) => senarai.findIndex(y => samaNama(y.nilai, x.nilai)) < i)

@@ -65,6 +65,7 @@ export const BAHAGIAN = [
   ] },
   { tajuk: "Perkara lain", isi: [
     ["Penceramah baharu", "Tetapan, kemudian \"Penceramah dan kitab\". Tekan \"Tambah penceramah\", kemudian isi pengisian, nombor telefon, gambar dan \"Maklumat bayaran\"."],
+    ["Program oleh imam dan bilal bertugas", "Isi penceramah sebagai \"Pegawai Bertugas\". Nama imam Maghrib dipaparkan sendiri bagi Majlis Yasin dan Tahlil. Bagi program lain, tekan nama program dalam \"Penceramah dan kitab\", tab Program, kemudian pilih siapa yang mengendalikan."],
     ["Hari tetap penceramah berubah", "Ubah \"Templat mingguan\" untuk bulan baharu. Jadual bulan yang sudah ada perlu disemak juga."],
     ["Ramadan dan hari raya", "Tetapan, kemudian \"Ramadan\". Simpan tarikhnya sebelum jadual bulan itu dibuat. Kuliah Asar dan Qiamullail diisi di situ juga."],
   ] },
