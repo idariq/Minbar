@@ -41,7 +41,7 @@ export const BAHAGIAN = [
   ] },
   { tajuk: "Jika imam atau bilal berubah selepas dikunci", isi: [
     ["Pegawai merekodkan sendiri", "Pegawai boleh menanda ganti atau tukar tugas melalui pautannya. Anda tidak perlu meluluskannya."],
-    ["Biro merekodkan", "Dalam Pegawai, buka tab \"Ubah\" dan tekan nama itu. Pilih \"Tidak hadir\" atau \"Tukar hari\"."],
+    ["Biro merekodkan", "Dalam Pegawai, tekan hari itu pada papan, kemudian tekan nama pegawai. Pilih \"Tidak hadir\" atau \"Tukar hari\"."],
     ["Lihat ceritanya", "Dalam tab \"Papan\", tekan satu hari untuk melihat siapa menggantikan siapa."],
     ["Jangan buka semula rancangan untuk perubahan kecil", "\"Buka semula rancangan\" membuang semua rekod ganti dan tukar tugas bulan itu."],
   ] },
@@ -72,7 +72,7 @@ export const BAHAGIAN = [
     ["Pegawai kehilangan pautan", "Buka namanya dalam \"Pegawai dan AJK\", kemudian tekan \"Hantar melalui WhatsApp\"."],
     ["PIN dikunci", "Buka nama itu, kemudian tetapkan PIN baharu."],
     ["Tersilap tanda kuliah", "Tekan kuliah itu semula dan pilih yang betul."],
-    ["Tersilap ubah imam atau bilal", "Tekan \"Undur\" dalam tab \"Ubah\" sebaik sahaja tersilap."],
+    ["Tersilap ubah imam atau bilal", "Tekan \"Undur\" sebaik sahaja tersilap. Butangnya ada di bawah jadual hari itu."],
   ] },
   { tajuk: "Hubungi penjaga sistem jika", isi: [
     ["Anda terlupa kata laluan", "Penjaga sistem boleh menetapkan yang baharu."],

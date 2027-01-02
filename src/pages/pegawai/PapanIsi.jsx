@@ -18,7 +18,7 @@ const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"]
 const SINGKAT = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"]
 const labelPeranan = Object.fromEntries(PERANAN)
 
-/** Papan untuk merancang (sebelum dikunci; selepas itu PapanUbah): pilih satu nama, kemudian tekan kotak (satu waktu) atau tarikh (lima waktu).
+/** Papan untuk merancang (sebelum dikunci; selepas itu ButiranHari): pilih satu nama, kemudian tekan kotak (satu waktu) atau tarikh (lima waktu).
  *  Skrin lebar: sebulan penuh, imam dan bilal bersebelahan. Telefon: seminggu, satu peranan pada satu masa; leret ke atas/bawah untuk minggu lain.
  *  Tekan sekali lagi dengan nama yang sama = kosongkan. `onIsi([{ id, nama }], peranan)`.
  *  Di telefon seminggu muat tanpa menatal: tinggi kotak ikut ruang yang ada. `children` di bawah kotak.

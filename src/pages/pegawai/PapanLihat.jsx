@@ -45,11 +45,11 @@ function PetunjukWarna({ data, hanya, hujung, onBesarkan, sibuk }) {
 }
 
 /** Papan sebulan untuk dilihat, dibuka pada hari ini. Lajur waktu dan nama hari kekal kelihatan semasa papan digerakkan. Leret menggerakkan papan; di hujung papan, petunjuk "Leret sekali lagi" muncul sebentar dan leret berikutnya menukar tab. `onBesarkan` = buka papan penuh (muat turun dan kongsi) melalui butang di sebelah petunjuk warna, bukan dengan menekan papan. Tekan satu hari = butirannya (ButiranHari; `nama` dan `onUbah` dihantar kepadanya).
- *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). Mengisi baki tinggi induknya (lajur flex). `sempit` = kekal selebar telefon pada skrin lebar (pautan peribadi). */
-export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, nama, onUbah, onBesarkan, sibuk }) {
+ *  `hanya` = satu bahagian sahaja (beri `key` baharu apabila ia bertukar). Mengisi baki tinggi induknya (lajur flex). `mula` = tarikh yang terus dibuka. `sempit` = kekal selebar telefon pada skrin lebar (pautan peribadi). */
+export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, nama, ubah, mula = null, onBesarkan, sibuk }) {
   const { C } = useTheme()
   const [hasil, setHasil] = useState(null) // null = sedang disediakan | { url } | { gagal }
-  const [hari, setHari] = useState(null) // tarikh yang butirannya dibuka
+  const [hari, setHari] = useState(mula) // tarikh yang butirannya dibuka
   const [hujung, setHujung] = useState(0) // 1 | -1 = petunjuk menukar tab sedang kelihatan di sebelah itu
   const waktuKini = waktuTugas(useKini()) // papan dilukis semula apabila waktu bertukar
   const dibukaPada = useRef("") // supaya lukisan semula tidak mengalihkan papan yang sedang dilihat
@@ -110,6 +110,6 @@ export default function PapanLihat({ data, bulan, hariIni, hanya, sempit, nama, 
       </div>
     </div>
     <PetunjukWarna data={data} hanya={hanya} hujung={hujung} onBesarkan={onBesarkan} sibuk={sibuk} />
-    {hari && <ButiranHari tarikh={hari} data={data} nama={nama} onUbah={onUbah} onTutup={() => setHari(null)} />}
+    {hari && <ButiranHari tarikh={hari} data={data} nama={nama} ubah={ubah} onTutup={() => setHari(null)} />}
   </>
 }
