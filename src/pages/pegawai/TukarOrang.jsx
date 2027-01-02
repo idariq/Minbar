@@ -71,7 +71,7 @@ export function TukarOrang({ orang, pertukaran, onTutup, onTersimpan }) {
   return (
     <Helaian atas={orang.kunci.map(labelJawatan).join(" dan ")} tajuk={`Siapa menggantikan ${orang.nama}?`} onTutup={() => !menyimpan && onTutup()}>
       <form onSubmit={simpan}>
-        <Medan label="Nama magnet orang baharu" value={nama} maxLength={12} autoComplete="off" placeholder="cth. Amir" petunjuk="Nama pendek pada papan dan jadual." ralat={ralat} onChange={e => { setRalat(""); setNama(e.target.value) }} />
+        <Medan label="Nama magnet orang baharu" value={nama} maxLength={12} autoComplete="off" placeholder="cth. Amir" petunjuk="Nama pendek pada papan magnet dan jadual." ralat={ralat} onChange={e => { setRalat(""); setNama(e.target.value) }} />
         <Medan label="Mulai bulan" type="month" min={BULAN_MULA_RANCANGAN} value={mula} petunjuk="Nama dalam jadual bulan itu dan seterusnya ditukar, kecuali yang sudah dikunci." onChange={e => { setRalat(""); setMula(e.target.value) }} />
         {milik.length > 1 && <div style={{ marginBottom: 14 }}><PilihSatu label="Jawatan yang bertukar" pilihan={[...milik.map(k => [k, labelJawatan(k)]), ["semua", "Semua"]]} nilai={pilihan} onUbah={setPilihan} /></div>}
         <Butang type="submit" disabled={menyimpan}>{menyimpan ? "Menyimpan…" : "Simpan pertukaran"}</Butang>

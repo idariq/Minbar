@@ -27,7 +27,7 @@ export default function GantiHari({ tarikh, nama, data, isi, onTanda, onUrus }) 
     <section ref={bekas} aria-label="Saya ganti">
       <TajukHari>Ganti pegawai lain</TajukHari>
       {x && <div style={{ padding: "12px 14px 14px", borderRadius: 18, border: `1px solid ${C.border}`, background: C.bg, color: C.txt }}><KadGanti key={`${x.slot.id}|${peranan}`} x={x} hanya={peranan} sehari={sehari} nama={nama} onTanda={onTanda} onUrus={onUrus} onSiap={() => tetap(x.slot.id, peranan)} /></div>}
-      <p style={{ margin: x ? "8px 2px 0" : "0 2px", fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}>{x ? "Waktu lain: tekan namanya pada papan." : "Tekan nama yang anda gantikan pada papan."}</p>
+      <p style={{ margin: x ? "8px 2px 0" : "0 2px", fontSize: 16, lineHeight: 1.45, color: C.txtMuted }}>{x ? "Waktu lain: tekan namanya pada jadual." : "Tekan nama yang anda gantikan pada jadual."}</p>
     </section>
   </>
 }

@@ -278,7 +278,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   async function lihatPapan() {
     setMenjana(true)
     try { setPapan(await janaPapanBesar({ bulan: bulanAktif.bulan, data, hariIni, draf: adaRancangan(bulanAktif.bulan) && !data.dikunci })) }
-    catch { notis("Papan tidak dapat dipaparkan. Cuba lagi.") }
+    catch { notis("Jadual tidak dapat dipaparkan. Cuba lagi.") }
     finally { setMenjana(false) }
   }
 
@@ -325,7 +325,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     if (kosong) { notis(`Rancangan belum lengkap: ${kosong} waktu belum diisi.`); return }
     const tindih = senaraiBertindih(data), lebih = tindih.length - 5, halangan = tindihTidakDapat(data, tidakDapat)
     const tidak = halangan.length ? `Tidak dapat bertugas tetapi namanya ada: ${halangan.slice(0, 5).join("; ")}${halangan.length > 5 ? `; dan ${halangan.length - 5} hari lagi` : ""}. ` : ""
-    const amaran = tindih.length ? `Nama imam dan bilal sama pada ${tindih.slice(0, 5).join("; ")}${lebih > 0 ? `; dan ${lebih} hari lagi` : ""}. Semak dengan papan dahulu. ` : ""
+    const amaran = tindih.length ? `Nama imam dan bilal sama pada ${tindih.slice(0, 5).join("; ")}${lebih > 0 ? `; dan ${lebih} hari lagi` : ""}. Semak dengan papan magnet dahulu. ` : ""
     const belumSiap = ayatSiap(data) ? ["imam", "bilal"].filter(p => !data.siap[p]).map(p => `Bahagian ${p} belum ditanda siap oleh pegawai. `).join("") : ""
     if (await sahkan({ tajuk: "Kunci rancangan?", mesej: `${tidak}${amaran}${belumSiap}Rancangan ini disimpan sebagai Jadual Asal. Perubahan selepas ini direkod sebagai penggantian.`, labelYa: "Kunci" })) ubahKunci(d => kunciRancangan(d, hariIni))
   }
@@ -379,7 +379,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
     if (status === "gagal") return notis("Belum diundur. Semak sambungan internet, kemudian cuba lagi.")
     setUndurUbah(null)
     if (status === "ok") return notis("Perubahan tadi dibatalkan", "ok")
-    notis("Jadual sudah berubah selepas itu, jadi tidak dapat diundur. Tekan hari itu pada papan untuk membetulkannya.")
+    notis("Jadual sudah berubah selepas itu, jadi tidak dapat diundur. Tekan hari itu pada jadual untuk membetulkannya.")
     bukaBulan(bulanAktif)
   }
 
@@ -497,7 +497,7 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
           : <SenaraiBulan bulanList={bulanList} onBuka={b => bukaBulan(b)} onPadam={padamBulan} jadual="pegawai_bulan" isi={isiBulanPegawai} amaranPadam="Jika dipadam, jadual imam dan bilal bulan ini hilang dan tidak boleh dikembalikan." />}
       </div>
       {modalBulanBaru && (
-        <Helaian tajuk="Bulan baharu" sub={adaRancangan(formBulan.bulan) ? "Isi papan ikut papan magnet, kemudian kunci rancangan." : "Jadual bermula kosong. Isi imam dan bilal bagi setiap waktu."} onTutup={() => setModalBulanBaru(false)}>
+        <Helaian tajuk="Bulan baharu" sub={adaRancangan(formBulan.bulan) ? "Isi jadual ikut papan magnet, kemudian kunci rancangan." : "Jadual bermula kosong. Isi imam dan bilal bagi setiap waktu."} onTutup={() => setModalBulanBaru(false)}>
           <Medan label="Bulan" type="month" jarak={0} value={formBulan.bulan} onChange={e => setFormBulan({ bulan: e.target.value })} />
           <Butang disabled={!formBulan.bulan || simpanLoading} onClick={buatBulanBaru}>{simpanLoading ? "Sedang dibuat…" : "Buat jadual"}</Butang>
         </Helaian>
@@ -527,14 +527,14 @@ export default function JadualPegawai({ daftarPenjaga, onSorokNav, onPintas, buk
   const tabMinggu = <TabMinggu minggu={senaraiMinggu} ke={mingguKe} onKe={setMingguKe} />
   const atasan = <>
     <BarisBulan label={bulanAktif?.label} sebelah={bulanSebelah} onTukar={tukarBulan} onSenarai={keSenarai} style={{ margin: "0 auto", padding: "2px 20px 6px" }} />
-    {dikunci && <TabBaris label="Paparan" aktif={tab === "rekod" ? "rekod" : "papan"} onTukar={t => { setHariBuka(null); setTab(t) }} tab={[{ kunci: "papan", label: "Papan" }, { kunci: "rekod", label: "Rekod" }]} />}
+    {dikunci && <TabBaris label="Paparan" aktif={tab === "rekod" ? "rekod" : "papan"} onTukar={t => { setHariBuka(null); setTab(t) }} tab={[{ kunci: "papan", label: "Jadual" }, { kunci: "rekod", label: "Rekod" }]} />}
   </>
   // Di telefon, baris ini ditatal bersama papan jika skrin terlalu pendek untuk lima waktu
   const dalamPapan = merancang && !skrinLebar
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: C.bg }}>
-      <BarTajuk tajuk="Pegawai" kanan={dikunci ? undurUbah && <ButangTajuk aria-label="Undur perubahan tadi" disabled={simpanLoading} onClick={undurkan}>Undur</ButangTajuk> : <ButangTajuk aria-label="Lihat papan" disabled={menjana} onClick={lihatPapan}>Papan</ButangTajuk>}
+      <BarTajuk tajuk="Pegawai" kanan={dikunci ? undurUbah && <ButangTajuk aria-label="Undur perubahan tadi" disabled={simpanLoading} onClick={undurkan}>Undur</ButangTajuk> : <ButangTajuk aria-label="Lihat jadual penuh" disabled={menjana} onClick={lihatPapan}>Jadual</ButangTajuk>}
         amaran={!!statusSimpan} sub={statusSimpan ? "Gagal simpan" : simpanLoading ? "Menyimpan…" : adaUbah ? "Belum disimpan" : merancang ? ayatSiap(data) || "Rancangan disimpan" : dikunci ? (tab === "papan" ? "Tekan hari untuk lihat atau ubah" : "Sudah dikunci") : `${sudahIsi} daripada ${semua.length} waktu diisi`} />
       <BannerSimpan status={statusSimpan} onCubaLagi={() => { setStatusSimpan(null); simpan() }} onMuatSemula={muatSemulaBulanAktif} onTimpa={timpaDenganVersiSaya} />
 

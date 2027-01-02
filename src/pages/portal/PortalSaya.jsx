@@ -108,7 +108,7 @@ export function Papan({ bulan, hariIni, nama }) {
   const [poster, setPoster] = useState(null), [menjana, setMenjana] = useState(false)
   const belum = belumNampak(bulan.data)
   const hanya = belum.length ? PERANAN.map(([p]) => p).find(p => !belum.includes(p)) : undefined
-  if (belum.length === PERANAN.length) return <KeadaanKosong ikon={CalendarDays} mesej="Papan belum boleh dilihat" petunjuk="Papan akan dipaparkan di sini sebaik bahagian imam atau bilal siap." />
+  if (belum.length === PERANAN.length) return <KeadaanKosong ikon={CalendarDays} mesej="Jadual penuh belum boleh dilihat" petunjuk="Jadual penuh akan dipaparkan di sini sebaik bahagian imam atau bilal siap." />
   async function besarkan() {
     setMenjana(true)
     try { setPoster(await janaPapanBesar({ bulan: bulan.bulan, data: bulan.data, hanya, hariIni })) } catch { notis("Gambar tidak dapat disediakan. Cuba lagi.") }
@@ -206,7 +206,7 @@ export default function PortalSaya({ token, pin, nama, sapaan = nama }) {
             {sedia && tab === "hari" && <KadTidakDapat nama={nama} sapaan={sapaan} senarai={halangan.bulan} hariIni={kini.iso} onSimpan={halangan.simpan} />}
             {sedia && tab !== "hari" && (!senarai.length ? <KeadaanKosong ikon={Users2} mesej="Belum ada jadual" petunjuk="Jadual akan dipaparkan di sini selepas dimuktamadkan." /> : <>
               <div style={{ marginBottom: 14 }}><PilihBulan senarai={senarai} nilai={id} onUbah={setId} /></div>
-              {tab === "jadual" && <TabBaris besar label="Paparan jadual" aktif={lihat} onTukar={setLihat} tab={[{ kunci: "saya", label: "Tugas saya" }, { kunci: "papan", label: "Papan" }, ...(noja ? [{ kunci: "ganti", label: "Ganti" }] : [])]} style={{ margin: papan ? "0 0 10px" : "0 0 16px" }} />}
+              {tab === "jadual" && <TabBaris besar label="Paparan jadual" aktif={lihat} onTukar={setLihat} tab={[{ kunci: "saya", label: "Tugas saya" }, { kunci: "papan", label: "Jadual penuh" }, ...(noja ? [{ kunci: "ganti", label: "Ganti" }] : [])]} style={{ margin: papan ? "0 0 10px" : "0 0 16px" }} />}
               {bulan && tab === "jadual" && lihat !== "ganti" && <NotaAwal data={bulan.data} />}
               {!bulan ? <SkeSenarai /> : tab === "rekod" && bulan.data.awal ? <KeadaanKosong ikon={ClipboardCheck} mesej="Belum ada rekod" petunjuk="Kehadiran dan penggantian direkod selepas Biro Pendidikan mengunci jadual ini." /> : tab === "rekod" ? <RekodSaya nama={nama} bulan={bulan} kini={kini} onUrus={urus} /> : lihat === "ganti" ? <SayaGanti nama={nama} isi={isi} onTanda={tanda} onUrus={urus} /> : lihat === "saya" ? <JadualSaya key={id} nama={nama} bulan={bulan} kini={kini} ganti={{ isi, onTanda: tanda, onUrus: urus }} onTukar={t => tukarTugas(bulan.id, t)} /> : <Papan bulan={bulan} hariIni={kini.iso} nama={nama} />}
             </>)}
